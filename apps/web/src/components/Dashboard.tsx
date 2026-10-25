@@ -1,16 +1,24 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSession } from '../lib/store';
+import { ChampionshipPrediction } from './ChampionshipPrediction';
+import { Charts } from './Charts';
+import { DriverDrawer } from './DriverDrawer';
 import { Panel } from './Panel';
+import { PitStops } from './PitStops';
 import { RaceControl } from './RaceControl';
 import { SessionHeader } from './SessionHeader';
 import { TeamRadio } from './TeamRadio';
+import { Telemetry } from './Telemetry';
 import { TimingTower } from './TimingTower';
+import { TrackMap } from './TrackMap';
 import { TyreStrategy } from './TyreStrategy';
 import { Weather } from './Weather';
 
 /** The panels shared by live and replay views. */
 export function Dashboard({ headerRight, footer }: { headerRight?: ReactNode; footer?: ReactNode }) {
   const { t } = useTranslation();
+  const hasPrediction = useSession((s) => Boolean(s.state.topics.ChampionshipPrediction));
   return (
     <div className="flex flex-col gap-2 p-2">
       <SessionHeader right={headerRight} />
@@ -19,7 +27,15 @@ export function Dashboard({ headerRight, footer }: { headerRight?: ReactNode; fo
         <Panel title={t('panels.timing')} testId="panel-timing" className="xl:h-[740px]">
           <TimingTower />
         </Panel>
-        <div className="grid gap-2 xl:h-[740px] xl:grid-rows-[minmax(0,1.3fr)_auto_minmax(0,1fr)]">
+        <div className="grid gap-2 xl:h-[740px] xl:grid-rows-[minmax(0,1.1fr)_minmax(0,1fr)]">
+          <Panel
+            title={t('panels.map')}
+            testId="panel-map"
+            className="h-[360px] xl:h-auto"
+            bodyClassName="overflow-hidden"
+          >
+            <TrackMap />
+          </Panel>
           <Panel
             title={t('panels.raceControl')}
             testId="panel-rc"
@@ -28,22 +44,50 @@ export function Dashboard({ headerRight, footer }: { headerRight?: ReactNode; fo
           >
             <RaceControl />
           </Panel>
+        </div>
+      </div>
+      <div className="grid gap-2 lg:grid-cols-2 xl:grid-cols-3">
+        <Panel
+          title={t('panels.charts')}
+          testId="panel-charts"
+          className="h-[380px]"
+          bodyClassName="overflow-hidden"
+        >
+          <Charts />
+        </Panel>
+        <Panel title={t('panels.telemetry')} testId="panel-telemetry" className="h-[380px]">
+          <Telemetry />
+        </Panel>
+        <div className="grid h-[380px] grid-rows-[auto_minmax(0,1fr)] gap-2">
           <Panel title={t('panels.weather')} testId="panel-weather">
             <Weather />
           </Panel>
-          <Panel
-            title={t('panels.radio')}
-            testId="panel-radio"
-            className="h-[260px] xl:h-auto"
-            bodyClassName="overflow-hidden"
-          >
+          <Panel title={t('panels.radio')} testId="panel-radio" bodyClassName="overflow-hidden">
             <TeamRadio />
           </Panel>
         </div>
-        <Panel title={t('panels.tyres')} testId="panel-tyres" className="xl:col-span-2">
+      </div>
+      <div className="grid gap-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Panel title={t('panels.tyres')} testId="panel-tyres">
           <TyreStrategy />
         </Panel>
+        <div className="grid gap-2">
+          <Panel title={t('panels.pits')} testId="panel-pits" className="max-h-[420px]">
+            <PitStops />
+          </Panel>
+          {hasPrediction ? (
+            <Panel
+              title={t('panels.championship')}
+              testId="panel-championship"
+              className="h-[360px]"
+              bodyClassName="overflow-hidden"
+            >
+              <ChampionshipPrediction />
+            </Panel>
+          ) : null}
+        </div>
       </div>
+      <DriverDrawer />
     </div>
   );
 }

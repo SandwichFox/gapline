@@ -307,3 +307,20 @@ export function parseSpeed(v: string | undefined): number | undefined {
 export function bestLapMs(state: F1State, num: string): number | undefined {
   return parseLapTime(state.topics.TimingData?.Lines?.[num]?.BestLapTime?.Value);
 }
+
+/** Marshal sectors currently under yellow, from race control messages ('double' for double yellow). */
+export function selectYellowSectors(state: F1State): Map<number, 'yellow' | 'double'> {
+  const out = new Map<number, 'yellow' | 'double'>();
+  for (const m of asList(state.topics.RaceControlMessages?.Messages)) {
+    const flag = m?.Flag?.toUpperCase();
+    if (!flag) continue;
+    if (m.Scope === 'Sector' && m.Sector) {
+      if (flag === 'YELLOW') out.set(m.Sector, 'yellow');
+      else if (flag === 'DOUBLE YELLOW') out.set(m.Sector, 'double');
+      else if (flag === 'CLEAR' || flag === 'GREEN') out.delete(m.Sector);
+    } else if (m.Scope === 'Track' && (flag === 'CLEAR' || flag === 'GREEN')) {
+      out.clear();
+    }
+  }
+  return out;
+}

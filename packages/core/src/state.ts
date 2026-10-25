@@ -55,6 +55,8 @@ export interface PitStopRecord {
   stopMs?: number;
   compoundBefore?: string;
   compoundAfter?: string;
+  /** Number of stints when the car entered the pits; the next stint is the one fitted here. */
+  stintsBefore?: number;
 }
 
 export interface Derived {
@@ -240,7 +242,15 @@ function onTimingData(
       const stops = pitStops[drv] ?? [];
       pitStops = {
         ...pitStops,
-        [drv]: [...stops, { lap: ip.lap, inT: t, compoundBefore: currentStint(s, drv)?.Compound }],
+        [drv]: [
+          ...stops,
+          {
+            lap: ip.lap,
+            inT: t,
+            compoundBefore: currentStint(s, drv)?.Compound,
+            stintsBefore: asList(s.topics.TimingAppData?.Lines?.[drv]?.Stints).length,
+          },
+        ],
       };
     }
 
@@ -319,13 +329,14 @@ function onTimingAppData(s: F1State, before: TimingAppData | undefined, patch: T
   if (!lines) return s;
   let pitStops = s.derived.pitStops;
   for (const drv of Object.keys(lines)) {
-    const prevCount = asList(before?.Lines?.[drv]?.Stints).length;
-    const stints = asList(s.topics.TimingAppData?.Lines?.[drv]?.Stints);
-    if (stints.length <= prevCount || prevCount === 0) continue;
     const stops = pitStops[drv];
     const last = stops?.[stops.length - 1];
-    if (stops && last && last.compoundAfter === undefined) {
-      const compound = stints[stints.length - 1]?.Compound;
+    if (!stops || !last || last.compoundAfter !== undefined) continue;
+    const stints = asList(s.topics.TimingAppData?.Lines?.[drv]?.Stints);
+    // The stint fitted at this stop; its compound may arrive after the stint itself.
+    const index = last.stintsBefore ?? asList(before?.Lines?.[drv]?.Stints).length;
+    const compound = index > 0 ? stints[index]?.Compound : undefined;
+    if (compound && compound !== 'UNKNOWN') {
       pitStops = { ...pitStops, [drv]: [...stops.slice(0, -1), { ...last, compoundAfter: compound }] };
     }
   }

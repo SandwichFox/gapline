@@ -102,3 +102,22 @@ describe('selectors', () => {
     ]);
   });
 });
+
+describe('selectYellowSectors', () => {
+  it('tracks sector flags until cleared', async () => {
+    const { selectYellowSectors } = await import('./selectors');
+    const msgs = [
+      { Flag: 'YELLOW', Scope: 'Sector', Sector: 4 },
+      { Flag: 'DOUBLE YELLOW', Scope: 'Sector', Sector: 5 },
+      { Flag: 'CLEAR', Scope: 'Sector', Sector: 4 },
+    ];
+    const s = applyEvents(createState(), [
+      { t, topic: 'RaceControlMessages', data: { Messages: msgs }, full: true },
+    ]);
+    expect([...selectYellowSectors(s)]).toEqual([[5, 'double']]);
+    const cleared = applyEvents(s, [
+      { t, topic: 'RaceControlMessages', data: { Messages: { '3': { Flag: 'CLEAR', Scope: 'Track' } } } },
+    ]);
+    expect(selectYellowSectors(cleared).size).toBe(0);
+  });
+});
