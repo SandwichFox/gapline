@@ -1,5 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
-import type { CatalogResponse, PrepareStatus } from '@f1dash/core';
+import type {
+  CatalogResponse,
+  LiveStatus,
+  PrepareStatus,
+  ResultsResponse,
+  ScheduleResponse,
+  SessionMeta,
+  StandingsResponse,
+} from '@f1dash/core';
 
 export class ApiError extends Error {
   constructor(
@@ -44,4 +52,52 @@ export function useReplayStatus(id: string) {
 
 export function prepareReplay(id: string): Promise<PrepareStatus> {
   return api<PrepareStatus>(`/api/replays/${encodeURIComponent(id)}/prepare`, { method: 'POST' });
+}
+
+export function useSchedule(year: number) {
+  return useQuery({
+    queryKey: ['schedule', year],
+    queryFn: () => api<ScheduleResponse>(`/api/schedule?year=${year}`),
+  });
+}
+
+export function useStandings(year: number) {
+  return useQuery({
+    queryKey: ['standings', year],
+    queryFn: () => api<StandingsResponse>(`/api/standings?year=${year}`),
+  });
+}
+
+export function useResults(year: number, round: number) {
+  return useQuery({
+    queryKey: ['results', year, round],
+    queryFn: () => api<ResultsResponse>(`/api/results/${year}/${round}`),
+  });
+}
+
+export interface TokenStatus {
+  present: boolean;
+  valid: boolean;
+  expiresAt?: number;
+  product?: string;
+  subscriptionStatus?: string;
+  source?: 'env' | 'admin';
+  error?: string;
+}
+
+export interface ServerStatus {
+  live: LiveStatus | null;
+  liveSession: SessionMeta | null;
+  token: TokenStatus;
+  archive: boolean | null;
+  adminEnabled: boolean;
+  liveSource: string;
+}
+
+export function useServerStatus() {
+  return useQuery({
+    queryKey: ['status'],
+    queryFn: () => api<ServerStatus>('/api/status'),
+    refetchInterval: 15_000,
+  });
 }

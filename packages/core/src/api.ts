@@ -35,3 +35,74 @@ export interface PrepareStatus {
   /** Only a partial recording is stored; a full download may be possible. */
   partial?: boolean;
 }
+
+export interface ScheduleSession {
+  /** Name as on the official timetable ("Practice 1", "Sprint Qualifying", "Race", …). */
+  name: string;
+  kind: 'practice' | 'qualifying' | 'sprint-qualifying' | 'sprint' | 'race';
+  start: string;
+}
+
+export interface ScheduleRound {
+  round: number;
+  name: string;
+  circuit: string;
+  locality: string;
+  country: string;
+  sessions: ScheduleSession[];
+}
+
+export interface ScheduleResponse {
+  year: number;
+  rounds: ScheduleRound[];
+}
+
+export interface StandingRow {
+  position?: number;
+  positionText: string;
+  points: number;
+  wins: number;
+  name: string;
+  code?: string;
+  number?: string;
+  team?: string;
+  nationality?: string;
+  color?: string;
+}
+
+export interface StandingsResponse {
+  year: number;
+  round?: number;
+  drivers: StandingRow[];
+  constructors: StandingRow[];
+}
+
+export interface ResultRow {
+  position: string;
+  number: string;
+  code: string;
+  name: string;
+  team: string;
+  color?: string;
+  grid?: number;
+  laps?: number;
+  time?: string;
+  status: string;
+  points?: number;
+  fastestLap?: string;
+  fastestLapRank?: number;
+  q1?: string;
+  q2?: string;
+  q3?: string;
+}
+
+export interface ResultsResponse {
+  year: number;
+  round: number;
+  name: string;
+  circuit: string;
+  date: string;
+  race: ResultRow[];
+  sprint: ResultRow[];
+  qualifying: ResultRow[];
+}

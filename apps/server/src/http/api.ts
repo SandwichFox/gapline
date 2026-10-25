@@ -10,6 +10,8 @@ import type { Preparer } from '../sources/prepare';
 import type { ReplayService } from '../timeline/replays';
 import type { SessionStore } from '../timeline/store';
 import { getCircuit } from '../sources/multiviewer';
+import { registerAdmin } from './admin';
+import { registerInfo } from './info';
 import { registerRadio } from './radio';
 
 export interface ApiDeps {
@@ -38,6 +40,8 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   const { live, tokens, catalog, preparer, replays } = deps;
 
   registerRadio(app, deps.config.dataDir, () => tokens.get());
+  registerInfo(app, deps.jolpica);
+  registerAdmin(app, deps);
 
   app.get('/api/health', async () => ({ ok: true }));
 
@@ -46,6 +50,8 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
     liveSession: live?.timeline?.meta ?? null,
     token: tokens.status(),
     archive: deps.archive.available ?? null,
+    adminEnabled: Boolean(deps.config.adminToken),
+    liveSource: deps.config.liveSource,
   }));
 
   app.get<{ Params: { key: string; year: string } }>('/api/circuits/:key/:year', async (req, reply) => {
