@@ -51,13 +51,17 @@ export function TimingTower() {
   const part = state.topics.TimingData?.SessionPart;
   const noEntries = state.topics.TimingData?.NoEntries;
   const { columns: visible, gapMode, favorites, speedUnit, set, toggleFavorite } = useSettings();
+  const lapsOnly = useSession((s) => s.capabilities?.lapsOnly ?? false);
   const selected = useUi((s) => s.selected);
   const select = useUi((s) => s.select);
   const openDrawer = useUi((s) => s.openDrawer);
 
   const race = isRaceLike(kind);
   const quali = isQualiLike(kind);
-  const show = (id: ColumnId) => visible[id];
+  // Lap-by-lap sessions have no sector, tyre or speed data.
+  const show = (id: ColumnId) =>
+    visible[id] &&
+    !(lapsOnly && (id === 'sectors' || id === 'miniSectors' || id === 'tyre' || id === 'speedTrap'));
 
   const columns: Column[] = [
     {

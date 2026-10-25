@@ -1,6 +1,9 @@
 {
   "common": {
-    "comingSoon": "Kommt bald."
+    "comingSoon": "Kommt bald.",
+    "loading": "Lade…",
+    "error": "Etwas ist schiefgelaufen: {{message}}",
+    "retry": "Erneut versuchen"
   },
   "nav": {
     "live": "Live",
@@ -127,5 +130,52 @@
     "used": "gebrauchter Satz",
     "laps": "Runden {{from}}–{{to}}",
     "startAge": "beim Aufziehen {{n}} Runden alt"
+  },
+  "replays": {
+    "title": "Wiederholungen",
+    "season": "Saison",
+    "openf1Locked": "Gerade läuft eine Session, daher liefert OpenF1 bis zu ihrem Ende nur an zahlende Nutzer. Gespeicherte Sessions und Rennen Runde für Runde sind weiter verfügbar.",
+    "lapsOnlyNote": "Saisons vor 2023 werden Runde für Runde wiedergegeben: Positionen, Abstände, Rundenzeiten und Boxenstopps, ohne Sektoren, Telemetrie oder Boxenfunk.",
+    "none": "Keine Sessions für diese Saison gefunden.",
+    "round": "Lauf {{round}}",
+    "testing": "Testfahrten",
+    "recorded": "Von diesem Server live aufgezeichnet",
+    "downloaded": "Heruntergeladen",
+    "notYet": "Noch nicht verfügbar"
+  },
+  "fidelity": {
+    "full": "Voll",
+    "timing": "Timing",
+    "laps": "Runden",
+    "fullTitle": "Zeitnahme, Telemetrie und Fahrzeugpositionen",
+    "timingTitle": "Live-Zeitnahme ohne Fahrzeugtelemetrie",
+    "lapsTitle": "Runde für Runde: Positionen, Abstände und Rundenzeiten"
+  },
+  "replay": {
+    "prevLap": "Vorherige Runde (,)",
+    "back10": "10 s zurück (←)",
+    "pause": "Pause (Leertaste)",
+    "play": "Abspielen (Leertaste)",
+    "forward10": "10 s vor (→)",
+    "nextLap": "Nächste Runde (.)",
+    "speed": "Geschwindigkeit ([ und ])",
+    "lap": "Runde {{lap}}",
+    "timeline": "Session-Zeitleiste",
+    "openf1Locked": "Während eine Session läuft, liefert OpenF1 nur an zahlende Nutzer. Versuch es nach dem Ende der aktuellen Session erneut.",
+    "prepareFailed": "Diese Session konnte nicht geladen werden: {{error}}",
+    "preparing": "Lade Session-Daten…",
+    "step": {
+      "starting": "Starte",
+      "timing": "Zeitnahme-Daten",
+      "telemetry": "Telemetrie je Fahrer",
+      "converting": "Konvertiere",
+      "laps": "Rundenzeiten",
+      "results": "Ergebnisse",
+      "pit stops": "Boxenstopps",
+      "archive": "F1-Archiv"
+    },
+    "notFound": "Diese Session ist nicht verfügbar.",
+    "partial": "Dies ist eine unvollständige Aufzeichnung dieses Servers.",
+    "downloadFull": "Komplette Session herunterladen"
   }
 }

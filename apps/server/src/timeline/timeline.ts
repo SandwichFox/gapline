@@ -9,6 +9,7 @@ import {
   type CarSample,
   type F1State,
   type FeedEvent,
+  type Markers,
   type PosBatch,
   type PosSample,
   type SessionMeta,
@@ -29,6 +30,8 @@ export class Timeline {
   private headState: F1State = createState();
   private lastT = -Infinity;
   meta?: SessionMeta;
+  /** Computed on first use for complete (replay) timelines. */
+  markers?: Markers;
 
   constructor(private readonly keyframeIntervalMs = 60_000) {}
 

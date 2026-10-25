@@ -7,6 +7,7 @@ import {
   type Capabilities,
   type F1State,
   type LiveStatus,
+  type Markers,
   type ServerMessage,
   type SessionMeta,
 } from '@f1dash/core';
@@ -28,6 +29,7 @@ export interface SessionState {
   session?: SessionMeta;
   range?: { start: number; end: number };
   capabilities?: Capabilities;
+  markers?: Markers;
   state: F1State;
   /** Bumped when a snapshot replaces the state (seek, session change). */
   epoch: number;
@@ -60,6 +62,7 @@ export const useSession = create<SessionState>()((set, get) => ({
       session: undefined,
       range: undefined,
       capabilities: undefined,
+      markers: undefined,
       state: createState(),
       clock: initialClock,
       error: undefined,
@@ -75,6 +78,7 @@ export const useSession = create<SessionState>()((set, get) => ({
           session: msg.session,
           range: msg.range,
           capabilities: msg.capabilities,
+          markers: msg.markers,
           error: undefined,
         });
         break;

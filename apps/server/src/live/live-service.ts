@@ -55,6 +55,7 @@ class Recorder {
   private last?: number;
   private sawStart = false;
   private sawEnd = false;
+  private telemetry = false;
 
   constructor(
     private readonly store: SessionStore,
@@ -75,6 +76,7 @@ class Recorder {
     this.writer.write(ev);
     this.first ??= ev.t;
     this.last = ev.t;
+    if (ev.topic === 'TelemetryCar' || ev.topic === 'TelemetryPos') this.telemetry = true;
     if (ev.topic === 'SessionStatus') {
       const status = (ev.data as { Status?: string }).Status;
       if (status === 'Started' && !ev.full) this.sawStart = true;
@@ -95,6 +97,7 @@ class Recorder {
         to: this.last,
         updatedAt: Date.now(),
         events: this.writer.count,
+        telemetry: this.telemetry,
       })
       .catch((err: unknown) => this.log.warn({ err: String(err) }, 'saving recording meta failed'));
   }

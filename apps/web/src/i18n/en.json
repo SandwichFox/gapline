@@ -1,6 +1,9 @@
 {
   "common": {
-    "comingSoon": "Coming soon."
+    "comingSoon": "Coming soon.",
+    "loading": "Loading…",
+    "error": "Something went wrong: {{message}}",
+    "retry": "Try again"
   },
   "nav": {
     "live": "Live",
@@ -127,5 +130,52 @@
     "used": "used set",
     "laps": "Laps {{from}}–{{to}}",
     "startAge": "{{n}} laps old at fitting"
+  },
+  "replays": {
+    "title": "Replays",
+    "season": "Season",
+    "openf1Locked": "A session is live right now, so OpenF1 only serves paying users until it ends. Stored sessions and lap-by-lap races are still available.",
+    "lapsOnlyNote": "Seasons before 2023 are replayed lap by lap: positions, gaps, lap times and pit stops, without sectors, telemetry or team radio.",
+    "none": "No sessions found for this season.",
+    "round": "Round {{round}}",
+    "testing": "Testing",
+    "recorded": "Recorded live by this server",
+    "downloaded": "Downloaded",
+    "notYet": "Not available yet"
+  },
+  "fidelity": {
+    "full": "Full",
+    "timing": "Timing",
+    "laps": "Laps",
+    "fullTitle": "Timing, telemetry and car positions",
+    "timingTitle": "Live timing without car telemetry",
+    "lapsTitle": "Lap-by-lap: positions, gaps and lap times"
+  },
+  "replay": {
+    "prevLap": "Previous lap (,)",
+    "back10": "Back 10 s (←)",
+    "pause": "Pause (space)",
+    "play": "Play (space)",
+    "forward10": "Forward 10 s (→)",
+    "nextLap": "Next lap (.)",
+    "speed": "Playback speed ([ and ])",
+    "lap": "Lap {{lap}}",
+    "timeline": "Session timeline",
+    "openf1Locked": "OpenF1 only serves paying users while a session is live. Try again once the current session has ended.",
+    "prepareFailed": "Could not load this session: {{error}}",
+    "preparing": "Downloading session data…",
+    "step": {
+      "starting": "Starting",
+      "timing": "Timing data",
+      "telemetry": "Telemetry by driver",
+      "converting": "Converting",
+      "laps": "Lap times",
+      "results": "Results",
+      "pit stops": "Pit stops",
+      "archive": "F1 archive"
+    },
+    "notFound": "This session is not available.",
+    "partial": "This is a partial recording made by this server.",
+    "downloadFull": "Download the full session"
   }
 }

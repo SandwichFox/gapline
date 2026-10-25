@@ -6,3 +6,4 @@ export * from './session';
 export * from './selectors';
 export * from './telemetry';
 export * from './protocol';
+export * from './api';

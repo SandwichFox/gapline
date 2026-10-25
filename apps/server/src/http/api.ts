@@ -1,7 +1,12 @@
 import type { FastifyInstance } from 'fastify';
 import type { TokenStore } from '../auth/f1tv-token';
+import type { DiskCache } from '../cache/disk-cache';
 import type { Config } from '../config';
 import type { LiveSource } from '../live/live-service';
+import type { Catalog } from '../sources/catalog';
+import type { F1Archive } from '../sources/f1-archive';
+import type { Jolpica } from '../sources/jolpica';
+import type { Preparer } from '../sources/prepare';
 import type { ReplayService } from '../timeline/replays';
 import type { SessionStore } from '../timeline/store';
 import { registerRadio } from './radio';
@@ -12,10 +17,24 @@ export interface ApiDeps {
   replays: ReplayService;
   store: SessionStore;
   tokens: TokenStore;
+  catalog: Catalog;
+  preparer: Preparer;
+  jolpica: Jolpica;
+  cache: DiskCache;
+  archive: F1Archive;
+}
+
+const SESSION_ID = /^(\d{1,7}|jolpica-\d{4}-\d{1,2})$/;
+
+function yearParam(v: string | undefined): number {
+  const y = Number(v ?? new Date().getUTCFullYear());
+  if (!Number.isInteger(y) || y < 1950 || y > 2100)
+    throw Object.assign(new Error('invalid year'), { statusCode: 400 });
+  return y;
 }
 
 export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<void> {
-  const { live, tokens } = deps;
+  const { live, tokens, catalog, preparer, replays } = deps;
 
   registerRadio(app, deps.config.dataDir, () => tokens.get());
 
@@ -25,5 +44,25 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
     live: live ? live.status : null,
     liveSession: live?.timeline?.meta ?? null,
     token: tokens.status(),
+    archive: deps.archive.available ?? null,
   }));
+
+  app.get<{ Querystring: { year?: string } }>('/api/catalog', async (req) =>
+    catalog.year(yearParam(req.query.year)),
+  );
+
+  app.get<{ Params: { id: string } }>('/api/replays/:id', async (req, reply) => {
+    if (!SESSION_ID.test(req.params.id)) return reply.code(400).send({ error: 'invalid session id' });
+    return preparer.status(req.params.id);
+  });
+
+  app.post<{ Params: { id: string } }>('/api/replays/:id/prepare', async (req, reply) => {
+    const { id } = req.params;
+    if (!SESSION_ID.test(id)) return reply.code(400).send({ error: 'invalid session id' });
+    preparer.prepare(id).then(
+      () => replays.invalidate(id),
+      () => {},
+    );
+    return preparer.status(id);
+  });
 }
