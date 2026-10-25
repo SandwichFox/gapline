@@ -15,8 +15,19 @@ describe('TrackStatusMachine', () => {
       { category: 'SafetyCar', message: 'VIRTUAL SAFETY CAR ENDING' },
       { message: 'GREEN', flag: 'GREEN', scope: 'Track' },
       { message: 'RED FLAG', flag: 'RED', scope: 'Track' },
-    ].map((x) => m.apply({ date: '', ...x })?.Status);
+    ].map((x) => m.apply({ date: '', ...x }, 0)?.Status);
     expect(seq).toEqual(['2', '1', '4', undefined, '1', '6', '7', '1', '5']);
+  });
+
+  it('understands the short VSC wording and ends a VSC without a message', () => {
+    const m = new TrackStatusMachine();
+    expect(m.apply({ date: '', category: 'SafetyCar', message: 'VSC DEPLOYED' }, 0)?.Status).toBe('6');
+    expect(m.apply({ date: '', category: 'SafetyCar', message: 'VSC ENDING' }, 1000)?.Status).toBe('7');
+    expect(m.pendingUntil()).toBe(16_000);
+    expect(m.tick(10_000)).toBeUndefined();
+    expect(m.tick(16_000)?.Status).toBe('1');
+    // A message after the ending window must not revive the VSC.
+    expect(m.apply({ date: '', message: 'CAR 1 TIME DELETED' }, 30_000)).toBeUndefined();
   });
 });
 
@@ -43,8 +54,9 @@ describe('openf1Events', () => {
       { driver_number: 1, name_acronym: 'NOR', team_colour: 'FF8000', team_name: 'McLaren' },
     ],
     positions: [
-      { date: '2026-10-25T19:50:00+00:00', driver_number: 12, position: 1 },
-      { date: '2026-10-25T19:50:00+00:00', driver_number: 1, position: 2 },
+      // Recorded long before the session start.
+      { date: '2026-10-25T19:05:00+00:00', driver_number: 12, position: 1 },
+      { date: '2026-10-25T19:05:00+00:00', driver_number: 1, position: 2 },
     ],
     laps: [
       {
@@ -125,8 +137,17 @@ describe('openf1Events', () => {
           'https://livetiming.formula1.com/static/2026/2026-10-25_United_States_Grand_Prix/2026-10-25_Race/TeamRadio/ANT_12_x.mp3',
       },
     ],
-    results: [{ position: 1, driver_number: 12, number_of_laps: 2 }],
-    car: { '12': [[Date.parse(start) + 1000, 11000, 300, 8, 100, 0, 12]] },
+    results: [
+      { position: 1, driver_number: 12, number_of_laps: 2 },
+      { position: null, driver_number: 1, number_of_laps: 2, dnf: true },
+    ],
+    car: {
+      '12': [
+        // A stray sample from the previous day, as OpenF1 sometimes returns.
+        [Date.parse(start) - 22 * 3600_000, 9000, 0, 0, 0, 0, 0],
+        [Date.parse(start) + 1000, 11000, 300, 8, 100, 0, 12],
+      ],
+    },
     location: { '12': [[Date.parse(start) + 1000, 100, 200, 0]] },
   };
   const { meta, events } = openf1Events(bundle);
@@ -159,13 +180,26 @@ describe('openf1Events', () => {
     expect(state.derived.laps['12']!.map((l) => l.time)).toEqual([100000, 95000]);
   });
 
+  it('drops cars that did not finish to the bottom', () => {
+    const nor = selectDriverRows(state).find((r) => r.tla === 'NOR')!;
+    expect(nor).toMatchObject({ retired: true, showPosition: false });
+  });
+
   it('starts the race one lap-1 time before lap 2', () => {
     const started = state.derived.sessionStatusLog.find((s) => s.status === 'Started');
     expect(started?.t).toBe(Date.parse('2026-10-25T20:01:40Z') - 100_000);
   });
 
-  it('includes telemetry events', () => {
-    expect(events.some((e) => e.topic === 'TelemetryCar')).toBe(true);
+  it('includes telemetry within the session window only', () => {
+    const car = events.filter((e) => e.topic === 'TelemetryCar');
+    expect(car).toHaveLength(1);
+    expect(car[0]!.t).toBeGreaterThan(Date.parse(start));
     expect(events.some((e) => e.topic === 'TelemetryPos')).toBe(true);
+  });
+
+  it('puts the full initial state before everything else', () => {
+    const firstDelta = events.findIndex((e) => !e.full);
+    expect(events.slice(0, firstDelta).map((e) => e.topic)).toContain('SessionInfo');
+    expect(events.slice(firstDelta).some((e) => e.full)).toBe(false);
   });
 });

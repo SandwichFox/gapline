@@ -163,6 +163,9 @@ interface OResult {
   position: number | null;
   driver_number: number;
   number_of_laps?: number;
+  dnf?: boolean;
+  dns?: boolean;
+  dsq?: boolean;
   duration?: number | (number | null)[] | null;
 }
 
@@ -599,6 +602,11 @@ export function openf1Events(b: OpenF1Bundle): { meta: SessionMeta; events: Feed
   const track = new TrackStatusMachine();
   rc.forEach((m, i) => {
     const t = Date.parse(m.date);
+    const greenAt = track.pendingUntil();
+    if (greenAt !== undefined && greenAt <= t) {
+      const green = track.tick(greenAt);
+      if (green) at(greenAt, 'TrackStatus', green);
+    }
     at(t, 'RaceControlMessages', {
       Messages: {
         [i]: {
@@ -613,9 +621,14 @@ export function openf1Events(b: OpenF1Bundle): { meta: SessionMeta; events: Feed
         },
       },
     });
-    const status = track.apply(m);
+    const status = track.apply(m, t);
     if (status) at(t, 'TrackStatus', status);
   });
+  const greenAt = track.pendingUntil();
+  if (greenAt !== undefined) {
+    const green = track.tick(greenAt);
+    if (green) at(greenAt, 'TrackStatus', green);
+  }
 
   // Pit stops.
   const pitsBy = new Map<number, OPit[]>();
@@ -718,6 +731,18 @@ export function openf1Events(b: OpenF1Bundle): { meta: SessionMeta; events: Feed
       });
     });
 
+  // Cars that did not finish drop to the bottom, a minute after their last lap.
+  b.results
+    .filter((r) => r.dnf || r.dns || r.dsq)
+    .forEach((r, i) => {
+      const laps = lapsBy.get(r.driver_number) ?? [];
+      const last = laps.length
+        ? lapEnd.get(`${r.driver_number}:${laps[laps.length - 1]!.lap_number}`)
+        : undefined;
+      const t = r.dns ? start : (last ?? start) + 60_000;
+      at(t, 'TimingData', lines(r.driver_number, { Retired: true, ShowPosition: false, Line: 90 + i }));
+    });
+
   // Session end.
   const lastLap = moments.length ? moments[moments.length - 1]!.t : tEnd;
   const finish = race ? lastLap : tEnd;
@@ -740,9 +765,16 @@ export function openf1Events(b: OpenF1Bundle): { meta: SessionMeta; events: Feed
   }
   at(Math.max(finish, tEnd) + 300_000, 'SessionStatus', { Status: 'Finalised' });
 
-  // Telemetry, grouped into 2-second windows across drivers.
-  addTelemetry(events, b.car, 'TelemetryCar');
-  addTelemetry(events, b.location, 'TelemetryPos');
+  // The initial full state must come before anything else (positions and weather can predate it).
+  const firstDelta = Math.min(...events.filter((e) => !e.full).map((e) => e.t));
+  if (firstDelta <= pre) for (const e of events) if (e.full && e.t === pre) e.t = firstDelta - 1000;
+  const from = Math.min(pre, firstDelta) - 5 * 60_000;
+  const to = Math.max(finish, tEnd) + 30 * 60_000;
+
+  // Telemetry, grouped into 2-second windows across drivers. OpenF1 sometimes returns stray samples
+  // from an earlier session, which are cut off here.
+  addTelemetry(events, b.car, 'TelemetryCar', from, to);
+  addTelemetry(events, b.location, 'TelemetryPos', from, to);
 
   events.sort((a, c) => a.t - c.t);
   return { meta, events };
@@ -752,10 +784,13 @@ function addTelemetry(
   events: FeedEvent[],
   tracks: Record<string, (CarSample | PosSample)[]>,
   topic: 'TelemetryCar' | 'TelemetryPos',
+  from: number,
+  to: number,
 ) {
   const windows = new Map<number, Record<string, (CarSample | PosSample)[]>>();
   for (const [num, samples] of Object.entries(tracks)) {
     for (const sample of samples) {
+      if (sample[0] < from || sample[0] > to) continue;
       const w = Math.ceil(sample[0] / 2000) * 2000;
       const batch = windows.get(w) ?? windows.set(w, {}).get(w)!;
       (batch[num] ??= []).push(sample);
@@ -783,22 +818,41 @@ function clock(ms: number): string {
   return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
 }
 
+/** After "VSC ENDING" the track goes green this long later; no message announces it. */
+export const VSC_ENDING_MS = 15_000;
+
 /** Derives the TrackStatus topic from race control messages. */
 export class TrackStatusMachine {
   private sc = false;
   private vsc: false | 'deployed' | 'ending' = false;
+  private vscEndingAt = 0;
   private red = false;
   private yellow = new Set<number>();
   private last = '1';
 
-  apply(m: ORaceControl): { Status: string; Message: string } | undefined {
+  /** Status change caused by time passing alone (a VSC that has finished ending), if any. */
+  tick(t: number): { Status: string; Message: string } | undefined {
+    if (this.vsc === 'ending' && t - this.vscEndingAt >= VSC_ENDING_MS) {
+      this.vsc = false;
+      return this.emit();
+    }
+    return undefined;
+  }
+
+  /** Time at which a pending VSC ending turns green, if one is pending. */
+  pendingUntil(): number | undefined {
+    return this.vsc === 'ending' ? this.vscEndingAt + VSC_ENDING_MS : undefined;
+  }
+
+  apply(m: ORaceControl, t = Date.parse(m.date)): { Status: string; Message: string } | undefined {
+    this.tick(t);
     const text = (m.message ?? '').toUpperCase();
     const flag = (m.flag ?? '').toUpperCase();
-    if (m.category === 'SafetyCar' || text.includes('SAFETY CAR')) {
-      if (text.includes('VIRTUAL SAFETY CAR DEPLOYED')) this.vsc = 'deployed';
-      else if (text.includes('VIRTUAL SAFETY CAR ENDING')) this.vsc = 'ending';
-      else if (text.includes('SAFETY CAR DEPLOYED')) this.sc = true;
-    }
+    if (/\b(VSC|VIRTUAL SAFETY CAR) DEPLOYED\b/.test(text)) this.vsc = 'deployed';
+    else if (/\b(VSC|VIRTUAL SAFETY CAR) ENDING\b/.test(text)) {
+      this.vsc = 'ending';
+      this.vscEndingAt = t;
+    } else if (/\bSAFETY CAR DEPLOYED\b/.test(text)) this.sc = true;
     if (flag === 'RED') this.red = true;
     if ((flag === 'GREEN' || flag === 'CLEAR') && (m.scope === 'Track' || !m.scope)) {
       this.sc = false;
@@ -811,6 +865,10 @@ export class TrackStatusMachine {
       if (flag === 'CLEAR' || flag === 'GREEN') this.yellow.delete(m.sector);
     }
     if (m.scope === 'Track' && (flag === 'YELLOW' || flag === 'DOUBLE YELLOW')) this.yellow.add(0);
+    return this.emit();
+  }
+
+  private emit(): { Status: string; Message: string } | undefined {
     const [status, message] = this.red
       ? ['5', 'Red']
       : this.sc
