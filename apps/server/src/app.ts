@@ -38,9 +38,11 @@ export async function buildApp(config: Config, opts: { live?: LiveSource | false
   await registerApi(server, { config, live, replays, store, tokens });
 
   if (fs.existsSync(path.join(config.webDist, 'index.html'))) {
-    await server.register(fastifyStatic, { root: config.webDist, wildcard: false });
+    await server.register(fastifyStatic, { root: config.webDist });
+    // Client-side routes get the app; missing files (paths with an extension) stay 404.
     server.setNotFoundHandler((req, reply) => {
-      if (req.method === 'GET' && !req.url.startsWith('/api/') && !req.url.startsWith('/ws')) {
+      const pathname = req.url.split('?')[0]!;
+      if (req.method === 'GET' && !pathname.startsWith('/api/') && !/\.\w+$/.test(pathname)) {
         return reply.sendFile('index.html');
       }
       return reply.code(404).send({ error: 'not found' });
