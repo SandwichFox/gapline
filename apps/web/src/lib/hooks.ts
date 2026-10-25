@@ -30,7 +30,9 @@ export function useElementWidth<T extends HTMLElement>(): [(el: T | null) => voi
   const [width, setWidth] = useState(0);
   useEffect(() => {
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setWidth(Math.floor(entry!.contentRect.width)));
+    // Elements in pop-out windows are observed with their own window's ResizeObserver.
+    const RO = el.ownerDocument.defaultView?.ResizeObserver ?? ResizeObserver;
+    const ro = new RO(([entry]) => setWidth(Math.floor(entry!.contentRect.width)));
     ro.observe(el);
     return () => ro.disconnect();
   }, [el]);
@@ -46,7 +48,8 @@ export function useElementSize<T extends HTMLElement>(): [
   const [size, setSize] = useState({ width: 0, height: 0 });
   useEffect(() => {
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) =>
+    const RO = el.ownerDocument.defaultView?.ResizeObserver ?? ResizeObserver;
+    const ro = new RO(([entry]) =>
       setSize({ width: Math.floor(entry!.contentRect.width), height: Math.floor(entry!.contentRect.height) }),
     );
     ro.observe(el);

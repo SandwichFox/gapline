@@ -34,14 +34,17 @@ export function TrackMap() {
   const select = useUi((s) => s.select);
   const status = trackStatusKey(state.topics.TrackStatus?.Status);
   const dots = useRef(new Map<string, SVGGElement>());
+  const svgRef = useRef<SVGSVGElement>(null);
 
   // Move car dots on every animation frame, interpolating just behind the newest samples.
   useEffect(() => {
     if (!geometry) return;
+    // Use the window the map lives in, so a popped-out map keeps animating.
+    const win = svgRef.current?.ownerDocument.defaultView ?? window;
     let raf = 0;
     let lag: number | undefined;
     const frame = () => {
-      raf = requestAnimationFrame(frame);
+      raf = win.requestAnimationFrame(frame);
       const { telemetry, clock } = useSession.getState();
       const now = playbackNow(clock);
       let newest = -Infinity;
@@ -62,8 +65,8 @@ export function TrackMap() {
         el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
       }
     };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    raf = win.requestAnimationFrame(frame);
+    return () => win.cancelAnimationFrame(raf);
   }, [geometry]);
 
   if (!info?.Meeting?.Circuit?.Key) return <Empty>{t('map.unavailable')}</Empty>;

@@ -6,6 +6,7 @@ import { Dashboard } from '../components/Dashboard';
 import { ReplayControls, replayActions } from '../components/ReplayControls';
 import { prepareReplay, useReplayStatus } from '../lib/api';
 import { connection } from '../lib/connection';
+import { useShareParams } from '../lib/share';
 import { useSession } from '../lib/store';
 
 export function Replay() {
@@ -19,6 +20,7 @@ export function Replay() {
   const error = useSession((s) => s.error);
   const markers = useSession((s) => s.markers);
   const appliedLap = useRef(false);
+  useShareParams();
 
   // Download/convert sessions that are not stored yet.
   useEffect(() => {

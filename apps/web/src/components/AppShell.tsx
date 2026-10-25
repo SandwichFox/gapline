@@ -5,12 +5,15 @@ import { NavLink, Outlet } from 'react-router';
 import { applyLanguage } from '../i18n';
 import { useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
+import { useToast } from '../lib/toast';
+import { GlobalShortcuts } from './GlobalShortcuts';
 
 export function AppShell() {
   const { t } = useTranslation();
   const theme = useSettings((s) => s.theme);
   const language = useSettings((s) => s.language);
   const connection = useSession((s) => s.connection);
+  const toast = useToast((s) => s.message);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -67,6 +70,15 @@ export function AppShell() {
       <main className="min-h-0 flex-1">
         <Outlet />
       </main>
+      <GlobalShortcuts />
+      {toast ? (
+        <div
+          role="status"
+          className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-ink-1 px-3 py-2 text-sm text-page shadow-xl"
+        >
+          {toast}
+        </div>
+      ) : null}
     </div>
   );
 }
