@@ -32,7 +32,7 @@ export interface ArchiveMeeting {
 /** Parses a `.jsonStream` file: lines of `HH:MM:SS.mmm{json}` relative to the stream start. */
 export function parseJsonStream(text: string): { offset: number; data: unknown }[] {
   const out: { offset: number; data: unknown }[] = [];
-  for (const raw of text.replace(/^﻿/, '').split(/\r?\n/)) {
+  for (const raw of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
     const m = /^(\d{2}):(\d{2}):(\d{2})\.(\d{3})(.*)$/.exec(raw.trim());
     if (!m) continue;
     const offset = ((Number(m[1]) * 60 + Number(m[2])) * 60 + Number(m[3])) * 1000 + Number(m[4]);
@@ -106,7 +106,7 @@ export class F1Archive {
       `f1archive:${year}`,
       3600_000,
       async () =>
-        JSON.parse((await this.text(`${year}/Index.json`)).replace(/^﻿/, '')) as {
+        JSON.parse((await this.text(`${year}/Index.json`)).replace(/^\uFEFF/, '')) as {
           Meetings?: ArchiveMeeting[];
         },
     );
@@ -114,7 +114,7 @@ export class F1Archive {
   }
 
   async fetchSession(path: string, progress?: (done: number, total: number) => void): Promise<FeedEvent[]> {
-    const index = JSON.parse((await this.text(`${path}Index.json`)).replace(/^﻿/, '')) as {
+    const index = JSON.parse((await this.text(`${path}Index.json`)).replace(/^\uFEFF/, '')) as {
       Feeds?: Record<string, { StreamPath?: string }>;
     };
     const feeds = Object.entries(index.Feeds ?? {}).filter(
