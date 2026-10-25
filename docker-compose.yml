@@ -1,0 +1,13 @@
+services:
+  f1-dash:
+    build: .
+    image: f1-dash:latest
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      # Recordings, downloaded replays, caches and a stored F1 TV token live here.
+      - ./data:/data

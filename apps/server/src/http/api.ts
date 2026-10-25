@@ -27,7 +27,7 @@ export interface ApiDeps {
   archive: F1Archive;
 }
 
-const SESSION_ID = /^(\d{1,7}|jolpica-\d{4}-\d{1,2})$/;
+const SESSION_ID = /^(\d{1,7}|jolpica-\d{4}-\d{1,2}|demo-[\w-]{1,32})$/;
 
 function yearParam(v: string | undefined): number {
   const y = Number(v ?? new Date().getUTCFullYear());
