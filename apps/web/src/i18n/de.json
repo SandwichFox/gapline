@@ -61,7 +61,11 @@
     "charts": "Diagramme",
     "telemetry": "Telemetrie",
     "pits": "Boxenstopps",
-    "championship": "WM-Prognose"
+    "championship": "WM-Prognose",
+    "wheel": "Wheel of Doom",
+    "undercut": "Undercut / Overcut",
+    "battles": "Duelle",
+    "h2h": "Direktvergleich"
   },
   "tyre": {
     "soft": "Soft",
@@ -227,5 +231,84 @@
     "compare": "Vergleichen mit",
     "noCompare": "Niemand",
     "stints": "Stints"
+  },
+  "wheel": {
+    "waiting": "Warte auf Abstände zwischen den Autos…",
+    "driver": "Fahrer",
+    "pitLoss": "Boxenverlust",
+    "mode": {
+      "auto": "Auto",
+      "normal": "Grün",
+      "vsc": "VSC",
+      "sc": "SC"
+    },
+    "override": "Boxenverlust manuell in Sekunden",
+    "reset": "Boxenverlust zurücksetzen",
+    "rejoinsAt": "P{{pos}}",
+    "source": {
+      "override": "manuell",
+      "observed": "gemessen",
+      "circuit": "Strecke",
+      "default": "Standard"
+    },
+    "summary": "{{tla}} kommt auf P{{pos}} zurück:",
+    "behindOf": "{{s}} s hinter {{tla}}",
+    "aheadOf": "{{s}} s vor {{tla}}",
+    "inFront": "in Führung",
+    "cheapStop": "Günstiger Stopp",
+    "traffic": "Verkehr beim Wiedereinstieg: {{cars}}",
+    "clearAir": "Freie Fahrt beim Wiedereinstieg",
+    "estimate": "Schätzung"
+  },
+  "undercut": {
+    "waiting": "Wähle einen Fahrer mit einem Auto vor oder hinter sich",
+    "pace": "Pace {{tla}}",
+    "deg": "Abbau {{tla}}",
+    "freshGain": "Vorteil neuer Reifen",
+    "freshDeg": "Abbau neuer Reifen",
+    "warmup": "Aufwärmverlust Outlap",
+    "vs": "gegen",
+    "rival": "Gegner",
+    "onto": "auf",
+    "compound": "Neue Mischung",
+    "gapBehind": "{{s}} s dahinter",
+    "gapAhead": "{{s}} s davor",
+    "rivalStops": "Anderes Auto stoppt",
+    "iPitFirst": "Zuerst stoppen",
+    "rivalPitsFirst": "{{tla}} stoppt zuerst",
+    "lapsLater_one": "{{count}} Runde später",
+    "lapsLater_other": "{{count}} Runden später",
+    "threat": "Undercut-Gefahr durch {{tla}}:",
+    "threatHigh": "hoch",
+    "threatClose": "knapp",
+    "threatLow": "gering",
+    "inputs": "Modell-Eingaben",
+    "source": {
+      "manual": "manuell",
+      "measured": "gemessen",
+      "default": "Standard"
+    },
+    "model": "Jedes Auto fährt seine aktuelle Pace plus Reifenabbau bis zum Stopp; der Stopp kostet {{loss}} s plus Aufwärmen, danach sind neue Reifen um den Reifenvorteil schneller. Marge = wer vorn liegt, wenn beide gestoppt haben. Eine Schätzung, keine Vorhersage.",
+    "verdict": {
+      "yes": "Kommt vorn heraus",
+      "close": "Zu knapp",
+      "no": "Bleibt dahinter"
+    }
+  },
+  "battles": {
+    "none": "Gerade keine engen Duelle",
+    "drsRange": "Unter einer Sekunde",
+    "train": "Zug aus {{n}} Autos",
+    "closing": "Kommen näher",
+    "rate": "−{{s}} s/Runde",
+    "drsIn_one": "DRS in {{count}} Runde",
+    "drsIn_other": "DRS in {{count}} Runden"
+  },
+  "h2h": {
+    "pick": "Wähle zwei Fahrer",
+    "pace": "Pace (5 Runden)",
+    "bestSector": "Bester S{{n}}",
+    "topSpeed": "Speedtrap",
+    "gap": "Abstand {{a}} zu {{b}} (s)"
   }
 }

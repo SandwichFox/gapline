@@ -85,7 +85,11 @@ export function LineChart({
     integerY && y1 - y0 <= 25
       ? range(Math.ceil(y0), Math.floor(y1), y1 - y0 > 12 ? 2 : 1)
       : niceTicks(y0, y1, 5);
-  const xTicks = niceTicks(x0, x1, Math.max(2, Math.floor(iw / 70)));
+  // Whole-number data (laps) keeps whole-number ticks.
+  const integerX = xs.every((x) => Number.isInteger(x));
+  const xTicks = niceTicks(x0, x1, Math.max(2, Math.floor(iw / 70))).filter(
+    (v) => !integerX || Number.isInteger(v),
+  );
 
   const onMove = (e: ReactPointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
