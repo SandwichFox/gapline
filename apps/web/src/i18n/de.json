@@ -1,0 +1,131 @@
+{
+  "common": {
+    "comingSoon": "Kommt bald."
+  },
+  "nav": {
+    "live": "Live",
+    "replays": "Wiederholungen",
+    "schedule": "Kalender",
+    "standings": "Wertung",
+    "settings": "Einstellungen"
+  },
+  "connection": {
+    "idle": "Inaktiv",
+    "connecting": "Verbinde…",
+    "open": "Verbunden",
+    "closed": "Getrennt"
+  },
+  "live": {
+    "disabled": "Live-Timing ist auf diesem Server deaktiviert.",
+    "connecting": "Verbinde mit dem F1-Live-Timing… {{error}}",
+    "noSession": "Gerade läuft keine Session. Angezeigt wird die letzte Session: {{name}}."
+  },
+  "header": {
+    "live": "Live",
+    "replay": "Wiederholung",
+    "noSession": "Keine Session",
+    "part": "Abschnitt",
+    "lap": "Runde",
+    "remaining": "Verbleibend",
+    "status": "Status",
+    "trackAir": "Strecke / Luft",
+    "delay": "Verzögerung {{s}} s"
+  },
+  "sessionStatus": {
+    "Inactive": "Nicht gestartet",
+    "Started": "Läuft",
+    "Aborted": "Unterbrochen",
+    "Finished": "Beendet",
+    "Finalised": "Endgültig",
+    "Ends": "Beendet"
+  },
+  "trackStatus": {
+    "green": "Strecke frei",
+    "yellow": "Gelbe Flagge",
+    "sc": "Safety-Car",
+    "vsc": "Virtuelles Safety-Car",
+    "vsc-ending": "VSC endet",
+    "red": "Rote Flagge"
+  },
+  "panels": {
+    "timing": "Zeitnahme",
+    "raceControl": "Rennleitung",
+    "weather": "Wetter",
+    "radio": "Boxenfunk",
+    "tyres": "Reifenstrategie"
+  },
+  "tyre": {
+    "soft": "Soft",
+    "medium": "Medium",
+    "hard": "Hard",
+    "intermediate": "Intermediate",
+    "wet": "Regen",
+    "unknown": "Unbekannt"
+  },
+  "tower": {
+    "pos": "Pos",
+    "driver": "Fahrer",
+    "interval": "Intervall",
+    "gap": "Abstand",
+    "toAhead": "Zum Vordermann",
+    "toFastest": "Abstand",
+    "toggleGap": "Zwischen Abstand zur Spitze und Intervall wechseln",
+    "last": "Letzte",
+    "best": "Beste",
+    "speedTrap": "Speed",
+    "tyre": "Reifen",
+    "newTyre": "neuer Satz",
+    "pits": "Box",
+    "laps": "Rdn",
+    "gainedTitle": "Gewonnene Plätze seit dem Start",
+    "empty": "Warte auf Zeitnahme-Daten…",
+    "out": "Aus",
+    "stopped": "Steht",
+    "inPit": "Box",
+    "pitOut": "Outlap",
+    "favorite": "Zu Favoriten hinzufügen",
+    "unfavorite": "Aus Favoriten entfernen",
+    "leader": "Führend",
+    "drsRange": "Unter einer Sekunde: DRS-Reichweite"
+  },
+  "rc": {
+    "filter": {
+      "all": "Alle",
+      "flags": "Flaggen",
+      "sc": "SC / VSC",
+      "stewards": "Stewards",
+      "limits": "Track Limits",
+      "drs": "DRS"
+    },
+    "blue": "Blaue Flaggen",
+    "blueTitle": "Blaue Flaggen anzeigen",
+    "search": "Suchen",
+    "empty": "Keine Meldungen",
+    "lap": "Rd. {{lap}}"
+  },
+  "weather": {
+    "empty": "Keine Wetterdaten",
+    "track": "Strecke",
+    "air": "Luft",
+    "rainfall": "Regen",
+    "rain": "Regen",
+    "dry": "Trocken",
+    "humidity": "Luftfeuchte",
+    "pressure": "Luftdruck",
+    "wind": "Wind",
+    "windFrom": "Wind aus {{deg}}°"
+  },
+  "radio": {
+    "all": "Alle",
+    "selected": "Gewählter Fahrer",
+    "empty": "Noch kein Boxenfunk",
+    "play": "Abspielen",
+    "pause": "Pause"
+  },
+  "tyres": {
+    "empty": "Noch keine Stint-Daten",
+    "used": "gebrauchter Satz",
+    "laps": "Runden {{from}}–{{to}}",
+    "startAge": "beim Aufziehen {{n}} Runden alt"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "common": {
+    "comingSoon": "Coming soon."
+  },
+  "nav": {
+    "live": "Live",
+    "replays": "Replays",
+    "schedule": "Schedule",
+    "standings": "Standings",
+    "settings": "Settings"
+  },
+  "connection": {
+    "idle": "Idle",
+    "connecting": "Connecting…",
+    "open": "Connected",
+    "closed": "Disconnected"
+  },
+  "live": {
+    "disabled": "Live timing is disabled on this server.",
+    "connecting": "Connecting to F1 live timing… {{error}}",
+    "noSession": "No session is live right now. Showing the last session: {{name}}."
+  },
+  "header": {
+    "live": "Live",
+    "replay": "Replay",
+    "noSession": "No session",
+    "part": "Part",
+    "lap": "Lap",
+    "remaining": "Remaining",
+    "status": "Status",
+    "trackAir": "Track / Air",
+    "delay": "Delay {{s}} s"
+  },
+  "sessionStatus": {
+    "Inactive": "Not started",
+    "Started": "Running",
+    "Aborted": "Suspended",
+    "Finished": "Finished",
+    "Finalised": "Final",
+    "Ends": "Ended"
+  },
+  "trackStatus": {
+    "green": "Track clear",
+    "yellow": "Yellow flag",
+    "sc": "Safety car",
+    "vsc": "Virtual safety car",
+    "vsc-ending": "VSC ending",
+    "red": "Red flag"
+  },
+  "panels": {
+    "timing": "Timing",
+    "raceControl": "Race control",
+    "weather": "Weather",
+    "radio": "Team radio",
+    "tyres": "Tyre strategy"
+  },
+  "tyre": {
+    "soft": "Soft",
+    "medium": "Medium",
+    "hard": "Hard",
+    "intermediate": "Intermediate",
+    "wet": "Wet",
+    "unknown": "Unknown"
+  },
+  "tower": {
+    "pos": "Pos",
+    "driver": "Driver",
+    "interval": "Interval",
+    "gap": "Gap",
+    "toAhead": "To ahead",
+    "toFastest": "Gap",
+    "toggleGap": "Switch between gap to leader and interval",
+    "last": "Last",
+    "best": "Best",
+    "speedTrap": "Trap",
+    "tyre": "Tyre",
+    "newTyre": "new set",
+    "pits": "Pit",
+    "laps": "Laps",
+    "gainedTitle": "Positions gained since the start",
+    "empty": "Waiting for timing data…",
+    "out": "Out",
+    "stopped": "Stopped",
+    "inPit": "Pit",
+    "pitOut": "Out lap",
+    "favorite": "Add to favourites",
+    "unfavorite": "Remove from favourites",
+    "leader": "Leader",
+    "drsRange": "Within one second: DRS range"
+  },
+  "rc": {
+    "filter": {
+      "all": "All",
+      "flags": "Flags",
+      "sc": "SC / VSC",
+      "stewards": "Stewards",
+      "limits": "Track limits",
+      "drs": "DRS"
+    },
+    "blue": "Blue flags",
+    "blueTitle": "Show blue flags",
+    "search": "Search",
+    "empty": "No messages",
+    "lap": "Lap {{lap}}"
+  },
+  "weather": {
+    "empty": "No weather data",
+    "track": "Track",
+    "air": "Air",
+    "rainfall": "Rain",
+    "rain": "Rain",
+    "dry": "Dry",
+    "humidity": "Humidity",
+    "pressure": "Pressure",
+    "wind": "Wind",
+    "windFrom": "Wind from {{deg}}°"
+  },
+  "radio": {
+    "all": "All",
+    "selected": "Selected driver",
+    "empty": "No team radio yet",
+    "play": "Play",
+    "pause": "Pause"
+  },
+  "tyres": {
+    "empty": "No stint data yet",
+    "used": "used set",
+    "laps": "Laps {{from}}–{{to}}",
+    "startAge": "{{n}} laps old at fitting"
+  }
+}

@@ -1,0 +1,126 @@
+// Session state on the client: everything the server streams for the joined session.
+
+import { create } from 'zustand';
+import {
+  applyEvents,
+  createState,
+  type Capabilities,
+  type F1State,
+  type LiveStatus,
+  type ServerMessage,
+  type SessionMeta,
+} from '@f1dash/core';
+import { TelemetryBuffer } from './telemetry-buffer';
+
+export interface PlaybackClock {
+  /** Session time at `at`. */
+  t: number;
+  /** performance.now() when `t` was received. */
+  at: number;
+  playing: boolean;
+  speed: number;
+  delayMs: number;
+}
+
+export interface SessionState {
+  connection: 'idle' | 'connecting' | 'open' | 'closed';
+  mode?: 'live' | 'replay';
+  session?: SessionMeta;
+  range?: { start: number; end: number };
+  capabilities?: Capabilities;
+  state: F1State;
+  /** Bumped when a snapshot replaces the state (seek, session change). */
+  epoch: number;
+  clock: PlaybackClock;
+  liveStatus?: LiveStatus;
+  error?: { message: string; code?: string };
+  telemetry: TelemetryBuffer;
+  telemetryVersion: number;
+  handle(msg: ServerMessage): void;
+  setConnection(c: SessionState['connection']): void;
+  reset(): void;
+}
+
+const initialClock: PlaybackClock = { t: 0, at: 0, playing: false, speed: 1, delayMs: 0 };
+
+export const useSession = create<SessionState>()((set, get) => ({
+  connection: 'idle',
+  state: createState(),
+  epoch: 0,
+  clock: initialClock,
+  telemetry: new TelemetryBuffer(),
+  telemetryVersion: 0,
+
+  setConnection: (connection) => set({ connection }),
+
+  reset: () => {
+    get().telemetry.clear();
+    set({
+      mode: undefined,
+      session: undefined,
+      range: undefined,
+      capabilities: undefined,
+      state: createState(),
+      clock: initialClock,
+      error: undefined,
+      epoch: get().epoch + 1,
+    });
+  },
+
+  handle: (msg) => {
+    switch (msg.type) {
+      case 'hello':
+        set({
+          mode: msg.mode,
+          session: msg.session,
+          range: msg.range,
+          capabilities: msg.capabilities,
+          error: undefined,
+        });
+        break;
+      case 'snapshot': {
+        const tb = get().telemetry;
+        tb.clear();
+        tb.add(msg.telemetry.car, msg.telemetry.pos);
+        set({ state: msg.state, epoch: get().epoch + 1, telemetryVersion: tb.version });
+        break;
+      }
+      case 'events':
+        set({ state: applyEvents(get().state, msg.events) });
+        break;
+      case 'telemetry': {
+        const tb = get().telemetry;
+        tb.add(msg.car, msg.pos);
+        set({ telemetryVersion: tb.version });
+        break;
+      }
+      case 'clock': {
+        const range = get().range;
+        set({
+          clock: {
+            t: msg.t,
+            at: performance.now(),
+            playing: msg.playing,
+            speed: msg.speed,
+            delayMs: msg.delayMs ?? 0,
+          },
+          // Live timelines grow; keep the scrubber's end current.
+          ...(range && msg.t > range.end ? { range: { ...range, end: msg.t } } : {}),
+        });
+        break;
+      }
+      case 'status':
+        set({ liveStatus: msg.live });
+        break;
+      case 'error':
+        set({ error: { message: msg.message, code: msg.code } });
+        break;
+    }
+  },
+}));
+
+/** Current playback time, extrapolated from the last clock message. */
+export function playbackNow(clock: PlaybackClock = useSession.getState().clock): number {
+  if (!clock.playing) return clock.t;
+  return clock.t + (performance.now() - clock.at) * clock.speed;
+}
