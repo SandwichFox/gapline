@@ -1,0 +1,83 @@
+// Loads stored sessions into timelines for replay, picking the best available source.
+
+import type { SourceName } from '@f1dash/core';
+import type { Logger } from '../log';
+import { readEvents, type SessionStore, type StoredSession } from './store';
+import { Timeline } from './timeline';
+
+export class NotFoundError extends Error {}
+
+/** Sources with full data, best first. Incomplete recordings rank below converted sessions. */
+export function pickSource(stored: StoredSession): SourceName | undefined {
+  const s = stored.sources;
+  if (s['f1-archive']) return 'f1-archive';
+  if (s.recording?.complete) return 'recording';
+  if (s.openf1) return 'openf1';
+  if (s.recording) return 'recording';
+  if (s.jolpica) return 'jolpica';
+  return undefined;
+}
+
+export type Preparer = (id: string) => Promise<void>;
+
+export class ReplayService {
+  private readonly cache = new Map<string, { at: number; tl: Promise<Timeline> }>();
+
+  constructor(
+    private readonly store: SessionStore,
+    private readonly log: Logger,
+    private readonly maxCached = 3,
+    /** Downloads/converts a session that is not stored yet (set up by the sources layer). */
+    public preparer?: Preparer,
+  ) {}
+
+  async load(id: string): Promise<Timeline> {
+    const hit = this.cache.get(id);
+    if (hit) {
+      hit.at = Date.now();
+      return hit.tl;
+    }
+    const tl = this.loadUncached(id);
+    this.cache.set(id, { at: Date.now(), tl });
+    tl.catch(() => this.cache.delete(id));
+    this.evict();
+    return tl;
+  }
+
+  invalidate(id: string): void {
+    this.cache.delete(id);
+  }
+
+  private async loadUncached(id: string): Promise<Timeline> {
+    let stored = await this.store.readMeta(id);
+    if ((!stored || !pickSource(stored)) && this.preparer) {
+      await this.preparer(id);
+      stored = await this.store.readMeta(id);
+    }
+    const source = stored && pickSource(stored);
+    if (!stored || !source) throw new NotFoundError(`session ${id} is not available`);
+    const started = performance.now();
+    const events = await readEvents(this.store.eventsFile(id, source));
+    const tl = new Timeline();
+    tl.meta = stored.meta;
+    tl.appendAll(events);
+    this.log.info(
+      { id, source, events: tl.events.length, ms: Math.round(performance.now() - started) },
+      'replay loaded',
+    );
+    // Recordings still being written must be re-read next time.
+    if (source === 'recording' && !stored.sources.recording?.complete)
+      setTimeout(() => this.invalidate(id), 60_000);
+    return tl;
+  }
+
+  private evict(): void {
+    while (this.cache.size > this.maxCached) {
+      let oldest: string | undefined;
+      let at = Infinity;
+      for (const [k, v] of this.cache) if (v.at < at) [oldest, at] = [k, v.at];
+      if (oldest === undefined) return;
+      this.cache.delete(oldest);
+    }
+  }
+}
