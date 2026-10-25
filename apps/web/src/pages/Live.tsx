@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Timer } from 'lucide-react';
 import { Dashboard } from '../components/Dashboard';
@@ -21,7 +21,11 @@ export function Live() {
     connection.open({ type: 'join-live', delayMs: useSettings.getState().liveDelayMs });
   }, []);
 
+  // The join already carries the delay; only later changes are sent.
+  const sentDelay = useRef(liveDelayMs);
   useEffect(() => {
+    if (sentDelay.current === liveDelayMs) return;
+    sentDelay.current = liveDelayMs;
     connection.send({ type: 'delay', delayMs: liveDelayMs });
   }, [liveDelayMs]);
 

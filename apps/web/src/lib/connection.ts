@@ -62,10 +62,11 @@ class Connection {
     };
   }
 
-  /** After a reconnect, a replay continues at its current position and speed. */
+  /** After a reconnect, live keeps its current delay and a replay its position and speed. */
   private resumeJoin(join: Join): Join {
     const s = useSession.getState();
-    if (join.type !== 'join-replay' || s.mode !== 'replay' || !s.clock.t) return join;
+    if (join.type === 'join-live') return s.mode === 'live' ? { ...join, delayMs: s.clock.delayMs } : join;
+    if (s.mode !== 'replay' || !s.clock.t) return join;
     return { ...join, t: playbackNow(), speed: s.clock.speed, paused: !s.clock.playing };
   }
 }
