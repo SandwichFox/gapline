@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '../lib/store';
+import { Battles } from './Battles';
 import { ChampionshipPrediction } from './ChampionshipPrediction';
 import { Charts } from './Charts';
 import { DriverDrawer } from './DriverDrawer';
+import { HeadToHead } from './HeadToHead';
 import { Panel } from './Panel';
 import { PitStops } from './PitStops';
 import { RaceControl } from './RaceControl';
@@ -13,7 +15,9 @@ import { Telemetry } from './Telemetry';
 import { TimingTower } from './TimingTower';
 import { TrackMap } from './TrackMap';
 import { TyreStrategy } from './TyreStrategy';
+import { Undercut } from './Undercut';
 import { Weather } from './Weather';
+import { WheelOfDoom } from './WheelOfDoom';
 
 /** The panels shared by live and replay views. */
 export function Dashboard({ headerRight, footer }: { headerRight?: ReactNode; footer?: ReactNode }) {
@@ -66,6 +70,27 @@ export function Dashboard({ headerRight, footer }: { headerRight?: ReactNode; fo
             <TeamRadio />
           </Panel>
         </div>
+      </div>
+      <div className="grid gap-2 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <Panel
+          title={t('panels.wheel')}
+          testId="panel-wheel"
+          className="h-[600px]"
+          bodyClassName="overflow-hidden"
+        >
+          <WheelOfDoom />
+        </Panel>
+        <div className="grid h-[600px] grid-rows-[minmax(0,1.4fr)_minmax(0,1fr)] gap-2">
+          <Panel title={t('panels.undercut')} testId="panel-undercut">
+            <Undercut />
+          </Panel>
+          <Panel title={t('panels.battles')} testId="panel-battles">
+            <Battles />
+          </Panel>
+        </div>
+        <Panel title={t('panels.h2h')} testId="panel-h2h" className="h-[600px]">
+          <HeadToHead />
+        </Panel>
       </div>
       <div className="grid gap-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Panel title={t('panels.tyres')} testId="panel-tyres">

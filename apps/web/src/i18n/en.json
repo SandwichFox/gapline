@@ -61,7 +61,11 @@
     "charts": "Charts",
     "telemetry": "Telemetry",
     "pits": "Pit stops",
-    "championship": "Championship prediction"
+    "championship": "Championship prediction",
+    "wheel": "Wheel of Doom",
+    "undercut": "Undercut / overcut",
+    "battles": "Battles",
+    "h2h": "Head to head"
   },
   "tyre": {
     "soft": "Soft",
@@ -227,5 +231,84 @@
     "compare": "Compare with",
     "noCompare": "Nobody",
     "stints": "Stints"
+  },
+  "wheel": {
+    "waiting": "Waiting for gaps between cars…",
+    "driver": "Driver",
+    "pitLoss": "Pit loss",
+    "mode": {
+      "auto": "Auto",
+      "normal": "Green",
+      "vsc": "VSC",
+      "sc": "SC"
+    },
+    "override": "Pit loss override in seconds",
+    "reset": "Reset pit loss",
+    "rejoinsAt": "P{{pos}}",
+    "source": {
+      "override": "manual",
+      "observed": "measured",
+      "circuit": "circuit",
+      "default": "default"
+    },
+    "summary": "{{tla}} rejoins P{{pos}}:",
+    "behindOf": "{{s}} s behind {{tla}}",
+    "aheadOf": "{{s}} s ahead of {{tla}}",
+    "inFront": "in the lead",
+    "cheapStop": "Cheap stop",
+    "traffic": "Traffic at rejoin: {{cars}}",
+    "clearAir": "Clear air at rejoin",
+    "estimate": "Estimate"
+  },
+  "undercut": {
+    "waiting": "Pick a driver with a car ahead or behind",
+    "pace": "{{tla}} pace",
+    "deg": "{{tla}} degradation",
+    "freshGain": "Fresh tyre gain",
+    "freshDeg": "Fresh tyre degradation",
+    "warmup": "Out-lap warm-up cost",
+    "vs": "vs",
+    "rival": "Rival",
+    "onto": "onto",
+    "compound": "New compound",
+    "gapBehind": "{{s}} s behind",
+    "gapAhead": "{{s}} s ahead",
+    "rivalStops": "Other car stops",
+    "iPitFirst": "Pit first",
+    "rivalPitsFirst": "{{tla}} pits first",
+    "lapsLater_one": "{{count}} lap later",
+    "lapsLater_other": "{{count}} laps later",
+    "threat": "Undercut threat from {{tla}}:",
+    "threatHigh": "high",
+    "threatClose": "close",
+    "threatLow": "low",
+    "inputs": "Model inputs",
+    "source": {
+      "manual": "manual",
+      "measured": "measured",
+      "default": "default"
+    },
+    "model": "Each car runs its current pace plus degradation until it stops; the stop costs {{loss}} s plus warm-up, then fresh tyres are faster by the fresh tyre gain. Margin = who is ahead once both have stopped. An estimate, not a prediction.",
+    "verdict": {
+      "yes": "Ends up ahead",
+      "close": "Too close to call",
+      "no": "Ends up behind"
+    }
+  },
+  "battles": {
+    "none": "No close battles right now",
+    "drsRange": "Within one second",
+    "train": "{{n}}-car train",
+    "closing": "Closing in",
+    "rate": "−{{s}} s/lap",
+    "drsIn_one": "DRS in {{count}} lap",
+    "drsIn_other": "DRS in {{count}} laps"
+  },
+  "h2h": {
+    "pick": "Select two drivers",
+    "pace": "Pace (5 laps)",
+    "bestSector": "Best S{{n}}",
+    "topSpeed": "Speed trap",
+    "gap": "Gap of {{a}} to {{b}} (s)"
   }
 }

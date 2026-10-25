@@ -7,3 +7,4 @@ export * from './selectors';
 export * from './telemetry';
 export * from './protocol';
 export * from './api';
+export * from './strategy';
