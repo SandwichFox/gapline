@@ -3,7 +3,8 @@
     "comingSoon": "Kommt bald.",
     "loading": "Lade…",
     "error": "Etwas ist schiefgelaufen: {{message}}",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "close": "Schließen"
   },
   "nav": {
     "live": "Live",
@@ -55,7 +56,12 @@
     "raceControl": "Rennleitung",
     "weather": "Wetter",
     "radio": "Boxenfunk",
-    "tyres": "Reifenstrategie"
+    "tyres": "Reifenstrategie",
+    "map": "Streckenkarte",
+    "charts": "Diagramme",
+    "telemetry": "Telemetrie",
+    "pits": "Boxenstopps",
+    "championship": "WM-Prognose"
   },
   "tyre": {
     "soft": "Soft",
@@ -177,5 +183,49 @@
     "notFound": "Diese Session ist nicht verfügbar.",
     "partial": "Dies ist eine unvollständige Aufzeichnung dieses Servers.",
     "downloadFull": "Komplette Session herunterladen"
+  },
+  "map": {
+    "unavailable": "Keine Streckenkarte für diese Session",
+    "noPositions": "Live-Fahrzeugpositionen brauchen ein F1-TV-Token. In Wiederholungen sind sie enthalten.",
+    "yellowSector": "Gelbe Flagge im Streckenabschnitt {{n}}"
+  },
+  "charts": {
+    "laps": "Rundenzeiten",
+    "positions": "Positionen",
+    "gaps": "Abstand zur Spitze",
+    "includeSlow": "Box- und SC-Runden zeigen",
+    "noLaps": "Noch keine Runden gefahren",
+    "lap": "Runde"
+  },
+  "telemetry": {
+    "unavailable": "Fahrzeugtelemetrie braucht während Live-Sessions ein F1-TV-Token. Wiederholungen ab 2023 enthalten sie.",
+    "pick": "Fahrer auswählen",
+    "gear": "Gang",
+    "throttle": "Gas",
+    "brake": "Bremse",
+    "speed": "Tempo",
+    "waiting": "Warte auf Telemetrie…"
+  },
+  "pits": {
+    "empty": "Noch keine Boxenstopps",
+    "driver": "Fahrer",
+    "lap": "Runde",
+    "lane": "Boxengasse",
+    "stop": "Stopp",
+    "tyres": "Reifen",
+    "time": "Zeit",
+    "inLane": "in der Gasse"
+  },
+  "championship": {
+    "unavailable": "Für diese Session gibt es keine WM-Prognose.",
+    "drivers": "Fahrer",
+    "teams": "Teams"
+  },
+  "drawer": {
+    "position": "Position",
+    "grid": "Start",
+    "compare": "Vergleichen mit",
+    "noCompare": "Niemand",
+    "stints": "Stints"
   }
 }

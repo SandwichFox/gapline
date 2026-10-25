@@ -3,7 +3,8 @@
     "comingSoon": "Coming soon.",
     "loading": "Loading…",
     "error": "Something went wrong: {{message}}",
-    "retry": "Try again"
+    "retry": "Try again",
+    "close": "Close"
   },
   "nav": {
     "live": "Live",
@@ -55,7 +56,12 @@
     "raceControl": "Race control",
     "weather": "Weather",
     "radio": "Team radio",
-    "tyres": "Tyre strategy"
+    "tyres": "Tyre strategy",
+    "map": "Track map",
+    "charts": "Charts",
+    "telemetry": "Telemetry",
+    "pits": "Pit stops",
+    "championship": "Championship prediction"
   },
   "tyre": {
     "soft": "Soft",
@@ -177,5 +183,49 @@
     "notFound": "This session is not available.",
     "partial": "This is a partial recording made by this server.",
     "downloadFull": "Download the full session"
+  },
+  "map": {
+    "unavailable": "No track map for this session",
+    "noPositions": "Live car positions need an F1 TV token. Replays include them.",
+    "yellowSector": "Yellow flag in marshal sector {{n}}"
+  },
+  "charts": {
+    "laps": "Lap times",
+    "positions": "Positions",
+    "gaps": "Gap to leader",
+    "includeSlow": "Include pit and SC laps",
+    "noLaps": "No completed laps yet",
+    "lap": "Lap"
+  },
+  "telemetry": {
+    "unavailable": "Car telemetry needs an F1 TV token during live sessions. Replays from 2023 include it.",
+    "pick": "Select a driver",
+    "gear": "Gear",
+    "throttle": "Throttle",
+    "brake": "Brake",
+    "speed": "Speed",
+    "waiting": "Waiting for telemetry…"
+  },
+  "pits": {
+    "empty": "No pit stops yet",
+    "driver": "Driver",
+    "lap": "Lap",
+    "lane": "Pit lane",
+    "stop": "Stop",
+    "tyres": "Tyres",
+    "time": "Time",
+    "inLane": "in lane"
+  },
+  "championship": {
+    "unavailable": "Championship prediction is not available for this session.",
+    "drivers": "Drivers",
+    "teams": "Teams"
+  },
+  "drawer": {
+    "position": "Position",
+    "grid": "Grid",
+    "compare": "Compare with",
+    "noCompare": "Nobody",
+    "stints": "Stints"
   }
 }

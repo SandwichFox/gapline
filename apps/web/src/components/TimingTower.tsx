@@ -246,7 +246,7 @@ export function TimingTower() {
             aria-selected={isSelected}
             onClick={() => select(isSelected ? undefined : r.num)}
             onDoubleClick={() => openDrawer(r.num)}
-            className={`grid h-[30px] cursor-pointer items-center gap-x-2 px-2 transition-colors ${
+            className={`grid h-[30px] cursor-pointer items-center select-none gap-x-2 px-2 transition-colors ${
               isSelected ? 'bg-surface-3' : favorites.includes(r.tla) ? 'bg-surface-2' : 'hover:bg-surface-2'
             } ${out ? 'opacity-45' : ''} ${dropAfter && i === dropAfter - 1 ? 'border-b border-dashed border-s-critical' : 'border-b border-line/40'}`}
             style={style}

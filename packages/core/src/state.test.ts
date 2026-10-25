@@ -114,11 +114,29 @@ describe('applyEvent', () => {
       ev(110, 'TimingData', { Lines: { '63': { NumberOfLaps: 30, LastLapTime: { Value: '1:42.000' } } } }),
     ]);
     expect(s.derived.pitStops['63']).toEqual([
-      { lap: 29, inT: at(5), outT: at(20), laneMs: 23900, compoundBefore: 'MEDIUM', compoundAfter: 'HARD' },
+      {
+        lap: 29,
+        inT: at(5),
+        outT: at(20),
+        laneMs: 23900,
+        compoundBefore: 'MEDIUM',
+        compoundAfter: 'HARD',
+        stintsBefore: 1,
+      },
     ]);
     const laps = s.derived.laps['63']!;
     expect(laps[0]).toMatchObject({ lap: 29, pitIn: true });
     expect(laps[1]).toMatchObject({ lap: 30, pitOut: true, compound: 'HARD' });
+  });
+
+  it('picks up the new compound when it arrives after the stint', () => {
+    const s = applyEvents(createState(), [
+      ...snapshot,
+      ev(5, 'TimingData', { Lines: { '63': { InPit: true } } }),
+      ev(20, 'TimingAppData', { Lines: { '63': { Stints: { '1': { TotalLaps: 0, StartLaps: 0 } } } } }),
+      ev(25, 'TimingAppData', { Lines: { '63': { Stints: { '1': { Compound: 'SOFT', New: 'true' } } } } }),
+    ]);
+    expect(s.derived.pitStops['63']![0]!.compoundAfter).toBe('SOFT');
   });
 
   it('logs track status, keeps the worst status per lap, and lap starts', () => {
