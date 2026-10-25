@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+data
+e2e/.data
+playwright-report
+test-results
+coverage
+.git
+.env
+*.log
+scratch
+apps/server/scratch

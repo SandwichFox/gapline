@@ -1,0 +1,400 @@
+// Generates a synthetic, clearly fictional race ("Demo Grand Prix") in the live feed's format, for
+// demos without network access and for end-to-end tests. Nothing in it is real data.
+//   pnpm --filter @f1dash/server demo [dataDir]
+
+import { formatLapTime, type CarSample, type FeedEvent, type SessionMeta } from '@f1dash/core';
+import { SessionStore, writeEvents } from '../timeline/store';
+
+export const DEMO_ID = 'demo-race';
+
+const DRIVERS = [
+  { num: '4', tla: 'RIV', first: 'Alex', last: 'Rivera', team: 'Aurora Racing', colour: '3671C6', pace: 0 },
+  { num: '11', tla: 'KOV', first: 'Mira', last: 'Kovac', team: 'Aurora Racing', colour: '3671C6', pace: 250 },
+  { num: '7', tla: 'DUB', first: 'Jules', last: 'Dubois', team: 'Comet GP', colour: 'E8002D', pace: 120 },
+  { num: '21', tla: 'SAN', first: 'Teo', last: 'Santos', team: 'Comet GP', colour: 'E8002D', pace: 380 },
+  { num: '16', tla: 'HAL', first: 'Ines', last: 'Halvorsen', team: 'Nimbus F1', colour: '27F4D2', pace: 300 },
+  { num: '33', tla: 'OKA', first: 'Ren', last: 'Okafor', team: 'Nimbus F1', colour: '27F4D2', pace: 520 },
+  { num: '9', tla: 'BRE', first: 'Noah', last: 'Brenner', team: 'Vortex', colour: 'FF8000', pace: 450 },
+  { num: '28', tla: 'LUN', first: 'Ada', last: 'Lund', team: 'Vortex', colour: 'FF8000', pace: 600 },
+  { num: '50', tla: 'VAL', first: 'Sol', last: 'Valdez', team: 'Zephyr', colour: '229971', pace: 800 },
+  { num: '62', tla: 'MAR', first: 'Eli', last: 'Marchetti', team: 'Zephyr', colour: '229971', pace: 950 },
+];
+
+const LAPS = 20;
+const BASE = 90_000;
+const SC_LAPS = [8, 9];
+/** Lap each driver pits on (in-lap); some stop under the safety car. */
+const PIT_LAP: Record<string, number> = {
+  '4': 12,
+  '11': 9,
+  '7': 11,
+  '21': 9,
+  '16': 13,
+  '33': 10,
+  '9': 9,
+  '28': 12,
+  '50': 11,
+  '62': 13,
+};
+
+function rng(seed: number) {
+  return () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
+  meta: SessionMeta;
+  events: FeedEvent[];
+} {
+  const rand = rng(42);
+  const meta: SessionMeta = {
+    id: DEMO_ID,
+    year: 2026,
+    meetingName: 'Demo Grand Prix (synthetic)',
+    sessionName: 'Race',
+    sessionType: 'Race',
+    kind: 'race',
+    circuitName: 'Demo Circuit',
+    country: 'Demoland',
+    location: 'Testville',
+    start: new Date(start).toISOString(),
+    gmtOffset: '01:00:00',
+  };
+
+  // Line crossings per driver; index = lap (0 = start).
+  const cross: Record<string, number[]> = {};
+  const age: Record<string, number> = {};
+  DRIVERS.forEach((d, i) => {
+    cross[d.num] = [start + i * 250];
+    age[d.num] = 0;
+  });
+  for (let lap = 1; lap <= LAPS; lap++) {
+    const order = [...DRIVERS].sort((a, b) => cross[a.num]![lap - 1]! - cross[b.num]![lap - 1]!);
+    const leaderPrev = cross[order[0]!.num]![lap - 1]!;
+    order.forEach((d, rank) => {
+      const prev = cross[d.num]![lap - 1]!;
+      let t: number;
+      if (SC_LAPS.includes(lap)) {
+        // Safety car: the field closes up behind the leader.
+        const leaderT = leaderPrev + 118_000;
+        t = Math.max(prev + 100_000, leaderT + rank * (lap === SC_LAPS[1] ? 900 : 2500));
+      } else {
+        const tyre = age[d.num]! * 60 - (age[d.num]! < 3 ? 600 : 0);
+        t = prev + BASE + d.pace + tyre - lap * 40 + (rand() - 0.5) * 600 + (lap === 1 ? 6000 : 0);
+      }
+      if (PIT_LAP[d.num] === lap) t += 3_000;
+      if (PIT_LAP[d.num] === lap - 1) t += SC_LAPS.includes(lap - 1) ? 9_000 : 18_000;
+      cross[d.num]![lap] = Math.round(t);
+      age[d.num] = PIT_LAP[d.num] === lap ? 0 : age[d.num]! + 1;
+    });
+  }
+
+  const events: FeedEvent[] = [];
+  const at = (t: number, topic: FeedEvent['topic'], data: unknown, full = false) =>
+    events.push(full ? { t, topic, data, full } : { t, topic, data });
+  const line = (num: string, patch: Record<string, unknown>) => ({ Lines: { [num]: patch } });
+  let rc = 0;
+  const message = (t: number, lap: number, m: Record<string, unknown>) =>
+    at(t, 'RaceControlMessages', {
+      Messages: { [rc++]: { Utc: new Date(t).toISOString().slice(0, 19), Lap: lap, ...m } },
+    });
+
+  const pre = start - 120_000;
+  at(
+    pre,
+    'SessionInfo',
+    {
+      Meeting: {
+        Name: meta.meetingName,
+        Location: 'Testville',
+        Country: { Code: 'DEM', Name: 'Demoland' },
+        Circuit: { ShortName: 'Demo Circuit' },
+      },
+      ArchiveStatus: { Status: 'Complete' },
+      Type: 'Race',
+      Name: 'Race',
+      StartDate: new Date(start + 3600_000).toISOString().slice(0, 19),
+      GmtOffset: '01:00:00',
+    },
+    true,
+  );
+  const drivers: Record<string, unknown> = {};
+  const timing: Record<string, unknown> = {};
+  const app: Record<string, unknown> = {};
+  DRIVERS.forEach((d, i) => {
+    drivers[d.num] = {
+      RacingNumber: d.num,
+      Tla: d.tla,
+      FullName: `${d.first} ${d.last.toUpperCase()}`,
+      BroadcastName: `${d.first[0]} ${d.last.toUpperCase()}`,
+      TeamName: d.team,
+      TeamColour: d.colour,
+      Line: i + 1,
+    };
+    timing[d.num] = {
+      RacingNumber: d.num,
+      Line: i + 1,
+      Position: String(i + 1),
+      ShowPosition: true,
+      NumberOfLaps: 0,
+      NumberOfPitStops: 0,
+      Sectors: [{ Value: '' }, { Value: '' }, { Value: '' }],
+    };
+    app[d.num] = {
+      RacingNumber: d.num,
+      GridPos: String(i + 1),
+      Stints: [{ Compound: 'MEDIUM', New: 'true', StartLaps: 0, TotalLaps: 0 }],
+    };
+  });
+  at(pre, 'DriverList', drivers, true);
+  at(pre, 'TimingData', { Lines: timing }, true);
+  at(pre, 'TimingAppData', { Lines: app }, true);
+  at(pre, 'TrackStatus', { Status: '1', Message: 'AllClear' }, true);
+  at(pre, 'SessionStatus', { Status: 'Inactive' }, true);
+  at(pre, 'LapCount', { CurrentLap: 1, TotalLaps: LAPS }, true);
+  at(pre, 'RaceControlMessages', { Messages: [] }, true);
+  at(
+    pre,
+    'ExtrapolatedClock',
+    { Utc: new Date(pre).toISOString(), Remaining: '02:00:00', Extrapolating: false },
+    true,
+  );
+  message(pre + 10_000, 1, {
+    Category: 'Flag',
+    Flag: 'GREEN',
+    Scope: 'Track',
+    Message: 'GREEN LIGHT - PIT EXIT OPEN',
+  });
+  at(start, 'SessionStatus', { Status: 'Started' });
+  at(start, 'ExtrapolatedClock', {
+    Utc: new Date(start).toISOString(),
+    Remaining: '02:00:00',
+    Extrapolating: true,
+  });
+  for (let t = pre; t < cross['4']![LAPS]! + 300_000; t += 60_000) {
+    const k = (t - pre) / 60_000;
+    at(t, 'WeatherData', {
+      AirTemp: (24 + k * 0.02).toFixed(1),
+      TrackTemp: (38 - k * 0.05).toFixed(1),
+      Humidity: '48.0',
+      Pressure: '1012.0',
+      Rainfall: '0',
+      WindDirection: String(200 + (k % 40)),
+      WindSpeed: '2.1',
+    });
+  }
+
+  // Timing, lap by lap in crossing order.
+  let overall = Infinity;
+  const sectorBest = [Infinity, Infinity, Infinity];
+  const pb: Record<string, number> = {};
+  const psb: Record<string, number[]> = {};
+  const stops: Record<string, number> = {};
+  const leaderLap = new Set<number>();
+  const crossings = DRIVERS.flatMap((d) => cross[d.num]!.slice(1).map((t, i) => ({ d, lap: i + 1, t }))).sort(
+    (a, b) => a.t - b.t,
+  );
+  for (const { d, lap, t } of crossings) {
+    const prev = cross[d.num]![lap - 1]!;
+    const ms = t - prev;
+    const split = [0.31, 0.36, 0.33].map((f) => Math.round(ms * f));
+    split[2] = ms - split[0]! - split[1]!;
+    const ps = (psb[d.num] ??= [Infinity, Infinity, Infinity]);
+    const flags = split.map((v, i) => {
+      const personal = v < ps[i]!;
+      const best = v < sectorBest[i]!;
+      if (personal) ps[i] = v;
+      if (best) sectorBest[i] = v;
+      return { PersonalFastest: personal, OverallFastest: best };
+    });
+    const segs = (i: number) =>
+      Array.from({ length: 7 }, () => ({
+        Status: flags[i]!.OverallFastest ? 2051 : flags[i]!.PersonalFastest ? 2049 : 2048,
+      }));
+    at(
+      prev + split[0]!,
+      'TimingData',
+      line(d.num, {
+        Sectors: {
+          '0': { Value: (split[0]! / 1000).toFixed(3), ...flags[0], Segments: segs(0) },
+          '1': { Value: '' },
+          '2': { Value: '' },
+        },
+      }),
+    );
+    at(
+      prev + split[0]! + split[1]!,
+      'TimingData',
+      line(d.num, {
+        Sectors: { '1': { Value: (split[1]! / 1000).toFixed(3), ...flags[1], Segments: segs(1) } },
+      }),
+    );
+
+    const order = [...DRIVERS].sort(
+      (a, b) => (cross[a.num]![lap] ?? Infinity) - (cross[b.num]![lap] ?? Infinity),
+    );
+    const position = order.findIndex((x) => x.num === d.num) + 1;
+    const leaderT = cross[order[0]!.num]![lap]!;
+    const aheadT = position > 1 ? cross[order[position - 2]!.num]![lap]! : t;
+    const personal = ms < (pb[d.num] ?? Infinity);
+    const best = ms < overall;
+    if (personal) pb[d.num] = ms;
+    if (best) overall = ms;
+    at(
+      t,
+      'TimingData',
+      line(d.num, {
+        NumberOfLaps: lap,
+        Position: String(position),
+        Line: position,
+        Sectors: { '2': { Value: (split[2]! / 1000).toFixed(3), ...flags[2], Segments: segs(2) } },
+        LastLapTime: { Value: formatLapTime(ms), PersonalFastest: personal, OverallFastest: best },
+        ...(personal ? { BestLapTime: { Value: formatLapTime(ms), Lap: lap } } : {}),
+        GapToLeader:
+          position === 1 ? `LAP ${Math.min(lap + 1, LAPS)}` : `+${((t - leaderT) / 1000).toFixed(3)}`,
+        IntervalToPositionAhead: {
+          Value: position === 1 ? `LAP ${Math.min(lap + 1, LAPS)}` : `+${((t - aheadT) / 1000).toFixed(3)}`,
+          Catching: false,
+        },
+        Speeds: { ST: { Value: String(300 + Math.round(rand() * 25)) } },
+        ...(stops[d.num] && PIT_LAP[d.num] === lap - 1 ? { PitOut: false } : {}),
+      }),
+    );
+    const stint = stops[d.num] ? 1 : 0;
+    at(
+      t,
+      'TimingAppData',
+      line(d.num, { Stints: { [stint]: { TotalLaps: stint ? lap - PIT_LAP[d.num]! : lap } } }),
+    );
+    if (position === 1 && !leaderLap.has(lap)) {
+      leaderLap.add(lap);
+      if (lap < LAPS) at(t, 'LapCount', { CurrentLap: lap + 1 });
+    }
+    if (PIT_LAP[d.num] === lap) {
+      stops[d.num] = 1;
+      const entry = t - 4_000;
+      const exit = t + 17_000;
+      at(entry, 'TimingData', line(d.num, { InPit: true, NumberOfPitStops: 1 }));
+      at(exit, 'TimingData', line(d.num, { InPit: false, PitOut: true }));
+      at(exit, 'PitLaneTimeCollection', {
+        PitTimes: { [d.num]: { RacingNumber: d.num, Duration: '21.0', Lap: String(lap) } },
+      });
+      at(
+        exit,
+        'TimingAppData',
+        line(d.num, { Stints: { '1': { Compound: 'HARD', New: 'true', StartLaps: 0, TotalLaps: 0 } } }),
+      );
+      at(exit + 30_000, 'PitLaneTimeCollection', { PitTimes: { _deleted: [d.num] } });
+    }
+  }
+
+  // Race control and track status.
+  const leader = (lap: number) => Math.min(...DRIVERS.map((d) => cross[d.num]![lap]!));
+  message(leader(4) + 20_000, 5, {
+    Category: 'Other',
+    Message: `CAR 7 (DUB) TIME ${formatLapTime(BASE + 900)} DELETED - TRACK LIMITS AT TURN 4 LAP 4`,
+  });
+  const scStart = leader(7) + 25_000;
+  message(scStart - 3_000, 8, {
+    Category: 'Flag',
+    Flag: 'DOUBLE YELLOW',
+    Scope: 'Sector',
+    Sector: 6,
+    Message: 'DOUBLE YELLOW IN TRACK SECTOR 6',
+  });
+  at(scStart, 'TrackStatus', { Status: '4', Message: 'SCDeployed' });
+  message(scStart, 8, {
+    Category: 'SafetyCar',
+    Status: 'DEPLOYED',
+    Mode: 'SAFETY CAR',
+    Message: 'SAFETY CAR DEPLOYED',
+  });
+  message(leader(8) + 40_000, 9, {
+    Category: 'SafetyCar',
+    Status: 'IN THIS LAP',
+    Mode: 'SAFETY CAR',
+    Message: 'SAFETY CAR IN THIS LAP',
+  });
+  message(leader(9) - 2_000, 10, {
+    Category: 'Flag',
+    Flag: 'CLEAR',
+    Scope: 'Sector',
+    Sector: 6,
+    Message: 'CLEAR IN TRACK SECTOR 6',
+  });
+  at(leader(9), 'TrackStatus', { Status: '1', Message: 'AllClear' });
+  message(leader(9), 10, { Category: 'Flag', Flag: 'GREEN', Scope: 'Track', Message: 'TRACK CLEAR' });
+  message(leader(14) + 10_000, 15, {
+    Category: 'Other',
+    Message: 'TURN 3 INCIDENT INVOLVING CARS 9 (BRE) AND 28 (LUN) NOTED - CAUSING A COLLISION',
+  });
+  message(leader(16) + 30_000, 17, {
+    Category: 'Other',
+    Message: 'FIA STEWARDS: 5 SECOND TIME PENALTY FOR CAR 9 (BRE) - CAUSING A COLLISION',
+  });
+  const finish = leader(LAPS);
+  message(finish, LAPS, { Category: 'Flag', Flag: 'CHEQUERED', Scope: 'Track', Message: 'CHEQUERED FLAG' });
+  at(finish, 'SessionStatus', { Status: 'Finished' });
+  at(finish, 'ExtrapolatedClock', {
+    Utc: new Date(finish).toISOString(),
+    Remaining: '01:28:00',
+    Extrapolating: false,
+  });
+  at(finish + 300_000, 'SessionStatus', { Status: 'Finalised' });
+
+  // Car telemetry at 2 Hz in 2-second batches.
+  for (let w = start; w < finish; w += 2000) {
+    const batch: Record<string, CarSample[]> = {};
+    for (const d of DRIVERS) {
+      const samples: CarSample[] = [];
+      for (const t of [w + 500, w + 1500]) {
+        const lapStart = cross[d.num]!.findLast((x) => x <= t) ?? start;
+        const phase = ((t - lapStart) / BASE) % 1;
+        const wave = 0.5 + 0.5 * Math.sin(phase * Math.PI * 12);
+        const braking = wave < 0.12;
+        samples.push([
+          t,
+          Math.round(9000 + wave * 3000),
+          Math.round(110 + wave * 210),
+          Math.max(2, Math.round(2 + wave * 6)),
+          braking ? 0 : Math.round(40 + wave * 60),
+          braking ? 100 : 0,
+          wave > 0.85 && phase < 0.2 ? 12 : 0,
+        ]);
+      }
+      batch[d.num] = samples;
+    }
+    at(w + 2000, 'TelemetryCar', batch);
+  }
+
+  events.sort((a, b) => a.t - b.t);
+  return { meta, events };
+}
+
+export async function writeDemo(dataDir: string): Promise<SessionMeta> {
+  const { meta, events } = generateDemo();
+  const store = new SessionStore(dataDir);
+  await writeEvents(store.eventsFile(DEMO_ID, 'recording'), events);
+  await store.updateSource(DEMO_ID, meta, 'recording', {
+    complete: true,
+    from: events[0]!.t,
+    to: events[events.length - 1]!.t,
+    updatedAt: Date.now(),
+    events: events.length,
+    telemetry: true,
+  });
+  return meta;
+}
+
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()!)) {
+  const dataDir = process.argv[2] ?? 'data';
+  const meta = await writeDemo(dataDir);
+  console.log(
+    `wrote synthetic session ${meta.id} to ${dataDir}; open /replays/${meta.id} or run with LIVE_SOURCE=simulate:${meta.id}`,
+  );
+}
