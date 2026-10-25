@@ -16,6 +16,8 @@ export interface SourceInfo {
   to?: number;
   updatedAt: number;
   events?: number;
+  /** Car telemetry and positions are included. */
+  telemetry?: boolean;
 }
 
 export interface StoredSession {

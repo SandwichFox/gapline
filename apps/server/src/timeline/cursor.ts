@@ -3,6 +3,7 @@
 
 import type { Capabilities, CarBatch, PosBatch, ServerMessage, SessionMeta } from '@f1dash/core';
 import { upperBound } from '@f1dash/core';
+import { computeMarkers } from './markers';
 import type { Timeline } from './timeline';
 
 export interface CursorOptions {
@@ -50,6 +51,9 @@ export class PlaybackCursor {
       session: meta,
       range: { start: timeline.start, end: timeline.end },
       capabilities: capabilitiesOf(timeline, this.opts.mode),
+      ...(this.opts.mode === 'replay'
+        ? { markers: (timeline.markers ??= computeMarkers(timeline.head)) }
+        : {}),
     });
     if (this.opts.mode === 'live') this.seek(this.liveTarget());
     else this.seek(t ?? defaultStart(timeline));

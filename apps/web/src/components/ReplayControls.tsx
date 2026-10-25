@@ -1,0 +1,338 @@
+import { formatClock, type Markers } from '@f1dash/core';
+import { ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, RotateCw } from 'lucide-react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react';
+import { useTranslation } from 'react-i18next';
+import { connection } from '../lib/connection';
+import { usePlaybackNow } from '../lib/hooks';
+import { playbackNow, useSession } from '../lib/store';
+
+export const SPEEDS = [0.5, 1, 2, 4, 8, 16] as const;
+
+/** Lap being driven at time t, from lap start markers. */
+export function lapAt(markers: Markers | undefined, t: number): number | undefined {
+  let lap: number | undefined;
+  for (const l of markers?.laps ?? []) {
+    if (l.t <= t) lap = l.lap;
+    else break;
+  }
+  return lap;
+}
+
+export function sessionStartOf(markers: Markers | undefined, fallback: number): number {
+  return markers?.sessionStatus.find((s) => s.status === 'Started')?.t ?? fallback;
+}
+
+export const replayActions = {
+  toggle() {
+    const { clock } = useSession.getState();
+    connection.send({ type: clock.playing ? 'pause' : 'play' });
+  },
+  seekBy(ms: number) {
+    connection.send({ type: 'seek', t: playbackNow() + ms });
+  },
+  seekLap(delta: number) {
+    const { markers } = useSession.getState();
+    const now = playbackNow();
+    const laps = markers?.laps ?? [];
+    const current = lapAt(markers, now);
+    if (current === undefined) {
+      if (delta > 0 && laps[0]) connection.send({ type: 'seek', t: laps[0].t });
+      return;
+    }
+    const target = laps.find((l) => l.lap === current + delta);
+    if (target) connection.send({ type: 'seek', t: target.t });
+    else if (delta < 0) connection.send({ type: 'seek', t: laps.find((l) => l.lap === current)?.t ?? now });
+  },
+  seekToLap(lap: number) {
+    const target = useSession.getState().markers?.laps.find((l) => l.lap === lap);
+    if (target) connection.send({ type: 'seek', t: target.t });
+  },
+  speed(delta: number) {
+    const { clock } = useSession.getState();
+    const i = SPEEDS.indexOf(clock.speed as (typeof SPEEDS)[number]);
+    const next = SPEEDS[Math.max(0, Math.min(SPEEDS.length - 1, (i < 0 ? 1 : i) + delta))]!;
+    connection.send({ type: 'speed', speed: next });
+  },
+};
+
+export function ReplayControls() {
+  const { t } = useTranslation();
+  const clock = useSession((s) => s.clock);
+  const range = useSession((s) => s.range);
+  const markers = useSession((s) => s.markers);
+  const totalLaps = useSession((s) => s.state.topics.LapCount?.TotalLaps);
+  const now = usePlaybackNow(250);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable))
+        return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const handled = (() => {
+        switch (e.key) {
+          case ' ':
+            replayActions.toggle();
+            return true;
+          case 'ArrowLeft':
+            replayActions.seekBy(e.shiftKey ? -60_000 : -10_000);
+            return true;
+          case 'ArrowRight':
+            replayActions.seekBy(e.shiftKey ? 60_000 : 10_000);
+            return true;
+          case ',':
+            replayActions.seekLap(-1);
+            return true;
+          case '.':
+            replayActions.seekLap(1);
+            return true;
+          case '[':
+            replayActions.speed(-1);
+            return true;
+          case ']':
+            replayActions.speed(1);
+            return true;
+        }
+        return false;
+      })();
+      if (handled) e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  if (!range) return null;
+  const start = sessionStartOf(markers, range.start);
+  const lap = lapAt(markers, now);
+  const elapsed = now - start;
+
+  return (
+    <div
+      data-testid="replay-controls"
+      className="flex flex-col gap-1.5 rounded-lg border border-line bg-surface-1 px-3 py-2"
+    >
+      <div className="flex flex-wrap items-center gap-1">
+        <IconButton label={t('replay.prevLap')} onClick={() => replayActions.seekLap(-1)}>
+          <ChevronsLeft size={16} />
+        </IconButton>
+        <IconButton label={t('replay.back10')} onClick={() => replayActions.seekBy(-10_000)}>
+          <RotateCcw size={15} />
+        </IconButton>
+        <button
+          type="button"
+          data-testid="play-toggle"
+          onClick={replayActions.toggle}
+          aria-label={clock.playing ? t('replay.pause') : t('replay.play')}
+          className="flex size-9 items-center justify-center rounded-full bg-ink-1 text-page hover:opacity-90"
+        >
+          {clock.playing ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
+        </button>
+        <IconButton label={t('replay.forward10')} onClick={() => replayActions.seekBy(10_000)}>
+          <RotateCw size={15} />
+        </IconButton>
+        <IconButton label={t('replay.nextLap')} onClick={() => replayActions.seekLap(1)}>
+          <ChevronsRight size={16} />
+        </IconButton>
+        <div
+          className="ml-2 flex items-center rounded-md bg-surface-2 p-0.5"
+          role="group"
+          aria-label={t('replay.speed')}
+        >
+          {SPEEDS.map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={clock.speed === s}
+              onClick={() => connection.send({ type: 'speed', speed: s })}
+              className={`rounded px-1.5 py-0.5 text-xs tabular ${clock.speed === s ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`}
+            >
+              {s}×
+            </button>
+          ))}
+        </div>
+        <div className="ml-auto flex items-baseline gap-3 text-sm tabular">
+          {lap !== undefined ? (
+            <span data-testid="replay-lap">
+              {t('replay.lap', { lap })}
+              {totalLaps ? <span className="text-ink-3"> / {totalLaps}</span> : null}
+            </span>
+          ) : null}
+          <span className="font-semibold" data-testid="replay-time">
+            {elapsed < 0 ? `−${formatClock(-elapsed)}` : formatClock(elapsed)}
+          </span>
+          <span className="text-ink-3">/ {formatClock(range.end - start)}</span>
+        </div>
+      </div>
+      <Scrubber start={range.start} end={range.end} sessionStart={start} now={now} markers={markers} />
+    </div>
+  );
+}
+
+function IconButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      onClick={onClick}
+      className="flex size-8 items-center justify-center rounded-md text-ink-2 hover:bg-surface-2 hover:text-ink-1"
+    >
+      {children}
+    </button>
+  );
+}
+
+const BAND_COLOR: Record<string, string> = {
+  '2': 'var(--s-warning)',
+  '4': 'var(--s-serious)',
+  '5': 'var(--s-critical)',
+  '6': 'var(--s-serious)',
+  '7': 'var(--s-serious)',
+};
+
+const NOTE_COLOR: Record<string, string> = {
+  red: 'var(--s-critical)',
+  sc: 'var(--s-serious)',
+  vsc: 'var(--s-serious)',
+  penalty: 'var(--s-warning)',
+  chequered: 'var(--ink-1)',
+};
+
+function Scrubber({
+  start,
+  end,
+  sessionStart,
+  now,
+  markers,
+}: {
+  start: number;
+  end: number;
+  sessionStart: number;
+  now: number;
+  markers?: Markers;
+}) {
+  const { t } = useTranslation();
+  const ref = useRef<HTMLDivElement>(null);
+  const [hover, setHover] = useState<number>();
+  const [drag, setDrag] = useState<number>();
+  const span = Math.max(1, end - start);
+  const pct = (time: number) => `${((Math.min(Math.max(time, start), end) - start) / span) * 100}%`;
+
+  const bands = useMemo(() => {
+    const out: { from: number; to: number; status: string }[] = [];
+    const list = markers?.trackStatus ?? [];
+    list.forEach((s, i) => {
+      if (!BAND_COLOR[s.status]) return;
+      out.push({ from: s.t, to: list[i + 1]?.t ?? end, status: s.status });
+    });
+    return out;
+  }, [markers, end]);
+
+  const laps = markers?.laps ?? [];
+  const labelEvery = laps.length > 40 ? 10 : 5;
+
+  const timeAt = (e: ReactPointerEvent) => {
+    const rect = ref.current!.getBoundingClientRect();
+    return start + Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)) * span;
+  };
+
+  const shown = drag ?? now;
+  const tip = drag ?? hover;
+
+  return (
+    <div
+      ref={ref}
+      role="slider"
+      tabIndex={0}
+      aria-label={t('replay.timeline')}
+      aria-valuemin={0}
+      aria-valuemax={Math.round(span / 1000)}
+      aria-valuenow={Math.round((now - start) / 1000)}
+      aria-valuetext={formatClock(now - sessionStart)}
+      data-testid="scrubber"
+      className="relative h-9 cursor-pointer touch-none select-none"
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setDrag(timeAt(e));
+      }}
+      onPointerMove={(e) => {
+        const time = timeAt(e);
+        setHover(time);
+        if (drag !== undefined) setDrag(time);
+      }}
+      onPointerUp={(e) => {
+        if (drag === undefined) return;
+        connection.send({ type: 'seek', t: timeAt(e) });
+        setDrag(undefined);
+      }}
+      onPointerLeave={() => setHover(undefined)}
+    >
+      {/* note markers */}
+      {markers?.notes.map((n, i) => (
+        <span
+          key={i}
+          title={n.text}
+          className="absolute top-0 size-0 -translate-x-1/2 border-x-4 border-t-[6px] border-x-transparent"
+          style={{ left: pct(n.t), borderTopColor: NOTE_COLOR[n.kind] }}
+        />
+      ))}
+      {/* track */}
+      <div className="absolute inset-x-0 top-3 h-2 overflow-hidden rounded-full bg-surface-3">
+        <div className="absolute inset-y-0 left-0 bg-ink-3" style={{ width: pct(shown) }} />
+        {bands.map((b, i) => (
+          <div
+            key={i}
+            className="absolute inset-y-0"
+            style={{
+              left: pct(b.from),
+              width: `calc(${pct(b.to)} - ${pct(b.from)})`,
+              background: BAND_COLOR[b.status],
+              opacity: b.status === '2' ? 0.55 : 0.9,
+            }}
+          />
+        ))}
+      </div>
+      {/* lap ticks */}
+      {laps.map((l) => (
+        <span
+          key={l.lap}
+          className="absolute top-[22px] h-1.5 w-px"
+          style={{ left: pct(l.t), background: 'var(--axis)' }}
+        >
+          {l.lap % labelEvery === 0 ? (
+            <span className="absolute top-1.5 -translate-x-1/2 text-[9px] text-ink-3 tabular">{l.lap}</span>
+          ) : null}
+        </span>
+      ))}
+      {/* playhead */}
+      <span
+        className="absolute top-2 size-4 -translate-x-1/2 rounded-full border-2 border-page bg-ink-1 shadow"
+        style={{ left: pct(shown) }}
+      />
+      {tip !== undefined ? (
+        <span
+          className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded bg-surface-3 px-1.5 py-0.5 text-[11px] whitespace-nowrap tabular"
+          style={{ left: pct(tip) }}
+        >
+          {formatClock(Math.abs(tip - sessionStart))}
+          {lapAt(markers, tip) !== undefined ? ` · ${t('replay.lap', { lap: lapAt(markers, tip) })}` : ''}
+        </span>
+      ) : null}
+    </div>
+  );
+}

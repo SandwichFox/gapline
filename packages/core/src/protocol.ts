@@ -48,6 +48,15 @@ export interface LiveStatus {
   sessionKey?: number;
 }
 
+/** Points of interest on a replay's timeline. */
+export interface Markers {
+  laps: { lap: number; t: number }[];
+  trackStatus: { t: number; status: string }[];
+  sessionStatus: { t: number; status: string }[];
+  /** Notable race control messages (red flags, safety cars, penalties). */
+  notes: { t: number; kind: 'red' | 'sc' | 'vsc' | 'penalty' | 'chequered'; text: string }[];
+}
+
 export interface TelemetrySnapshot {
   car: CarBatch;
   pos: PosBatch;
@@ -61,6 +70,7 @@ export type ServerMessage =
       /** Timeline bounds (F1 clock, ms). */
       range?: { start: number; end: number };
       capabilities: Capabilities;
+      markers?: Markers;
     }
   | { type: 'snapshot'; t: number; state: F1State; telemetry: TelemetrySnapshot }
   | { type: 'events'; events: FeedEvent[] }
