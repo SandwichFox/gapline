@@ -18,8 +18,8 @@ export function computeMarkers(head: F1State): Markers {
     const up = text.toUpperCase();
     if (m?.Flag === 'RED') notes.push({ t, kind: 'red', text });
     else if (m?.Flag === 'CHEQUERED') notes.push({ t, kind: 'chequered', text });
-    else if (up.includes('VIRTUAL SAFETY CAR DEPLOYED')) notes.push({ t, kind: 'vsc', text });
-    else if (up.includes('SAFETY CAR DEPLOYED')) notes.push({ t, kind: 'sc', text });
+    else if (/\b(VSC|VIRTUAL SAFETY CAR) DEPLOYED\b/.test(up)) notes.push({ t, kind: 'vsc', text });
+    else if (/\bSAFETY CAR DEPLOYED\b/.test(up)) notes.push({ t, kind: 'sc', text });
     else if (/\bPENALTY\b/.test(up) && !/NO FURTHER|NO PENALTY/.test(up))
       notes.push({ t, kind: 'penalty', text });
   }
