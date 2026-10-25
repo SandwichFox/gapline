@@ -173,17 +173,17 @@ function Wheel({
   const at = (ms: number, r: number) => [c + r * Math.cos(angle(ms)), c + r * Math.sin(angle(ms))] as const;
   const me = cars.find((x) => x.num === driver.num);
 
-  // Labels of cars close together step outwards so they stay readable.
-  const sorted = [...cars].sort((a, b) => angle(a.gapMs) - angle(b.gapMs));
+  // Labels that would overlap on screen step outwards so they stay readable.
   const level = new Map<string, number>();
-  let prevA = -Infinity;
-  let prevLevel = 0;
-  for (const car of sorted) {
-    const a = angle(car.gapMs);
-    const l = a - prevA < 0.07 ? (prevLevel + 1) % 3 : 0;
-    level.set(car.num, l);
-    prevA = a;
-    prevLevel = l;
+  const placed: [number, number][] = [];
+  for (const car of [...cars].sort((a, b) => a.gapMs - b.gapMs)) {
+    let l = 0;
+    for (; l < 3; l++) {
+      const [x, y] = at(car.gapMs, R + 18 + l * 13);
+      if (!placed.some(([px, py]) => Math.abs(px - x) < 30 && Math.abs(py - y) < 12)) break;
+    }
+    level.set(car.num, Math.min(l, 2));
+    placed.push(at(car.gapMs, R + 18 + Math.min(l, 2) * 13) as [number, number]);
   }
 
   const ticks = [];

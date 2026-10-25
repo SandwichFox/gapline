@@ -1,5 +1,5 @@
 import { formatClock, type Markers } from '@f1dash/core';
-import { ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, RotateCw } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, Link2, Pause, Play, RotateCcw, RotateCw } from 'lucide-react';
 import {
   useEffect,
   useMemo,
@@ -11,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { connection } from '../lib/connection';
 import { usePlaybackNow } from '../lib/hooks';
+import { copyShareLink } from '../lib/share';
 import { playbackNow, useSession } from '../lib/store';
 
 export const SPEEDS = [0.5, 1, 2, 4, 8, 16] as const;
@@ -157,6 +158,9 @@ export function ReplayControls() {
             </button>
           ))}
         </div>
+        <IconButton label={t('share.copyMoment')} onClick={() => void copyShareLink()}>
+          <Link2 size={15} />
+        </IconButton>
         <div className="ml-auto flex items-baseline gap-3 text-sm tabular">
           {lap !== undefined ? (
             <span data-testid="replay-lap">

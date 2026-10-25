@@ -11,7 +11,6 @@ export function SessionHeader({ right }: { right?: ReactNode }) {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
   const mode = useSession((s) => s.mode);
-  const delayMs = useSession((s) => s.clock.delayMs);
   const tempUnit = useSettings((s) => s.tempUnit);
   const now = usePlaybackNow(500);
   const h = useMemo(() => selectHeader(state), [state]);
@@ -77,14 +76,7 @@ export function SessionHeader({ right }: { right?: ReactNode }) {
         </Stat>
       ) : null}
 
-      <div className="ml-auto flex items-center gap-3">
-        {mode === 'live' && delayMs >= 1000 ? (
-          <span className="text-xs text-ink-2 tabular">
-            {t('header.delay', { s: (delayMs / 1000).toFixed(1) })}
-          </span>
-        ) : null}
-        {right}
-      </div>
+      <div className="ml-auto flex items-center gap-3">{right}</div>
     </header>
   );
 }

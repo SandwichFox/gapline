@@ -1,8 +1,11 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Timer } from 'lucide-react';
 import { Dashboard } from '../components/Dashboard';
+import { openBroadcastSync } from '../components/GlobalShortcuts';
 import { connection } from '../lib/connection';
 import { useSettings } from '../lib/settings';
+import { useShareParams } from '../lib/share';
 import { useSession } from '../lib/store';
 
 export function Live() {
@@ -12,6 +15,7 @@ export function Live() {
   const error = useSession((s) => s.error);
   const session = useSession((s) => s.session);
   const archived = useSession((s) => s.state.topics.SessionInfo?.ArchiveStatus?.Status === 'Complete');
+  useShareParams();
 
   useEffect(() => {
     connection.open({ type: 'join-live', delayMs: useSettings.getState().liveDelayMs });
@@ -30,6 +34,18 @@ export function Live() {
 
   return (
     <Dashboard
+      headerRight={
+        <button
+          type="button"
+          onClick={openBroadcastSync}
+          data-testid="sync-button"
+          title={t('sync.title')}
+          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-ink-2 hover:bg-surface-2"
+        >
+          <Timer size={13} />
+          {liveDelayMs ? t('header.delay', { s: (liveDelayMs / 1000).toFixed(1) }) : t('sync.button')}
+        </button>
+      }
       footer={
         banner ? (
           <div
