@@ -69,6 +69,16 @@ export interface JolpicaResult {
   FastestLap?: { rank?: string; lap: string; Time?: { time: string } };
 }
 
+export interface JolpicaQualifying {
+  number: string;
+  position: string;
+  Driver: JolpicaDriver;
+  Constructor: JolpicaConstructor;
+  Q1?: string;
+  Q2?: string;
+  Q3?: string;
+}
+
 export interface DriverStanding {
   position?: string;
   positionText: string;
@@ -218,6 +228,20 @@ export class Jolpica {
     return [...byLap.entries()].sort((a, b) => a[0] - b[0]).map(([number, Timings]) => ({ number, Timings }));
   }
 
+  async qualifying(year: number, round: number): Promise<JolpicaQualifying[]> {
+    const data = await this.get<
+      MRData<{ RaceTable: { Races: (JolpicaRace & { QualifyingResults?: JolpicaQualifying[] })[] } }>
+    >(`/${year}/${round}/qualifying.json?limit=100`, 7 * 86400_000);
+    return data.MRData.RaceTable.Races[0]?.QualifyingResults ?? [];
+  }
+
+  async sprint(year: number, round: number): Promise<JolpicaResult[]> {
+    const data = await this.get<
+      MRData<{ RaceTable: { Races: (JolpicaRace & { SprintResults?: JolpicaResult[] })[] } }>
+    >(`/${year}/${round}/sprint.json?limit=100`, 7 * 86400_000);
+    return data.MRData.RaceTable.Races[0]?.SprintResults ?? [];
+  }
+
   async pitStops(year: number, round: number) {
     if (year < 2012) return [];
     const data = await this.get<MRData<{ RaceTable: { Races: JolpicaRace[] } }>>(
@@ -245,7 +269,7 @@ export function teamColourOf(constructorId: string): string | undefined {
   return TEAM_COLOURS[constructorId];
 }
 
-function tla(d: JolpicaDriver): string {
+export function tla(d: JolpicaDriver): string {
   return (d.code ?? d.familyName.replace(/[^A-Za-z]/g, '').slice(0, 3)).toUpperCase();
 }
 
