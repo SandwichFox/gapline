@@ -1,0 +1,70 @@
+// WebSocket protocol between server and dashboard.
+
+import { z } from 'zod';
+import type { SessionMeta } from './session';
+import type { F1State } from './state';
+import type { CarBatch, PosBatch } from './telemetry';
+import type { FeedEvent } from './types';
+
+export const MAX_DELAY_MS = 4 * 3600 * 1000;
+
+export const ClientMessage = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('join-live'), delayMs: z.number().min(0).max(MAX_DELAY_MS).optional() }),
+  z.object({
+    type: z.literal('join-replay'),
+    sessionId: z.string().min(1).max(64),
+    t: z.number().optional(),
+    speed: z.number().min(0.25).max(64).optional(),
+    paused: z.boolean().optional(),
+  }),
+  z.object({ type: z.literal('play') }),
+  z.object({ type: z.literal('pause') }),
+  z.object({ type: z.literal('seek'), t: z.number() }),
+  z.object({ type: z.literal('speed'), speed: z.number().min(0.25).max(64) }),
+  z.object({ type: z.literal('delay'), delayMs: z.number().min(0).max(MAX_DELAY_MS) }),
+  z.object({ type: z.literal('focus'), drivers: z.array(z.string().max(4)).max(30) }),
+]);
+export type ClientMessage = z.infer<typeof ClientMessage>;
+
+export interface Capabilities {
+  /** Car telemetry (speed, throttle, …) is available. */
+  carData: boolean;
+  /** Car positions for the track map are available. */
+  positions: boolean;
+  /** Playback can seek (replays, or live with a buffer). */
+  seek: boolean;
+  /** Lap-by-lap data only (no sectors, no live gaps). */
+  lapsOnly: boolean;
+}
+
+export interface LiveStatus {
+  connected: boolean;
+  transport?: 'websocket' | 'sse';
+  authenticated: boolean;
+  /** Topics present in the last subscribe response. */
+  topics: string[];
+  lastMessageAt?: number;
+  error?: string;
+  sessionKey?: number;
+}
+
+export interface TelemetrySnapshot {
+  car: CarBatch;
+  pos: PosBatch;
+}
+
+export type ServerMessage =
+  | {
+      type: 'hello';
+      mode: 'live' | 'replay';
+      session?: SessionMeta;
+      /** Timeline bounds (F1 clock, ms). */
+      range?: { start: number; end: number };
+      capabilities: Capabilities;
+    }
+  | { type: 'snapshot'; t: number; state: F1State; telemetry: TelemetrySnapshot }
+  | { type: 'events'; events: FeedEvent[] }
+  | { type: 'telemetry'; car?: CarBatch; pos?: PosBatch }
+  | { type: 'clock'; t: number; playing: boolean; speed: number; delayMs?: number }
+  | { type: 'status'; live: LiveStatus }
+  | { type: 'error'; message: string; code?: string };
