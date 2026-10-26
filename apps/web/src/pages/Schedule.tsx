@@ -1,6 +1,8 @@
 import { FORECAST_HORIZON_DAYS, type ScheduleRound, type ScheduleSession } from '@f1dash/core';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
+import { PillSelect } from '../components/PillSelect';
+import { TopBar } from '../components/TopBar';
 import { ForecastLine, WeatherAttribution } from '../components/WeatherIcon';
 import { useRoundWeather, useSchedule } from '../lib/api';
 import { formatDate, locale } from '../lib/format';
@@ -19,11 +21,10 @@ export function Schedule() {
   const currentRound = next?.r.round;
 
   return (
-    <div className="mx-auto max-w-5xl p-4">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{t('schedule.title')}</h1>
+    <div className="mx-auto max-w-6xl p-4 md:p-6">
+      <TopBar title={t('schedule.title')} className="mb-4">
         <YearSelect year={year} onChange={(y) => setParams({ year: String(y) })} from={1950} />
-      </div>
+      </TopBar>
 
       {next ? <NextSession year={year} round={next.r} session={next.s} now={now} /> : null}
       {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
@@ -36,7 +37,7 @@ export function Schedule() {
           return (
             <li
               key={r.round}
-              className={`rounded-lg border bg-surface-1 p-3 ${r.round === currentRound ? 'border-accent' : 'border-line'} ${past ? 'opacity-80' : ''}`}
+              className={`glass rounded-panel border bg-surface-1 p-4 ${r.round === currentRound ? 'border-accent' : 'border-line'} ${past ? 'opacity-80' : ''}`}
             >
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="text-xs font-semibold text-ink-3 tabular">
@@ -149,7 +150,7 @@ function NextSession({
   const pad = (n: number) => String(n).padStart(2, '0');
   return (
     <section
-      className="mb-4 flex flex-wrap items-center gap-4 rounded-lg border border-line bg-surface-1 p-4"
+      className="mb-4 flex flex-wrap items-center gap-4 glass rounded-panel border border-line bg-surface-1 p-4"
       data-testid="next-session"
     >
       <div>
@@ -198,17 +199,13 @@ export function YearSelect({
   return (
     <label className="ml-auto flex items-center gap-2 text-sm text-ink-2">
       {t('replays.season')}
-      <select
-        value={year}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="rounded-md border border-line bg-surface-2 px-2 py-1 text-ink-1"
-      >
+      <PillSelect value={year} onChange={(e) => onChange(Number(e.target.value))} selectClassName="text-sm">
         {Array.from({ length: thisYear - from + 1 }, (_, i) => thisYear - i).map((y) => (
           <option key={y} value={y}>
             {y}
           </option>
         ))}
-      </select>
+      </PillSelect>
     </label>
   );
 }

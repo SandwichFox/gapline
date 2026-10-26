@@ -86,7 +86,7 @@ export function BroadcastSync({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-label={t('sync.title')}
         data-testid="broadcast-sync"
-        className="w-full max-w-lg rounded-xl border border-line bg-surface-1 p-4 text-sm shadow-2xl"
+        className="glass-menu w-full max-w-lg rounded-dialog border border-line bg-surface-1 p-4 text-sm shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-1 flex items-center">

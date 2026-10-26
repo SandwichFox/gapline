@@ -13,6 +13,8 @@ import { connection } from '../lib/connection';
 import { usePlaybackNow } from '../lib/hooks';
 import { copyShareLink } from '../lib/share';
 import { playbackNow, useSession } from '../lib/store';
+import { PillSelect } from './PillSelect';
+import { SegIndicator } from './SegIndicator';
 
 export const SPEEDS = [0.5, 1, 2, 4, 8, 16] as const;
 
@@ -115,11 +117,13 @@ export function ReplayControls() {
   const elapsed = now - start;
 
   return (
+    // The second line of the session's bar: buttons and time above the timeline, or, where the screen
+    // is wide enough, all on one row with the timeline in the middle.
     <div
       data-testid="replay-controls"
-      className="flex flex-col gap-1.5 rounded-lg border border-line bg-surface-1 px-3 py-2"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t border-line pt-3 pl-1 xl:flex xl:gap-x-5"
     >
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex flex-wrap items-center gap-1 max-sm:col-span-2 xl:shrink-0 xl:flex-nowrap">
         <IconButton label={t('replay.prevLap')} onClick={() => replayActions.seekLap(-1)}>
           <ChevronsLeft size={16} />
         </IconButton>
@@ -141,32 +145,33 @@ export function ReplayControls() {
         <IconButton label={t('replay.nextLap')} onClick={() => replayActions.seekLap(1)}>
           <ChevronsRight size={16} />
         </IconButton>
-        {/* A menu on a phone, where the buttons would push the time onto a third row. */}
-        <select
+        {/* A menu where the buttons would push the time onto a line of its own. */}
+        <PillSelect
+          className="ml-1 lg:hidden"
           value={clock.speed}
           onChange={(e) => connection.send({ type: 'speed', speed: Number(e.target.value) })}
           aria-label={t('replay.speed')}
           data-testid="speed-select"
-          className="ml-1 rounded-md border border-line bg-surface-2 px-1.5 py-1 text-xs tabular sm:hidden"
         >
           {SPEEDS.map((s) => (
             <option key={s} value={s}>
               {s}×
             </option>
           ))}
-        </select>
+        </PillSelect>
         <div
-          className="ml-2 hidden items-center rounded-md bg-surface-2 p-0.5 sm:flex"
+          className="seg ml-2 hidden items-center rounded-md bg-surface-2 p-1 lg:flex"
           role="group"
           aria-label={t('replay.speed')}
         >
+          <SegIndicator />
           {SPEEDS.map((s) => (
             <button
               key={s}
               type="button"
               aria-pressed={clock.speed === s}
               onClick={() => connection.send({ type: 'speed', speed: s })}
-              className={`rounded px-1.5 py-0.5 text-xs tabular ${clock.speed === s ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`}
+              className={`rounded px-2.5 py-1 text-xs tabular ${clock.speed === s ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`}
             >
               {s}×
             </button>
@@ -175,22 +180,24 @@ export function ReplayControls() {
         <IconButton label={t('share.copyMoment')} onClick={() => void copyShareLink()}>
           <Link2 size={15} />
         </IconButton>
-        <div className="flex w-full items-baseline justify-between gap-3 text-sm whitespace-nowrap tabular sm:ml-auto sm:w-auto">
-          {lap !== undefined ? (
-            <span data-testid="replay-lap">
-              {t('replay.lap', { lap })}
-              {totalLaps ? <span className="text-ink-3"> / {totalLaps}</span> : null}
-            </span>
-          ) : null}
-          <span className="ml-auto flex items-baseline gap-3">
-            <span className="font-semibold" data-testid="replay-time">
-              {elapsed < 0 ? `−${formatClock(-elapsed)}` : formatClock(elapsed)}
-            </span>
-            <span className="text-ink-3">/ {formatClock(range.end - start)}</span>
-          </span>
-        </div>
       </div>
-      <Scrubber start={range.start} end={range.end} sessionStart={start} now={now} markers={markers} />
+      <div className="flex items-baseline justify-between gap-3 text-sm whitespace-nowrap tabular max-sm:col-span-2 xl:order-3">
+        {lap !== undefined ? (
+          <span data-testid="replay-lap">
+            {t('replay.lap', { lap })}
+            {totalLaps ? <span className="text-ink-3"> / {totalLaps}</span> : null}
+          </span>
+        ) : null}
+        <span className="ml-auto flex items-baseline gap-3">
+          <span className="font-semibold" data-testid="replay-time">
+            {elapsed < 0 ? `−${formatClock(-elapsed)}` : formatClock(elapsed)}
+          </span>
+          <span className="text-ink-3">/ {formatClock(range.end - start)}</span>
+        </span>
+      </div>
+      <div className="col-span-2 xl:order-2 xl:min-w-0 xl:flex-1">
+        <Scrubber start={range.start} end={range.end} sessionStart={start} now={now} markers={markers} />
+      </div>
     </div>
   );
 }
@@ -337,7 +344,9 @@ function Scrubber({
           style={{ left: pct(l.t), background: 'var(--axis)' }}
         >
           {l.lap % labelEvery === 0 ? (
-            <span className="absolute top-1.5 -translate-x-1/2 text-[9px] text-ink-3 tabular">{l.lap}</span>
+            <span className="absolute top-1.5 -translate-x-1/2 text-[0.5625rem] text-ink-3 tabular">
+              {l.lap}
+            </span>
           ) : null}
         </span>
       ))}
@@ -348,7 +357,7 @@ function Scrubber({
       />
       {tip !== undefined ? (
         <span
-          className="pointer-events-none absolute -top-7 rounded bg-surface-3 px-1.5 py-0.5 text-[11px] whitespace-nowrap tabular"
+          className="pointer-events-none absolute -top-7 rounded bg-surface-3 px-1.5 py-0.5 text-[0.6875rem] whitespace-nowrap tabular"
           style={{ left: pct(tip), transform: `translateX(-${tipShift}%)` }}
         >
           {formatClock(Math.abs(tip - sessionStart))}

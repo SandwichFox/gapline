@@ -19,7 +19,7 @@ export function TrackStatusPill({ code }: { code?: string }) {
   return (
     <span
       data-testid="track-status"
-      className="inline-flex shrink-0 items-center gap-1.5 rounded px-2 py-1 text-xs font-bold tracking-wide whitespace-nowrap uppercase"
+      className="track-pill inline-flex shrink-0 items-center gap-1.5 rounded px-2 py-1 text-xs font-bold tracking-wide whitespace-nowrap uppercase"
       style={{ background: color, color: dark ? '#0b0b0b' : '#ffffff' }}
     >
       {t(`trackStatus.${key}`)}

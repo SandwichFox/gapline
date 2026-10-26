@@ -49,7 +49,7 @@ export function CommandPalette({
       onOpenChange={onOpenChange}
       label={t('palette.title')}
       overlayClassName="fixed inset-0 z-50 bg-black/50"
-      contentClassName="fixed top-[12vh] left-1/2 z-50 w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-xl border border-line bg-surface-1 text-ink-1 shadow-2xl"
+      contentClassName="fixed top-[12vh] left-1/2 z-50 w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 glass-menu overflow-hidden rounded-dialog border border-line bg-surface-1 text-ink-1 shadow-2xl"
     >
       <Command.Input
         value={search}
@@ -57,7 +57,7 @@ export function CommandPalette({
         placeholder={t('palette.placeholder')}
         className="w-full border-b border-line bg-transparent px-4 py-3 text-sm outline-none placeholder:text-ink-3"
       />
-      <Command.List className="scroll-thin max-h-[60vh] overflow-auto p-1.5 text-sm [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-ink-3 [&_[cmdk-group-heading]]:uppercase [&_[cmdk-item]]:flex [&_[cmdk-item]]:cursor-pointer [&_[cmdk-item]]:items-center [&_[cmdk-item]]:gap-2 [&_[cmdk-item]]:rounded-md [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-1.5 [&_[cmdk-item][data-selected=true]]:bg-surface-3">
+      <Command.List className="scroll-thin max-h-[60vh] overflow-auto p-1.5 text-sm [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-[0.625rem] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-ink-3 [&_[cmdk-group-heading]]:uppercase [&_[cmdk-item]]:flex [&_[cmdk-item]]:cursor-pointer [&_[cmdk-item]]:items-center [&_[cmdk-item]]:gap-2 [&_[cmdk-item]]:rounded-md [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-1.5 [&_[cmdk-item][data-selected=true]]:bg-surface-3">
         <Command.Empty className="px-3 py-6 text-center text-ink-3">{t('palette.empty')}</Command.Empty>
 
         {mode === 'replay' && lapMatch ? (

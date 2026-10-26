@@ -50,7 +50,7 @@ export function LongRuns() {
   });
 
   return (
-    <div className="flex h-full flex-col text-[13px]" data-testid="long-runs">
+    <div className="flex h-full flex-col text-[0.8125rem]" data-testid="long-runs">
       <div className="flex flex-wrap items-center gap-1.5 border-b border-line px-2 py-1.5 text-xs">
         <Chip active={!compound} onClick={() => setCompound(undefined)}>
           {t('longRuns.all')}
@@ -72,7 +72,7 @@ export function LongRuns() {
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
         <table className="w-full tabular">
-          <thead className="sticky top-0 bg-surface-1 text-[10px] tracking-wide text-ink-3 uppercase">
+          <thead className="sticky top-0 bg-surface-1 text-[0.625rem] tracking-wide text-ink-3 uppercase">
             <tr>
               <th className="py-1 pl-2 text-left font-semibold">{t('longRuns.driver')}</th>
               <th className="text-left font-semibold">{t('longRuns.tyre')}</th>
@@ -96,7 +96,7 @@ export function LongRuns() {
                     <span className="font-semibold" style={{ color: row?.color }}>
                       {row?.tla ?? r.num}
                     </span>
-                    <span className="ml-1.5 text-[11px] text-ink-3">{row?.team}</span>
+                    <span className="ml-1.5 text-[0.6875rem] text-ink-3">{row?.team}</span>
                   </td>
                   <td>
                     <span className="inline-flex items-center gap-1">
@@ -106,7 +106,7 @@ export function LongRuns() {
                   </td>
                   <td className="text-right text-ink-2">
                     {r.laps.length}
-                    <span className="ml-1 text-[11px] text-ink-3">
+                    <span className="ml-1 text-[0.6875rem] text-ink-3">
                       L{r.fromLap}–{r.toLap}
                     </span>
                   </td>
@@ -134,7 +134,7 @@ export function LongRuns() {
             yFormat={(v) => formatLapTime(v * 1000, 1)}
           />
         </div>
-        <p className="px-2 py-1 text-[11px] text-ink-3">{t('longRuns.note')}</p>
+        <p className="px-2 py-1 text-[0.6875rem] text-ink-3">{t('longRuns.note')}</p>
       </div>
     </div>
   );

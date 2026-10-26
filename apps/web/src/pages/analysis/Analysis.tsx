@@ -12,6 +12,9 @@ import { FidelityBadge } from '../Replays';
 import { YearSelect } from '../Schedule';
 import { LapTimes } from './LapTimes';
 import { TelemetryAnalysis } from './TelemetryAnalysis';
+import { SegIndicator } from '../../components/SegIndicator';
+import { PillSelect } from '../../components/PillSelect';
+import { TopBar } from '../../components/TopBar';
 
 export function Analysis({ tab }: { tab: 'laps' | 'telemetry' }) {
   const { t } = useTranslation();
@@ -35,29 +38,29 @@ export function Analysis({ tab }: { tab: 'laps' | 'telemetry' }) {
     { to: 'telemetry', label: t('analysis.telemetry') },
   ];
   return (
-    <div className="mx-auto max-w-6xl p-4" data-testid="analysis">
-      <div className="mb-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{t('analysis.title')}</h1>
-        <nav className="flex rounded-md bg-surface-2 p-0.5 text-sm">
+    <div className="mx-auto max-w-7xl p-4 md:p-6" data-testid="analysis">
+      <TopBar title={t('analysis.title')} className="mb-4">
+        <nav className="seg flex rounded-md bg-surface-2 p-1 text-sm">
+          <SegIndicator />
           {tabs.map((x) => (
             <NavLink
               key={x.to}
               to={{ pathname: `/analysis/${x.to}`, search: params.toString() }}
               className={({ isActive }) =>
-                `rounded px-2.5 py-0.5 ${isActive ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`
+                `rounded px-3 py-1 ${isActive ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`
               }
             >
               {x.label}
             </NavLink>
           ))}
         </nav>
+        <SessionSelect
+          meetings={catalog.data?.meetings ?? []}
+          value={id}
+          onChange={(session) => set({ session })}
+        />
         <YearSelect year={year} onChange={(y) => setParams({ year: String(y) })} from={1996} />
-      </div>
-      <SessionSelect
-        meetings={catalog.data?.meetings ?? []}
-        value={id}
-        onChange={(session) => set({ session })}
-      />
+      </TopBar>
       {catalog.isLoading || laps.isLoading ? (
         <p className="mt-4 text-ink-3">{t('common.loading')}</p>
       ) : notStored && id ? (
@@ -89,13 +92,14 @@ function SessionSelect({
   const { t } = useTranslation();
   const current = meetings.flatMap((m) => m.sessions).find((s) => s.id === value);
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <select
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <PillSelect
         value={value ?? ''}
         onChange={(e) => onChange(e.target.value)}
         aria-label={t('analysis.session')}
         data-testid="analysis-session"
-        className="max-w-full rounded-md border border-line bg-surface-2 px-2 py-1 text-sm"
+        className="max-w-full min-w-0"
+        selectClassName="max-w-full truncate text-sm"
       >
         {value ? null : <option value="">{t('analysis.pick')}</option>}
         {meetings.map((m) =>
@@ -112,7 +116,7 @@ function SessionSelect({
             </optgroup>
           ) : null,
         )}
-      </select>
+      </PillSelect>
       {current ? (
         <>
           <FidelityBadge fidelity={current.fidelity} />
@@ -132,7 +136,7 @@ function Download({ id, entry }: { id: string; entry?: CatalogEntry }) {
   const { t } = useTranslation();
   const [started, setStarted] = useState(false);
   return (
-    <div className="mt-4 rounded-lg border border-line bg-surface-1 p-4 text-sm">
+    <div className="glass mt-4 rounded-panel border border-line bg-surface-1 p-4 text-sm">
       <p className="mb-3 text-ink-2">
         {t('analysis.notStored', { name: entry ? `${entry.meetingName} · ${entry.sessionName}` : id })}
       </p>

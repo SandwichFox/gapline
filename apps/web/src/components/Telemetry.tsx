@@ -84,7 +84,7 @@ export function Telemetry({ driver }: { driver?: string }) {
                 <span className="h-3.5 w-1 rounded-sm" style={{ background: r.color }} />
                 {r.tla}
                 <span
-                  className={`ml-auto rounded px-1 text-[10px] font-bold ${
+                  className={`ml-auto rounded px-1 text-[0.625rem] font-bold ${
                     drs === 'open'
                       ? 'bg-t-green text-page'
                       : drs === 'eligible'
@@ -116,7 +116,7 @@ export function Telemetry({ driver }: { driver?: string }) {
       {hasData ? (
         traces.map((tr) => (
           <div key={tr.key}>
-            <div className="px-1 text-[10px] font-semibold tracking-wide text-ink-3 uppercase">
+            <div className="px-1 text-[0.625rem] font-semibold tracking-wide text-ink-3 uppercase">
               {t(`telemetry.${tr.key}`)}
               {tr.key === 'speed' ? ` (${speedUnitLabel(speedUnit)})` : ''}
             </div>
@@ -140,7 +140,7 @@ export function Telemetry({ driver }: { driver?: string }) {
 
 function Bar({ label, value, color }: { label: string; value: number; color: string }) {
   return (
-    <div className="mt-1 flex items-center gap-2 text-[10px] text-ink-3">
+    <div className="mt-1 flex items-center gap-2 text-[0.625rem] text-ink-3">
       <span className="w-12">{label}</span>
       <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3">
         <span

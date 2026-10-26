@@ -35,7 +35,7 @@ export function StartingGrid() {
       </div>
       {grid.pitLane.length ? (
         <div className="mt-4">
-          <h3 className="mb-2 text-[10px] font-semibold tracking-wide text-ink-3 uppercase">
+          <h3 className="mb-2 text-[0.625rem] font-semibold tracking-wide text-ink-3 uppercase">
             {t('grid.pitLane')}
           </h3>
           <ol className="grid grid-cols-2 gap-2">
@@ -62,7 +62,7 @@ function Slot({ row }: { row: DriverRow }) {
         data-driver={row.tla}
         onClick={() => select(selected === row.num ? undefined : row.num)}
         aria-pressed={selected === row.num}
-        className={`flex w-full items-center gap-2 rounded-md border-t-2 border-ink-3/60 px-2 py-1.5 text-left text-[13px] tabular ${
+        className={`flex w-full items-center gap-2 rounded-md border-t-2 border-ink-3/60 px-2 py-1.5 text-left text-[0.8125rem] tabular ${
           selected === row.num ? 'bg-surface-3' : 'bg-surface-2 hover:bg-surface-3'
         } ${out ? 'opacity-45' : ''}`}
       >

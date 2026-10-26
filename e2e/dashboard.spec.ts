@@ -38,10 +38,10 @@ test('layout preset survives a reload', async ({ page }) => {
   await page.goto('/replays/demo-race?lap=3');
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   await page.keyboard.press('3');
-  const pressed = page.getByTestId('layout-toolbar').locator('button[aria-pressed=true]');
-  await expect(pressed).toHaveText('Strategy');
+  const preset = page.getByTestId('preset-select');
+  await expect(preset).toHaveValue('strategy');
   await page.reload();
-  await expect(pressed).toHaveText('Strategy');
+  await expect(preset).toHaveValue('strategy');
 });
 
 test('language switch changes the interface', async ({ page }) => {

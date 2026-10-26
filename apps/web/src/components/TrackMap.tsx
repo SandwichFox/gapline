@@ -216,7 +216,7 @@ export function TrackMap() {
       {miniSectors ? (
         <div
           data-testid="mini-sector-legend"
-          className="absolute top-2 left-2 flex items-center gap-2 rounded bg-surface-2/90 px-2 py-1 text-[11px] text-ink-2"
+          className="absolute top-2 left-2 flex items-center gap-2 rounded bg-surface-2/90 px-2 py-1 text-[0.6875rem] text-ink-2"
         >
           <span className="font-semibold text-ink-1">{rows.find((r) => r.num === selected)?.tla}</span>
           {(['purple', 'green', 'yellow'] as const).map((c) => (

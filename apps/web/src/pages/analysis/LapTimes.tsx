@@ -153,7 +153,7 @@ export function LapTimes({ data }: { data: SessionLaps }) {
         </Card>
         <Card title={t('analysis.fastest')}>
           <table className="w-full text-sm tabular" data-testid="fastest-laps">
-            <thead className="text-[10px] tracking-wide text-ink-3 uppercase">
+            <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
               <tr>
                 <th className="py-1 text-right font-semibold">{t('tower.pos')}</th>
                 <th className="px-2 text-left font-semibold">{t('tower.driver')}</th>

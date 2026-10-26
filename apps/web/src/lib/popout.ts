@@ -33,10 +33,16 @@ export function adoptStyles(doc: Document): void {
 }
 
 export function syncTheme(doc: Document): void {
-  const theme = document.documentElement.getAttribute('data-theme');
-  if (theme) doc.documentElement.setAttribute('data-theme', theme);
-  else doc.documentElement.removeAttribute('data-theme');
-  doc.documentElement.lang = document.documentElement.lang;
+  const from = document.documentElement;
+  const to = doc.documentElement;
+  // Theme, design and the appearance variables (accent, glass, corners, text size).
+  for (const name of ['data-theme', 'data-design', 'data-backdrop', 'data-reduce-transparency']) {
+    const value = from.getAttribute(name);
+    if (value !== null) to.setAttribute(name, value);
+    else to.removeAttribute(name);
+  }
+  to.style.cssText = from.style.cssText;
+  to.lang = from.lang;
 }
 
 export const usePopouts = create<PopoutState>()((set, get) => ({

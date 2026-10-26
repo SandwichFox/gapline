@@ -105,7 +105,7 @@ export function ChampionshipCharts({ season }: { season: SeasonResponse }) {
         <Card title={t('season.stats')}>
           <div className="overflow-x-auto">
             <table className="w-full text-sm whitespace-nowrap tabular" data-testid="season-stats">
-              <thead className="text-[10px] tracking-wide text-ink-3 uppercase">
+              <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
                 <tr>
                   <th className="py-1 pr-2 text-left font-semibold">
                     {by === 'driver' ? t('tower.driver') : t('pits.team')}

@@ -29,7 +29,7 @@ export function DriverDrawer() {
       role="dialog"
       aria-label={row.name}
       data-testid="driver-drawer"
-      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-md flex-col border-l border-line bg-surface-1 shadow-2xl"
+      className="fixed inset-y-0 right-0 z-40 glass-menu flex w-full max-w-md flex-col border-l border-line bg-surface-1 shadow-2xl"
     >
       <DriverHeader row={row}>
         <button

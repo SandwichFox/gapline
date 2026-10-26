@@ -18,10 +18,12 @@ export function Panel({
   return (
     <section
       data-testid={testId}
-      className={`flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface-1 ${className}`}
+      className={`flex min-h-0 min-w-0 flex-col overflow-hidden glass rounded-panel border border-line bg-surface-1 ${className}`}
     >
-      <header className="flex h-9 shrink-0 items-center gap-2 border-b border-line px-3">
-        <h2 className="truncate text-xs font-semibold tracking-wide text-ink-2 uppercase">{title}</h2>
+      <header className="panel-head flex h-11 shrink-0 items-center gap-2 border-b border-line px-4">
+        <h2 className="panel-title truncate text-xs font-semibold tracking-wide text-ink-2 uppercase">
+          {title}
+        </h2>
         <div className="ml-auto flex items-center gap-1">{actions}</div>
       </header>
       <div className={`scroll-thin relative min-h-0 flex-1 overflow-auto ${bodyClassName}`}>{children}</div>
@@ -52,7 +54,7 @@ export function Chip({
       title={title}
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
+      className={`chip rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
         active ? 'bg-ink-1 text-page' : 'text-ink-2 hover:bg-surface-2'
       }`}
     >

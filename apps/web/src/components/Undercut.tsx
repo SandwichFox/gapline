@@ -175,7 +175,7 @@ export function Undercut() {
   const lapOf = (after: number) => driver.laps + 1 + after;
 
   return (
-    <div className="flex flex-col gap-2 p-2 text-[13px]" data-testid="undercut">
+    <div className="flex flex-col gap-2 p-2 text-[0.8125rem]" data-testid="undercut">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="font-semibold">{driver.tla}</span>
         <span className="text-ink-3">{t('undercut.vs')}</span>
@@ -218,7 +218,7 @@ export function Undercut() {
       </div>
 
       <table className="w-full tabular">
-        <thead className="text-[10px] tracking-wide text-ink-3 uppercase">
+        <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
           <tr>
             <th className="text-left font-semibold">{t('undercut.rivalStops')}</th>
             <th className="text-right font-semibold">
@@ -283,17 +283,17 @@ export function Undercut() {
                 }
                 className="w-20 rounded border border-line bg-surface-1 px-1 text-right tabular"
               />
-              <span className="w-16 text-[10px] text-ink-3">
+              <span className="w-16 text-[0.625rem] text-ink-3">
                 {unit} · {t(`undercut.source.${model.source(f)}`)}
               </span>
             </label>
           ))}
         </div>
-        <p className="mt-1 text-[11px] text-ink-3">
+        <p className="mt-1 text-[0.6875rem] text-ink-3">
           {t('undercut.model', { loss: (pitLoss.ms / 1000).toFixed(1) })}
         </p>
         {practice.data ? (
-          <p className="mt-1 text-[11px] text-ink-3" data-testid="practice-source">
+          <p className="mt-1 text-[0.6875rem] text-ink-3" data-testid="practice-source">
             {practice.data.sessions.length
               ? t('undercut.practiceFrom', { sessions: practice.data.sessions.map((s) => s.name).join(', ') })
               : t('undercut.practiceNone')}

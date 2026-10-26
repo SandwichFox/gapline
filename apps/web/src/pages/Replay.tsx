@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Dashboard } from '../components/Dashboard';
 import { ReplayControls, replayActions } from '../components/ReplayControls';
+import { TopBar } from '../components/TopBar';
 import { prepareReplay, replayDownloadUrl, useReplayStatus } from '../lib/api';
 import { connection } from '../lib/connection';
 import { useShareParams } from '../lib/share';
@@ -127,38 +128,38 @@ export function Replay() {
           <Download size={14} />
         </a>
       }
+      player={<ReplayControls />}
       footer={
-        <>
-          <ReplayControls />
-          {status.data?.partial ? (
-            <div
-              role="status"
-              className="flex items-center gap-3 rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-sm text-ink-2"
+        status.data?.partial ? (
+          <div
+            role="status"
+            className="flex items-center gap-3 rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-sm text-ink-2"
+          >
+            {t('replay.partial')}
+            <button
+              type="button"
+              className="rounded bg-ink-1 px-2 py-0.5 text-xs text-page"
+              onClick={() =>
+                void prepareReplay(id).then(() => queryClient.invalidateQueries({ queryKey: ['replay', id] }))
+              }
             >
-              {t('replay.partial')}
-              <button
-                type="button"
-                className="rounded bg-ink-1 px-2 py-0.5 text-xs text-page"
-                onClick={() =>
-                  void prepareReplay(id).then(() =>
-                    queryClient.invalidateQueries({ queryKey: ['replay', id] }),
-                  )
-                }
-              >
-                {t('replay.downloadFull')}
-              </button>
-            </div>
-          ) : null}
-        </>
+              {t('replay.downloadFull')}
+            </button>
+          </div>
+        ) : null
       }
     />
   );
 }
 
 function Notice({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center p-6 text-center text-ink-2">
-      {children}
+    <div className="p-3 md:p-5">
+      <TopBar title={t('nav.replays')} />
+      <div className="flex min-h-[50vh] flex-col items-center justify-center p-6 text-center text-ink-2">
+        {children}
+      </div>
     </div>
   );
 }

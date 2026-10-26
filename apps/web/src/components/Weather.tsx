@@ -100,7 +100,7 @@ export function Weather() {
 function Tile({ icon, label, value }: { icon: ReactNode; label: string; value: ReactNode }) {
   return (
     <div className="bg-surface-1 px-3 py-2">
-      <div className="flex items-center gap-1 text-[10px] font-medium tracking-wide text-ink-3 uppercase">
+      <div className="flex items-center gap-1 text-[0.625rem] font-medium tracking-wide text-ink-3 uppercase">
         {icon}
         {label}
       </div>

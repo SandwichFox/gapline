@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useFullscreen } from '../lib/fullscreen';
 import { MAX_USER_PRESETS, PANEL_IDS, PRESET_IDS, useLayout, type PresetId } from '../lib/layout';
 import { PANELS } from '../panels/registry';
+import { PillSelect } from './PillSelect';
+import { SegIndicator } from './SegIndicator';
 
 export function LayoutToolbar() {
   const { t } = useTranslation();
@@ -13,9 +15,10 @@ export function LayoutToolbar() {
   const shown = new Set(placements.map((p) => p.i));
   return (
     <div className="relative flex flex-wrap items-center gap-1" data-testid="layout-toolbar">
-      <LayoutGrid size={14} className="text-ink-3" aria-hidden />
-      {/* Five buttons don't fit on a phone, where the panels are stacked anyway: a menu there. */}
-      <select
+      {/* Five buttons only fit next to the session's numbers on wide screens: a menu elsewhere. */}
+      <PillSelect
+        className="2xl:hidden"
+        icon={<LayoutGrid size={14} aria-hidden />}
         value={preset}
         onChange={(e) => {
           const v = e.target.value;
@@ -24,7 +27,6 @@ export function LayoutToolbar() {
         }}
         aria-label={t('layout.presets')}
         data-testid="preset-select"
-        className="rounded-md border border-line bg-surface-2 px-1.5 py-1 text-xs min-[900px]:hidden"
       >
         {preset === 'custom' ? (
           <option value="custom" disabled>
@@ -45,12 +47,14 @@ export function LayoutToolbar() {
             ))}
           </optgroup>
         ) : null}
-      </select>
+      </PillSelect>
+      <LayoutGrid size={14} className="hidden text-ink-3 2xl:block" aria-hidden />
       <div
-        className="hidden rounded-md bg-surface-2 p-0.5 min-[900px]:flex"
+        className="seg hidden rounded-md bg-surface-2 p-1 2xl:flex"
         role="group"
         aria-label={t('layout.presets')}
       >
+        <SegIndicator />
         {PRESET_IDS.map((id, i) => (
           <button
             key={id}
@@ -58,7 +62,7 @@ export function LayoutToolbar() {
             title={`${t(`layout.preset.${id}`)} (${i + 1})`}
             aria-pressed={preset === id}
             onClick={() => applyPreset(id)}
-            className={`rounded px-1.5 py-0.5 text-xs ${preset === id ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`}
+            className={`rounded px-2.5 py-1 text-xs ${preset === id ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`}
           >
             {t(`layout.preset.${id}`)}
           </button>
@@ -69,10 +73,14 @@ export function LayoutToolbar() {
         type="button"
         onClick={() => setEditing(!editing)}
         aria-pressed={editing}
+        title={editing ? t('layout.done') : t('layout.customize')}
         className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs whitespace-nowrap ${editing ? 'bg-ink-1 text-page' : 'text-ink-2 hover:bg-surface-2'}`}
       >
         {editing ? <Check size={13} /> : <Pencil size={13} />}
-        {editing ? t('layout.done') : t('layout.customize')}
+        {/* Only the icon where the bar is short of room, until editing has to be ended. */}
+        <span className={editing ? '' : 'max-xl:sr-only'}>
+          {editing ? t('layout.done') : t('layout.customize')}
+        </span>
       </button>
       {editing ? (
         <details data-testid="panel-picker">
@@ -80,7 +88,7 @@ export function LayoutToolbar() {
             {t('layout.panels')} ({shown.size})
           </summary>
           {/* Anchored to the toolbar, so it stays on screen wherever the toolbar wraps. */}
-          <div className="absolute top-full right-0 z-40 mt-1 w-56 rounded-md border border-line bg-surface-2 p-1 shadow-xl">
+          <div className="absolute top-full right-0 z-40 mt-1 w-56 glass-menu rounded-menu border border-line bg-surface-2 p-1 shadow-xl">
             {PANEL_IDS.map((id) => (
               <label
                 key={id}
@@ -133,7 +141,7 @@ function UserPresetsMenu() {
         {/* Only the icon until a saved layout is in use, to keep the header on one line. */}
         <span className={active ? '' : 'sr-only'}>{active?.name ?? t('layout.mine')}</span>
       </summary>
-      <div className="absolute top-full right-0 z-40 mt-1 w-72 rounded-md border border-line bg-surface-2 p-1 text-sm shadow-xl">
+      <div className="absolute top-full right-0 z-40 mt-1 w-72 glass-menu rounded-menu border border-line bg-surface-2 p-1 text-sm shadow-xl">
         {layout.userPresets.length ? null : (
           <p className="px-2 py-1.5 text-xs text-ink-3">{t('layout.noMine')}</p>
         )}

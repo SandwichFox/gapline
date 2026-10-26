@@ -150,7 +150,7 @@ function LapCompareView({ initialA, initialB }: { initialA?: string; initialB?: 
   );
 
   return (
-    <div className="flex h-full flex-col text-[13px]" data-testid="lap-compare">
+    <div className="flex h-full flex-col text-[0.8125rem]" data-testid="lap-compare">
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-2 py-1.5 text-xs">
         {picker(pickA, aNum, aLap, setPickA, 'A')}
         <button
@@ -381,7 +381,7 @@ function Charts({
               </div>
             ) : null,
           )}
-          <p className="text-[11px] text-ink-3">{t('compare.note')}</p>
+          <p className="text-[0.6875rem] text-ink-3">{t('compare.note')}</p>
         </div>
       </div>
     </div>
@@ -389,7 +389,9 @@ function Charts({
 }
 
 function Label({ children }: { children: string }) {
-  return <div className="px-1 text-[10px] font-semibold tracking-wide text-ink-3 uppercase">{children}</div>;
+  return (
+    <div className="px-1 text-[0.625rem] font-semibold tracking-wide text-ink-3 uppercase">{children}</div>
+  );
 }
 
 /** The lap on the map, each stretch in the colour of the car that was faster through it. */

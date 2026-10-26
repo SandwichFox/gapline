@@ -23,7 +23,7 @@ export function QualiProjection() {
   const name = ['Q1', 'Q2', 'Q3'][p.part - 1] ?? `Q${p.part}`;
 
   return (
-    <div className="flex h-full flex-col text-[13px]" data-testid="quali-projection">
+    <div className="flex h-full flex-col text-[0.8125rem]" data-testid="quali-projection">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-line px-2 py-1.5 text-xs">
         <span className="font-semibold">{name}</span>
         {p.advance !== undefined ? (
@@ -45,7 +45,7 @@ export function QualiProjection() {
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
         <table className="w-full tabular">
-          <thead className="sticky top-0 bg-surface-1 text-[10px] tracking-wide text-ink-3 uppercase">
+          <thead className="sticky top-0 bg-surface-1 text-[0.625rem] tracking-wide text-ink-3 uppercase">
             <tr>
               <th className="py-1 pl-2 text-left font-semibold">{t('quali.pos')}</th>
               <th className="text-left font-semibold">{t('quali.driver')}</th>
@@ -83,7 +83,7 @@ export function QualiProjection() {
                         {row?.tla ?? r.num}
                       </span>
                       {r.danger ? (
-                        <span className="ml-1.5 text-[11px] font-bold text-s-critical uppercase">
+                        <span className="ml-1.5 text-[0.6875rem] font-bold text-s-critical uppercase">
                           {t('quali.danger')}
                         </span>
                       ) : null}
@@ -121,7 +121,7 @@ export function QualiProjection() {
             })}
           </tbody>
         </table>
-        <p className="px-2 py-1 text-[11px] text-ink-3">{t('quali.note')}</p>
+        <p className="px-2 py-1 text-[0.6875rem] text-ink-3">{t('quali.note')}</p>
       </div>
     </div>
   );

@@ -39,14 +39,14 @@ export function ChampionshipPrediction() {
           {t('championship.teams')}
         </Chip>
       </div>
-      <ol className="scroll-thin min-h-0 flex-1 overflow-auto text-[13px] tabular">
+      <ol className="scroll-thin min-h-0 flex-1 overflow-auto text-[0.8125rem] tabular">
         {list.map((d) => {
           const moved = (d.CurrentPosition ?? 0) - (d.PredictedPosition ?? 0);
           const gained = (d.PredictedPoints ?? 0) - (d.CurrentPoints ?? 0);
           return (
             <li key={d.key} className="flex items-center gap-2 border-b border-line/50 px-3 py-1">
               <span className="w-5 text-right font-bold">{d.PredictedPosition}</span>
-              <span className="w-5 text-[11px]">
+              <span className="w-5 text-[0.6875rem]">
                 {moved > 0 ? (
                   <span className="text-t-green">▲{moved}</span>
                 ) : moved < 0 ? (
