@@ -50,7 +50,7 @@ A self-hosted Formula 1 dashboard: live timing and race control during sessions,
 - Command palette (`Ctrl/⌘ K`) and keyboard shortcuts (`?`).
 - **Install as an app and get push notifications** for red flags, safety cars, penalties, pit stops and undercut chances, filtered to your favourite drivers and delayed by your broadcast delay so they don't spoil the TV picture (needs HTTPS).
 - Broadcast sync: align the live data with your TV using the session clock, the race start or a line crossing, and save presets per stream.
-- **Two designs:** Glass (translucent, blurred panels over slowly drifting colour, after Apple's Liquid Glass) and Classic, the original flat look. Dark, light or system; accent colour; background (aurora, gradient or your favourite drivers' team colours); glass strength or reduced transparency; compact or comfortable density; text size; corners; panel spacing.
+- **Two designs:** Glass, after Apple's Liquid Glass (clear glass panels with light rims over slowly drifting colour, capsule controls with a sliding glass pill, and in Chromium browsers a lens effect at the edges of the floating navigation bar), and Classic, the original flat look. Dark, light or system; accent colour; background (aurora, gradient or your favourite drivers' team colours); glass strength, lens effect or reduced transparency; compact or comfortable density; text size; corners; panel spacing.
 - English and German; your local time zone or track time; km/h or mph, °C or °F.
 - Schedule with countdown and weather forecast, reminders before sessions start, standings, and results per round.
 

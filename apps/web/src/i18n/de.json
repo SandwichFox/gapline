@@ -890,6 +890,7 @@
     "corners": "Ecken",
     "designDefault": "wie im Design",
     "panelGap": "Abstand der Panels",
-    "reset": "Darstellung zurücksetzen"
+    "reset": "Darstellung zurücksetzen",
+    "refraction": "Linseneffekt: der Hintergrund bricht sich an den Rändern von Leisten und Bedienelementen"
   }
 }

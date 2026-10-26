@@ -13,7 +13,7 @@ export function Standings() {
   // The official tables stay the authority; the charts are computed from the season's results.
   const season = useSeason(year);
   return (
-    <div className="mx-auto max-w-6xl p-4">
+    <div className="mx-auto max-w-7xl p-4 md:p-6">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-semibold">{t('standings.title')}</h1>
         {data?.round ? (

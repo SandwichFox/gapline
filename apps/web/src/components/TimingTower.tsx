@@ -116,7 +116,7 @@ export function TimingTower() {
         ) : null}
         <div
           role="row"
-          className="tower-row grid h-7 grid-rows-[100%] items-center gap-x-2 border-b border-line bg-(--row-bg) px-2 text-[0.625rem] font-semibold tracking-wide text-ink-3 uppercase [--row-bg:var(--row-base)]"
+          className="tower-row grid h-9 grid-rows-[100%] items-center gap-x-2 border-b border-line bg-(--row-bg) px-2 text-[0.625rem] font-semibold tracking-wide text-ink-3 uppercase [--row-bg:var(--row-base)]"
           style={{ gridTemplateColumns: template }}
         >
           {columns.map((c) => (
@@ -151,7 +151,7 @@ export function TimingTower() {
             aria-selected={isSelected}
             onClick={() => select(isSelected ? undefined : r.num)}
             onDoubleClick={() => openDrawer(r.num)}
-            className={`tower-row grid h-[1.875rem] cursor-pointer items-center select-none gap-x-2 bg-(--row-bg) px-2 ${
+            className={`tower-row grid h-[2.25rem] cursor-pointer items-center select-none gap-x-2 bg-(--row-bg) px-2 ${
               isSelected
                 ? '[--row-bg:var(--surface-3)]'
                 : favorites.includes(r.tla)

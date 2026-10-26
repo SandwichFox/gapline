@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useFullscreen } from '../lib/fullscreen';
 import { MAX_USER_PRESETS, PANEL_IDS, PRESET_IDS, useLayout, type PresetId } from '../lib/layout';
 import { PANELS } from '../panels/registry';
+import { SegIndicator } from './SegIndicator';
 
 export function LayoutToolbar() {
   const { t } = useTranslation();
@@ -47,10 +48,11 @@ export function LayoutToolbar() {
         ) : null}
       </select>
       <div
-        className="hidden rounded-md bg-surface-2 p-0.5 min-[900px]:flex"
+        className="seg hidden rounded-md bg-surface-2 p-1 min-[900px]:flex"
         role="group"
         aria-label={t('layout.presets')}
       >
+        <SegIndicator />
         {PRESET_IDS.map((id, i) => (
           <button
             key={id}
@@ -58,7 +60,7 @@ export function LayoutToolbar() {
             title={`${t(`layout.preset.${id}`)} (${i + 1})`}
             aria-pressed={preset === id}
             onClick={() => applyPreset(id)}
-            className={`rounded px-1.5 py-0.5 text-xs ${preset === id ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`}
+            className={`rounded px-2.5 py-1 text-xs ${preset === id ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`}
           >
             {t(`layout.preset.${id}`)}
           </button>

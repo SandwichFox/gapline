@@ -13,11 +13,20 @@ import {
   pushSupported,
   sendTest,
 } from '../lib/push';
-import { ACCENTS, DEFAULT_APPEARANCE, PANEL_GAP, RADIUS, TEXT_SCALE } from '../lib/appearance';
+import {
+  ACCENTS,
+  DEFAULT_APPEARANCE,
+  DESIGN_RADIUS,
+  PANEL_GAP,
+  RADIUS,
+  supportsRefraction,
+  TEXT_SCALE,
+} from '../lib/appearance';
 import { PRESET_IDS, useLayout } from '../lib/layout';
 import { DEFAULT_COLUMNS, useSettings, type ColumnId, type Settings as SettingsState } from '../lib/settings';
 import { useToast } from '../lib/toast';
 import { bookmarklet, useTokenHandoff } from '../lib/token-handoff';
+import { SegIndicator } from '../components/SegIndicator';
 
 export function Settings() {
   const { t } = useTranslation();
@@ -26,7 +35,11 @@ export function Settings() {
   const [fav, setFav] = useState('');
 
   const choice = <K extends keyof SettingsState>(key: K, options: [SettingsState[K], string][]) => (
-    <div className="flex flex-wrap gap-1" role="radiogroup">
+    <div
+      className="seg inline-flex max-w-full flex-wrap gap-0.5 rounded-md bg-surface-2 p-1"
+      role="radiogroup"
+    >
+      <SegIndicator />
       {options.map(([value, label]) => (
         <button
           key={String(value)}
@@ -34,7 +47,7 @@ export function Settings() {
           role="radio"
           aria-checked={s[key] === value}
           onClick={() => s.set({ [key]: value } as Partial<SettingsState>)}
-          className={`rounded-md px-2.5 py-1 text-sm ${s[key] === value ? 'bg-ink-1 text-page' : 'bg-surface-2 text-ink-2 hover:text-ink-1'}`}
+          className={`rounded px-3 py-1 text-sm ${s[key] === value ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`}
         >
           {label}
         </button>
@@ -43,7 +56,7 @@ export function Settings() {
   );
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4" data-testid="settings">
+    <div className="mx-auto flex max-w-4xl flex-col gap-5 p-4 md:p-6" data-testid="settings">
       <h1 className="text-xl font-semibold">{t('settings.title')}</h1>
 
       <Section title={t('settings.appearance')} id="appearance">
@@ -118,6 +131,17 @@ export function Settings() {
                 />
                 {t('appearance.reduceTransparency')}
               </label>
+              {supportsRefraction() ? (
+                <label className="mt-1 flex items-center gap-2 text-sm text-ink-2">
+                  <input
+                    type="checkbox"
+                    checked={s.refraction}
+                    disabled={s.reduceTransparency}
+                    onChange={(e) => s.set({ refraction: e.target.checked })}
+                  />
+                  {t('appearance.refraction')}
+                </label>
+              ) : null}
             </Field>
           </>
         ) : null}
@@ -142,7 +166,7 @@ export function Settings() {
         <Field label={t('appearance.corners')}>
           <Slider
             label={t('appearance.corners')}
-            value={s.radius ?? (s.design === 'glass' ? 18 : 8)}
+            value={s.radius ?? DESIGN_RADIUS[s.design]}
             min={RADIUS.min}
             max={RADIUS.max}
             step={1}
@@ -311,7 +335,7 @@ export function Settings() {
 
 function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section id={id} className="glass rounded-panel border border-line bg-surface-1 p-4">
+    <section id={id} className="glass rounded-panel border border-line bg-surface-1 p-5">
       <h2 className="mb-3 text-xs font-semibold tracking-wide text-ink-2 uppercase">{title}</h2>
       <div className="flex flex-col gap-3">{children}</div>
     </section>

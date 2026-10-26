@@ -26,7 +26,7 @@ export function Season() {
   const { data, isLoading, error } = useSeason(year);
   const set = (patch: Record<string, string>) => setParams({ ...Object.fromEntries(params), ...patch });
   return (
-    <div className="mx-auto max-w-6xl p-4" data-testid="season">
+    <div className="mx-auto max-w-7xl p-4 md:p-6" data-testid="season">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-semibold">{t('season.title')}</h1>
         <div className="flex gap-1">
