@@ -37,6 +37,8 @@ export interface Settings {
   towerView: TowerView;
   rcHideBlue: boolean;
   rcChime: boolean;
+  /** Race control messages in German when the interface is German. */
+  rcTranslate: boolean;
   liveDelayMs: number;
   delayPresets: DelayPreset[];
   /** This device receives push notifications. */
@@ -76,6 +78,7 @@ export const useSettings = create<Settings>()(
       towerView: 'lap',
       rcHideBlue: true,
       rcChime: false,
+      rcTranslate: true,
       liveDelayMs: 0,
       delayPresets: [],
       pushEnabled: false,

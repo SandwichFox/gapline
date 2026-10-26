@@ -44,6 +44,8 @@ export function scheduleRound(r: JolpicaRace): ScheduleRound {
     circuit: r.Circuit.circuitName,
     locality: r.Circuit.Location.locality,
     country: r.Circuit.Location.country,
+    lat: Number(r.Circuit.Location.lat) || undefined,
+    lon: Number(r.Circuit.Location.long) || undefined,
     sessions,
   };
 }

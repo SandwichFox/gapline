@@ -7,6 +7,7 @@ import type {
   PosSample,
   PrepareStatus,
   ResultsResponse,
+  RoundWeather,
   ScheduleResponse,
   SessionMeta,
   StandingsResponse,
@@ -65,6 +66,29 @@ export function useSchedule(year: number) {
   return useQuery({
     queryKey: ['schedule', year],
     queryFn: () => api<ScheduleResponse>(`/api/schedule?year=${year}`),
+  });
+}
+
+/** Forecasts for a weekend's sessions; only fetched for weekends within the forecast horizon. */
+export function useRoundWeather(year: number, round: number | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ['weather', year, round],
+    queryFn: () => api<RoundWeather>(`/api/weather/${year}/${round}`),
+    enabled: enabled && round !== undefined,
+    staleTime: 15 * 60_000,
+    retry: false,
+  });
+}
+
+/** The weather now and the forecast at the live session's circuit. */
+export function useLiveWeather(enabled = true) {
+  return useQuery({
+    queryKey: ['weather', 'live'],
+    queryFn: () => api<RoundWeather>('/api/weather/live'),
+    enabled,
+    staleTime: 10 * 60_000,
+    refetchInterval: 15 * 60_000,
+    retry: false,
   });
 }
 
