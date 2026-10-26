@@ -1,6 +1,7 @@
 // Shapes of the REST API shared by server and web.
 
 import type { CatalogEntry } from './session';
+import type { ForecastHour } from './weather';
 
 export interface CatalogMeeting {
   key: string;
@@ -49,7 +50,18 @@ export interface ScheduleRound {
   circuit: string;
   locality: string;
   country: string;
+  /** The circuit's location, for weather forecasts. */
+  lat?: number;
+  lon?: number;
   sessions: ScheduleSession[];
+}
+
+/** Forecast for a weekend's sessions (those within the forecast horizon) and, live, the weather now. */
+export interface RoundWeather {
+  year: number;
+  round: number;
+  sessions: (ScheduleSession & { forecast?: ForecastHour })[];
+  current?: ForecastHour;
 }
 
 export interface ScheduleResponse {

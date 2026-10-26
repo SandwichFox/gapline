@@ -14,3 +14,5 @@ export * from './sessionanalysis';
 export * from './alerts';
 export * from './pitstats';
 export * from './tower';
+export * from './rctranslate';
+export * from './weather';

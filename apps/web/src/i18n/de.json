@@ -155,13 +155,14 @@
       "sc": "SC / VSC",
       "stewards": "Stewards",
       "limits": "Track Limits",
-      "drs": "DRS"
+      "drs": "DRS/Overtake"
     },
     "blue": "Blaue Flaggen",
     "blueTitle": "Blaue Flaggen anzeigen",
     "search": "Suchen",
     "empty": "Keine Meldungen",
-    "lap": "Rd. {{lap}}"
+    "lap": "Rd. {{lap}}",
+    "translateTitle": "Meldungen der Rennleitung auf Deutsch anzeigen (Original im Tooltip)"
   },
   "weather": {
     "empty": "Keine Wetterdaten",
@@ -173,7 +174,24 @@
     "humidity": "Luftfeuchte",
     "pressure": "Luftdruck",
     "wind": "Wind",
-    "windFrom": "Wind aus {{deg}}°"
+    "windFrom": "Wind aus {{deg}}°",
+    "conditionLabel": "Himmel",
+    "condition": {
+      "clear": "Klar",
+      "mainlyClear": "Überwiegend klar",
+      "partlyCloudy": "Teils bewölkt",
+      "cloudy": "Bewölkt",
+      "fog": "Nebel",
+      "drizzle": "Nieselregen",
+      "rain": "Regen",
+      "showers": "Schauer",
+      "snow": "Schnee",
+      "thunderstorm": "Gewitter"
+    },
+    "rainChance": "{{p}} % Regen",
+    "windKmh": "Wind {{v}} km/h",
+    "forecastFor": "Vorhersage {{session}}:",
+    "attribution": "Wetter: Open-Meteo"
   },
   "radio": {
     "all": "Alle",
@@ -503,7 +521,8 @@
       "Sprint": "Sprint",
       "Qualifying": "Qualifying",
       "Race": "Rennen"
-    }
+    },
+    "forecast": "Vorhersage"
   },
   "standings": {
     "title": "Wertung",

@@ -10,6 +10,7 @@ import type { Preparer } from '../sources/prepare';
 import type { ReplayService } from '../timeline/replays';
 import type { SessionStore } from '../timeline/store';
 import { getCircuit } from '../sources/multiviewer';
+import { OpenMeteo } from '../sources/openmeteo';
 import { registerAdmin } from './admin';
 import { registerDownload } from './download';
 import { registerInfo } from './info';
@@ -17,6 +18,7 @@ import { registerMeetings } from './meetings';
 import { registerRadio } from './radio';
 import { SESSION_ID } from './session-id';
 import { registerTelemetry } from './telemetry';
+import { registerWeather } from './weather';
 
 export interface ApiDeps {
   config: Config;
@@ -47,6 +49,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerTelemetry(app, deps);
   registerMeetings(app, { ...deps, log: app.log });
   registerDownload(app, deps);
+  registerWeather(app, { jolpica: deps.jolpica, openMeteo: new OpenMeteo(deps.cache), live });
 
   app.get('/api/health', async () => ({ ok: true }));
 

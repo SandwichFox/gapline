@@ -155,13 +155,14 @@
       "sc": "SC / VSC",
       "stewards": "Stewards",
       "limits": "Track limits",
-      "drs": "DRS"
+      "drs": "DRS/Overtake"
     },
     "blue": "Blue flags",
     "blueTitle": "Show blue flags",
     "search": "Search",
     "empty": "No messages",
-    "lap": "Lap {{lap}}"
+    "lap": "Lap {{lap}}",
+    "translateTitle": "Show race control messages in German"
   },
   "weather": {
     "empty": "No weather data",
@@ -173,7 +174,24 @@
     "humidity": "Humidity",
     "pressure": "Pressure",
     "wind": "Wind",
-    "windFrom": "Wind from {{deg}}°"
+    "windFrom": "Wind from {{deg}}°",
+    "conditionLabel": "Sky",
+    "condition": {
+      "clear": "Clear",
+      "mainlyClear": "Mostly clear",
+      "partlyCloudy": "Partly cloudy",
+      "cloudy": "Cloudy",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "showers": "Showers",
+      "snow": "Snow",
+      "thunderstorm": "Thunderstorm"
+    },
+    "rainChance": "{{p}} % rain",
+    "windKmh": "wind {{v}} km/h",
+    "forecastFor": "Forecast for {{session}}:",
+    "attribution": "Weather: Open-Meteo"
   },
   "radio": {
     "all": "All",
@@ -503,7 +521,8 @@
       "Sprint": "Sprint",
       "Qualifying": "Qualifying",
       "Race": "Race"
-    }
+    },
+    "forecast": "Forecast"
   },
   "standings": {
     "title": "Standings",
