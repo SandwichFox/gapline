@@ -121,6 +121,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
   const at = (t: number, topic: FeedEvent['topic'], data: unknown, full = false) =>
     events.push(full ? { t, topic, data, full } : { t, topic, data });
   const line = (num: string, patch: Record<string, unknown>) => ({ Lines: { [num]: patch } });
+  const gap = (ms: number) => `+${(ms / 1000).toFixed(3)}`;
   let rc = 0;
   const message = (t: number, lap: number, m: Record<string, unknown>) =>
     at(t, 'RaceControlMessages', {
@@ -230,6 +231,8 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
   const psb: Record<string, number[]> = {};
   const stops: Record<string, number> = {};
   const leaderLap = new Set<number>();
+  // Running order, starting from the grid.
+  const running = DRIVERS.map((d) => d.num);
   const crossings = DRIVERS.flatMap((d) => cross[d.num]!.slice(1).map((t, i) => ({ d, lap: i + 1, t }))).sort(
     (a, b) => a.t - b.t,
   );
@@ -283,26 +286,45 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
     const best = ms < overall;
     if (personal) pb[d.num] = ms;
     if (best) overall = ms;
-    at(
-      t,
-      'TimingData',
-      line(d.num, {
-        NumberOfLaps: lap,
-        Position: String(position),
-        Line: position,
-        Sectors: { '2': { Value: (split[2]! / 1000).toFixed(3), ...flags[2], Segments: segs(2) } },
-        LastLapTime: { Value: formatLapTime(ms), PersonalFastest: personal, OverallFastest: best },
-        ...(personal ? { BestLapTime: { Value: formatLapTime(ms), Lap: lap } } : {}),
-        GapToLeader:
-          position === 1 ? `LAP ${Math.min(lap + 1, LAPS)}` : `+${((t - leaderT) / 1000).toFixed(3)}`,
-        IntervalToPositionAhead: {
-          Value: position === 1 ? `LAP ${Math.min(lap + 1, LAPS)}` : `+${((t - aheadT) / 1000).toFixed(3)}`,
-          Catching: false,
+    // The car moves up past those it passed since its last crossing; like the real feed, renumber
+    // them in the same message so no two cars share a position. They get the order and gaps they
+    // will have at the line.
+    const from = running.indexOf(d.num);
+    running.splice(from, 1);
+    const behind = running
+      .splice(position - 1, from - position + 1)
+      .sort((a, b) => cross[a]![lap]! - cross[b]![lap]!);
+    running.splice(position - 1, 0, d.num, ...behind);
+    const passed: Record<string, unknown> = {};
+    behind.forEach((num, i) => {
+      const lineT = cross[num]![lap]!;
+      passed[num] = {
+        Position: String(position + i + 1),
+        Line: position + i + 1,
+        GapToLeader: gap(lineT - leaderT),
+        IntervalToPositionAhead: { Value: gap(lineT - cross[i ? behind[i - 1]! : d.num]![lap]!) },
+      };
+    });
+    at(t, 'TimingData', {
+      Lines: {
+        ...passed,
+        [d.num]: {
+          NumberOfLaps: lap,
+          Position: String(position),
+          Line: position,
+          Sectors: { '2': { Value: (split[2]! / 1000).toFixed(3), ...flags[2], Segments: segs(2) } },
+          LastLapTime: { Value: formatLapTime(ms), PersonalFastest: personal, OverallFastest: best },
+          ...(personal ? { BestLapTime: { Value: formatLapTime(ms), Lap: lap } } : {}),
+          GapToLeader: position === 1 ? `LAP ${Math.min(lap + 1, LAPS)}` : gap(t - leaderT),
+          IntervalToPositionAhead: {
+            Value: position === 1 ? `LAP ${Math.min(lap + 1, LAPS)}` : gap(t - aheadT),
+            Catching: false,
+          },
+          Speeds: { ST: { Value: String(300 + Math.round(rand() * 25)) }, FL: trap(291, 5) },
+          ...(stops[d.num] && PIT_LAP[d.num] === lap - 1 ? { PitOut: false } : {}),
         },
-        Speeds: { ST: { Value: String(300 + Math.round(rand() * 25)) }, FL: trap(291, 5) },
-        ...(stops[d.num] && PIT_LAP[d.num] === lap - 1 ? { PitOut: false } : {}),
-      }),
-    );
+      },
+    });
     const stint = stops[d.num] ? 1 : 0;
     at(
       t,
