@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import type {
+  CarSample,
   CatalogResponse,
   LiveStatus,
+  PosSample,
   PrepareStatus,
   ResultsResponse,
   ScheduleResponse,
@@ -90,5 +92,30 @@ export function useServerStatus() {
     queryKey: ['status'],
     queryFn: () => api<ServerStatus>('/api/status'),
     refetchInterval: 15_000,
+  });
+}
+
+export interface LapTelemetry {
+  driver: string;
+  lap: number;
+  start: number;
+  end: number;
+  timeMs?: number;
+  car: CarSample[];
+  pos: PosSample[];
+}
+
+/** Telemetry of one completed lap; `session` is a replay id or `live`. */
+export function useLapTelemetry(
+  session: string | undefined,
+  driver: string | undefined,
+  lap: number | undefined,
+) {
+  return useQuery({
+    queryKey: ['lap-telemetry', session, driver, lap],
+    queryFn: () => api<LapTelemetry>(`/api/telemetry/${session}/${driver}/${lap}`),
+    enabled: Boolean(session && driver && lap),
+    staleTime: session === 'live' ? 60_000 : Infinity,
+    retry: false,
   });
 }

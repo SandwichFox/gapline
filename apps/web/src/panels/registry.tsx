@@ -3,6 +3,7 @@ import { Battles } from '../components/Battles';
 import { ChampionshipPrediction } from '../components/ChampionshipPrediction';
 import { Charts } from '../components/Charts';
 import { HeadToHead } from '../components/HeadToHead';
+import { LapCompare } from '../components/LapCompare';
 import { PitOpportunities } from '../components/PitOpportunities';
 import { PitStops } from '../components/PitStops';
 import { RaceControl } from '../components/RaceControl';
@@ -46,6 +47,13 @@ export const PANELS: Record<PanelId, PanelDef> = {
     fill: true,
     minW: 3,
     minH: 6,
+  },
+  lapCompare: {
+    title: 'panels.lapCompare',
+    render: () => <LapCompare />,
+    fill: true,
+    minW: 6,
+    minH: 12,
   },
   championship: {
     title: 'panels.championship',

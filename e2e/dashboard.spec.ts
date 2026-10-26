@@ -136,3 +136,22 @@ test('strategy panels account for penalties and a cheap stop under the safety ca
   await page.getByTestId('play-toggle').click();
   await expect(board).toContainText('Safety car: cheap stop');
 });
+
+test('lap comparison opens from the driver panel', async ({ page }) => {
+  await page.goto('/replays/demo-race?lap=12');
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  await page.getByTestId('play-toggle').click();
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('Rivera');
+  await page.keyboard.press('Enter');
+  await page.getByTestId('drawer-lap-compare').click();
+
+  const panel = page.getByTestId('lap-compare');
+  await expect(panel.getByTestId('compare-driver-A').locator('option:checked')).toHaveText('RIV');
+  await expect(panel.getByTestId('compare-summary')).toContainText('RIV');
+  const speed = panel.getByTestId('compare-speed').locator('svg[role=img]');
+  await expect(speed).toBeVisible();
+  const box = (await speed.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(panel.getByTestId('compare-readout')).toContainText('km/h');
+});

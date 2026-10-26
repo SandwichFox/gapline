@@ -65,7 +65,8 @@
     "undercut": "Undercut / overcut",
     "battles": "Battles",
     "h2h": "Head to head",
-    "stopBoard": "Cheap stop"
+    "stopBoard": "Cheap stop",
+    "lapCompare": "Lap comparison"
   },
   "tyre": {
     "soft": "Soft",
@@ -558,5 +559,25 @@
     "gain": "Places",
     "stopped": "stopped",
     "note": "Rejoin positions from the current gaps. Under a safety car the field closes up, so the real gains are often larger. Penalties are added to the stop."
+  },
+  "compare": {
+    "driver": "Driver {{which}}",
+    "lap": "Lap {{which}}",
+    "lapOption": "Lap {{lap}} · {{time}}",
+    "swap": "Swap",
+    "waiting": "Waiting for completed laps…",
+    "noTelemetry": "This session has no car telemetry to compare.",
+    "unavailable": "No telemetry for one of these laps.",
+    "hint": "Hover the charts to compare {{a}} and {{b}} at any point of the lap.",
+    "delta": "Gap {{b}} to {{a}} (s, + = {{b}} behind)",
+    "speed": "Speed (km/h)",
+    "throttle": "Throttle (%)",
+    "brake": "Brake",
+    "gear": "Gear",
+    "on": "on",
+    "topSpeed": "Top speed",
+    "gains": "{{tla}} gains most",
+    "note": "Distance from the speed trace; both laps are scaled to the same length. The map shows who was faster through each 25 m.",
+    "fromDrawer": "Compare their fastest lap"
   }
 }

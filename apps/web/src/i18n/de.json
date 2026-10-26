@@ -65,7 +65,8 @@
     "undercut": "Undercut / Overcut",
     "battles": "Duelle",
     "h2h": "Direktvergleich",
-    "stopBoard": "Günstiger Stopp"
+    "stopBoard": "Günstiger Stopp",
+    "lapCompare": "Rundenvergleich"
   },
   "tyre": {
     "soft": "Soft",
@@ -558,5 +559,25 @@
     "gain": "Plätze",
     "stopped": "gestoppt",
     "note": "Positionen nach dem Stopp aus den aktuellen Abständen. Hinter dem Safety-Car rückt das Feld zusammen, der echte Gewinn ist dann oft größer. Strafen werden zum Stopp addiert."
+  },
+  "compare": {
+    "driver": "Fahrer {{which}}",
+    "lap": "Runde {{which}}",
+    "lapOption": "Runde {{lap}} · {{time}}",
+    "swap": "Tauschen",
+    "waiting": "Warte auf gefahrene Runden …",
+    "noTelemetry": "Für diese Session gibt es keine Fahrzeug-Telemetrie zum Vergleichen.",
+    "unavailable": "Für eine der Runden gibt es keine Telemetrie.",
+    "hint": "Fahre über die Diagramme, um {{a}} und {{b}} an jeder Stelle der Runde zu vergleichen.",
+    "delta": "Abstand {{b}} zu {{a}} (s, + = {{b}} dahinter)",
+    "speed": "Geschwindigkeit (km/h)",
+    "throttle": "Gas (%)",
+    "brake": "Bremse",
+    "gear": "Gang",
+    "on": "an",
+    "topSpeed": "Höchstgeschwindigkeit",
+    "gains": "{{tla}} gewinnt am meisten",
+    "note": "Distanz aus der Geschwindigkeit; beide Runden auf dieselbe Länge skaliert. Die Karte zeigt, wer auf jeweils 25 m schneller war.",
+    "fromDrawer": "Schnellste Runde vergleichen"
   }
 }
