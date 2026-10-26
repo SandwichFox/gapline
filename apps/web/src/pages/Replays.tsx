@@ -6,6 +6,9 @@ import { useCatalog } from '../lib/api';
 import { formatDate } from '../lib/format';
 
 const FIRST_YEAR = 1996;
+/** Seasons with sectors, telemetry and radio: OpenF1 without a token, F1's archive with one. */
+const FIRST_OPENF1_YEAR = 2023;
+const FIRST_ARCHIVE_YEAR = 2018;
 
 export function Replays() {
   const { t } = useTranslation();
@@ -44,7 +47,13 @@ export function Replays() {
           {t('replays.openf1Locked')}
         </p>
       ) : null}
-      {year < 2023 ? <p className="mb-3 text-sm text-ink-3">{t('replays.lapsOnlyNote')}</p> : null}
+      {year < (data?.sources.archive === 'ok' ? FIRST_ARCHIVE_YEAR : FIRST_OPENF1_YEAR) ? (
+        <p className="mb-3 text-sm text-ink-3">
+          {t('replays.lapsOnlyNote', {
+            year: data?.sources.archive === 'ok' ? FIRST_ARCHIVE_YEAR : FIRST_OPENF1_YEAR,
+          })}
+        </p>
+      ) : null}
 
       {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
       {error ? (

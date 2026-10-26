@@ -7,6 +7,7 @@ import { useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
 import { useToast } from '../lib/toast';
 import { GlobalShortcuts } from './GlobalShortcuts';
+import { TokenBanner } from './TokenBanner';
 
 export function AppShell() {
   const { t } = useTranslation();
@@ -67,6 +68,7 @@ export function AppShell() {
           <span className="hidden md:inline">{t(`connection.${connection}`)}</span>
         </div>
       </nav>
+      <TokenBanner />
       <main className="min-h-0 flex-1">
         <Outlet />
       </main>

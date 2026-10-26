@@ -45,14 +45,18 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
 
   app.get('/api/health', async () => ({ ok: true }));
 
-  app.get('/api/status', async () => ({
-    live: live ? live.status : null,
-    liveSession: live?.timeline?.meta ?? null,
-    token: tokens.status(),
-    archive: deps.archive.available ?? null,
-    adminEnabled: Boolean(deps.config.adminToken),
-    liveSource: deps.config.liveSource,
-  }));
+  app.get('/api/status', async () => {
+    // The first status request starts the archive probe; later ones report its result.
+    if (deps.archive.available === undefined) void deps.archive.probe();
+    return {
+      live: live ? live.status : null,
+      liveSession: live?.timeline?.meta ?? null,
+      token: tokens.status(),
+      archive: deps.archive.available ?? null,
+      adminEnabled: Boolean(deps.config.adminToken),
+      liveSource: deps.config.liveSource,
+    };
+  });
 
   app.get<{ Params: { key: string; year: string } }>('/api/circuits/:key/:year', async (req, reply) => {
     const key = Number(req.params.key);

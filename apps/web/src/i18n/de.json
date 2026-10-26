@@ -144,7 +144,7 @@
     "title": "Wiederholungen",
     "season": "Saison",
     "openf1Locked": "Gerade läuft eine Session, daher liefert OpenF1 bis zu ihrem Ende nur an zahlende Nutzer. Gespeicherte Sessions und Rennen Runde für Runde sind weiter verfügbar.",
-    "lapsOnlyNote": "Saisons vor 2023 werden Runde für Runde wiedergegeben: Positionen, Abstände, Rundenzeiten und Boxenstopps, ohne Sektoren, Telemetrie oder Boxenfunk.",
+    "lapsOnlyNote": "Saisons vor {{year}} werden Runde für Runde wiedergegeben: Positionen, Abstände, Rundenzeiten und Boxenstopps, ohne Sektoren, Telemetrie oder Boxenfunk.",
     "none": "Keine Sessions für diese Saison gefunden.",
     "round": "Lauf {{round}}",
     "testing": "Testfahrten",
@@ -502,5 +502,11 @@
     "about": "Über",
     "disclaimer": "F1 Dash ist ein inoffizielles Projekt und steht in keiner Verbindung zu den Formel-1-Unternehmen. F1, FORMULA ONE, FORMULA 1 und zugehörige Marken sind Marken der Formula One Licensing B.V. Nur für den privaten Gebrauch.",
     "credits": "Daten: F1-Live-Timing, OpenF1, Jolpica (Nachfolger von Ergast), Streckendaten von MultiViewer."
+  },
+  "tokenBanner": {
+    "expiring": "Dein F1-TV-Token läuft am {{until}} ab. Erneuere es, damit Live-Fahrzeugdaten und Positionen weiter funktionieren.",
+    "expired": "Dein F1-TV-Token ist abgelaufen. Live-Fahrzeugdaten und Positionen sind aus, bis du ein neues hinterlegst.",
+    "action": "Einstellungen",
+    "dismiss": "Ausblenden"
   }
 }

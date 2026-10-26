@@ -11,6 +11,7 @@ import {
   type LiveStatus,
   type SessionInfo,
 } from '@f1dash/core';
+import type { TokenStore } from '../auth/f1tv-token';
 import type { Config } from '../config';
 import type { Logger } from '../log';
 import { EventWriter, type SessionStore } from '../timeline/store';
@@ -125,10 +126,12 @@ export class LiveService extends EventEmitter implements LiveSource {
     private readonly config: Config,
     private readonly store: SessionStore,
     private readonly log: Logger,
-    private readonly token: () => string | undefined,
+    private readonly tokens: Pick<TokenStore, 'get' | 'status'>,
   ) {
     super();
   }
+
+  private readonly token = () => this.tokens.get();
 
   now(): number {
     return this.skew.now();
@@ -158,6 +161,13 @@ export class LiveService extends EventEmitter implements LiveSource {
 
   private async connect(): Promise<void> {
     const token = this.token();
+    const status = this.tokens.status();
+    if (!token && status.present) {
+      this.log.warn(
+        { expiresAt: status.expiresAt && new Date(status.expiresAt).toISOString(), error: status.error },
+        'F1 TV token expired or unusable; connecting without it (no car data or positions)',
+      );
+    }
     const client = new SignalRClient({
       url: LIVE_URL,
       transport: this.config.liveTransport,

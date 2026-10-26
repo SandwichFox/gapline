@@ -129,6 +129,26 @@ describe('applyEvent', () => {
     expect(laps[1]).toMatchObject({ lap: 30, pitOut: true, compound: 'HARD' });
   });
 
+  it('ignores pit lane visits outside the running session and records lap 1', () => {
+    const s = applyEvents(createState(), [
+      ev(0, 'SessionStatus', { Status: 'Inactive' }, true),
+      ev(0, 'TimingData', { Lines: { '12': { Line: 1, Position: '1', InPit: true } } }, true),
+      ev(5, 'TimingData', { Lines: { '12': { InPit: false } } }),
+      ev(60, 'TimingData', { Lines: { '12': { InPit: true } } }),
+      ev(120, 'TimingData', { Lines: { '12': { InPit: false } } }),
+      ev(200, 'SessionStatus', { Status: 'Started' }),
+      ev(300, 'TimingData', { Lines: { '12': { NumberOfLaps: 1, GapToLeader: '' } } }),
+      ev(400, 'TimingData', { Lines: { '12': { NumberOfLaps: 2, LastLapTime: { Value: '1:40.000' } } } }),
+      ev(5000, 'SessionStatus', { Status: 'Finished' }),
+      ev(5100, 'TimingData', { Lines: { '12': { InPit: true } } }),
+    ]);
+    expect(s.derived.pitStops['12'] ?? []).toEqual([]);
+    expect(s.derived.laps['12']!.map((l) => [l.lap, l.time, l.pitOut])).toEqual([
+      [1, undefined, undefined],
+      [2, 100_000, undefined],
+    ]);
+  });
+
   it('picks up the new compound when it arrives after the stint', () => {
     const s = applyEvents(createState(), [
       ...snapshot,

@@ -1,5 +1,6 @@
 // Session identity and classification shared by the catalog, server and UI.
 
+import { parseGmtOffset } from './time';
 import type { SessionInfo } from './types';
 
 export type SessionKind = 'race' | 'sprint' | 'qualifying' | 'sprint-qualifying' | 'practice' | 'unknown';
@@ -59,6 +60,22 @@ export interface CatalogEntry extends SessionMeta {
   replayable: boolean;
 }
 
+/**
+ * F1 gives session times in track-local time without a zone ("2026-10-25T15:00:00") plus the
+ * track's GMT offset ("-05:00:00"). Returns the instant as UTC ISO; values that already carry a
+ * zone are only normalised.
+ */
+export function trackLocalToUtc(
+  local: string | undefined,
+  gmtOffset: string | undefined,
+): string | undefined {
+  if (!local) return undefined;
+  const zoned = /(?:[zZ]|[+-]\d{2}:?\d{2})$/.test(local);
+  const t = Date.parse(zoned ? local : `${local}Z`);
+  if (!Number.isFinite(t)) return undefined;
+  return new Date(zoned ? t : t - parseGmtOffset(gmtOffset)).toISOString();
+}
+
 export function metaFromSessionInfo(info: SessionInfo): SessionMeta | undefined {
   if (info.Key === undefined) return undefined;
   const year = info.StartDate ? Number(info.StartDate.slice(0, 4)) : new Date().getUTCFullYear();
@@ -77,8 +94,8 @@ export function metaFromSessionInfo(info: SessionInfo): SessionMeta | undefined 
     country: info.Meeting?.Country?.Name,
     countryCode: info.Meeting?.Country?.Code,
     location: info.Meeting?.Location,
-    start: info.StartDate,
-    end: info.EndDate,
+    start: trackLocalToUtc(info.StartDate, info.GmtOffset),
+    end: trackLocalToUtc(info.EndDate, info.GmtOffset),
     gmtOffset: info.GmtOffset,
     path: info.Path,
   };

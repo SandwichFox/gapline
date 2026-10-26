@@ -2,7 +2,14 @@
 // anonymous requests; with an F1 TV token it may be available again. Availability is probed and
 // the source is skipped when it is not reachable.
 
-import { LIVE_SUBSCRIBE_TOPICS, parseUtc, type FeedEvent } from '@f1dash/core';
+import {
+  LIVE_SUBSCRIBE_TOPICS,
+  parseUtc,
+  sessionKind,
+  trackLocalToUtc,
+  type FeedEvent,
+  type SessionMeta,
+} from '@f1dash/core';
 import type { DiskCache } from '../cache/disk-cache';
 import { httpFetch, HttpError } from '../http';
 import { STATIC_BASE } from '../http/radio';
@@ -27,6 +34,32 @@ export interface ArchiveMeeting {
   Country?: { Code?: string; Name?: string };
   Circuit?: { Key?: number; ShortName?: string };
   Sessions: ArchiveSession[];
+}
+
+/** First season in the archive's yearly indexes. */
+export const FIRST_ARCHIVE_YEAR = 2018;
+
+export function archiveSessionMeta(meeting: ArchiveMeeting, s: ArchiveSession, year: number): SessionMeta {
+  return {
+    id: String(s.Key),
+    key: s.Key,
+    year,
+    meetingKey: meeting.Key,
+    meetingName: meeting.Name,
+    officialName: meeting.OfficialName,
+    sessionName: s.Name,
+    sessionType: s.Type,
+    kind: sessionKind(s.Type, s.Name),
+    circuitKey: meeting.Circuit?.Key,
+    circuitName: meeting.Circuit?.ShortName,
+    country: meeting.Country?.Name,
+    countryCode: meeting.Country?.Code,
+    location: meeting.Location,
+    start: trackLocalToUtc(s.StartDate, s.GmtOffset),
+    end: trackLocalToUtc(s.EndDate, s.GmtOffset),
+    gmtOffset: s.GmtOffset,
+    path: s.Path,
+  };
 }
 
 /** Parses a `.jsonStream` file: lines of `HH:MM:SS.mmm{json}` relative to the stream start. */
@@ -111,6 +144,24 @@ export class F1Archive {
         },
     );
     return index.Meetings ?? [];
+  }
+
+  /** Looks a session key up in the yearly indexes, newest season first. */
+  async findSession(key: number, fromYear = new Date().getUTCFullYear()): Promise<SessionMeta | undefined> {
+    for (let year = fromYear; year >= FIRST_ARCHIVE_YEAR; year--) {
+      let meetings: ArchiveMeeting[];
+      try {
+        meetings = await this.meetings(year);
+      } catch (err) {
+        this.log.debug({ year, err: String(err) }, 'archive index unavailable');
+        continue;
+      }
+      for (const m of meetings) {
+        const s = m.Sessions?.find((x) => x.Key === key);
+        if (s?.Path) return archiveSessionMeta(m, s, year);
+      }
+    }
+    return undefined;
   }
 
   async fetchSession(path: string, progress?: (done: number, total: number) => void): Promise<FeedEvent[]> {
