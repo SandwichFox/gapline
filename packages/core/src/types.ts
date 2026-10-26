@@ -23,6 +23,8 @@ export interface SessionInfo {
   EndDate?: string;
   GmtOffset?: string;
   Path?: string;
+  /** Set for sessions from an F1 game's telemetry rather than F1's feed. */
+  Game?: { Title: string; TrackId: number };
 }
 
 export interface TimedValue {
@@ -120,6 +122,8 @@ export interface Driver {
   Reference?: string;
   HeadshotUrl?: string;
   CountryCode?: string;
+  /** Game sessions: the car the player drives. */
+  IsPlayer?: boolean;
 }
 
 export type DriverList = Record<string, Driver>;
@@ -257,6 +261,64 @@ export interface TlaRcm {
   Message?: string;
 }
 
+/** Game sessions: what the car reports that the broadcast doesn't (F1 25 telemetry). */
+export interface GameCar {
+  /** An online player who keeps their telemetry private: the rest is empty. */
+  Restricted?: boolean;
+  Fuel?: { Kg: number; Laps: number; Mix: number };
+  /** Battery charge (0..1), deploy mode, and MJ harvested and deployed this lap. */
+  Ers?: { Store: number; Mode: number; Harvested: number; Deployed: number };
+  Drs?: { Allowed: boolean; Fault: boolean };
+  /** Wheel arrays: rear left, rear right, front left, front right. */
+  Tyres?: {
+    Compound: string;
+    Visual: string;
+    Age: number;
+    Wear: number[];
+    Damage: number[];
+    Blisters: number[];
+    Surface: number[];
+    Inner: number[];
+    Pressure: number[];
+  };
+  Brakes?: { Temp: number[]; Damage: number[] };
+  /** Damage in %. */
+  Damage?: {
+    FrontLeftWing: number;
+    FrontRightWing: number;
+    RearWing: number;
+    Floor: number;
+    Diffuser: number;
+    Sidepod: number;
+    Gearbox: number;
+    Engine: number;
+    EngineBlown: boolean;
+    EngineSeized: boolean;
+  };
+  /** Power unit wear in %. */
+  Wear?: { ICE: number; MGUH: number; MGUK: number; ES: number; CE: number; TC: number };
+  EngineTemp?: number;
+}
+
+export interface GameCarStatus {
+  Cars?: Record<string, GameCar>;
+}
+
+/** Game sessions: the track's outline, learned from where the cars drive (in position units). */
+export interface GameTrack {
+  TrackId?: number;
+  /** Metres. */
+  Length?: number;
+  X?: number[];
+  Y?: number[];
+  /** Where sectors 2 and 3 start, as fractions of the lap. */
+  Sectors?: number[];
+  /** Where the marshal zones start, as fractions of the lap. */
+  Zones?: number[];
+  /** Share of the lap the outline covers (0..1). */
+  Coverage?: number;
+}
+
 /** All merged topics. Telemetry (car data, positions) lives outside this, see telemetry.ts. */
 export interface Topics {
   Heartbeat: Heartbeat;
@@ -281,6 +343,8 @@ export interface Topics {
   LapSeries: LapSeries;
   TopThree: TopThree;
   TlaRcm: TlaRcm;
+  GameCarStatus: GameCarStatus;
+  GameTrack: GameTrack;
 }
 
 export type TopicName = keyof Topics;
@@ -308,10 +372,19 @@ export const TOPIC_NAMES: readonly TopicName[] = [
   'LapSeries',
   'TopThree',
   'TlaRcm',
+  'GameCarStatus',
+  'GameTrack',
 ];
 
+/** Topics only game sessions have; F1's feed doesn't know them. */
+export const GAME_TOPICS: readonly TopicName[] = ['GameCarStatus', 'GameTrack'];
+
 /** Topics we subscribe to on the live feed (`.z` topics are compressed telemetry). */
-export const LIVE_SUBSCRIBE_TOPICS: readonly string[] = [...TOPIC_NAMES, 'CarData.z', 'Position.z'];
+export const LIVE_SUBSCRIBE_TOPICS: readonly string[] = [
+  ...TOPIC_NAMES.filter((t) => !GAME_TOPICS.includes(t)),
+  'CarData.z',
+  'Position.z',
+];
 
 /** Compact telemetry topics used internally (see telemetry.ts). */
 export type TelemetryTopic = 'TelemetryCar' | 'TelemetryPos';

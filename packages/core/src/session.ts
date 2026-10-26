@@ -21,6 +21,9 @@ export function kindOfInfo(info: SessionInfo | undefined): SessionKind {
   return sessionKind(info?.Type, info?.Name);
 }
 
+/** Sessions recorded from the F1 25 game (`game-<session UID>`), kept apart from F1's seasons. */
+export const isGameSession = (id: string) => id.startsWith('game-');
+
 export const isRaceLike = (k: SessionKind) => k === 'race' || k === 'sprint';
 export const isQualiLike = (k: SessionKind) => k === 'qualifying' || k === 'sprint-qualifying';
 

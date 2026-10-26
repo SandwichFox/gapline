@@ -22,6 +22,14 @@ export interface Config {
   pushSubject: string;
   /** Reminders before sessions start, for devices that asked for them. */
   reminders: boolean;
+  /** Telemetry from the F1 25 game, sent to this UDP port. */
+  game: {
+    enabled: boolean;
+    host: string;
+    port: number;
+    /** Writes every packet received to this file, to look into a session later (game:replay). */
+    capture?: string;
+  };
   radio: {
     /** Team radio transcripts: none, for clips someone asks for, or also every live clip. */
     mode: RadioMode;
@@ -50,6 +58,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!isModelId(asrModel))
     throw new Error(`RADIO_ASR_MODEL must be a Hugging Face model id (got ${asrModel})`);
   const threads = Number(env.RADIO_THREADS ?? 2);
+  const gamePort = Number(env.GAME_UDP_PORT ?? 20777);
+  if (!Number.isInteger(gamePort) || gamePort < 0 || gamePort > 65535)
+    throw new Error(`GAME_UDP_PORT must be a port number (got ${env.GAME_UDP_PORT})`);
   return {
     host: env.HOST ?? '0.0.0.0',
     port: Number(env.PORT ?? 3000),
@@ -64,6 +75,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     reminders: env.REMINDERS !== 'off',
     simulateSpeed: Number(env.SIMULATE_SPEED ?? 1),
     logLevel: env.LOG_LEVEL ?? 'info',
+    game: {
+      enabled: env.GAME_TELEMETRY !== 'off',
+      host: env.GAME_UDP_HOST ?? '0.0.0.0',
+      port: gamePort,
+      capture: env.GAME_CAPTURE || undefined,
+    },
     radio: {
       mode: radioMode as RadioMode,
       asrModel,

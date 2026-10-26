@@ -1,8 +1,9 @@
 // Track geometry: MultiViewer outlines share the coordinate system of car positions (y up),
 // so both go through the same transform: flip y for the screen, then rotate.
 
-import { cumulativeDistance } from '@f1dash/core';
+import { cumulativeDistance, type GameTrack, type SessionInfo } from '@f1dash/core';
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { api } from './api';
 
 export interface CircuitPoint {
@@ -34,6 +35,47 @@ export function useCircuit(key: number | undefined, year: number | undefined) {
     staleTime: Infinity,
     retry: false,
   });
+}
+
+/**
+ * A game session's track as a circuit: the outline the server learned from where the cars drive
+ * (it starts at the line), with the game's marshal zones as sectors. No corner numbers.
+ */
+export function gameCircuit(track: GameTrack | undefined): Circuit | undefined {
+  const x = track?.X ?? [];
+  const y = track?.Y ?? [];
+  const n = Math.min(x.length, y.length);
+  if (n < 10) return undefined;
+  const length = track?.Length ?? 0;
+  const zones = track?.Zones?.length ? track.Zones : [0];
+  return {
+    circuitKey: 0,
+    circuitName: '',
+    x: x.slice(0, n),
+    y: y.slice(0, n),
+    rotation: 0,
+    corners: [],
+    marshalSectors: zones.map((f, i) => {
+      const at = Math.min(n - 1, Math.max(0, Math.round(f * n)));
+      return {
+        number: i + 1,
+        angle: 0,
+        length: Math.round(f * length),
+        trackPosition: { x: x[at]!, y: y[at]! },
+      };
+    }),
+  };
+}
+
+/** The session's circuit: F1's outline, or the learned one in game sessions. */
+export function useSessionCircuit(info: SessionInfo | undefined, track: GameTrack | undefined) {
+  const game = Boolean(info?.Game);
+  const year = info?.StartDate ? Number(info.StartDate.slice(0, 4)) : undefined;
+  const real = useCircuit(game ? undefined : info?.Meeting?.Circuit?.Key, year);
+  const learned = useMemo(() => (game ? gameCircuit(track) : undefined), [game, track]);
+  return game
+    ? { data: learned, isLoading: false, game, coverage: track?.Coverage ?? 0 }
+    : { data: real.data, isLoading: real.isLoading, game, coverage: 1 };
 }
 
 export interface Geometry {

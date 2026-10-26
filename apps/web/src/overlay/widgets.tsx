@@ -78,7 +78,9 @@ function Leaderboard({ o }: { o: OverlayOptions }) {
   const rows = useMemo(() => selectDriverRows(state), [state]);
   const h = useMemo(() => selectHeader(state), [state]);
   const race = isRaceLike(h.kind);
-  const shown = rows.slice(0, o.rows);
+  // In game sessions the player's car stays on the board, in the last row if it is further back.
+  const player = rows.findIndex((r) => r.player);
+  const shown = player >= o.rows ? [...rows.slice(0, o.rows - 1), rows[player]!] : rows.slice(0, o.rows);
   return (
     <section
       className={panel(o, 'ov-board')}
@@ -95,7 +97,8 @@ function Leaderboard({ o }: { o: OverlayOptions }) {
           <li
             key={r.num}
             data-testid="ov-row"
-            className={`ov-row ${o.favorites.includes(r.tla) ? 'ov-fav' : ''} ${
+            data-player={r.player || undefined}
+            className={`ov-row ${o.favorites.includes(r.tla) || r.player ? 'ov-fav' : ''} ${
               r.retired || r.knockedOut ? 'ov-dim' : ''
             }`}
             style={{ transform: `translateY(calc(var(--ov-row) * ${i}))` }}
@@ -267,12 +270,19 @@ function MessageIcon({ m }: { m: RcMessage }) {
 }
 
 function MapWidget({ o }: { o: OverlayOptions }) {
-  const circuit = useSession((s) => s.state.topics.SessionInfo?.Meeting?.Circuit?.Key);
-  // Nothing on stream until there is a circuit to draw.
+  const circuit = useSession(
+    (s) =>
+      s.state.topics.SessionInfo?.Meeting?.Circuit?.Key ?? (s.state.topics.GameTrack?.X?.length || undefined),
+  );
+  const player = useSession((s) => {
+    const d = s.state.topics.DriverList;
+    return d ? Object.values(d).find((x) => x?.IsPlayer)?.Tla : undefined;
+  });
+  // Nothing on stream until there is a circuit to draw (in game sessions: until it is learned).
   if (!circuit) return <div className="ov-map-empty" data-testid="ov-map" />;
   return (
     <section className={panel(o, 'ov-map')} data-testid="ov-map">
-      <TrackMap labels={o.labels} highlight={o.favorites} />
+      <TrackMap labels={o.labels} highlight={player ? [...o.favorites, player] : o.favorites} />
     </section>
   );
 }

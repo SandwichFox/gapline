@@ -10,6 +10,8 @@ import { DiskCache } from './cache/disk-cache';
 import type { Config } from './config';
 import { registerApi } from './http/api';
 import { registerPush } from './http/push';
+import { GameSource } from './game/game-source';
+import { TrackStore } from './game/track';
 import { LiveService, type LiveSource } from './live/live-service';
 import { SimulatedLive } from './live/simulated';
 import { Catalog } from './sources/catalog';
@@ -32,6 +34,7 @@ import { registerWs } from './ws/handler';
 export interface App {
   server: FastifyInstance;
   live?: LiveSource;
+  game?: GameSource;
   replays: ReplayService;
   store: SessionStore;
   tokens: TokenStore;
@@ -40,7 +43,7 @@ export interface App {
 
 export async function buildApp(
   config: Config,
-  opts: { live?: LiveSource | false; pushSender?: PushSender } = {},
+  opts: { live?: LiveSource | false; game?: GameSource | false; pushSender?: PushSender } = {},
 ): Promise<App> {
   const server = Fastify({ logger: { level: config.logLevel }, trustProxy: true });
   const log = server.log;
@@ -61,6 +64,18 @@ export async function buildApp(
   else if (config.liveSource.startsWith('simulate:')) {
     live = new SimulatedLive(store, config.liveSource.slice('simulate:'.length), config.simulateSpeed, log);
   }
+
+  // Telemetry from the F1 25 game, a source of its own next to live timing. Push notifications
+  // and radio stay with F1's live timing: alerts about the race you are driving would be noise.
+  let game: GameSource | undefined;
+  if (opts.game !== undefined) game = opts.game || undefined;
+  else if (config.game.enabled)
+    game = new GameSource(
+      config.game,
+      store,
+      new TrackStore(path.join(config.dataDir, 'game', 'tracks')),
+      log,
+    );
 
   // Notifications for live sessions.
   const pushStore = new SubscriptionStore(config.dataDir);
@@ -112,10 +127,11 @@ export async function buildApp(
   });
 
   await server.register(fastifyWebsocket, { options: { maxPayload: 64 * 1024, perMessageDeflate: true } });
-  registerWs(server, { live, replays, log });
+  registerWs(server, { live, game, replays, log });
   await registerApi(server, {
     config,
     live,
+    game,
     replays,
     store,
     tokens,
@@ -151,5 +167,5 @@ export async function buildApp(
     log.info({ webDist: config.webDist }, 'web app not built; serving API only');
   }
 
-  return { server, live, replays, store, tokens, preparer };
+  return { server, live, game, replays, store, tokens, preparer };
 }

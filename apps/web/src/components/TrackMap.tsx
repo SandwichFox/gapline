@@ -9,7 +9,7 @@ import {
 } from '@f1dash/core';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { buildGeometry, pathOf, sectorPaths, useCircuit } from '../lib/circuit';
+import { buildGeometry, pathOf, sectorPaths, useSessionCircuit } from '../lib/circuit';
 import { playbackNow, useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
 import { Empty } from './Panel';
@@ -35,8 +35,7 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
   const state = useSession((s) => s.state);
   const capabilities = useSession((s) => s.capabilities);
   const info = state.topics.SessionInfo;
-  const year = info?.StartDate ? Number(info.StartDate.slice(0, 4)) : undefined;
-  const circuit = useCircuit(info?.Meeting?.Circuit?.Key, year);
+  const circuit = useSessionCircuit(info, state.topics.GameTrack);
   const geometry = useMemo(() => (circuit.data ? buildGeometry(circuit.data) : undefined), [circuit.data]);
   const sectors = useMemo(() => (geometry ? sectorPaths(geometry) : []), [geometry]);
   const yellow = useMemo(() => selectYellowSectors(state), [state]);
@@ -89,7 +88,10 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
     return () => win.cancelAnimationFrame(raf);
   }, [geometry]);
 
-  if (!info?.Meeting?.Circuit?.Key) return <Empty>{t('map.unavailable')}</Empty>;
+  // Game sessions: the map appears once the cars have driven most of a lap.
+  if (circuit.game && !geometry)
+    return <Empty>{t('game.learningTrack', { pct: Math.round(circuit.coverage * 100) })}</Empty>;
+  if (!info?.Meeting?.Circuit?.Key && !circuit.game) return <Empty>{t('map.unavailable')}</Empty>;
   if (circuit.isLoading) return <Empty>{t('common.loading')}</Empty>;
   if (!geometry) return <Empty>{t('map.unavailable')}</Empty>;
 

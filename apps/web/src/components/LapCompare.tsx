@@ -14,7 +14,7 @@ import { ArrowLeftRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLapTelemetry } from '../lib/api';
-import { buildGeometry, useCircuit } from '../lib/circuit';
+import { buildGeometry, useSessionCircuit } from '../lib/circuit';
 import { similarColor } from '../lib/focus';
 import { useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
@@ -82,9 +82,7 @@ function LapCompareView({ initialA, initialB }: { initialA?: string; initialB?: 
   const ta = useLapTelemetry(sessionKey, aNum, aLap);
   const tb = useLapTelemetry(sessionKey, bNum, bLap);
 
-  const info = state.topics.SessionInfo;
-  const year = info?.StartDate ? Number(info.StartDate.slice(0, 4)) : undefined;
-  const circuit = useCircuit(info?.Meeting?.Circuit?.Key, year);
+  const circuit = useSessionCircuit(state.topics.SessionInfo, state.topics.GameTrack);
 
   const cmp = useMemo(() => {
     if (!ta.data || !tb.data) return undefined;

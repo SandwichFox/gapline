@@ -156,7 +156,8 @@
     "longRuns": "Long runs",
     "qualiProjection": "Qualifying cut-off",
     "driver": "Driver",
-    "grid": "Starting grid"
+    "grid": "Starting grid",
+    "carStatus": "Car status"
   },
   "tyre": {
     "soft": "Soft",
@@ -505,7 +506,8 @@
       "quali": "Quali",
       "strategy": "Strategy",
       "minimal": "Minimal",
-      "practice": "Practice"
+      "practice": "Practice",
+      "game": "F1 25"
     },
     "done": "Done",
     "customize": "Customise",
@@ -564,7 +566,7 @@
     "lap": "Previous / next lap",
     "speed": "Slower / faster",
     "replayNote": "Playback shortcuts work in replays.",
-    "userPresets": "Your first four saved layouts",
+    "userPresets": "Your first three saved layouts",
     "fullscreen": "Fullscreen on/off"
   },
   "share": {
@@ -970,5 +972,105 @@
     "panelGap": "Panel spacing",
     "reset": "Reset appearance",
     "refraction": "Lens effect: the background bends at the edges of bars and controls"
+  },
+  "game": {
+    "you": "You",
+    "source": "Data source",
+    "sourceF1": "F1",
+    "sourceGame": "F1 25",
+    "badgeTitle": "From the F1 25 game's telemetry",
+    "paused": "No data from the game right now (paused or closed). Showing {{name}}.",
+    "learningTrack": "Learning the track from the cars… {{pct}}%",
+    "setup": {
+      "title": "Waiting for F1 25",
+      "intro": "Point the game's telemetry at this server, then start a session. The dashboard opens by itself.",
+      "off": "Game telemetry is off on this server (GAME_TELEMETRY=off).",
+      "waiting": "Nothing from the game yet. Listening on UDP port {{port}}.",
+      "receiving": "Receiving from the game ({{rate}} packets/s). Waiting for a session to start…",
+      "wrongFormat": "Packets arrive in UDP format {{format}}. Set UDP Format to 2025 in the game.",
+      "inGame": "In F1 25: Settings → Telemetry Settings",
+      "udp": "UDP Telemetry",
+      "on": "On",
+      "broadcast": "UDP Broadcast Mode",
+      "offValue": "Off",
+      "ip": "UDP IP Address",
+      "hint": {
+        "samePc": "the game runs on the same PC as this server",
+        "thisPage": "the address you opened this page with",
+        "network": "this server on the network"
+      },
+      "port": "UDP Port",
+      "rate": "UDP Send Rate",
+      "rateValue": "20 Hz or more",
+      "format": "UDP Format",
+      "then": "Then start practice, qualifying or a race. Each session is recorded and can be watched again under Replays.",
+      "note": "Consoles and other PCs need this server's network address, and the server's firewall must let UDP in on that port. Online, other players' car status only shows if their telemetry is public."
+    },
+    "carStatus": {
+      "onlyGame": "Car status comes from the F1 25 game. Switch the live page to F1 25 while you play.",
+      "waiting": "Waiting for the car's data…",
+      "restricted": "This driver keeps their telemetry private.",
+      "fuel": "Fuel",
+      "fuelLaps": "{{laps}} laps",
+      "fuelLapsTitle": "Fuel left over at the finish, in laps (the game's estimate)",
+      "mix": {
+        "lean": "Lean mix",
+        "standard": "Standard mix",
+        "rich": "Rich mix",
+        "max": "Max mix"
+      },
+      "ers": "Battery",
+      "ersMode": {
+        "none": "No deploy",
+        "medium": "Medium",
+        "hotlap": "Hotlap",
+        "overtake": "Overtake"
+      },
+      "ersLap": "This lap: {{harvested}} MJ in, {{deployed}} MJ out",
+      "age_one": "{{count}} lap old",
+      "age_other": "{{count}} laps old",
+      "drsFault": "DRS fault",
+      "corner": {
+        "fl": "Front left",
+        "fr": "Front right",
+        "rl": "Rear left",
+        "rr": "Rear right"
+      },
+      "wear": "{{pct}}% worn",
+      "surface": "Surface",
+      "inner": "Inner",
+      "brake": "Brake",
+      "damage": "Damage",
+      "noDamage": "No damage",
+      "engineBlown": "Engine blown",
+      "engineSeized": "Engine seized",
+      "part": {
+        "frontLeftWing": "Front wing left",
+        "frontRightWing": "Front wing right",
+        "rearWing": "Rear wing",
+        "floor": "Floor",
+        "diffuser": "Diffuser",
+        "sidepod": "Sidepods",
+        "gearbox": "Gearbox",
+        "engine": "Engine"
+      },
+      "puWear": "Power unit wear",
+      "pu": {
+        "ICE": "ICE",
+        "MGUH": "MGU-H",
+        "MGUK": "MGU-K",
+        "ES": "Battery",
+        "CE": "Electronics",
+        "TC": "Turbo"
+      }
+    },
+    "replays": {
+      "title": "F1 25 sessions",
+      "count": "{{count}} recorded",
+      "all": "Show all {{count}}",
+      "fewer": "Show fewer",
+      "partial": "partial",
+      "partialTitle": "The recording doesn't cover the whole session (joined late or quit early)"
+    }
   }
 }

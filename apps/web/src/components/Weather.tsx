@@ -4,6 +4,7 @@ import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveWeather } from '../lib/api';
 import { formatNumber, formatTemp } from '../lib/format';
+import { useIsGame } from '../lib/game';
 import { useWallNow } from '../lib/hooks';
 import { useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
@@ -16,8 +17,10 @@ export function Weather() {
   const { tempUnit, speedUnit } = useSettings();
   const mode = useSession((s) => s.mode);
   const w = useMemo(() => selectWeather(state), [state]);
-  // The feed only says rain or dry; live, the forecast service adds the sky and what's coming.
-  const live = useLiveWeather(mode === 'live');
+  // The feed only says rain or dry; live, the forecast service adds the sky and what's coming
+  // (not for the game's weather).
+  const isGame = useIsGame();
+  const live = useLiveWeather(mode === 'live' && !isGame);
   const now = useWallNow(60_000);
   if (!w) return <Empty>{t('weather.empty')}</Empty>;
   const condition = w.rainfall ? 'rain' : weatherCondition(live.data?.current?.code);

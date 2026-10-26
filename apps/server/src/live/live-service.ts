@@ -49,8 +49,11 @@ export class ClockSkew {
   }
 }
 
-class Recorder {
+export class Recorder {
   private writer?: EventWriter;
+  /** Events written before the file is open wait for it. */
+  private early: FeedEvent[] | undefined = [];
+  private opening?: Promise<void>;
   private metaTimer?: NodeJS.Timeout;
   private first?: number;
   private last?: number;
@@ -64,15 +67,32 @@ class Recorder {
     private readonly log: Logger,
   ) {}
 
-  async open(): Promise<void> {
+  open(): Promise<void> {
+    this.opening ??= this.openFile();
+    return this.opening;
+  }
+
+  private async openFile(): Promise<void> {
     const meta = this.timeline.meta!;
-    await fs.mkdir(this.store.sessionDir(meta.id), { recursive: true });
+    try {
+      await fs.mkdir(this.store.sessionDir(meta.id), { recursive: true });
+    } catch (err) {
+      this.early = undefined;
+      throw err;
+    }
     this.writer = new EventWriter(this.store.eventsFile(meta.id, 'recording'));
     this.metaTimer = setInterval(() => void this.saveMeta(), 30_000);
     this.log.info({ session: meta.id, name: `${meta.meetingName} ${meta.sessionName}` }, 'recording session');
+    const early = this.early ?? [];
+    this.early = undefined;
+    for (const ev of early) this.write(ev);
   }
 
   write(ev: FeedEvent): void {
+    if (this.early) {
+      this.early.push(ev);
+      return;
+    }
     if (!this.writer) return;
     this.writer.write(ev);
     this.first ??= ev.t;
@@ -104,6 +124,8 @@ class Recorder {
   }
 
   async close(): Promise<void> {
+    await this.opening?.catch(() => {});
+    this.early = undefined;
     clearInterval(this.metaTimer);
     await this.saveMeta();
     await this.writer?.close();

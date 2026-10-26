@@ -72,13 +72,13 @@ test('layouts can be saved under a name, and the dashboard goes fullscreen', asy
   await menu.getByRole('button', { name: 'Save' }).click();
   await expect(menu.locator('summary')).toHaveText('Sofa');
 
-  // Back to the race layout, then key 6, the first saved layout, after a reload: Minimal's 4 panels.
+  // Back to the race layout, then key 7, the first saved layout, after a reload: Minimal's 4 panels.
   const panels = page.getByTestId('dashboard-grid').locator('section[data-testid^=panel-]');
   await page.keyboard.press('1');
   await expect(panels).toHaveCount(12);
   await page.reload();
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
-  await page.keyboard.press('6');
+  await page.keyboard.press('7');
   await expect(menu.locator('summary')).toHaveText('Sofa');
   await expect(panels).toHaveCount(4);
 

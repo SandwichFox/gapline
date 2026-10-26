@@ -1,4 +1,4 @@
-// One WebSocket per dashboard. The client joins live or a replay, then controls playback. A
+// One WebSocket per dashboard. The client joins live, the game or a replay, then controls playback. A
 // dashboard can publish what it plays on a channel, and an overlay (an OBS browser source) follow
 // it: the overlay's playback then mirrors the dashboard's, joins, pauses, seeks and all.
 
@@ -20,6 +20,8 @@ const DRIFT_MS = 1500;
 
 export interface WsDeps {
   live?: LiveSource;
+  /** Telemetry from the F1 25 game. */
+  game?: LiveSource;
   replays: ReplayService;
   log: Logger;
   channels?: Channels;
@@ -34,13 +36,13 @@ export function registerWs(app: FastifyInstance, deps: WsDeps): void {
 
 export function handleSocket(
   socket: WebSocket,
-  { live, replays, log, channels = serverChannels }: WsDeps,
+  { live, game, replays, log, channels = serverChannels }: WsDeps,
 ): void {
   let cursor: PlaybackCursor | undefined;
   let timer: NodeJS.Timeout | undefined;
   const cleanup: (() => void)[] = [];
   /** The session this socket plays, once its cursor has sent a clock. */
-  let watching: { mode: 'live' } | { mode: 'replay'; sessionId: string } | undefined;
+  let watching: { mode: 'live' | 'game' } | { mode: 'replay'; sessionId: string } | undefined;
   let clocked = false;
   /** Set while handling the viewer's own action, so the clock it sends makes this the followed dashboard. */
   let active = false;
@@ -51,8 +53,8 @@ export function handleSocket(
 
   const watch = (): Watch | undefined => {
     if (!cursor || !watching || !clocked) return undefined;
-    return watching.mode === 'live'
-      ? { mode: 'live', delayMs: cursor.delayMs }
+    return watching.mode !== 'replay'
+      ? { mode: watching.mode, delayMs: cursor.delayMs }
       : {
           mode: 'replay',
           sessionId: watching.sessionId,
@@ -102,26 +104,32 @@ export function handleSocket(
     }, TICK_MS);
   };
 
-  const joinLive = (delayMs: number) => {
+  /** Live timing, or the game's session: both are sources that grow while they are watched. */
+  const joinLive = (delayMs: number, mode: 'live' | 'game' = 'live') => {
     reset();
-    if (!live) {
-      send({ type: 'error', message: 'live timing is disabled on this server', code: 'live-disabled' });
+    const source = mode === 'game' ? game : live;
+    if (!source) {
+      send(
+        mode === 'game'
+          ? { type: 'error', message: 'game telemetry is off on this server', code: 'game-disabled' }
+          : { type: 'error', message: 'live timing is disabled on this server', code: 'live-disabled' },
+      );
       return;
     }
-    const c = new PlaybackCursor({ mode: 'live', send, liveNow: () => live.now() });
+    const c = new PlaybackCursor({ mode: 'live', send, liveNow: () => source.now() });
     c.delayMs = delayMs;
-    watching = { mode: 'live' };
+    watching = { mode };
     cursor = c;
     const onTimeline = (tl: Timeline) => c.attach(tl, tl.meta);
     const onStatus = (status: LiveStatus) => send({ type: 'status', live: status });
-    live.on('timeline', onTimeline);
-    live.on('status', onStatus);
+    source.on('timeline', onTimeline);
+    source.on('status', onStatus);
     cleanup.push(
-      () => live.off('timeline', onTimeline),
-      () => live.off('status', onStatus),
+      () => source.off('timeline', onTimeline),
+      () => source.off('status', onStatus),
     );
-    send({ type: 'status', live: live.status });
-    if (live.timeline) c.attach(live.timeline, live.timeline.meta);
+    send({ type: 'status', live: source.status });
+    if (source.timeline) c.attach(source.timeline, source.timeline.meta);
     startTicking(c);
   };
 
@@ -160,8 +168,8 @@ export function handleSocket(
 
   /** Brings this (following) socket to where the dashboard is. */
   const follow = (w: Watch) => {
-    if (w.mode === 'live') {
-      if (watching?.mode !== 'live' || !cursor) joinLive(w.delayMs);
+    if (w.mode !== 'replay') {
+      if (watching?.mode !== w.mode || !cursor) joinLive(w.delayMs, w.mode);
       else if (Math.abs(cursor.delayMs - w.delayMs) > DRIFT_MS) cursor.setDelay(w.delayMs);
       return;
     }
@@ -196,6 +204,10 @@ export function handleSocket(
       case 'join-live':
         stopFollowing();
         asViewer(() => joinLive(msg.delayMs ?? 0));
+        return;
+      case 'join-game':
+        stopFollowing();
+        asViewer(() => joinLive(msg.delayMs ?? 0, 'game'));
         return;
       case 'join-replay':
         stopFollowing();

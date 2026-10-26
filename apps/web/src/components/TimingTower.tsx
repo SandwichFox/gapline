@@ -148,15 +148,18 @@ export function TimingTower() {
             role="row"
             data-testid="tower-row"
             data-driver={r.tla}
+            data-player={r.player || undefined}
             aria-selected={isSelected}
             onClick={() => select(isSelected ? undefined : r.num)}
             onDoubleClick={() => openDrawer(r.num)}
             className={`tower-row grid h-[2.25rem] cursor-pointer items-center select-none gap-x-2 bg-(--row-bg) px-2 ${
               isSelected
                 ? '[--row-bg:var(--surface-3)]'
-                : favorites.includes(r.tla)
-                  ? '[--row-bg:var(--surface-2)]'
-                  : '[--row-bg:var(--row-base)] hover:[--row-bg:var(--surface-2)]'
+                : r.player
+                  ? '[--row-bg:color-mix(in_srgb,var(--accent)_14%,var(--row-base))]'
+                  : favorites.includes(r.tla)
+                    ? '[--row-bg:var(--surface-2)]'
+                    : '[--row-bg:var(--row-base)] hover:[--row-bg:var(--surface-2)]'
             } ${out ? 'opacity-45' : ''} ${dropAfter && i === dropAfter - 1 ? 'border-b border-dashed border-s-critical' : 'border-b border-line/40'}`}
             style={style}
           >
