@@ -1,7 +1,8 @@
 import { formatLapTime, selectDriverRows, selectStints } from '@f1dash/core';
-import { Star, X } from 'lucide-react';
+import { GitCompareArrows, Star, X } from 'lucide-react';
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLayout } from '../lib/layout';
 import { useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
@@ -18,6 +19,8 @@ export function DriverDrawer() {
   const close = useUi((s) => s.closeDrawer);
   const compare = useUi((s) => s.compare);
   const setCompare = useUi((s) => s.setCompare);
+  const requestLapCompare = useUi((s) => s.requestLapCompare);
+  const capabilities = useSession((s) => s.capabilities);
   const state = useSession((s) => s.state);
   const { favorites, toggleFavorite } = useSettings();
   const rows = useMemo(() => selectDriverRows(state), [state]);
@@ -113,6 +116,27 @@ export function DriverDrawer() {
                 </option>
               ))}
           </select>
+          {capabilities?.carData ? (
+            <button
+              type="button"
+              onClick={() => {
+                requestLapCompare(row.num, compare);
+                useLayout.getState().showPanel('lapCompare', 22);
+                close();
+                // Wait for the grid to render the panel before scrolling to it.
+                setTimeout(
+                  () =>
+                    document.querySelector('[data-testid=lap-compare]')?.scrollIntoView({ block: 'start' }),
+                  100,
+                );
+              }}
+              className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-surface-2 px-2.5 py-1 text-sm hover:bg-surface-3"
+              data-testid="drawer-lap-compare"
+            >
+              <GitCompareArrows size={14} />
+              {t('compare.fromDrawer')}
+            </button>
+          ) : null}
         </Section>
 
         <Section title={t('charts.laps')}>

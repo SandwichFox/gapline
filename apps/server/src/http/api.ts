@@ -13,6 +13,8 @@ import { getCircuit } from '../sources/multiviewer';
 import { registerAdmin } from './admin';
 import { registerInfo } from './info';
 import { registerRadio } from './radio';
+import { SESSION_ID } from './session-id';
+import { registerTelemetry } from './telemetry';
 
 export interface ApiDeps {
   config: Config;
@@ -27,8 +29,6 @@ export interface ApiDeps {
   archive: F1Archive;
 }
 
-const SESSION_ID = /^(\d{1,7}|jolpica-\d{4}-\d{1,2}|demo-[\w-]{1,32})$/;
-
 function yearParam(v: string | undefined): number {
   const y = Number(v ?? new Date().getUTCFullYear());
   if (!Number.isInteger(y) || y < 1950 || y > 2100)
@@ -42,6 +42,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerRadio(app, deps.config.dataDir, () => tokens.get());
   registerInfo(app, deps.jolpica);
   registerAdmin(app, deps);
+  registerTelemetry(app, deps);
 
   app.get('/api/health', async () => ({ ok: true }));
 

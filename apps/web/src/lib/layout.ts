@@ -19,6 +19,7 @@ export const PANEL_IDS = [
   'h2h',
   'championship',
   'stopBoard',
+  'lapCompare',
 ] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
 
@@ -61,6 +62,7 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
     p('radio', 6, 33, 3, 14),
     p('weather', 9, 33, 3, 4),
     p('tyres', 9, 37, 3, 10),
+    p('lapCompare', 0, 47, 12, 22),
   ],
   strategy: [
     p('timing', 0, 0, 5, 22),
@@ -89,6 +91,8 @@ export interface LayoutState {
   applyPreset(id: PresetId): void;
   setPlacements(placements: PanelPlacement[]): void;
   togglePanel(id: PanelId): void;
+  /** Adds a panel at the bottom, full width, unless it is already shown. */
+  showPanel(id: PanelId, h?: number): void;
   setEditing(editing: boolean): void;
 }
 
@@ -108,6 +112,12 @@ export const useLayout = create<LayoutState>()(
           const bottom = Math.max(0, ...placements.map((x) => x.y + x.h));
           set({ placements: [...placements, p(id, 0, bottom, 6, 12)], preset: 'custom' });
         }
+      },
+      showPanel: (id, h = 12) => {
+        const { placements } = get();
+        if (placements.some((x) => x.i === id)) return;
+        const bottom = Math.max(0, ...placements.map((x) => x.y + x.h));
+        set({ placements: [...placements, p(id, 0, bottom, 12, h)], preset: 'custom' });
       },
       setEditing: (editing) => set({ editing }),
     }),
