@@ -54,45 +54,53 @@ function Table({
       <h2 className="border-b border-line px-3 py-2 text-xs font-semibold tracking-wide text-ink-2 uppercase">
         {title}
       </h2>
-      <table className="w-full text-sm tabular" data-testid={testId}>
-        <thead className="text-[10px] tracking-wide text-ink-3 uppercase">
-          <tr>
-            <th className="w-10 px-3 py-1.5 text-right font-semibold">{t('tower.pos')}</th>
-            <th className="px-2 text-left font-semibold">{t('standings.name')}</th>
-            <th className="w-12 px-2 text-right font-semibold">{t('standings.wins')}</th>
-            <th className="w-40 px-3 text-right font-semibold">{t('standings.points')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={`${r.name}-${r.positionText}`} className="border-t border-line/50">
-              <td className="px-3 py-1.5 text-right font-semibold">{r.positionText}</td>
-              <td className="px-2">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="h-4 w-1 shrink-0 rounded-sm"
-                    style={{ background: r.color ?? 'var(--ink-3)' }}
-                  />
-                  <span className="font-medium">{r.name}</span>
-                  {showTeam ? <span className="truncate text-xs text-ink-3">{r.team}</span> : null}
-                </div>
-              </td>
-              <td className="px-2 text-right text-ink-2">{r.wins || ''}</td>
-              <td className="px-3">
-                <div className="flex items-center justify-end gap-2">
-                  <span className="h-2 max-w-24 flex-1 overflow-hidden rounded-full" aria-hidden>
-                    <span
-                      className="block h-full rounded-r-full"
-                      style={{ width: `${(r.points / max) * 100}%`, background: r.color ?? 'var(--ink-3)' }}
-                    />
-                  </span>
-                  <span className="w-12 text-right font-semibold">{r.points}</span>
-                </div>
-              </td>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm tabular" data-testid={testId}>
+          <thead className="text-[10px] tracking-wide text-ink-3 uppercase">
+            <tr>
+              <th className="w-10 px-3 py-1.5 text-right font-semibold">{t('tower.pos')}</th>
+              <th className="px-2 text-left font-semibold">{t('standings.name')}</th>
+              <th className="w-12 px-2 text-right font-semibold">{t('standings.wins')}</th>
+              <th className="w-16 px-3 text-right font-semibold sm:w-40">{t('standings.points')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={`${r.name}-${r.positionText}`} className="border-t border-line/50">
+                <td className="px-3 py-1.5 text-right font-semibold">{r.positionText}</td>
+                <td className="px-2">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="h-4 w-1 shrink-0 rounded-sm"
+                      style={{ background: r.color ?? 'var(--ink-3)' }}
+                    />
+                    {/* On a phone the team goes under the name. */}
+                    <span className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2">
+                      <span className="font-medium">{r.name}</span>
+                      {showTeam ? <span className="truncate text-xs text-ink-3">{r.team}</span> : null}
+                    </span>
+                  </div>
+                </td>
+                <td className="px-2 text-right text-ink-2">{r.wins || ''}</td>
+                <td className="px-3">
+                  <div className="flex items-center justify-end gap-2">
+                    <span
+                      className="hidden h-2 max-w-24 flex-1 overflow-hidden rounded-full sm:block"
+                      aria-hidden
+                    >
+                      <span
+                        className="block h-full rounded-r-full"
+                        style={{ width: `${(r.points / max) * 100}%`, background: r.color ?? 'var(--ink-3)' }}
+                      />
+                    </span>
+                    <span className="w-12 text-right font-semibold">{r.points}</span>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
