@@ -81,6 +81,17 @@ export function upperBound<T extends readonly number[]>(samples: readonly T[], t
   return lo;
 }
 
+/** The newest car sample at or before t, unless it is older than `maxAgeMs` (car stopped sending). */
+export function latestCarAt(
+  samples: readonly CarSample[] | undefined,
+  t: number,
+  maxAgeMs = 3000,
+): CarSample | undefined {
+  if (!samples?.length) return undefined;
+  const s = samples[upperBound(samples, t) - 1];
+  return s && t - s[0] <= maxAgeMs ? s : undefined;
+}
+
 /** Linear interpolation of a position at time t; holds the nearest sample outside the range. */
 export function interpolatePos(
   samples: readonly PosSample[],

@@ -16,6 +16,9 @@ export type ColumnId =
   | 'gained'
   | 'speedTrap';
 
+/** The timing tower's views (f1cosmos calls them LAP, SECTOR, TIRE, CAR, GRID and Q). */
+export type TowerView = 'lap' | 'sector' | 'tire' | 'car' | 'grid' | 'quali';
+
 export interface DelayPreset {
   name: string;
   delayMs: number;
@@ -31,6 +34,7 @@ export interface Settings {
   /** Driver TLAs (stable across seasons, unlike numbers). */
   favorites: string[];
   columns: Record<ColumnId, boolean>;
+  towerView: TowerView;
   rcHideBlue: boolean;
   rcChime: boolean;
   liveDelayMs: number;
@@ -69,6 +73,7 @@ export const useSettings = create<Settings>()(
       gapMode: 'interval',
       favorites: [],
       columns: DEFAULT_COLUMNS,
+      towerView: 'lap',
       rcHideBlue: true,
       rcChime: false,
       liveDelayMs: 0,
