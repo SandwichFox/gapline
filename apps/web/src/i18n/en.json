@@ -98,6 +98,9 @@
       "tl": "Top left",
       "tc": "Top centre",
       "tr": "Top right",
+      "ml": "Middle left",
+      "mc": "Centre",
+      "mr": "Middle right",
       "bl": "Bottom left",
       "bc": "Bottom centre",
       "br": "Bottom right"
@@ -111,7 +114,9 @@
     "keyText": "Overlay URLs carry a key that ties them to this browser. If one got into the wrong hands, make a new key; the old URLs stop following.",
     "newKey": "New key",
     "messagesHint": "Messages show only while there is one; the preview stays empty in between.",
-    "open": "Open the overlay builder"
+    "open": "Open the overlay builder",
+    "edge": "Distance from the edge",
+    "widgetSize": "{{widget}} size"
   },
   "overlay": {
     "leader": "Leader",

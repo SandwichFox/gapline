@@ -42,6 +42,19 @@ describe('overlay URLs', () => {
     expect(o.layout).toEqual({ map: 'tl' });
   });
 
+  it('places widgets on a 3×3 grid, each at its own size, at a distance from the edge', () => {
+    const o = parseOverlay('w=leaderboard:ml:1.25,map:mc,session:tc:1,messages:bc:9&edge=16');
+    expect(o.layout).toEqual({ leaderboard: 'ml', map: 'mc', session: 'tc', messages: 'bc' });
+    // At its default size a widget keeps none; out-of-range sizes are clamped.
+    expect(o.sizes).toEqual({ leaderboard: 1.25, messages: 2 });
+    expect(o.edge).toBe(16);
+    expect(parseOverlay('edge=500').edge).toBe(120);
+    expect(parseOverlay('edge=x').edge).toBe(32);
+    expect(overlayQuery(o)).toBe('w=leaderboard:ml:1.25,session:tc,messages:bc:2,map:mc&edge=16');
+    // The defaults stay out of the URL.
+    expect(overlayQuery(parseOverlay('w=map:mr'))).toBe('w=map:mr');
+  });
+
   it('writes only what a widget reads, and reads back what it wrote', () => {
     const o: OverlayOptions = {
       ...DEFAULT_OVERLAY,
@@ -51,7 +64,9 @@ describe('overlay URLs', () => {
       weather: true,
       labels: false,
       favorites: ['VER'],
-      layout: { leaderboard: 'tr', messages: 'bc' },
+      layout: { leaderboard: 'tr', messages: 'bc', map: 'ml' },
+      sizes: { map: 0.8 },
+      edge: 48,
     };
     expect(overlayQuery(o, 'session')).toBe(`key=${KEY}&lang=de&weather=1`);
     expect(overlayPath(o, 'leaderboard')).toBe(`/overlay/leaderboard?key=${KEY}&lang=de&fav=VER&rows=10`);

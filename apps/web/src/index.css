@@ -548,28 +548,41 @@ body {
 .ov-tl,
 .ov-tc,
 .ov-tr {
-  top: 2rem;
+  top: var(--ov-edge, 2rem);
 }
 .ov-bl,
 .ov-bc,
 .ov-br {
-  bottom: 2rem;
+  bottom: var(--ov-edge, 2rem);
   justify-content: flex-end;
 }
 .ov-tl,
+.ov-ml,
 .ov-bl {
-  left: 2rem;
+  left: var(--ov-edge, 2rem);
   align-items: flex-start;
 }
 .ov-tr,
+.ov-mr,
 .ov-br {
-  right: 2rem;
+  right: var(--ov-edge, 2rem);
   align-items: flex-end;
 }
 .ov-tc,
 .ov-bc {
   left: 50%;
   transform: translateX(-50%);
+  align-items: center;
+}
+.ov-ml,
+.ov-mr {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.ov-mc {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   align-items: center;
 }
 
