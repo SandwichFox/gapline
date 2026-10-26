@@ -12,3 +12,4 @@ export * from './token';
 export * from './lapcompare';
 export * from './sessionanalysis';
 export * from './alerts';
+export * from './pitstats';

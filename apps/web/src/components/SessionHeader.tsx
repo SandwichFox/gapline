@@ -1,7 +1,7 @@
-import { formatClock, selectHeader, selectRemaining, selectWeather } from '@f1dash/core';
+import { formatClock, selectHeader, selectRemaining, selectSessionEnd, selectWeather } from '@f1dash/core';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatTemp } from '../lib/format';
+import { formatTemp, formatTimeOfDay } from '../lib/format';
 import { usePlaybackNow } from '../lib/hooks';
 import { useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
@@ -12,10 +12,12 @@ export function SessionHeader({ right }: { right?: ReactNode }) {
   const state = useSession((s) => s.state);
   const mode = useSession((s) => s.mode);
   const tempUnit = useSettings((s) => s.tempUnit);
+  const timeZone = useSettings((s) => s.timeZone);
   const now = usePlaybackNow(500);
   const h = useMemo(() => selectHeader(state), [state]);
   const weather = useMemo(() => selectWeather(state), [state]);
   const remaining = selectRemaining(state, now);
+  const end = selectSessionEnd(state, now);
 
   return (
     <header
@@ -61,6 +63,16 @@ export function SessionHeader({ right }: { right?: ReactNode }) {
         <Stat label={t('header.remaining')}>
           <span data-testid="session-clock">{remaining !== undefined ? formatClock(remaining) : '–'}</span>
         </Stat>
+
+        {end ? (
+          <Stat label={t('header.endsAt')}>
+            {/* Estimates (timetable, race distance) are marked with a tilde. */}
+            <span data-testid="session-end" title={t(`header.endsAtTitle.${end.kind}`)}>
+              {end.kind === 'clock' ? '' : '~'}
+              {formatTimeOfDay(end.t, timeZone, h.gmtOffset, false)}
+            </span>
+          </Stat>
+        ) : null}
 
         {h.sessionStatus && h.sessionStatus !== 'Started' ? (
           <Stat label={t('header.status')}>

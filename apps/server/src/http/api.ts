@@ -11,6 +11,7 @@ import type { ReplayService } from '../timeline/replays';
 import type { SessionStore } from '../timeline/store';
 import { getCircuit } from '../sources/multiviewer';
 import { registerAdmin } from './admin';
+import { registerDownload } from './download';
 import { registerInfo } from './info';
 import { registerMeetings } from './meetings';
 import { registerRadio } from './radio';
@@ -45,6 +46,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerAdmin(app, deps);
   registerTelemetry(app, deps);
   registerMeetings(app, { ...deps, log: app.log });
+  registerDownload(app, deps);
 
   app.get('/api/health', async () => ({ ok: true }));
 

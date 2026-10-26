@@ -32,7 +32,13 @@
     "remaining": "Remaining",
     "status": "Status",
     "trackAir": "Track / Air",
-    "delay": "Delay {{s}} s"
+    "delay": "Delay {{s}} s",
+    "endsAt": "Ends",
+    "endsAtTitle": {
+      "clock": "When the session clock runs out",
+      "scheduled": "Scheduled end",
+      "laps": "Estimate: the race distance at the leader’s current pace"
+    }
   },
   "sessionStatus": {
     "Inactive": "Not started",
@@ -68,7 +74,9 @@
     "stopBoard": "Cheap stop",
     "lapCompare": "Lap comparison",
     "longRuns": "Long runs",
-    "qualiProjection": "Qualifying cut-off"
+    "qualiProjection": "Qualifying cut-off",
+    "driver": "Driver",
+    "grid": "Starting grid"
   },
   "tyre": {
     "soft": "Soft",
@@ -156,8 +164,9 @@
     "round": "Round {{round}}",
     "testing": "Testing",
     "recorded": "Recorded live by this server",
-    "downloaded": "Downloaded",
-    "notYet": "Not available yet"
+    "notYet": "Not available yet",
+    "download": "Stored on this server – save the session as a file (gzip NDJSON)",
+    "downloadShort": "Download"
   },
   "fidelity": {
     "full": "Full",
@@ -224,7 +233,14 @@
     "stop": "Stop",
     "tyres": "Tyres",
     "time": "Time",
-    "inLane": "in lane"
+    "inLane": "in lane",
+    "laneAvg": "Lane Ø",
+    "stopAvg": "Stop Ø",
+    "byTeam": "By team",
+    "team": "Team",
+    "stops": "Stops",
+    "best": "Best",
+    "avgTitle": "Average without repairs and penalties served at the stop"
   },
   "championship": {
     "unavailable": "Championship prediction is not available for this session.",
@@ -236,7 +252,8 @@
     "grid": "Grid",
     "compare": "Compare with",
     "noCompare": "Nobody",
-    "stints": "Stints"
+    "stints": "Stints",
+    "pick": "Choose a driver"
   },
   "wheel": {
     "waiting": "Waiting for gaps between cars…",
@@ -351,7 +368,16 @@
     "done": "Done",
     "customize": "Customise",
     "custom": "Custom",
-    "panels": "Panels"
+    "panels": "Panels",
+    "mine": "My layouts",
+    "noMine": "No saved layouts yet. Arrange the panels, then save the layout under a name.",
+    "saveAs": "Save",
+    "saveAsName": "Name for the current layout",
+    "mineFull": "At most {{n}} layouts",
+    "rename": "Rename",
+    "overwrite": "Replace with the current layout",
+    "delete": "Delete",
+    "fullscreen": "Fullscreen"
   },
   "palette": {
     "title": "Command palette",
@@ -395,7 +421,9 @@
     "seek60": "Back / forward 1 minute",
     "lap": "Previous / next lap",
     "speed": "Slower / faster",
-    "replayNote": "Playback shortcuts work in replays."
+    "replayNote": "Playback shortcuts work in replays.",
+    "userPresets": "Your first four saved layouts",
+    "fullscreen": "Fullscreen on/off"
   },
   "share": {
     "copied": "Link copied",
@@ -660,5 +688,11 @@
     "favoritesOnly": "Car notifications only for my favourites ({{drivers}})",
     "favoritesNone": "Car notifications only for my favourites (none set: all drivers)",
     "delay": "Sent with your broadcast delay ({{s}} s), so they don’t spoil the TV picture."
+  },
+  "grid": {
+    "onlyRace": "The starting grid is shown in races and sprints.",
+    "empty": "No grid positions yet.",
+    "pitLane": "Pit lane start",
+    "pit": "PL"
   }
 }

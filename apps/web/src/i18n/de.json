@@ -32,7 +32,13 @@
     "remaining": "Verbleibend",
     "status": "Status",
     "trackAir": "Strecke / Luft",
-    "delay": "Verzögerung {{s}} s"
+    "delay": "Verzögerung {{s}} s",
+    "endsAt": "Ende",
+    "endsAtTitle": {
+      "clock": "Wenn die Session-Uhr abläuft",
+      "scheduled": "Geplantes Ende",
+      "laps": "Schätzung: Renndistanz im aktuellen Tempo des Führenden"
+    }
   },
   "sessionStatus": {
     "Inactive": "Nicht gestartet",
@@ -68,7 +74,9 @@
     "stopBoard": "Günstiger Stopp",
     "lapCompare": "Rundenvergleich",
     "longRuns": "Longruns",
-    "qualiProjection": "Quali-Cut-off"
+    "qualiProjection": "Quali-Cut-off",
+    "driver": "Fahrer",
+    "grid": "Startaufstellung"
   },
   "tyre": {
     "soft": "Soft",
@@ -156,8 +164,9 @@
     "round": "Lauf {{round}}",
     "testing": "Testfahrten",
     "recorded": "Von diesem Server live aufgezeichnet",
-    "downloaded": "Heruntergeladen",
-    "notYet": "Noch nicht verfügbar"
+    "notYet": "Noch nicht verfügbar",
+    "download": "Auf diesem Server gespeichert – Session als Datei speichern (gzip-NDJSON)",
+    "downloadShort": "Herunterladen"
   },
   "fidelity": {
     "full": "Voll",
@@ -224,7 +233,14 @@
     "stop": "Stopp",
     "tyres": "Reifen",
     "time": "Zeit",
-    "inLane": "in der Gasse"
+    "inLane": "in der Gasse",
+    "laneAvg": "Gasse Ø",
+    "stopAvg": "Stand Ø",
+    "byTeam": "Je Team",
+    "team": "Team",
+    "stops": "Stopps",
+    "best": "Beste",
+    "avgTitle": "Schnitt ohne Reparaturen und beim Stopp abgesessene Strafen"
   },
   "championship": {
     "unavailable": "Für diese Session gibt es keine WM-Prognose.",
@@ -236,7 +252,8 @@
     "grid": "Start",
     "compare": "Vergleichen mit",
     "noCompare": "Niemand",
-    "stints": "Stints"
+    "stints": "Stints",
+    "pick": "Fahrer wählen"
   },
   "wheel": {
     "waiting": "Warte auf Abstände zwischen den Autos…",
@@ -351,7 +368,16 @@
     "done": "Fertig",
     "customize": "Anpassen",
     "custom": "Eigenes",
-    "panels": "Panels"
+    "panels": "Panels",
+    "mine": "Meine Layouts",
+    "noMine": "Noch keine gespeicherten Layouts. Panels anordnen und das Layout dann unter einem Namen speichern.",
+    "saveAs": "Speichern",
+    "saveAsName": "Name für das aktuelle Layout",
+    "mineFull": "Höchstens {{n}} Layouts",
+    "rename": "Umbenennen",
+    "overwrite": "Durch das aktuelle Layout ersetzen",
+    "delete": "Löschen",
+    "fullscreen": "Vollbild"
   },
   "palette": {
     "title": "Befehlspalette",
@@ -395,7 +421,9 @@
     "seek60": "1 Minute zurück / vor",
     "lap": "Vorherige / nächste Runde",
     "speed": "Langsamer / schneller",
-    "replayNote": "Wiedergabe-Kürzel gelten in Wiederholungen."
+    "replayNote": "Wiedergabe-Kürzel gelten in Wiederholungen.",
+    "userPresets": "Deine ersten vier gespeicherten Layouts",
+    "fullscreen": "Vollbild an/aus"
   },
   "share": {
     "copied": "Link kopiert",
@@ -660,5 +688,11 @@
     "favoritesOnly": "Auto-Meldungen nur für meine Lieblingsfahrer ({{drivers}})",
     "favoritesNone": "Auto-Meldungen nur für meine Lieblingsfahrer (keine gewählt: alle Fahrer)",
     "delay": "Kommt mit deiner Broadcast-Verzögerung ({{s}} s), damit nichts vor dem TV-Bild verraten wird."
+  },
+  "grid": {
+    "onlyRace": "Die Startaufstellung gibt es in Rennen und Sprints.",
+    "empty": "Noch keine Startplätze.",
+    "pitLane": "Start aus der Boxengasse",
+    "pit": "BG"
   }
 }

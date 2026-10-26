@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { connection } from '../lib/connection';
+import { fullscreenSupported, toggleFullscreen } from '../lib/fullscreen';
 import { PANEL_IDS, PRESET_IDS, useLayout } from '../lib/layout';
 import { useSettings } from '../lib/settings';
 import { copyShareLink } from '../lib/share';
@@ -149,6 +150,20 @@ export function CommandPalette({
               {t('palette.preset', { name: t(`layout.preset.${id}`) })}
             </Command.Item>
           ))}
+          {layout.userPresets.map((u) => (
+            <Command.Item
+              key={u.id}
+              value={`layout my preset ${u.name}`}
+              onSelect={run(() => layout.applyUserPreset(u.id))}
+            >
+              {t('palette.preset', { name: u.name })}
+            </Command.Item>
+          ))}
+          {fullscreenSupported() ? (
+            <Command.Item value="fullscreen full screen" onSelect={run(toggleFullscreen)}>
+              {t('layout.fullscreen')}
+            </Command.Item>
+          ) : null}
           <Command.Item
             value="customise layout edit"
             onSelect={run(() => layout.setEditing(!layout.editing))}
