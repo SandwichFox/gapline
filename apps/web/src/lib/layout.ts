@@ -56,18 +56,18 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
     p('pits', 9, 33, 3, 16),
     p('tyres', 0, 49, 12, 13),
   ],
+  // Weather is in the header; the cut-off panel and tyre strategy need room for a full field.
   quali: [
     p('timing', 0, 0, 8, 22),
     p('qualiProjection', 8, 0, 4, 22),
-    p('map', 8, 22, 4, 11),
-    p('raceControl', 8, 33, 4, 11),
-    p('charts', 0, 22, 6, 11),
-    p('telemetry', 6, 22, 6, 11),
-    p('h2h', 0, 33, 6, 14),
-    p('radio', 6, 33, 3, 14),
-    p('weather', 9, 33, 3, 4),
-    p('tyres', 9, 37, 3, 10),
-    p('lapCompare', 0, 47, 12, 22),
+    p('map', 0, 22, 4, 11),
+    p('raceControl', 4, 22, 4, 11),
+    p('telemetry', 8, 22, 4, 11),
+    p('lapCompare', 0, 33, 8, 22),
+    p('h2h', 8, 33, 4, 14),
+    p('radio', 8, 47, 4, 8),
+    p('tyres', 0, 55, 6, 14),
+    p('charts', 6, 55, 6, 14),
   ],
   practice: [
     p('timing', 0, 0, 7, 22),
@@ -137,6 +137,21 @@ const knownPanels = (placements: PanelPlacement[]) =>
 const cleanName = (name: string) => name.trim().slice(0, NAME_MAX);
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
+/** The stored layout, brought up to date. */
+export function restoreLayout(persisted: unknown, current: LayoutState): LayoutState {
+  const saved = (persisted ?? {}) as Partial<LayoutState>;
+  // A built-in preset is never changed in place (editing makes it custom), so it comes back as it
+  // is now defined. Panels that no longer exist are dropped, also from saved layouts.
+  const builtIn = (PRESET_IDS as string[]).includes(saved.preset ?? '');
+  const placements = builtIn
+    ? PRESETS[saved.preset as PresetId]
+    : knownPanels(saved.placements ?? current.placements);
+  const userPresets = (saved.userPresets ?? [])
+    .filter((u) => u && typeof u.id === 'string' && typeof u.name === 'string')
+    .map((u) => ({ ...u, placements: knownPanels(u.placements ?? []) }));
+  return { ...current, ...saved, placements, userPresets };
+}
+
 export const useLayout = create<LayoutState>()(
   persist(
     (set, get) => ({
@@ -201,15 +216,7 @@ export const useLayout = create<LayoutState>()(
       name: 'f1dash.layout',
       version: 1,
       partialize: (s) => ({ preset: s.preset, placements: s.placements, userPresets: s.userPresets }),
-      merge: (persisted, current) => {
-        const saved = (persisted ?? {}) as Partial<LayoutState>;
-        // Panels that no longer exist are dropped, also from saved layouts.
-        const placements = knownPanels(saved.placements ?? current.placements);
-        const userPresets = (saved.userPresets ?? [])
-          .filter((u) => u && typeof u.id === 'string' && typeof u.name === 'string')
-          .map((u) => ({ ...u, placements: knownPanels(u.placements ?? []) }));
-        return { ...current, ...saved, placements, userPresets };
-      },
+      merge: (persisted, current) => restoreLayout(persisted, current),
     },
   ),
 );
