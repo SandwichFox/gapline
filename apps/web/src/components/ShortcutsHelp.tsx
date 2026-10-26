@@ -28,7 +28,7 @@ export function ShortcutsHelp({ onClose }: { onClose: () => void }) {
       <div
         role="dialog"
         aria-label={t('shortcuts.title')}
-        className="w-full max-w-md rounded-xl border border-line bg-surface-1 p-4 shadow-2xl"
+        className="glass-menu w-full max-w-md rounded-dialog border border-line bg-surface-1 p-4 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center">

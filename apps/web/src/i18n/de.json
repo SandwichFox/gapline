@@ -6,6 +6,7 @@
     "close": "Schließen"
   },
   "nav": {
+    "pages": "Seiten",
     "live": "Live",
     "replays": "Wiederholungen",
     "schedule": "Kalender",
@@ -559,7 +560,7 @@
   "settings": {
     "title": "Einstellungen",
     "appearance": "Darstellung",
-    "theme": "Design",
+    "theme": "Farbschema",
     "dark": "Dunkel",
     "light": "Hell",
     "system": "System",
@@ -855,5 +856,42 @@
       "sprintWins": "Sprint-Siege",
       "avgFinish": "Durchschnittliche Grand-Prix-Platzierung (gewertet)"
     }
+  },
+  "appearance": {
+    "design": "Design",
+    "glass": "Glas",
+    "classic": "Klassisch (alt)",
+    "accent": "Akzentfarbe",
+    "custom": "Eigene",
+    "accents": {
+      "f1": "F1-Rot",
+      "papaya": "Papaya",
+      "teal": "Petrol",
+      "blue": "Rennblau",
+      "green": "Renngrün",
+      "pink": "Pink",
+      "violet": "Violett",
+      "silver": "Silber"
+    },
+    "backdrop": "Hintergrund",
+    "aurora": "Polarlicht",
+    "gradient": "Verlauf",
+    "team": "Teamfarben",
+    "teamHint": "Die Teamfarben deiner Lieblingsfahrer (unten) in der aktuellen Session; bis dahin die Akzentfarbe.",
+    "glassStrength": "Glas",
+    "frosted": "Milchig",
+    "balanced": "Ausgewogen",
+    "clear": "Klar",
+    "reduceTransparency": "Transparenz reduzieren (keine Unschärfe, fast deckende Panels)",
+    "density": "Dichte",
+    "compact": "Kompakt",
+    "normal": "Normal",
+    "comfortable": "Großzügig",
+    "textSize": "Textgröße",
+    "corners": "Ecken",
+    "designDefault": "wie im Design",
+    "panelGap": "Abstand der Panels",
+    "reset": "Darstellung zurücksetzen",
+    "refraction": "Linseneffekt: der Hintergrund bricht sich an den Rändern von Leisten und Bedienelementen"
   }
 }

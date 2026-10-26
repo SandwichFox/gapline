@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { Card } from '../components/Card';
 import { Chip } from '../components/Panel';
+import { TopBar } from '../components/TopBar';
 import { useSeason } from '../lib/api';
 import { formatDate } from '../lib/format';
 import { YearSelect } from './Schedule';
@@ -26,9 +27,8 @@ export function Season() {
   const { data, isLoading, error } = useSeason(year);
   const set = (patch: Record<string, string>) => setParams({ ...Object.fromEntries(params), ...patch });
   return (
-    <div className="mx-auto max-w-6xl p-4" data-testid="season">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{t('season.title')}</h1>
+    <div className="mx-auto max-w-7xl p-4 md:p-6" data-testid="season">
+      <TopBar title={t('season.title')} className="mb-4">
         <div className="flex gap-1">
           {(['gp', 'matrix', 'distribution'] as const).map((v) => (
             <Chip key={v} active={view === v} onClick={() => set({ view: v })}>
@@ -37,7 +37,7 @@ export function Season() {
           ))}
         </div>
         <YearSelect year={year} onChange={(y) => set({ year: String(y) })} from={1950} />
-      </div>
+      </TopBar>
       {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
       {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
       {data ? (
@@ -75,7 +75,7 @@ function GrandsPrix({ season }: { season: SeasonResponse }) {
     <Card title={t('season.view.gp')}>
       <div className="overflow-x-auto">
         <table className="w-full text-sm whitespace-nowrap tabular" data-testid="season-gp">
-          <thead className="text-[10px] tracking-wide text-ink-3 uppercase">
+          <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
             <tr>
               <th className="py-1 pr-2 text-right font-semibold">{t('season.round')}</th>
               <th className="px-2 text-left font-semibold">{t('season.gp')}</th>
@@ -165,7 +165,7 @@ function Matrix({ season }: { season: SeasonResponse }) {
     <Card title={t('season.view.matrix')} note={t('season.matrixNote')}>
       <div className="overflow-x-auto">
         <table className="text-xs whitespace-nowrap tabular" data-testid="season-matrix">
-          <thead className="text-[10px] text-ink-3">
+          <thead className="text-[0.625rem] text-ink-3">
             <tr>
               <th className="sticky left-0 z-[1] bg-surface-1 py-1 pr-2 text-left font-semibold uppercase">
                 {t('tower.driver')}
@@ -227,7 +227,7 @@ function Distribution({ season }: { season: SeasonResponse }) {
       </label>
       <div className="overflow-x-auto">
         <table className="text-xs whitespace-nowrap tabular" data-testid="season-distribution">
-          <thead className="text-[10px] text-ink-3">
+          <thead className="text-[0.625rem] text-ink-3">
             <tr>
               <th className="sticky left-0 z-[1] bg-surface-1 py-1 pr-2 text-left font-semibold uppercase">
                 {t('tower.driver')}

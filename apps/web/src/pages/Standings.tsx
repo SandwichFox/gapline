@@ -2,6 +2,7 @@ import type { StandingRow } from '@f1dash/core';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { ChampionshipCharts } from '../components/ChampionshipCharts';
+import { TopBar } from '../components/TopBar';
 import { useSeason, useStandings } from '../lib/api';
 import { YearSelect } from './Schedule';
 
@@ -13,14 +14,14 @@ export function Standings() {
   // The official tables stay the authority; the charts are computed from the season's results.
   const season = useSeason(year);
   return (
-    <div className="mx-auto max-w-6xl p-4">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{t('standings.title')}</h1>
-        {data?.round ? (
-          <span className="text-sm text-ink-3">{t('standings.afterRound', { round: data.round })}</span>
-        ) : null}
+    <div className="mx-auto max-w-7xl p-4 md:p-6">
+      <TopBar
+        title={t('standings.title')}
+        subtitle={data?.round ? t('standings.afterRound', { round: data.round }) : undefined}
+        className="mb-4"
+      >
         <YearSelect year={year} onChange={(y) => setParams({ year: String(y) })} from={1950} />
-      </div>
+      </TopBar>
       {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
       {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
       {data ? (
@@ -54,13 +55,13 @@ function Table({
   const { t } = useTranslation();
   const max = Math.max(1, ...rows.map((r) => r.points));
   return (
-    <section className="rounded-lg border border-line bg-surface-1">
+    <section className="glass rounded-panel border border-line bg-surface-1">
       <h2 className="border-b border-line px-3 py-2 text-xs font-semibold tracking-wide text-ink-2 uppercase">
         {title}
       </h2>
       <div className="overflow-x-auto">
         <table className="w-full text-sm tabular" data-testid={testId}>
-          <thead className="text-[10px] tracking-wide text-ink-3 uppercase">
+          <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
             <tr>
               <th className="w-10 px-3 py-1.5 text-right font-semibold">{t('tower.pos')}</th>
               <th className="px-2 text-left font-semibold">{t('standings.name')}</th>

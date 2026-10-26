@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { Chip } from '../components/Panel';
+import { TopBar } from '../components/TopBar';
 import { useResults } from '../lib/api';
 import { formatDate } from '../lib/format';
 
@@ -18,21 +19,18 @@ export function Results() {
   const rows = data?.[active] ?? [];
 
   return (
-    <div className="mx-auto max-w-5xl p-4">
-      {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
-      {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
-      {data ? (
-        <>
-          <div className="mb-3">
-            <div className="text-xs text-ink-3">
-              {t('replays.round', { round: data.round })} · {formatDate(data.date)}
-            </div>
-            <h1 className="text-xl font-semibold">
-              {data.name} {data.year}
-            </h1>
-            <p className="text-sm text-ink-2">{data.circuit}</p>
-          </div>
-          <div className="mb-2 flex items-center gap-1">
+    <div className="mx-auto max-w-6xl p-4 md:p-6">
+      <TopBar
+        title={data ? `${data.name} ${data.year}` : isLoading ? t('common.loading') : `${year} · ${round}`}
+        subtitle={
+          data
+            ? `${t('replays.round', { round: data.round })} · ${formatDate(data.date)} · ${data.circuit}`
+            : undefined
+        }
+        className="mb-4"
+      >
+        {data ? (
+          <div className="flex flex-1 items-center gap-1">
             {tabs.map((x) => (
               <Chip key={x} active={active === x} onClick={() => setTab(x)}>
                 {t(`results.${x}`)}
@@ -40,17 +38,22 @@ export function Results() {
             ))}
             <Link
               to={`/replays?year=${data.year}`}
-              className="ml-auto text-sm text-ink-2 underline-offset-2 hover:underline"
+              className="ml-auto text-sm whitespace-nowrap text-ink-2 underline-offset-2 hover:underline"
             >
               {t('results.replay')}
             </Link>
           </div>
+        ) : null}
+      </TopBar>
+      {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
+      {data ? (
+        <>
           {rows.length === 0 ? (
             <p className="text-ink-3">{t('results.none')}</p>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-line bg-surface-1">
+            <div className="glass overflow-x-auto rounded-panel border border-line bg-surface-1">
               <table className="w-full text-sm tabular" data-testid="results">
-                <thead className="text-[10px] tracking-wide text-ink-3 uppercase">
+                <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
                   <tr>
                     <th className="w-10 px-3 py-2 text-right font-semibold">{t('tower.pos')}</th>
                     <th className="px-2 text-left font-semibold">{t('tower.driver')}</th>

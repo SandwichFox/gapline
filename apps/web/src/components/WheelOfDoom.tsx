@@ -124,7 +124,7 @@ export function WheelOfDoom() {
       </div>
 
       {rejoin ? (
-        <div className="border-t border-line px-3 py-2 text-[13px]" data-testid="wheel-rejoin">
+        <div className="border-t border-line px-3 py-2 text-[0.8125rem]" data-testid="wheel-rejoin">
           <p>
             <span className="font-semibold">
               {t('wheel.summary', { tla: driver.tla, pos: rejoin.position })}
