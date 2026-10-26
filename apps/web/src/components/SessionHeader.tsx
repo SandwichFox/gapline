@@ -10,6 +10,7 @@ import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveWeather } from '../lib/api';
 import { formatTemp, formatTimeOfDay } from '../lib/format';
+import { useIsGame } from '../lib/game';
 import { usePlaybackNow } from '../lib/hooks';
 import { useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
@@ -32,8 +33,10 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
   const weather = useMemo(() => selectWeather(state), [state]);
   const remaining = selectRemaining(state, now);
   const end = selectSessionEnd(state, now);
-  // Live, the sky from the forecast service next to the temperatures.
-  const sky = useLiveWeather(mode === 'live').data?.current;
+  const game = state.topics.SessionInfo?.Game;
+  // Live, the sky from the forecast service next to the temperatures (not in the game's world).
+  const isGame = useIsGame();
+  const sky = useLiveWeather(mode === 'live' && !isGame).data?.current;
   const condition = weather?.rainfall ? 'rain' : weatherCondition(sky?.code);
 
   return (
@@ -52,6 +55,15 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
             </span>
           ) : null}
           <h1 className="truncate text-base font-semibold">{h.meeting ?? t('header.noSession')}</h1>
+          {game ? (
+            <span
+              data-testid="game-badge"
+              title={t('game.badgeTitle')}
+              className="shrink-0 rounded border border-line px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-ink-2"
+            >
+              {game.Title}
+            </span>
+          ) : null}
         </div>
         <p className="truncate text-xs text-ink-2">
           {[h.session, h.circuit, h.country].filter(Boolean).join(' · ')}
@@ -102,7 +114,7 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
         {weather ? (
           <Stat label={t('header.trackAir')}>
             <span className="inline-flex items-center gap-1.5">
-              {mode === 'live' ? <WeatherIcon condition={condition} size={14} /> : null}
+              {mode === 'live' && !game ? <WeatherIcon condition={condition} size={14} /> : null}
               <span>
                 {formatTemp(weather.trackTemp, tempUnit)} <span className="text-ink-3">/</span>{' '}
                 {formatTemp(weather.airTemp, tempUnit)}

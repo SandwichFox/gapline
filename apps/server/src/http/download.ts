@@ -31,7 +31,7 @@ export function downloadName(meta: SessionMeta, source: SourceName): string {
 
 export function registerDownload(
   app: FastifyInstance,
-  deps: { store: SessionStore; live?: LiveSource },
+  deps: { store: SessionStore; live?: LiveSource; game?: LiveSource },
 ): void {
   app.get<{ Params: { id: string } }>('/api/replays/:id/download', async (req, reply) => {
     const { id } = req.params;
@@ -40,7 +40,8 @@ export function registerDownload(
     const source = stored && pickSource(stored);
     if (!stored || !source) return reply.code(404).send({ error: 'not stored' });
     // The live recording is still being written; it can be downloaded once the session is over.
-    if (source === 'recording' && !stored.sources.recording?.complete && deps.live?.timeline?.meta?.id === id)
+    const recording = [deps.live, deps.game].some((s) => s?.timeline?.meta?.id === id);
+    if (source === 'recording' && !stored.sources.recording?.complete && recording)
       return reply.code(409).send({ error: 'recording in progress' });
     const file = deps.store.eventsFile(id, source);
     const stat = await fs.stat(file).catch(() => undefined);

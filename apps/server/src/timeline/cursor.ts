@@ -2,7 +2,7 @@
 // timeline; replay is a cursor that advances with wall time × speed. Both send the same messages.
 
 import type { Capabilities, CarBatch, PosBatch, ServerMessage, SessionMeta } from '@f1dash/core';
-import { upperBound } from '@f1dash/core';
+import { isGameSession, upperBound } from '@f1dash/core';
 import { computeMarkers } from './markers';
 import type { Timeline } from './timeline';
 
@@ -163,9 +163,11 @@ export class PlaybackCursor {
 
 export function capabilitiesOf(tl: Timeline, mode: 'live' | 'replay'): Capabilities {
   const lapsOnly = tl.meta?.id.startsWith('jolpica-') ?? false;
+  // The game sends car data and positions from the start, though not yet when its session opens.
+  const game = isGameSession(tl.meta?.id ?? '');
   return {
-    carData: tl.hasCarData,
-    positions: tl.hasPositions,
+    carData: tl.hasCarData || game,
+    positions: tl.hasPositions || game,
     seek: mode === 'replay' || tl.events.length > 0,
     lapsOnly,
   };

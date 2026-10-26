@@ -5,7 +5,7 @@
 
 /** Where a dashboard is in a session. */
 export type Watch =
-  | { mode: 'live'; delayMs: number }
+  | { mode: 'live' | 'game'; delayMs: number }
   | { mode: 'replay'; sessionId: string; t: number; playing: boolean; speed: number };
 
 type Follower = (w: Watch) => void;

@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { TokenStore } from '../auth/f1tv-token';
 import type { DiskCache } from '../cache/disk-cache';
 import type { Config } from '../config';
+import type { GameSource } from '../game/game-source';
 import type { LiveSource } from '../live/live-service';
 import type { RadioClips } from '../radio/clips';
 import type { RadioService } from '../radio/service';
@@ -16,6 +17,7 @@ import { OpenMeteo } from '../sources/openmeteo';
 import { registerAdmin } from './admin';
 import { registerAnalysis } from './analysis';
 import { registerDownload } from './download';
+import { registerGame } from './game';
 import { registerInfo } from './info';
 import { registerMeetings } from './meetings';
 import { registerRadio } from './radio';
@@ -27,6 +29,7 @@ import { registerWeather } from './weather';
 export interface ApiDeps {
   config: Config;
   live?: LiveSource;
+  game?: GameSource;
   replays: ReplayService;
   store: SessionStore;
   tokens: TokenStore;
@@ -57,6 +60,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerDownload(app, deps);
   registerAnalysis(app, deps);
   registerSeason(app, deps.jolpica);
+  registerGame(app, { game: deps.game, store: deps.store, port: deps.config.game.port });
   registerWeather(app, { jolpica: deps.jolpica, openMeteo: new OpenMeteo(deps.cache), live });
 
   app.get('/api/health', async () => ({ ok: true }));
@@ -71,6 +75,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
       archive: deps.archive.available ?? null,
       adminEnabled: Boolean(deps.config.adminToken),
       liveSource: deps.config.liveSource,
+      game: deps.game ? { enabled: true, receiving: deps.game.game.receiving } : null,
     };
   });
 

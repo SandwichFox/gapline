@@ -1,6 +1,7 @@
 // The replay catalog: every session of a season, merged across sources, grouped by meeting.
 
 import {
+  isGameSession,
   type CatalogEntry,
   type CatalogMeeting,
   type CatalogResponse,
@@ -59,7 +60,8 @@ export class Catalog {
     };
 
     // Stored sessions first: they are what is replayable right now.
-    const stored = (await this.store.list()).filter((s) => s.meta.year === year);
+    // Game sessions have their own list (/api/game/sessions).
+    const stored = (await this.store.list()).filter((s) => s.meta.year === year && !isGameSession(s.meta.id));
     for (const s of stored) {
       for (const [source, info] of Object.entries(s.sources) as [
         SourceName,

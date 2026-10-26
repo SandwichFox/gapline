@@ -43,6 +43,8 @@ export interface Settings extends Appearance {
   /** Team radio transcripts in German (in the German interface). */
   radioTranslate: boolean;
   liveDelayMs: number;
+  /** What the live page shows: F1's live timing, or the F1 25 game sending to this server. */
+  liveSource: 'f1' | 'game';
   delayPresets: DelayPreset[];
   /** This device receives push notifications. */
   pushEnabled: boolean;
@@ -92,6 +94,7 @@ export const useSettings = create<Settings>()(
       rcTranslate: true,
       radioTranslate: true,
       liveDelayMs: 0,
+      liveSource: 'f1',
       delayPresets: [],
       pushEnabled: false,
       pushKinds: ['red', 'sc', 'vsc', 'start', 'chequered', 'penalty', 'undercut'],

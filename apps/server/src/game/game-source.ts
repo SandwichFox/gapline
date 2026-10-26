@@ -1,0 +1,214 @@
+// Telemetry from the F1 25 game as a live source: the game sends UDP packets while it runs, each
+// session (session UID) becomes a timeline like a live session's, and is recorded so it can be
+// replayed. Clients join it with `join-game`; everything else (dashboard, overlays, replays) works
+// as for F1's live timing.
+
+import dgram from 'node:dgram';
+import { EventEmitter } from 'node:events';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import type { FeedEvent, LiveStatus, SessionMeta } from '@f1dash/core';
+import { Recorder, type LiveSource } from '../live/live-service';
+import type { Logger } from '../log';
+import type { SessionStore } from '../timeline/store';
+import { Timeline } from '../timeline/timeline';
+import { GameSession } from './mapper';
+import { decodePacket, readHeader, sessionIdOf } from './packets';
+import { PACKET_FORMAT } from './spec';
+import type { TrackStore } from './track';
+
+const FLUSH_MS = 250;
+/** Without packets for this long the game counts as gone (paused menus still send). */
+const QUIET_MS = 5_000;
+
+export interface GameSourceOptions {
+  host: string;
+  port: number;
+  capture?: string;
+}
+
+export interface GameStatus {
+  enabled: boolean;
+  listening: boolean;
+  host: string;
+  port: number;
+  /** Packets arrived in the last few seconds. */
+  receiving: boolean;
+  lastPacketAt?: number;
+  packetsPerSecond: number;
+  /** Packets of another game year or UDP format arrive: the game's setting needs to be 2025. */
+  wrongFormat?: number;
+  session?: { id: string; name: string };
+  /** This machine's IPv4 addresses on the network, for the game's UDP settings. */
+  addresses: string[];
+  error?: string;
+}
+
+export function lanAddresses(): string[] {
+  return Object.values(os.networkInterfaces())
+    .flat()
+    .filter((a) => a && a.family === 'IPv4' && !a.internal)
+    .map((a) => a!.address);
+}
+
+export class GameSource extends EventEmitter implements LiveSource {
+  timeline: Timeline | undefined;
+  status: LiveStatus = { connected: false, authenticated: false, topics: [] };
+  private socket?: dgram.Socket;
+  private session?: GameSession;
+  private recorder?: Recorder;
+  private timer?: NodeJS.Timeout;
+  private listening = false;
+  private lastPacketAt?: number;
+  private wrongFormat?: number;
+  private count = 0;
+  private rate = 0;
+  private rateAt = 0;
+  private error?: string;
+  private capture?: fs.WriteStream;
+  private captureStart = 0;
+
+  constructor(
+    private readonly opts: GameSourceOptions,
+    private readonly store: SessionStore,
+    private readonly tracks: TrackStore,
+    private readonly log: Logger,
+  ) {
+    super();
+  }
+
+  now(): number {
+    return Date.now();
+  }
+
+  get game(): GameStatus {
+    const meta = this.timeline?.meta;
+    return {
+      enabled: true,
+      listening: this.listening,
+      host: this.opts.host,
+      port: this.port,
+      receiving: this.receiving(Date.now()),
+      lastPacketAt: this.lastPacketAt,
+      packetsPerSecond: this.rate,
+      wrongFormat: this.wrongFormat,
+      session: meta ? { id: meta.id, name: `${meta.meetingName} · ${meta.sessionName}` } : undefined,
+      addresses: lanAddresses(),
+      error: this.error,
+    };
+  }
+
+  start(): void {
+    if (this.opts.capture) {
+      fs.mkdirSync(path.dirname(this.opts.capture), { recursive: true });
+      this.capture = fs.createWriteStream(this.opts.capture, { flags: 'a' });
+      this.captureStart = Date.now();
+    }
+    const socket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
+    this.socket = socket;
+    socket.on('message', (buf) => this.receive(buf));
+    socket.on('error', (err) => {
+      this.error = String(err);
+      this.log.error({ err: String(err), port: this.opts.port }, 'game telemetry socket failed');
+    });
+    socket.bind(this.opts.port, this.opts.host, () => {
+      this.listening = true;
+      this.log.info({ host: this.opts.host, port: socket.address().port }, 'listening for F1 25 telemetry');
+    });
+    this.timer = setInterval(() => this.tick(Date.now()), FLUSH_MS);
+  }
+
+  /** The UDP port in use (the configured one, or the one picked for port 0). */
+  get port(): number {
+    return this.socket && this.listening ? this.socket.address().port : this.opts.port;
+  }
+
+  async stop(): Promise<void> {
+    clearInterval(this.timer);
+    this.socket?.close();
+    this.socket = undefined;
+    this.listening = false;
+    await this.recorder?.close();
+    this.capture?.end();
+  }
+
+  /** One packet from the game (public for replaying captures and tests). */
+  receive(buf: Uint8Array, t = Date.now()): void {
+    this.lastPacketAt = t;
+    this.count++;
+    if (this.capture) {
+      // Capture records: ms since the capture started (f64), length (u16), the packet.
+      const head = Buffer.alloc(10);
+      head.writeDoubleLE(t - this.captureStart, 0);
+      head.writeUInt16LE(buf.length, 8);
+      this.capture.write(Buffer.concat([head, buf]));
+    }
+    const p = decodePacket(buf);
+    if (!p) {
+      const format = readHeader(buf)?.packetFormat;
+      if (format !== undefined && format !== PACKET_FORMAT) this.wrongFormat = format;
+      return;
+    }
+    this.wrongFormat = undefined;
+    const header = p.data.header;
+    if (this.session?.id !== sessionIdOf(header)) this.rotate(header);
+    this.session!.handle(p, t);
+  }
+
+  private rotate(header: Parameters<typeof sessionIdOf>[0]): void {
+    void this.recorder?.close();
+    this.recorder = undefined;
+    this.session = new GameSession(header, (ev) => this.append(ev), {
+      tracks: this.tracks,
+      onReady: (meta) => this.open(meta),
+    });
+  }
+
+  private open(meta: SessionMeta): void {
+    const tl = new Timeline();
+    tl.meta = meta;
+    this.timeline = tl;
+    // Recorded like a live session, so it becomes a replay; the first events wait for the file.
+    const recorder = new Recorder(this.store, tl, this.log);
+    this.recorder = recorder;
+    recorder.open().catch((err: unknown) => {
+      this.log.warn({ err: String(err) }, 'could not open game recording');
+      if (this.recorder === recorder) this.recorder = undefined;
+    });
+    this.log.info({ session: meta.id, name: `${meta.meetingName} ${meta.sessionName}` }, 'game session');
+    this.setStatus(Date.now());
+    this.emit('timeline', tl);
+  }
+
+  private append(ev: FeedEvent): void {
+    this.timeline?.append(ev);
+    this.recorder?.write(ev);
+    this.emit('append', ev);
+  }
+
+  private receiving(t: number): boolean {
+    return this.lastPacketAt !== undefined && t - this.lastPacketAt < QUIET_MS;
+  }
+
+  private tick(t: number): void {
+    this.session?.flush(t);
+    if (t - this.rateAt >= 1000) {
+      this.rate = Math.round((this.count * 1000) / Math.max(1, t - this.rateAt));
+      this.count = 0;
+      this.rateAt = t;
+    }
+    if (this.status.connected !== this.receiving(t)) this.setStatus(t);
+  }
+
+  private setStatus(t: number): void {
+    this.status = {
+      connected: this.receiving(t),
+      authenticated: true,
+      topics: [],
+      lastMessageAt: this.lastPacketAt,
+      sessionKey: this.timeline?.meta?.key,
+    };
+    this.emit('status', this.status);
+  }
+}

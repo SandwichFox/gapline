@@ -126,6 +126,8 @@ export interface ServerStatus {
   archive: boolean | null;
   adminEnabled: boolean;
   liveSource: string;
+  /** The server listens for the F1 25 game. */
+  game: { enabled: boolean; receiving: boolean } | null;
 }
 
 export function useServerStatus() {

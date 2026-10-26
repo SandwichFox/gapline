@@ -6,6 +6,8 @@ await build({
     'src/index.ts',
     'src/cli/import-capture.ts',
     'src/cli/generate-demo.ts',
+    'src/cli/game-demo.ts',
+    'src/cli/game-replay.ts',
     // The speech worker thread, loaded by src/radio/engine.ts.
     { in: 'src/radio/worker.ts', out: 'radio-worker' },
   ],

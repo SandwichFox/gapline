@@ -156,7 +156,8 @@
     "longRuns": "Longruns",
     "qualiProjection": "Quali-Cut-off",
     "driver": "Fahrer",
-    "grid": "Startaufstellung"
+    "grid": "Startaufstellung",
+    "carStatus": "Fahrzeugstatus"
   },
   "tyre": {
     "soft": "Soft",
@@ -505,7 +506,8 @@
       "quali": "Quali",
       "strategy": "Strategie",
       "minimal": "Minimal",
-      "practice": "Training"
+      "practice": "Training",
+      "game": "F1 25"
     },
     "done": "Fertig",
     "customize": "Anpassen",
@@ -564,7 +566,7 @@
     "lap": "Vorherige / nächste Runde",
     "speed": "Langsamer / schneller",
     "replayNote": "Wiedergabe-Kürzel gelten in Wiederholungen.",
-    "userPresets": "Deine ersten vier gespeicherten Layouts",
+    "userPresets": "Deine ersten drei gespeicherten Layouts",
     "fullscreen": "Vollbild an/aus"
   },
   "share": {
@@ -970,5 +972,105 @@
     "panelGap": "Abstand der Panels",
     "reset": "Darstellung zurücksetzen",
     "refraction": "Linseneffekt: der Hintergrund bricht sich an den Rändern von Leisten und Bedienelementen"
+  },
+  "game": {
+    "you": "Du",
+    "source": "Datenquelle",
+    "sourceF1": "F1",
+    "sourceGame": "F1 25",
+    "badgeTitle": "Aus der Telemetrie des Spiels F1 25",
+    "paused": "Gerade keine Daten vom Spiel (pausiert oder beendet). Angezeigt wird {{name}}.",
+    "learningTrack": "Strecke wird aus den Fahrten gelernt … {{pct}} %",
+    "setup": {
+      "title": "Warte auf F1 25",
+      "intro": "Richte die Telemetrie des Spiels auf diesen Server und starte eine Session. Das Dashboard öffnet sich von selbst.",
+      "off": "Die Spiel-Telemetrie ist auf diesem Server ausgeschaltet (GAME_TELEMETRY=off).",
+      "waiting": "Noch nichts vom Spiel empfangen. Lausche auf UDP-Port {{port}}.",
+      "receiving": "Empfange Daten vom Spiel ({{rate}} Pakete/s). Warte auf den Start einer Session …",
+      "wrongFormat": "Es kommen Pakete im UDP-Format {{format}} an. Stelle im Spiel UDP-Format auf 2025.",
+      "inGame": "In F1 25: Einstellungen → Telemetrie-Einstellungen",
+      "udp": "UDP-Telemetrie",
+      "on": "Ein",
+      "broadcast": "UDP-Broadcast-Modus",
+      "offValue": "Aus",
+      "ip": "UDP-IP-Adresse",
+      "hint": {
+        "samePc": "das Spiel läuft auf demselben PC wie dieser Server",
+        "thisPage": "die Adresse, mit der du diese Seite geöffnet hast",
+        "network": "dieser Server im Netzwerk"
+      },
+      "port": "UDP-Port",
+      "rate": "UDP-Senderate",
+      "rateValue": "20 Hz oder mehr",
+      "format": "UDP-Format",
+      "then": "Starte dann Training, Qualifying oder ein Rennen. Jede Session wird aufgezeichnet und lässt sich unter Replays erneut ansehen.",
+      "note": "Konsolen und andere PCs brauchen die Netzwerkadresse dieses Servers, und dessen Firewall muss UDP auf diesem Port durchlassen. Online erscheint der Fahrzeugstatus anderer Spieler nur, wenn ihre Telemetrie öffentlich ist."
+    },
+    "carStatus": {
+      "onlyGame": "Der Fahrzeugstatus kommt aus dem Spiel F1 25. Stell die Live-Seite beim Spielen auf F1 25.",
+      "waiting": "Warte auf die Daten des Autos …",
+      "restricted": "Dieser Fahrer hält seine Telemetrie privat.",
+      "fuel": "Sprit",
+      "fuelLaps": "{{laps}} Runden",
+      "fuelLapsTitle": "Sprit, der im Ziel übrig bleibt, in Runden (Schätzung des Spiels)",
+      "mix": {
+        "lean": "Mager",
+        "standard": "Standard-Gemisch",
+        "rich": "Fett",
+        "max": "Maximal"
+      },
+      "ers": "Batterie",
+      "ersMode": {
+        "none": "Kein Einsatz",
+        "medium": "Mittel",
+        "hotlap": "Hotlap",
+        "overtake": "Überholen"
+      },
+      "ersLap": "Diese Runde: {{harvested}} MJ geladen, {{deployed}} MJ genutzt",
+      "age_one": "{{count}} Runde alt",
+      "age_other": "{{count}} Runden alt",
+      "drsFault": "DRS-Defekt",
+      "corner": {
+        "fl": "Vorne links",
+        "fr": "Vorne rechts",
+        "rl": "Hinten links",
+        "rr": "Hinten rechts"
+      },
+      "wear": "{{pct}} % verschlissen",
+      "surface": "Oberfläche",
+      "inner": "Innen",
+      "brake": "Bremse",
+      "damage": "Schäden",
+      "noDamage": "Keine Schäden",
+      "engineBlown": "Motorschaden",
+      "engineSeized": "Motor festgefressen",
+      "part": {
+        "frontLeftWing": "Frontflügel links",
+        "frontRightWing": "Frontflügel rechts",
+        "rearWing": "Heckflügel",
+        "floor": "Unterboden",
+        "diffuser": "Diffusor",
+        "sidepod": "Seitenkästen",
+        "gearbox": "Getriebe",
+        "engine": "Motor"
+      },
+      "puWear": "Verschleiß der Antriebseinheit",
+      "pu": {
+        "ICE": "Verbrenner",
+        "MGUH": "MGU-H",
+        "MGUK": "MGU-K",
+        "ES": "Batterie",
+        "CE": "Elektronik",
+        "TC": "Turbo"
+      }
+    },
+    "replays": {
+      "title": "F1-25-Sessions",
+      "count": "{{count}} aufgezeichnet",
+      "all": "Alle {{count}} zeigen",
+      "fewer": "Weniger zeigen",
+      "partial": "unvollständig",
+      "partialTitle": "Die Aufzeichnung deckt nicht die ganze Session ab (später eingestiegen oder vorher beendet)"
+    }
   }
 }

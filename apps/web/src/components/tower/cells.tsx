@@ -12,6 +12,7 @@ import { Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatNumber, formatSpeed } from '../../lib/format';
 import { TyreBadge } from '../TyreBadge';
+import { YouBadge } from '../YouBadge';
 
 export const CELL_COLOR: Record<CellColor, string> = {
   purple: 'text-t-purple',
@@ -54,6 +55,7 @@ export function DriverCell({
         {row.tla}
       </span>
       <span className="text-[0.625rem] text-ink-3">{row.num}</span>
+      {row.player ? <YouBadge /> : null}
       {status ? (
         <span
           className={`rounded px-1 text-[0.5625rem] font-bold uppercase ${

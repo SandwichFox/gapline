@@ -1,8 +1,8 @@
 # F1 Dash
 
-A self-hosted Formula 1 dashboard: live timing and race control during sessions, replays of past races, and a strategy toolkit including the **Wheel of Doom** pit-rejoin and undercut calculator. English and German interface.
+A self-hosted Formula 1 dashboard: live timing and race control during sessions, replays of past races, and a strategy toolkit including the **Wheel of Doom** pit-rejoin and undercut calculator. It also shows your own races in the **F1 25** game, from the game's telemetry. English and German interface.
 
-> **Kurzfassung auf Deutsch:** Selbst gehostetes F1-Dashboard mit Live-Timing, Rennleitung (auch auf Deutsch), Streckenkarte, Boxenfunk als Text und auf Deutsch, Telemetrie, Analyse-Seiten und Wiederholungen vergangener Rennen. Das **Wheel of Doom** zeigt, wo ein Fahrer nach einem Boxenstopp wieder einsetzen würde und ob ein Undercut oder Overcut eine Position bringt. Start mit `docker compose pull && docker compose up -d` (einmalig vorher `docker login ghcr.io`, siehe „Docker“ unten), dann `http://localhost:3000` öffnen. Die Oberfläche gibt es auf Deutsch und Englisch. Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wiederholungen ab 2018 dazu; das Token gilt etwa vier Tage. Zum Erneuern gibt es in den Einstellungen ein Lesezeichen: auf formula1.com anklicken, fertig.
+> **Kurzfassung auf Deutsch:** Selbst gehostetes F1-Dashboard mit Live-Timing, Rennleitung (auch auf Deutsch), Streckenkarte, Boxenfunk als Text und auf Deutsch, Telemetrie, Analyse-Seiten und Wiederholungen vergangener Rennen. Das **Wheel of Doom** zeigt, wo ein Fahrer nach einem Boxenstopp wieder einsetzen würde und ob ein Undercut oder Overcut eine Position bringt. Start mit `docker compose pull && docker compose up -d` (einmalig vorher `docker login ghcr.io`, siehe „Docker“ unten), dann `http://localhost:3000` öffnen. Die Oberfläche gibt es auf Deutsch und Englisch. Im **F1-25-Modus** zeigt das Dashboard deine eigenen Rennen im Spiel, aus dessen UDP-Telemetrie (siehe „F1 25 game mode“ unten). Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wiederholungen ab 2018 dazu; das Token gilt etwa vier Tage. Zum Erneuern gibt es in den Einstellungen ein Lesezeichen: auf formula1.com anklicken, fertig.
 
 ## Features
 
@@ -16,6 +16,13 @@ A self-hosted Formula 1 dashboard: live timing and race control during sessions,
 - **Team radio as text:** every clip written down and translated into German on your own server (see below), with playback.
 - Pit stops with average lane and stationary times, overall and per team; a driver panel, the starting grid with places gained, tyre strategy chart, lap time / position / gap charts, car telemetry, championship prediction.
 - Every session the server sees is recorded, so it can be replayed straight afterwards.
+
+**F1 25 game mode**
+
+- Point the game's UDP telemetry at the server and the dashboard shows the session you drive: timing, gaps, sectors, tyres and pit stops, race control in F1's words (penalties, flags, safety car, incidents), car telemetry and the track map, all from the game.
+- A **car status** panel for your car (or any other): fuel, battery and deploy mode, wear and temperatures of each tyre, brake temperatures, damage and power unit wear.
+- Your car is selected and marked **You** in the timing, the stream overlay and the map.
+- Every game session is recorded and can be replayed, like a real race. F1's live timing stays one switch away.
 
 **Replays**
 
@@ -45,7 +52,7 @@ A self-hosted Formula 1 dashboard: live timing and race control during sessions,
 
 **Quality of life**
 
-- Drag-and-drop panel layout with Race, Quali, Strategy, Minimal and Practice presets, your own named layouts, and full screen.
+- Drag-and-drop panel layout with Race, Quali, Strategy, Minimal, Practice and F1 25 presets, your own named layouts, and full screen.
 - Pop any panel out into its own window or an always-on-top picture-in-picture window next to your stream.
 - **Stream overlay for OBS:** a leaderboard, a session bar with laps and flags, race control messages with team radio subtitles, and the track map, as see-through browser sources that follow what your dashboard plays.
 - Command palette (`Ctrl/⌘ K`) and keyboard shortcuts (`?`).
@@ -109,6 +116,10 @@ All settings are environment variables (see `.env.example`).
 | `OPENF1_API_KEY`   | –                                | OpenF1 access token, only needed to download replays _during_ a live session                                                          |
 | `LIVE_TRANSPORT`   | `auto`                           | `websocket`, `sse`, or `auto` (WebSocket with SSE fallback)                                                                           |
 | `LIVE_SOURCE`      | `f1`                             | `f1`, `off`, or `simulate:<session id>`                                                                                               |
+| `GAME_TELEMETRY`   | on                               | `off`: don't listen for the F1 25 game                                                                                                |
+| `GAME_UDP_PORT`    | `20777`                          | UDP port the game sends its telemetry to                                                                                              |
+| `GAME_UDP_HOST`    | `0.0.0.0`                        | Address to listen on (`127.0.0.1`: only the game on the same machine)                                                                 |
+| `GAME_CAPTURE`     | –                                | A file to write every game packet to, to look into a session later (see below)                                                        |
 | `SIMULATE_SPEED`   | `1`                              | Playback speed for `simulate:`                                                                                                        |
 | `PUSH_SUBJECT`     | project URL                      | Contact (`mailto:` or `https:`) sent to push services                                                                                 |
 | `REMINDERS`        | on                               | `off` turns off the reminders before sessions start                                                                                   |
@@ -171,6 +182,24 @@ The widgets are a leaderboard (positions, gap to the car ahead or the leader, ty
 
 The overlays follow your dashboard: they show the live timing with your TV delay, or the replay you're watching, pausing, seeking and changing speed along with it. Keep the dashboard open in a tab while streaming. The overlay URLs carry a key that ties them to your browser; if one gets into the wrong hands, make a new key in the builder. For a fixed session, an overlay URL can name one instead (`?replay=<session>&lap=<n>`, or `?delay=<seconds>` for live timing).
 
+### F1 25 game mode
+
+The server listens for the telemetry of EA's **F1 25** (UDP, port 20777). On the Live page, switch from **F1** to **F1 25** in the top bar; until a session comes in, it shows how to set up the game and whether anything arrives.
+
+1. In the game: **Settings → Telemetry Settings**.
+2. **UDP Telemetry** On, **UDP Broadcast Mode** Off, **UDP Port** 20777, **UDP Send Rate** 20 Hz or more, **UDP Format** 2025.
+3. **UDP IP Address:** `127.0.0.1` if the game runs on the same PC as the server; otherwise the server's address on your network (the setup card lists it). PlayStation and Xbox work the same way, with the server's network address.
+4. Start practice, qualifying or a race. The dashboard opens by itself, with your car selected.
+
+- **Docker:** the port is published as `20777:20777/udp` in `docker-compose.yml`. Inside the container the server only sees its own address, so use the one of the machine Docker runs on.
+- **Firewall:** let UDP port 20777 in on the server (on Windows, allow Node.js on private networks when asked). Keep it to your home network and don't forward it from your router: anything that reaches the port can start a game session on the server. `GAME_TELEMETRY=off` turns the listener off.
+- **Other telemetry apps:** only one program can receive on a port. If you also use SimHub or a wheel's dashboard, let that app forward the telemetry to the server, or give F1 Dash another port with `GAME_UDP_PORT`.
+- **Limits:** the track map is learned from where the cars drive, so it appears once they have driven most of a lap (and at once the next time at that track, in `DATA_DIR/game/tracks`). Online, the car status of other players only shows if their telemetry is public. Push notifications and team radio are for F1's live timing only.
+- **Something looks wrong?** Run the server with `GAME_CAPTURE=data/capture.bin`, drive the session, and send the file with an issue: `pnpm --filter @f1dash/server game:replay data/capture.bin` plays it back into a server.
+- **Without the game:** `pnpm --filter @f1dash/server game:demo` sends a short made-up race to `127.0.0.1:20777` (options: `host:port`, `--laps`, `--lap-ms`, `--rate`).
+
+The game's UDP format is documented by EA in the "F1 25 UDP Specification". The F1 25 game is a trademark of Electronic Arts; F1 Dash is not affiliated with it.
+
 ### Behind a proxy
 
 Outbound requests, including the live WebSocket and the model download, follow `HTTPS_PROXY` and `NO_PROXY`.
@@ -181,6 +210,7 @@ Outbound requests, including the live WebSocket and the model download, follow `
 | --------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
 | F1 live timing (SignalR Core)                       | Live sessions                                              | Car data and positions need an F1 TV token                                  |
 | Own recordings                                      | Replays                                                    | Every live session the server sees                                          |
+| F1 25 UDP telemetry                                 | Game mode                                                  | Sent by the game on your network                                            |
 | F1 session archive                                  | Replays 2018+                                              | Needs an F1 TV token (Access is enough); preferred whenever it is available |
 | [OpenF1](https://openf1.org)                        | Replays 2023+                                              | Free outside live sessions; downloaded once and cached                      |
 | [Jolpica](https://github.com/jolpica/jolpica-f1)    | Schedule, standings, results, lap-by-lap replays 1996–2022 |                                                                             |
@@ -196,7 +226,7 @@ Outbound requests, including the live WebSocket and the model download, follow `
 
 ## Keyboard shortcuts
 
-`Ctrl/⌘ K` command palette · `?` help · `1`–`5` layout presets · `6`–`9` your own layouts · `f` full screen · `Esc` close · in replays: `Space` play/pause, `←/→` ±10 s (with `Shift` ±1 min), `,`/`.` previous/next lap, `[`/`]` speed.
+`Ctrl/⌘ K` command palette · `?` help · `1`–`6` layout presets · `7`–`9` your own layouts · `f` full screen · `Esc` close · in replays: `Space` play/pause, `←/→` ±10 s (with `Shift` ±1 min), `,`/`.` previous/next lap, `[`/`]` speed.
 
 ## Development
 

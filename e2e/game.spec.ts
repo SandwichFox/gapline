@@ -1,0 +1,74 @@
+import { spawn } from 'node:child_process';
+import path from 'node:path';
+import { expect, test } from '@playwright/test';
+
+// F1 25 game mode: the server hears the game's UDP telemetry (here a made-up race, sent the way the
+// game sends it) and the dashboard shows the session the player drives.
+
+const DEMO = path.resolve(import.meta.dirname, '..', 'apps', 'server', 'dist', 'cli', 'game-demo.js');
+
+test('the game race on the dashboard, in an overlay, and as a replay', async ({ page, browser, request }) => {
+  test.setTimeout(150_000);
+  const { port } = (await (await request.get('/api/game/status')).json()) as { port: number };
+
+  await page.goto('/');
+  await page.getByTestId('source-game').click();
+  const setup = page.getByTestId('game-setup');
+  await expect(setup).toBeVisible();
+  await expect(setup.getByTestId('game-addresses')).toContainText('127.0.0.1');
+  await expect(setup).toContainText(String(port));
+  await expect(page.getByTestId('game-receiving')).toHaveAttribute('data-state', 'waiting');
+
+  // The game starts its session.
+  const demo = spawn(process.execPath, [DEMO, `127.0.0.1:${port}`, '--laps', '4', '--lap-ms', '8000'], {
+    stdio: 'ignore',
+  });
+  const over = new Promise((resolve) => demo.on('exit', resolve));
+  try {
+    await expect(page.getByTestId('tower-row')).toHaveCount(10, { timeout: 20_000 });
+    await expect(page.getByTestId('game-badge')).toHaveText('F1 25');
+    await expect(page.getByTestId('session-header')).toContainText('Dutch Grand Prix');
+
+    // The player's car: marked, selected, and its car status on the game layout.
+    const you = page.locator('[data-testid="tower-row"][data-player]');
+    await expect(you).toHaveAttribute('data-driver', 'RIV');
+    await expect(you.getByTestId('you-badge')).toBeVisible();
+    await expect(you).toHaveAttribute('aria-selected', 'true');
+    const status = page.getByTestId('car-status');
+    await expect(status).toContainText('RIV');
+    await expect(status.getByTestId('fuel')).toContainText('kg');
+    await expect(status.getByTestId('ers')).toContainText('%');
+    await expect(status.getByTestId('tyres')).toContainText('C3');
+
+    // The map, once the cars have driven most of a lap.
+    await expect(page.getByTestId('track-map')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('lap-counter')).toContainText('/ 4');
+
+    // A stream overlay following this dashboard shows the game, the player on the board.
+    const key = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('f1dash.settings')!).state.overlayKey as string,
+    );
+    const obs = await browser.newContext({ viewport: { width: 400, height: 500 } });
+    const overlay = await obs.newPage();
+    await overlay.goto(`/overlay/leaderboard?key=${key}&rows=5`);
+    await expect(overlay.getByTestId('ov-row')).toHaveCount(5);
+    await expect(overlay.locator('[data-testid="ov-row"][data-player]')).toContainText('RIV');
+    await obs.close();
+
+    // Race control in F1's words.
+    await expect(page.getByTestId('rc-message').filter({ hasText: '5 SECOND TIME PENALTY' })).toHaveCount(1, {
+      timeout: 40_000,
+    });
+  } finally {
+    await over;
+  }
+
+  // The race is over: it is a replay now.
+  await page.goto('/replays');
+  const sessions = page.getByTestId('game-sessions');
+  await expect(sessions).toContainText('Dutch Grand Prix · Race');
+  await sessions.getByTestId('game-session-link').first().click();
+  await expect(page).toHaveURL(/\/replays\/game-[0-9a-f]{16}/);
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  await expect(page.getByTestId('game-badge')).toBeVisible();
+});
