@@ -52,6 +52,10 @@ export interface Settings extends Appearance {
   /** Push reminders before sessions of these kinds start, this many minutes ahead. */
   reminderKinds: ScheduleSession['kind'][];
   reminderLeadMin: number;
+  /** Ties stream overlays to this browser's dashboard (see overlayKey()); empty until first used. */
+  overlayKey: string;
+  /** The stream overlay builder's choices, as an overlay query string. */
+  overlayPrefs: string;
   set(patch: Partial<Omit<Settings, 'set' | 'toggleFavorite' | 'toggleColumn'>>): void;
   toggleFavorite(tla: string): void;
   toggleColumn(id: ColumnId): void;
@@ -94,6 +98,8 @@ export const useSettings = create<Settings>()(
       pushFavoritesOnly: true,
       reminderKinds: [],
       reminderLeadMin: 15,
+      overlayKey: '',
+      overlayPrefs: '',
       set: (patch) => set(patch),
       toggleFavorite: (tla) => {
         const favs = get().favorites;
@@ -117,3 +123,20 @@ export const useSettings = create<Settings>()(
     },
   ),
 );
+
+/** A fresh overlay key: random, URL-safe, and made without crypto.randomUUID, which plain-HTTP pages lack. */
+export function newOverlayKey(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(18));
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_');
+}
+
+/** This browser's overlay key, made on first use. */
+export function overlayKey(): string {
+  const s = useSettings.getState();
+  if (s.overlayKey) return s.overlayKey;
+  const key = newOverlayKey();
+  s.set({ overlayKey: key });
+  return key;
+}

@@ -10,7 +10,7 @@ import { Chip, Empty } from './Panel';
 
 export type RcFilter = 'all' | 'flags' | 'sc' | 'stewards' | 'limits' | 'drs';
 
-const FLAG_STYLE: Record<string, { bg: string; fg: string }> = {
+export const FLAG_STYLE: Record<string, { bg: string; fg: string }> = {
   GREEN: { bg: 'var(--s-good)', fg: '#fff' },
   CLEAR: { bg: 'var(--s-good)', fg: '#fff' },
   YELLOW: { bg: 'var(--s-warning)', fg: '#0b0b0b' },
