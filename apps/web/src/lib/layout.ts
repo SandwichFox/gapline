@@ -18,6 +18,10 @@ export const PANEL_IDS = [
   'battles',
   'h2h',
   'championship',
+  'stopBoard',
+  'lapCompare',
+  'longRuns',
+  'qualiProjection',
 ] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
 
@@ -29,8 +33,8 @@ export interface PanelPlacement {
   h: number;
 }
 
-export type PresetId = 'race' | 'quali' | 'strategy' | 'minimal';
-export const PRESET_IDS: PresetId[] = ['race', 'quali', 'strategy', 'minimal'];
+export type PresetId = 'race' | 'quali' | 'strategy' | 'minimal' | 'practice';
+export const PRESET_IDS: PresetId[] = ['race', 'quali', 'strategy', 'minimal', 'practice'];
 
 const p = (i: PanelId, x: number, y: number, w: number, h: number): PanelPlacement => ({ i, x, y, w, h });
 
@@ -52,25 +56,39 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
   ],
   quali: [
     p('timing', 0, 0, 8, 22),
-    p('map', 8, 0, 4, 11),
-    p('raceControl', 8, 11, 4, 11),
+    p('qualiProjection', 8, 0, 4, 22),
+    p('map', 8, 22, 4, 11),
+    p('raceControl', 8, 33, 4, 11),
     p('charts', 0, 22, 6, 11),
     p('telemetry', 6, 22, 6, 11),
     p('h2h', 0, 33, 6, 14),
     p('radio', 6, 33, 3, 14),
     p('weather', 9, 33, 3, 4),
     p('tyres', 9, 37, 3, 10),
+    p('lapCompare', 0, 47, 12, 22),
+  ],
+  practice: [
+    p('timing', 0, 0, 7, 22),
+    p('longRuns', 7, 0, 5, 22),
+    p('map', 0, 22, 4, 11),
+    p('raceControl', 4, 22, 4, 11),
+    p('weather', 8, 22, 4, 4),
+    p('tyres', 8, 26, 4, 7),
+    p('lapCompare', 0, 33, 12, 22),
+    p('charts', 0, 55, 6, 11),
+    p('radio', 6, 55, 6, 11),
   ],
   strategy: [
     p('timing', 0, 0, 5, 22),
     p('wheel', 5, 0, 4, 16),
-    p('undercut', 9, 0, 3, 11),
-    p('battles', 9, 11, 3, 11),
-    p('pits', 5, 16, 4, 6),
-    p('h2h', 0, 22, 5, 14),
-    p('tyres', 5, 22, 7, 14),
-    p('charts', 0, 36, 6, 11),
-    p('raceControl', 6, 36, 6, 11),
+    p('undercut', 9, 0, 3, 14),
+    p('stopBoard', 9, 14, 3, 14),
+    p('pits', 5, 16, 4, 12),
+    p('battles', 0, 22, 5, 6),
+    p('h2h', 0, 28, 5, 14),
+    p('tyres', 5, 28, 7, 14),
+    p('charts', 0, 42, 6, 11),
+    p('raceControl', 6, 42, 6, 11),
   ],
   minimal: [
     p('timing', 0, 0, 8, 22),
@@ -87,6 +105,8 @@ export interface LayoutState {
   applyPreset(id: PresetId): void;
   setPlacements(placements: PanelPlacement[]): void;
   togglePanel(id: PanelId): void;
+  /** Adds a panel at the bottom, full width, unless it is already shown. */
+  showPanel(id: PanelId, h?: number): void;
   setEditing(editing: boolean): void;
 }
 
@@ -106,6 +126,12 @@ export const useLayout = create<LayoutState>()(
           const bottom = Math.max(0, ...placements.map((x) => x.y + x.h));
           set({ placements: [...placements, p(id, 0, bottom, 6, 12)], preset: 'custom' });
         }
+      },
+      showPanel: (id, h = 12) => {
+        const { placements } = get();
+        if (placements.some((x) => x.i === id)) return;
+        const bottom = Math.max(0, ...placements.map((x) => x.y + x.h));
+        set({ placements: [...placements, p(id, 0, bottom, 12, h)], preset: 'custom' });
       },
       setEditing: (editing) => set({ editing }),
     }),

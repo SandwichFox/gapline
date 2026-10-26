@@ -23,15 +23,23 @@ A self-hosted Formula 1 dashboard: live timing and race control during sessions,
 
 **Strategy**
 
-- **Wheel of Doom:** the field laid out around one lap of time, with a ghost showing where the chosen driver would rejoin after a stop now. It flags traffic at the rejoin point and switches pit loss automatically between green, VSC and SC.
-- **Undercut / overcut calculator** against any rival, with every model input visible and editable, plus an undercut threat indicator for the car behind.
+- **Wheel of Doom:** the field laid out around one lap of time, with a ghost showing where the chosen driver would rejoin after a stop now. It flags traffic at the rejoin point, switches pit loss automatically between green, VSC and SC, and adds open time penalties from race control.
+- **Undercut / overcut calculator** against any rival, with every model input visible and editable, plus an undercut threat indicator for the car behind and a **pit window** for the next stop. Until a stint has enough laps, tyre degradation comes from this weekend's practice long runs.
+- **Cheap stop:** for every car, where it rejoins after a stop now versus under green flags, live under SC/VSC and as a what-if otherwise.
 - Battle tracker: cars within DRS range, trains, closing rates and laps until DRS. Head-to-head driver comparison.
+
+**Practice, qualifying and telemetry**
+
+- **Lap comparison:** any two laps over the distance, with the running gap, speed, throttle, brake and gear, and a map coloured by who was faster where.
+- **Long runs** in practice: race-pace stints with pace and degradation per compound.
+- **Qualifying cut-off:** the projected order once the laps in progress are done, who is in danger, and what each car needs to get through. Theoretical best laps in the panel and as an optional tower column.
 
 **Quality of life**
 
-- Drag-and-drop panel layout with Race, Quali, Strategy and Minimal presets.
+- Drag-and-drop panel layout with Race, Quali, Strategy, Minimal and Practice presets.
 - Pop any panel out into its own window or an always-on-top picture-in-picture window next to your stream.
 - Command palette (`Ctrl/⌘ K`) and keyboard shortcuts (`?`).
+- **Install as an app and get push notifications** for red flags, safety cars, penalties, pit stops and undercut chances, filtered to your favourite drivers and delayed by your broadcast delay so they don't spoil the TV picture (needs HTTPS).
 - Broadcast sync: align the live data with your TV using the session clock, the race start or a line crossing, and save presets per stream.
 - English and German; your local time zone or track time; km/h or mph, °C or °F; dark and light themes.
 - Schedule with countdown, standings, and results per round.
@@ -91,6 +99,7 @@ All settings are environment variables (see `.env.example`).
 | `LIVE_TRANSPORT` | `auto`            | `websocket`, `sse`, or `auto` (WebSocket with SSE fallback)                  |
 | `LIVE_SOURCE`    | `f1`              | `f1`, `off`, or `simulate:<session id>`                                      |
 | `SIMULATE_SPEED` | `1`               | Playback speed for `simulate:`                                               |
+| `PUSH_SUBJECT`   | project URL       | Contact (`mailto:` or `https:`) sent to push services                        |
 | `LOG_LEVEL`      | `info`            |                                                                              |
 
 ### F1 TV token
@@ -109,6 +118,15 @@ F1 TV **Access** is enough; Pro isn't required. An Access token has been confirm
 **Renewing with one click:** with `ADMIN_TOKEN` set, the Settings page offers an “F1 Dash: get token” bookmark. Drag it to your bookmarks bar, log in at www.formula1.com and click it there. It opens the dashboard's settings in a new tab and hands over the login cookie with `postMessage`, so the token never appears in a URL or the browser history. If you tick “Remember the admin token”, the token is saved without further input. A token saved this way also replaces an older `F1TV_TOKEN` after a restart. If formula1.com still has the same token, log out and back in there first.
 
 Tokens are valid for about four days. The Settings page shows when, and a notice appears two days before. Renew the token before a race weekend; with an expired token the server keeps running without car data and positions. The token is only ever sent to F1, never to browsers.
+
+### Notifications and the app on your phone
+
+The dashboard can be installed as an app and send push notifications during live sessions. Browsers only allow both over **HTTPS** (or on `localhost`), so put the dashboard behind a reverse proxy with a certificate (Caddy, Traefik, Nginx Proxy Manager) or a tunnel such as Tailscale or Cloudflare Tunnel.
+
+1. Open the dashboard over HTTPS on the phone. On iPhone and iPad, add it to the home screen first (Share → Add to Home Screen) and open it from there; iOS only allows push for installed apps.
+2. In Settings → Notifications, turn them on, pick what you want to hear about, and send a test.
+
+Notifications wait for your broadcast delay (Broadcast sync), so they arrive with the TV picture, not before it. The server keeps its push keys and the subscriptions in `DATA_DIR/push`. Push services want a contact address: set `PUSH_SUBJECT` to a `mailto:` or `https:` URL of yours (it defaults to this project's page).
 
 ### Behind a proxy
 
@@ -133,7 +151,7 @@ Outbound requests, including the live WebSocket, follow `HTTPS_PROXY` and `NO_PR
 
 ## Keyboard shortcuts
 
-`Ctrl/⌘ K` command palette · `?` help · `1`–`4` layout presets · `Esc` close · in replays: `Space` play/pause, `←/→` ±10 s (with `Shift` ±1 min), `,`/`.` previous/next lap, `[`/`]` speed.
+`Ctrl/⌘ K` command palette · `?` help · `1`–`5` layout presets · `Esc` close · in replays: `Space` play/pause, `←/→` ±10 s (with `Shift` ±1 min), `,`/`.` previous/next lap, `[`/`]` speed.
 
 ## Development
 

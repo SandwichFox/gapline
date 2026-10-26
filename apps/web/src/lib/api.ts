@@ -1,7 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import type {
+  CarSample,
   CatalogResponse,
   LiveStatus,
+  MeetingLongRuns,
+  PosSample,
   PrepareStatus,
   ResultsResponse,
   ScheduleResponse,
@@ -90,5 +93,45 @@ export function useServerStatus() {
     queryKey: ['status'],
     queryFn: () => api<ServerStatus>('/api/status'),
     refetchInterval: 15_000,
+  });
+}
+
+export interface LapTelemetry {
+  driver: string;
+  lap: number;
+  start: number;
+  end: number;
+  timeMs?: number;
+  car: CarSample[];
+  pos: PosSample[];
+}
+
+/** Telemetry of one completed lap; `session` is a replay id or `live`. */
+export function useLapTelemetry(
+  session: string | undefined,
+  driver: string | undefined,
+  lap: number | undefined,
+) {
+  return useQuery({
+    queryKey: ['lap-telemetry', session, driver, lap],
+    queryFn: () => api<LapTelemetry>(`/api/telemetry/${session}/${driver}/${lap}`),
+    enabled: Boolean(session && driver && lap),
+    staleTime: session === 'live' ? 60_000 : Infinity,
+    retry: false,
+  });
+}
+
+/** Practice long runs of a meeting; polls while practice sessions are being downloaded. */
+export function useMeetingLongRuns(
+  meetingKey: number | undefined,
+  year: number | undefined,
+  polling = false,
+) {
+  return useQuery({
+    queryKey: ['meeting-longruns', meetingKey, year],
+    queryFn: () => api<MeetingLongRuns>(`/api/meetings/${meetingKey}/longruns${year ? `?year=${year}` : ''}`),
+    enabled: Boolean(meetingKey),
+    staleTime: 5 * 60_000,
+    refetchInterval: polling ? 5000 : false,
   });
 }

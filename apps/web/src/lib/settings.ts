@@ -1,10 +1,20 @@
 // User preferences, persisted per browser.
 
+import type { AlertKind } from '@f1dash/core';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 export type ColumnId =
-  'gap' | 'lastLap' | 'bestLap' | 'sectors' | 'miniSectors' | 'tyre' | 'pits' | 'gained' | 'speedTrap';
+  | 'gap'
+  | 'lastLap'
+  | 'bestLap'
+  | 'sectors'
+  | 'miniSectors'
+  | 'theoBest'
+  | 'tyre'
+  | 'pits'
+  | 'gained'
+  | 'speedTrap';
 
 export interface DelayPreset {
   name: string;
@@ -25,6 +35,11 @@ export interface Settings {
   rcChime: boolean;
   liveDelayMs: number;
   delayPresets: DelayPreset[];
+  /** This device receives push notifications. */
+  pushEnabled: boolean;
+  pushKinds: AlertKind[];
+  /** Car-specific notifications only for favourite drivers (all drivers when there are none). */
+  pushFavoritesOnly: boolean;
   set(patch: Partial<Omit<Settings, 'set' | 'toggleFavorite' | 'toggleColumn'>>): void;
   toggleFavorite(tla: string): void;
   toggleColumn(id: ColumnId): void;
@@ -40,6 +55,7 @@ export const DEFAULT_COLUMNS: Record<ColumnId, boolean> = {
   pits: true,
   gained: true,
   speedTrap: false,
+  theoBest: false,
 };
 
 export const useSettings = create<Settings>()(
@@ -57,6 +73,9 @@ export const useSettings = create<Settings>()(
       rcChime: false,
       liveDelayMs: 0,
       delayPresets: [],
+      pushEnabled: false,
+      pushKinds: ['red', 'sc', 'vsc', 'start', 'chequered', 'penalty', 'undercut'],
+      pushFavoritesOnly: true,
       set: (patch) => set(patch),
       toggleFavorite: (tla) => {
         const favs = get().favorites;

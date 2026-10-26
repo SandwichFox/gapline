@@ -3,7 +3,11 @@ import { Battles } from '../components/Battles';
 import { ChampionshipPrediction } from '../components/ChampionshipPrediction';
 import { Charts } from '../components/Charts';
 import { HeadToHead } from '../components/HeadToHead';
+import { LapCompare } from '../components/LapCompare';
+import { LongRuns } from '../components/LongRuns';
+import { PitOpportunities } from '../components/PitOpportunities';
 import { PitStops } from '../components/PitStops';
+import { QualiProjection } from '../components/QualiProjection';
 import { RaceControl } from '../components/RaceControl';
 import { TeamRadio } from '../components/TeamRadio';
 import { Telemetry } from '../components/Telemetry';
@@ -39,6 +43,28 @@ export const PANELS: Record<PanelId, PanelDef> = {
   undercut: { title: 'panels.undercut', render: () => <Undercut />, minW: 3, minH: 6 },
   battles: { title: 'panels.battles', render: () => <Battles />, minW: 2, minH: 4 },
   h2h: { title: 'panels.h2h', render: () => <HeadToHead />, minW: 3, minH: 8 },
+  stopBoard: {
+    title: 'panels.stopBoard',
+    render: () => <PitOpportunities />,
+    fill: true,
+    minW: 3,
+    minH: 6,
+  },
+  lapCompare: {
+    title: 'panels.lapCompare',
+    render: () => <LapCompare />,
+    fill: true,
+    minW: 6,
+    minH: 12,
+  },
+  longRuns: { title: 'panels.longRuns', render: () => <LongRuns />, fill: true, minW: 4, minH: 8 },
+  qualiProjection: {
+    title: 'panels.qualiProjection',
+    render: () => <QualiProjection />,
+    fill: true,
+    minW: 3,
+    minH: 8,
+  },
   championship: {
     title: 'panels.championship',
     render: () => <ChampionshipPrediction />,

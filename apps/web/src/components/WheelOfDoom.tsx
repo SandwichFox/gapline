@@ -1,9 +1,9 @@
 // The Wheel of Doom: the field laid out around one lap of time, and where the chosen driver would
 // rejoin after a pit stop right now.
 
-import { predictRejoin, type DriverRow } from '@f1dash/core';
+import { predictRejoin, type DriverRow, type WheelCar } from '@f1dash/core';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useElementSize } from '../lib/hooks';
 import { useStrategy } from '../lib/strategy';
@@ -15,13 +15,24 @@ const s = (ms: number) => (ms / 1000).toFixed(1);
 export function WheelOfDoom() {
   const { t } = useTranslation();
   const ctx = useStrategy();
-  const { rows, cars, driver, lapMs, pitLoss } = ctx;
+  const { rows, cars, driver, lapMs, pitLoss, penaltyMs } = ctx;
   const { pitLossMode, pitLossOverrideMs, setStrategy, select } = useUi();
   const [ref, { width, height }] = useElementSize<HTMLDivElement>();
-  const rejoin = useMemo(
-    () => (driver ? predictRejoin(cars, driver.num, pitLoss.ms, lapMs) : undefined),
-    [cars, driver, pitLoss.ms, lapMs],
+  // With "at the finish", rivals' open time penalties count as if they were added to their race time.
+  const [atFinish, setAtFinish] = useState(false);
+  const myPenaltyMs = driver ? penaltyMs(driver.num) : 0;
+  const wheelCars = useMemo(
+    () =>
+      atFinish
+        ? cars.map((c) => (c.num === driver?.num ? c : { ...c, gapMs: c.gapMs + (c.penaltyMs ?? 0) }))
+        : cars,
+    [cars, driver, atFinish],
   );
+  const rejoin = useMemo(
+    () => (driver ? predictRejoin(wheelCars, driver.num, pitLoss.ms + myPenaltyMs, lapMs) : undefined),
+    [wheelCars, driver, pitLoss.ms, myPenaltyMs, lapMs],
+  );
+  const rivalPenalties = cars.some((c) => c.num !== driver?.num && c.penaltyMs);
 
   if (!driver || cars.length < 2) return <Empty>{t('wheel.waiting')}</Empty>;
   const byNum = new Map(rows.map((r) => [r.num, r]));
@@ -53,6 +64,11 @@ export function WheelOfDoom() {
             {t(`wheel.mode.${m}`)}
           </Chip>
         ))}
+        {rivalPenalties ? (
+          <Chip active={atFinish} onClick={() => setAtFinish(!atFinish)}>
+            {t('wheel.penaltiesAtFinish')}
+          </Chip>
+        ) : null}
         <label className="ml-auto flex items-center gap-1">
           <input
             type="number"
@@ -87,7 +103,7 @@ export function WheelOfDoom() {
           <Wheel
             size={Math.max(200, Math.min(width, height, 560))}
             rows={rows}
-            cars={cars}
+            cars={wheelCars}
             driver={driver}
             lapMs={lapMs}
             ghostMs={rejoin?.ghostGapMs}
@@ -99,7 +115,7 @@ export function WheelOfDoom() {
               rejoin
                 ? {
                     title: t('wheel.rejoinsAt', { pos: rejoin.position }),
-                    sub: `${s(pitLoss.ms)} s · ${t(`wheel.source.${pitLoss.source}`)}`,
+                    sub: `${s(pitLoss.ms)} s${myPenaltyMs ? ` + ${s(myPenaltyMs)} s` : ''} · ${t(`wheel.source.${pitLoss.source}`)}`,
                   }
                 : undefined
             }
@@ -124,6 +140,11 @@ export function WheelOfDoom() {
             {cheap ? (
               <span className="rounded bg-s-serious px-1.5 py-0.5 font-bold text-white uppercase">
                 {t('wheel.cheapStop')}
+              </span>
+            ) : null}
+            {myPenaltyMs ? (
+              <span className="font-semibold text-s-warning" data-testid="wheel-penalty">
+                {t('wheel.penaltyIncluded', { s: s(myPenaltyMs) })}
               </span>
             ) : null}
             {rejoin.traffic.length ? (
@@ -158,7 +179,7 @@ function Wheel({
 }: {
   size: number;
   rows: DriverRow[];
-  cars: { num: string; gapMs: number; inPit?: boolean }[];
+  cars: WheelCar[];
   driver: DriverRow;
   lapMs: number;
   ghostMs?: number;
@@ -272,6 +293,11 @@ function Wheel({
               dominantBaseline="central"
             >
               {r?.tla ?? car.num}
+              {car.penaltyMs ? (
+                <tspan fontSize={9} fontWeight={700} fill="var(--s-warning)" dx={2}>
+                  +{car.penaltyMs / 1000}
+                </tspan>
+              ) : null}
             </text>
           </g>
         );

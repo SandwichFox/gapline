@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 const SHORTCUTS: [string, string][] = [
   ['Ctrl/⌘ K', 'shortcuts.palette'],
   ['?', 'shortcuts.help'],
-  ['1 – 4', 'shortcuts.presets'],
+  ['1 – 5', 'shortcuts.presets'],
   ['Esc', 'shortcuts.close'],
   ['Space', 'shortcuts.playPause'],
   ['← / →', 'shortcuts.seek10'],
