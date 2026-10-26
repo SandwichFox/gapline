@@ -1,7 +1,8 @@
 import type { StandingRow } from '@f1dash/core';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import { useStandings } from '../lib/api';
+import { ChampionshipCharts } from '../components/ChampionshipCharts';
+import { useSeason, useStandings } from '../lib/api';
 import { YearSelect } from './Schedule';
 
 export function Standings() {
@@ -9,6 +10,8 @@ export function Standings() {
   const [params, setParams] = useSearchParams();
   const year = Number(params.get('year')) || new Date().getFullYear();
   const { data, isLoading, error } = useStandings(year);
+  // The official tables stay the authority; the charts are computed from the season's results.
+  const season = useSeason(year);
   return (
     <div className="mx-auto max-w-6xl p-4">
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -32,6 +35,7 @@ export function Standings() {
           ) : null}
         </div>
       ) : null}
+      {season.data ? <ChampionshipCharts season={season.data} /> : null}
     </div>
   );
 }

@@ -11,7 +11,8 @@
     "schedule": "Kalender",
     "standings": "Wertung",
     "settings": "Einstellungen",
-    "analysis": "Analyse"
+    "analysis": "Analyse",
+    "season": "Saison"
   },
   "connection": {
     "idle": "Inaktiv",
@@ -806,6 +807,50 @@
       "gLong": "Längs-g (Bremsen negativ)",
       "gLat": "Quer-g",
       "elevation": "Höhe"
+    }
+  },
+  "season": {
+    "title": "Saison",
+    "view": {
+      "gp": "Grands Prix",
+      "matrix": "Ergebnisse",
+      "distribution": "Verteilung"
+    },
+    "round": "Lauf",
+    "gp": "Grand Prix",
+    "pole": "Pole",
+    "sprintPole": "Sprint-Pole",
+    "sprintWinner": "Sprint-Sieger",
+    "first": "1.",
+    "second": "2.",
+    "third": "3.",
+    "matrixNote": "Ergebnisse der Grands Prix; Gold, Silber, Bronze fürs Podium, grün für Punkte, rot für Ausfälle und Disqualifikationen.",
+    "withSprints": "Sprints mitzählen",
+    "analysis": "WM-Auswertung",
+    "evolution": "Platz nach jedem Lauf",
+    "share": "Anteil an den Punkten",
+    "stats": "Statistik",
+    "stat": {
+      "points": "Pkt",
+      "wins": "Siege",
+      "podiums": "Podien",
+      "poles": "Poles",
+      "pointsFinishes": "In Pkt",
+      "dnfs": "Ausf.",
+      "fastestLaps": "SR",
+      "sprintWins": "Spr.-S",
+      "avgFinish": "Ø Platz"
+    },
+    "statTitle": {
+      "points": "Punkte (Grands Prix und Sprints)",
+      "wins": "Grand-Prix-Siege",
+      "podiums": "Grand-Prix-Podien",
+      "poles": "Pole-Positions",
+      "pointsFinishes": "Grand-Prix-Platzierungen in den Punkten",
+      "dnfs": "Ausfälle",
+      "fastestLaps": "Schnellste Runden",
+      "sprintWins": "Sprint-Siege",
+      "avgFinish": "Durchschnittliche Grand-Prix-Platzierung (gewertet)"
     }
   }
 }

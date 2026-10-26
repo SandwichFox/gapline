@@ -150,3 +150,51 @@ export interface SessionLaps {
   /** Car data is stored, so laps can be compared by telemetry. */
   telemetry: boolean;
 }
+
+/** finished: classified (lapped cars included); nc: running at the end but not classified. */
+export type ResultOutcome = 'finished' | 'dnf' | 'dns' | 'dsq' | 'nc';
+
+export interface SeasonResult {
+  /** Classified position. */
+  pos?: number;
+  /** As published: "1", "R" (retired), "D" (disqualified), "W" (withdrawn), "N" (not classified)… */
+  text: string;
+  outcome: ResultOutcome;
+  points: number;
+  grid?: number;
+  /** Team at this round; drivers can change teams during a season. */
+  team: string;
+  fastestLap?: boolean;
+}
+
+export interface SeasonEntity {
+  id: string;
+  name: string;
+  code?: string;
+  color?: string;
+}
+
+export interface SeasonRound {
+  round: number;
+  name: string;
+  country?: string;
+  date: string;
+  /** Driver ids. */
+  pole?: string;
+  sprintPole?: string;
+  sprintWinner?: string;
+  podium: string[];
+  fastestLap?: string;
+  /** By driver id. */
+  race: Record<string, SeasonResult>;
+  sprint?: Record<string, SeasonResult>;
+}
+
+/** A season's results round by round, for the season page and the standings charts. */
+export interface SeasonResponse {
+  year: number;
+  rounds: SeasonRound[];
+  /** With the team of their latest race. */
+  drivers: (SeasonEntity & { team: string })[];
+  teams: SeasonEntity[];
+}

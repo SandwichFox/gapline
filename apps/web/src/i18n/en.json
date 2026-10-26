@@ -11,7 +11,8 @@
     "schedule": "Schedule",
     "standings": "Standings",
     "settings": "Settings",
-    "analysis": "Analysis"
+    "analysis": "Analysis",
+    "season": "Season"
   },
   "connection": {
     "idle": "Idle",
@@ -806,6 +807,50 @@
       "gLong": "Longitudinal g (braking negative)",
       "gLat": "Lateral g",
       "elevation": "Elevation"
+    }
+  },
+  "season": {
+    "title": "Season",
+    "view": {
+      "gp": "Grands Prix",
+      "matrix": "Results",
+      "distribution": "Distribution"
+    },
+    "round": "Round",
+    "gp": "Grand Prix",
+    "pole": "Pole",
+    "sprintPole": "Sprint pole",
+    "sprintWinner": "Sprint winner",
+    "first": "1st",
+    "second": "2nd",
+    "third": "3rd",
+    "matrixNote": "Grand Prix results; gold, silver, bronze for the podium, green for points, red for retirements and disqualifications.",
+    "withSprints": "Include sprints",
+    "analysis": "Championship analysis",
+    "evolution": "Position after each round",
+    "share": "Share of the points",
+    "stats": "Statistics",
+    "stat": {
+      "points": "Pts",
+      "wins": "Wins",
+      "podiums": "Pod.",
+      "poles": "Poles",
+      "pointsFinishes": "In pts",
+      "dnfs": "DNF",
+      "fastestLaps": "FL",
+      "sprintWins": "Spr. W",
+      "avgFinish": "Ø pos"
+    },
+    "statTitle": {
+      "points": "Points (Grands Prix and sprints)",
+      "wins": "Grand Prix wins",
+      "podiums": "Grand Prix podiums",
+      "poles": "Pole positions",
+      "pointsFinishes": "Grand Prix finishes in the points",
+      "dnfs": "Retirements",
+      "fastestLaps": "Fastest laps",
+      "sprintWins": "Sprint wins",
+      "avgFinish": "Average classified Grand Prix finish"
     }
   }
 }

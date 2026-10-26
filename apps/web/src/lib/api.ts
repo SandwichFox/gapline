@@ -9,6 +9,7 @@ import type {
   ResultsResponse,
   RoundWeather,
   ScheduleResponse,
+  SeasonResponse,
   SessionLaps,
   SessionMeta,
   StandingsResponse,
@@ -90,6 +91,15 @@ export function useLiveWeather(enabled = true) {
     staleTime: 10 * 60_000,
     refetchInterval: 15 * 60_000,
     retry: false,
+  });
+}
+
+/** A season's results round by round (Jolpica). */
+export function useSeason(year: number) {
+  return useQuery({
+    queryKey: ['season', year],
+    queryFn: () => api<SeasonResponse>(`/api/season/${year}`),
+    staleTime: 15 * 60_000,
   });
 }
 
