@@ -17,6 +17,7 @@ import { registerDownload } from './download';
 import { registerInfo } from './info';
 import { registerMeetings } from './meetings';
 import { registerRadio } from './radio';
+import { registerSeason } from './season';
 import { SESSION_ID } from './session-id';
 import { registerTelemetry } from './telemetry';
 import { registerWeather } from './weather';
@@ -51,6 +52,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerMeetings(app, { ...deps, log: app.log });
   registerDownload(app, deps);
   registerAnalysis(app, deps);
+  registerSeason(app, deps.jolpica);
   registerWeather(app, { jolpica: deps.jolpica, openMeteo: new OpenMeteo(deps.cache), live });
 
   app.get('/api/health', async () => ({ ok: true }));

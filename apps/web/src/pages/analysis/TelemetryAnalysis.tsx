@@ -13,10 +13,10 @@ import {
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Card } from '../../components/Card';
 import { LineChart, type Series } from '../../components/LineChart';
 import { useLapTelemetries } from '../../lib/api';
 import { dashedAmong } from '../../lib/focus';
-import { Card } from './LapTimes';
 
 const MAX_LAPS = 6;
 const STEP_M = 5;

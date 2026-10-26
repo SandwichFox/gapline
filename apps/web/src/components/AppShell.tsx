@@ -1,4 +1,12 @@
-import { CalendarDays, ChartSpline, History, Radio, Settings as SettingsIcon, Trophy } from 'lucide-react';
+import {
+  CalendarDays,
+  ChartSpline,
+  Flag,
+  History,
+  Radio,
+  Settings as SettingsIcon,
+  Trophy,
+} from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
@@ -34,6 +42,7 @@ export function AppShell() {
     { to: '/replays', label: t('nav.replays'), icon: <History size={15} /> },
     { to: '/schedule', label: t('nav.schedule'), icon: <CalendarDays size={15} /> },
     { to: '/standings', label: t('nav.standings'), icon: <Trophy size={15} /> },
+    { to: '/season', label: t('nav.season'), icon: <Flag size={15} /> },
     { to: '/analysis', label: t('nav.analysis'), icon: <ChartSpline size={15} /> },
     { to: '/settings', label: t('nav.settings'), icon: <SettingsIcon size={15} /> },
   ];
@@ -44,9 +53,13 @@ export function AppShell() {
         hidden={fullscreen}
         className="sticky top-0 z-30 flex h-11 items-center gap-1 border-b border-line bg-page/95 px-3 backdrop-blur"
       >
-        <NavLink to="/" className="mr-3 flex items-center gap-1.5 font-bold tracking-tight">
+        <NavLink
+          to="/"
+          className="mr-1 flex shrink-0 items-center gap-1.5 font-bold tracking-tight whitespace-nowrap lg:mr-3"
+          aria-label="F1 Dash"
+        >
           <img src="/favicon.svg" alt="" className="size-5" />
-          F1 Dash
+          <span className="max-[379px]:hidden">F1 Dash</span>
         </NavLink>
         <div className="scroll-thin flex min-w-0 items-center gap-0.5 overflow-x-auto">
           {links.map((l) => (
@@ -54,14 +67,16 @@ export function AppShell() {
               key={l.to}
               to={l.to}
               end={l.end}
+              aria-label={l.label}
+              title={l.label}
               className={({ isActive }) =>
-                `flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm ${
+                `flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-sm lg:px-2.5 ${
                   isActive ? 'bg-surface-2 font-medium text-ink-1' : 'text-ink-2 hover:text-ink-1'
                 }`
               }
             >
               {l.icon}
-              <span className="hidden sm:inline">{l.label}</span>
+              <span className="hidden lg:inline">{l.label}</span>
             </NavLink>
           ))}
         </div>

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { seasonFixture } from './fixtures/season';
 
 // The app on a phone: nothing may make the page wider than the screen.
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
@@ -10,12 +11,15 @@ async function sidewaysOverflow(page: Page) {
 }
 
 test('pages fit the width of a phone', async ({ page }) => {
+  await page.route('**/api/season/*', (route) => route.fulfill({ json: seasonFixture(2025) }));
   for (const [route, ready] of [
     ['/', () => expect(page.getByTestId('tower-row')).toHaveCount(10)],
     ['/replays/demo-race?lap=12', () => expect(page.getByTestId('replay-lap')).toContainText('12')],
     ['/replays', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
     ['/schedule', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
-    ['/standings', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
+    ['/standings', () => expect(page.getByTestId('season-stats')).toBeVisible()],
+    ['/season?view=matrix', () => expect(page.getByTestId('season-matrix')).toBeVisible()],
+    ['/season?view=distribution', () => expect(page.getByTestId('season-distribution')).toBeVisible()],
     ['/settings', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
     [
       '/analysis/laps?year=2026&session=demo-race',

@@ -18,3 +18,4 @@ export * from './rctranslate';
 export * from './weather';
 export * from './minisectors';
 export * from './lapanalysis';
+export * from './season';

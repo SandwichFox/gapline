@@ -7,6 +7,7 @@ import { Replay } from './pages/Replay';
 import { Replays } from './pages/Replays';
 import { Results } from './pages/Results';
 import { Schedule } from './pages/Schedule';
+import { Season } from './pages/Season';
 import { Settings } from './pages/Settings';
 import { Standings } from './pages/Standings';
 
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
       { path: 'replays/:id', element: <Replay /> },
       { path: 'schedule', element: <Schedule /> },
       { path: 'standings', element: <Standings /> },
+      { path: 'season', element: <Season /> },
       { path: 'analysis', element: <Navigate to="/analysis/laps" replace /> },
       { path: 'analysis/laps', element: <Analysis tab="laps" /> },
       { path: 'analysis/telemetry', element: <Analysis tab="telemetry" /> },
