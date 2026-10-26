@@ -29,7 +29,8 @@ const STATUS_STROKE: Record<string, string> = {
   red: 'var(--s-critical)',
 };
 
-export function TrackMap() {
+/** The circuit with the cars on it; `labels` names them, `highlight` (TLAs) draws them larger. */
+export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; highlight?: string[] } = {}) {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
   const capabilities = useSession((s) => s.capabilities);
@@ -178,7 +179,7 @@ export function TrackMap() {
           .filter((r) => !r.retired)
           .map((r) => {
             const isSel = selected === r.num;
-            const radius = s * (isSel ? 0.016 : 0.012);
+            const radius = s * (isSel || highlight.includes(r.tla) ? 0.016 : 0.012);
             return (
               <g
                 key={r.num}
@@ -198,6 +199,7 @@ export function TrackMap() {
                   strokeWidth={s * 0.004}
                 />
                 <text
+                  display={labels || isSel ? undefined : 'none'}
                   x={radius * 1.4}
                   y={-radius * 1.2}
                   fontSize={s * (isSel ? 0.032 : 0.026)}

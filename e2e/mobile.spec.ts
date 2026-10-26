@@ -21,6 +21,7 @@ test('pages fit the width of a phone', async ({ page }) => {
     ['/season?view=matrix', () => expect(page.getByTestId('season-matrix')).toBeVisible()],
     ['/season?view=distribution', () => expect(page.getByTestId('season-distribution')).toBeVisible()],
     ['/settings', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
+    ['/stream', () => expect(page.getByTestId('overlay-card-full')).toBeVisible()],
     [
       '/analysis/laps?year=2026&session=demo-race',
       () => expect(page.getByTestId('lap-evolution')).toBeVisible(),

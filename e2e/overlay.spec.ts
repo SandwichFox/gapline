@@ -1,0 +1,119 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Stream overlays for OBS: transparent pages that follow the streamer's dashboard.
+
+/** The alpha of a pixel of the page's screenshot without a default background. */
+async function alphaAt(page: Page, x: number, y: number) {
+  const png = (await page.screenshot({ omitBackground: true })).toString('base64');
+  return page.evaluate(
+    async ([data, px, py]) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${data}`;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(img, 0, 0);
+      return ctx.getImageData(Number(px), Number(py), 1, 1).data[3];
+    },
+    [png, x, y] as const,
+  );
+}
+
+const lapOf = async (page: Page, testId: string) =>
+  Number((await page.getByTestId(testId).textContent())!.match(/\d+/)![0]);
+
+test('a widget is a see-through page without the app around it', async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 500 });
+  await page.goto('/overlay/leaderboard?replay=demo-race&lap=10');
+  const board = page.getByTestId('ov-leaderboard');
+  await expect(board.getByTestId('ov-row')).toHaveCount(10);
+  await expect(board).toContainText('Leader');
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  // The board is drawn; the rest of the page lets the stream through.
+  expect(await alphaAt(page, 395, 495)).toBe(0);
+  // The broadcast panels let a little of the stream through too.
+  expect(await alphaAt(page, 40, 60)).toBeGreaterThan(200);
+
+  await page.goto('/overlay/leaderboard?replay=demo-race&lap=10&rows=3&tyres=0&lang=de');
+  await expect(board.getByTestId('ov-row')).toHaveCount(3);
+  await expect(board).toContainText('Führend');
+  await expect(board.locator('.ov-tyre')).toHaveCount(0);
+});
+
+test('the overlay follows the dashboard: its replay, pauses and jumps', async ({ page, browser }) => {
+  await page.goto('/replays/demo-race?lap=5');
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  await expect(page.getByTestId('replay-lap')).toContainText('5');
+  const key = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('f1dash.settings')!).state.overlayKey as string,
+  );
+  expect(key).toMatch(/^[A-Za-z0-9_-]{24}$/);
+
+  // OBS is a browser of its own: nothing shared but the key in the URL.
+  const obs = await browser.newContext({ viewport: { width: 980, height: 120 } });
+  const overlay = await obs.newPage();
+  await overlay.goto(`/overlay/session?key=${key}`);
+  await expect(overlay.getByTestId('ov-session')).toContainText('Demo Grand Prix');
+  await expect.poll(() => lapOf(overlay, 'ov-progress')).toBe(await lapOf(page, 'lap-counter'));
+
+  await page.getByTestId('play-toggle').click();
+  await page.getByRole('button', { name: 'Next lap' }).click();
+  await page.getByRole('button', { name: 'Next lap' }).click();
+  await expect.poll(() => lapOf(page, 'lap-counter')).toBeGreaterThanOrEqual(6);
+  const lap = await lapOf(page, 'lap-counter');
+  await expect.poll(() => lapOf(overlay, 'ov-progress')).toBe(lap);
+  // Paused with the dashboard.
+  const clock = await overlay.getByTestId('ov-progress').textContent();
+  await overlay.waitForTimeout(2500);
+  await expect(overlay.getByTestId('ov-progress')).toHaveText(clock!);
+  await obs.close();
+});
+
+test('race control messages come and go with the playback', async ({ page }) => {
+  await page.goto('/overlay/messages?replay=demo-race&lap=10&secs=4');
+  const clear = page.getByTestId('ov-rc').filter({ hasText: 'TRACK CLEAR' });
+  await expect(clear).toBeVisible();
+  await expect(clear).toHaveCount(0, { timeout: 15_000 });
+
+  // In German, as the race control panel translates them (the incident is noted 10 s into lap 15).
+  await page.goto('/overlay/messages?replay=demo-race&lap=15&secs=60&lang=de');
+  await expect(page.getByTestId('ov-rc').filter({ hasText: 'Kollision' })).toContainText(
+    'Verursachen einer Kollision',
+    { timeout: 25_000 },
+  );
+});
+
+test('the full-screen overlay puts the widgets where they were placed', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/overlay?replay=demo-race&lap=8&w=leaderboard:tr,session:bc');
+  const board = (await page.getByTestId('ov-slot-tr').getByTestId('ov-leaderboard').boundingBox())!;
+  expect(1920 - (board.x + board.width)).toBeLessThan(60);
+  expect(board.y).toBeLessThan(60);
+  const bar = (await page.getByTestId('ov-slot-bc').getByTestId('ov-session').boundingBox())!;
+  expect(Math.abs(bar.x + bar.width / 2 - 960)).toBeLessThan(2);
+  expect(1080 - (bar.y + bar.height)).toBeLessThan(60);
+  await expect(page.getByTestId('ov-map')).toHaveCount(0);
+});
+
+test('the builder hands out the overlay URLs with their options', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/stream');
+  const card = page.getByTestId('overlay-card-leaderboard');
+  await card.getByRole('combobox', { name: 'Cars' }).selectOption('10');
+  const url = card.getByTestId('overlay-url');
+  await expect(url).toHaveValue(/\/overlay\/leaderboard\?key=[\w-]{24}&rows=10$/);
+  await card.getByRole('button', { name: 'Copy' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await url.inputValue());
+  await expect(card.getByRole('button', { name: 'Copied' })).toBeVisible();
+
+  // The full-screen overlay without the map, and a preview of every overlay.
+  const full = page.getByTestId('overlay-card-full');
+  await full.getByTestId('layout-map').selectOption('');
+  await expect(full.getByTestId('overlay-url')).toHaveValue(/&w=leaderboard:tl,session:tc,messages:bc$/);
+  await expect(page.getByTestId('overlay-preview')).toHaveCount(5);
+  // Kept for next time.
+  await page.reload();
+  await expect(card.getByTestId('overlay-url')).toHaveValue(/&rows=10$/);
+});

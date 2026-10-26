@@ -233,6 +233,7 @@ export function CommandPalette({
             ['/schedule', 'nav.schedule'],
             ['/standings', 'nav.standings'],
             ['/settings', 'nav.settings'],
+            ['/stream', 'stream.title'],
           ].map(([to, key]) => (
             <Command.Item key={to} value={`go ${t(key!)}`} onSelect={run(() => void navigate(to!))}>
               {t(key!)}
