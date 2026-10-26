@@ -87,19 +87,24 @@ export class Preparer {
     if (!Number.isInteger(key)) throw new Error(`unknown session id ${id}`);
     const stored = await this.store.readMeta(id);
 
-    if (stored?.meta.path && (await this.archive.probe())) {
+    if (await this.archive.probe()) {
       try {
-        const events = await this.archive.fetchSession(stored.meta.path, (d, t) => progress('archive', d, t));
-        await writeEvents(this.store.eventsFile(id, 'f1-archive'), events);
-        await this.store.updateSource(id, stored.meta, 'f1-archive', {
-          complete: true,
-          from: events[0]?.t,
-          to: events.at(-1)?.t,
-          updatedAt: Date.now(),
-          events: events.length,
-          telemetry: events.some((e) => e.topic === 'TelemetryCar'),
-        });
-        return;
+        progress('archive index', 0, 1);
+        const found = stored?.meta.path ? undefined : await this.archive.findSession(key);
+        const meta = found ?? stored?.meta;
+        if (meta?.path) {
+          const events = await this.archive.fetchSession(meta.path, (d, t) => progress('archive', d, t));
+          await writeEvents(this.store.eventsFile(id, 'f1-archive'), events);
+          await this.store.updateSource(id, meta, 'f1-archive', {
+            complete: true,
+            from: events[0]?.t,
+            to: events.at(-1)?.t,
+            updatedAt: Date.now(),
+            events: events.length,
+            telemetry: events.some((e) => e.topic === 'TelemetryCar'),
+          });
+          return;
+        }
       } catch (err) {
         this.log.warn({ id, err: String(err) }, 'archive download failed; trying OpenF1');
       }

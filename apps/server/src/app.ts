@@ -45,7 +45,7 @@ export async function buildApp(config: Config, opts: { live?: LiveSource | false
 
   let live: LiveSource | undefined;
   if (opts.live !== undefined) live = opts.live || undefined;
-  else if (config.liveSource === 'f1') live = new LiveService(config, store, log, () => tokens.get());
+  else if (config.liveSource === 'f1') live = new LiveService(config, store, log, tokens);
   else if (config.liveSource.startsWith('simulate:')) {
     live = new SimulatedLive(store, config.liveSource.slice('simulate:'.length), config.simulateSpeed, log);
   }

@@ -182,6 +182,10 @@ function onTimingData(
   let points = d.points;
   let pitStops = d.pitStops;
   const trackStatus = s.topics.TrackStatus?.Status;
+  // Pit lane visits before the start (reconnaissance laps), under a red flag or after the flag
+  // are not pit stops.
+  const sessionStatus = s.topics.SessionStatus?.Status;
+  const running = !sessionStatus || sessionStatus === 'Started';
 
   for (const drv of Object.keys(lines)) {
     if (drv === '_kf' || drv === '_deleted') continue;
@@ -236,7 +240,7 @@ function onTimingData(
     }
 
     // Pit entry happens on the lap being driven, so flag it before a possible lap completion.
-    if (lp.InPit === true && !prevLine?.InPit) {
+    if (running && lp.InPit === true && !prevLine?.InPit) {
       changed = true;
       ip = { ...ip, pitIn: true };
       const stops = pitStops[drv] ?? [];
@@ -255,7 +259,8 @@ function onTimingData(
     }
 
     // Lap completion.
-    const prevLaps = prevLine?.NumberOfLaps;
+    // The lap count first appears when lap 1 is completed; a full snapshot's count says nothing.
+    const prevLaps = prevLine?.NumberOfLaps ?? (full ? undefined : 0);
     const nowLaps = line.NumberOfLaps;
     if (
       lp.NumberOfLaps !== undefined &&
@@ -300,7 +305,7 @@ function onTimingData(
     }
 
     // Pit exit.
-    if (lp.InPit === false && prevLine?.InPit) {
+    if (running && lp.InPit === false && prevLine?.InPit) {
       changed = true;
       const stops = pitStops[drv] ?? [];
       const last = stops[stops.length - 1];

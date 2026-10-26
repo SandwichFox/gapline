@@ -1,7 +1,6 @@
 // The replay catalog: every session of a season, merged across sources, grouped by meeting.
 
 import {
-  sessionKind,
   type CatalogEntry,
   type CatalogMeeting,
   type CatalogResponse,
@@ -11,7 +10,7 @@ import {
 } from '@f1dash/core';
 import type { Logger } from '../log';
 import type { SessionStore, StoredSession } from '../timeline/store';
-import type { F1Archive } from './f1-archive';
+import { archiveSessionMeta, type F1Archive } from './f1-archive';
 import { jolpicaSessionId, raceStart, type Jolpica, type JolpicaRace } from './jolpica';
 import { OpenF1LockedError, openf1Meta, type OpenF1 } from './openf1';
 
@@ -98,32 +97,7 @@ export class Catalog {
       if (await this.archive.probe()) {
         sources.archive = 'ok';
         for (const m of await this.archive.meetings(year)) {
-          for (const s of m.Sessions) {
-            add(
-              {
-                id: String(s.Key),
-                key: s.Key,
-                year,
-                meetingKey: m.Key,
-                meetingName: m.Name,
-                officialName: m.OfficialName,
-                sessionName: s.Name,
-                sessionType: s.Type,
-                kind: sessionKind(s.Type, s.Name),
-                circuitKey: m.Circuit?.Key,
-                circuitName: m.Circuit?.ShortName,
-                country: m.Country?.Name,
-                countryCode: m.Country?.Code,
-                location: m.Location,
-                start: s.StartDate,
-                end: s.EndDate,
-                gmtOffset: s.GmtOffset,
-                path: s.Path,
-              },
-              'f1-archive',
-              'full',
-            );
-          }
+          for (const s of m.Sessions) add(archiveSessionMeta(m, s, year), 'f1-archive', 'full');
         }
       }
     } catch (err) {

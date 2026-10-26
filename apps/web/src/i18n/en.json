@@ -144,7 +144,7 @@
     "title": "Replays",
     "season": "Season",
     "openf1Locked": "A session is live right now, so OpenF1 only serves paying users until it ends. Stored sessions and lap-by-lap races are still available.",
-    "lapsOnlyNote": "Seasons before 2023 are replayed lap by lap: positions, gaps, lap times and pit stops, without sectors, telemetry or team radio.",
+    "lapsOnlyNote": "Seasons before {{year}} are replayed lap by lap: positions, gaps, lap times and pit stops, without sectors, telemetry or team radio.",
     "none": "No sessions found for this season.",
     "round": "Round {{round}}",
     "testing": "Testing",
@@ -502,5 +502,11 @@
     "about": "About",
     "disclaimer": "F1 Dash is an unofficial project and is not associated with Formula 1 companies. F1, FORMULA ONE, FORMULA 1 and related marks are trademarks of Formula One Licensing B.V. For personal use only.",
     "credits": "Data: F1 live timing, OpenF1, Jolpica (Ergast successor), MultiViewer circuit data."
+  },
+  "tokenBanner": {
+    "expiring": "Your F1 TV token expires on {{until}}. Renew it to keep live car data and positions.",
+    "expired": "Your F1 TV token has expired. Live car data and positions are off until you add a new one.",
+    "action": "Settings",
+    "dismiss": "Dismiss"
   }
 }

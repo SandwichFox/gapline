@@ -7,7 +7,7 @@
 import { EventEmitter } from 'node:events';
 import WebSocket from 'ws';
 import type { LiveTransport } from '../config';
-import { httpFetch, HttpError } from '../http';
+import { httpFetch, HttpError, proxyAgentFor } from '../http';
 import type { Logger } from '../log';
 
 export const RECORD_SEPARATOR = '\x1e';
@@ -214,7 +214,12 @@ export class SignalRClient extends EventEmitter {
 
   private openWebSocket(url: string, headers: Record<string, string>): Promise<Transport> {
     return new Promise((resolve, reject) => {
-      const ws = new WebSocket(url, { headers, perMessageDeflate: true, handshakeTimeout: 15_000 });
+      const ws = new WebSocket(url, {
+        headers,
+        perMessageDeflate: true,
+        handshakeTimeout: 15_000,
+        agent: proxyAgentFor(url),
+      });
       const buffer = { rest: '' };
       ws.once('error', reject);
       ws.once('open', () => {
