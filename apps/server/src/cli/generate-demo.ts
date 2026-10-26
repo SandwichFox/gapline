@@ -2,12 +2,54 @@
 // demos without network access and for end-to-end tests. Nothing in it is real data.
 //   pnpm --filter @f1dash/server demo [dataDir]
 
-import { formatLapTime, type CarSample, type FeedEvent, type SessionMeta } from '@f1dash/core';
+import {
+  formatLapTime,
+  type CarSample,
+  type FeedEvent,
+  type PosSample,
+  type SessionMeta,
+} from '@f1dash/core';
+import path from 'node:path';
+import { TranscriptStore } from '../radio/transcripts';
 import { SessionStore, writeEvents } from '../timeline/store';
-import { DEMO_MEETING_KEY, DRIVERS, rng } from './demo-data';
+import { DEMO_CIRCUIT_KEY, DEMO_MEETING_KEY, DRIVERS, demoTrackPoint, rng } from './demo-data';
 import { generatePractice, generateQualifying } from './demo-sessions';
 
 export const DEMO_ID = 'demo-race';
+/** Where the race's team radio would be on F1's static host. */
+export const DEMO_PATH = '2026/2026-01-04_Demo_Grand_Prix/2026-01-04_Race/';
+
+/** Team radio with ready transcripts (there is no audio): lap, driver, words. */
+export const DEMO_RADIO = [
+  {
+    lap: 3,
+    num: '4',
+    file: 'RIV_4_20260104_140500',
+    en: 'Gap to Dubois is 1.2 seconds. Keep pushing.',
+    de: 'Der Abstand zu Dubois beträgt 1,2 Sekunden. Weiter pushen.',
+  },
+  {
+    lap: 8,
+    num: '7',
+    file: 'DUB_7_20260104_141200',
+    en: 'Safety car, safety car. Box this lap, box.',
+    de: 'Safety Car, Safety Car. Komm in dieser Runde an die Box.',
+  },
+  {
+    lap: 12,
+    num: '16',
+    file: 'HAL_16_20260104_141800',
+    en: 'The tyres are gone, I have no grip at all.',
+    de: 'Die Reifen sind hinüber, ich habe überhaupt keinen Grip.',
+  },
+  {
+    lap: 18,
+    num: '11',
+    file: 'KOV_11_20260104_142700',
+    en: 'Copy. Two laps to go, bring it home.',
+    de: 'Verstanden. Noch zwei Runden, bring es nach Hause.',
+  },
+];
 
 const LAPS = 20;
 const BASE = 90_000;
@@ -39,6 +81,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
     sessionName: 'Race',
     sessionType: 'Race',
     kind: 'race',
+    circuitKey: DEMO_CIRCUIT_KEY,
     circuitName: 'Demo Circuit',
     country: 'Demoland',
     location: 'Testville',
@@ -94,13 +137,14 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
         Name: meta.meetingName,
         Location: 'Testville',
         Country: { Code: 'DEM', Name: 'Demoland' },
-        Circuit: { ShortName: 'Demo Circuit' },
+        Circuit: { Key: DEMO_CIRCUIT_KEY, ShortName: 'Demo Circuit' },
       },
       ArchiveStatus: { Status: 'Complete' },
       Type: 'Race',
       Name: 'Race',
       StartDate: new Date(start + 3600_000).toISOString().slice(0, 19),
       GmtOffset: '01:00:00',
+      Path: DEMO_PATH,
     },
     true,
   );
@@ -139,6 +183,15 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
   at(pre, 'SessionStatus', { Status: 'Inactive' }, true);
   at(pre, 'LapCount', { CurrentLap: 1, TotalLaps: LAPS }, true);
   at(pre, 'RaceControlMessages', { Messages: [] }, true);
+  at(pre, 'TeamRadio', { Captures: [] }, true);
+  DEMO_RADIO.forEach((r, i) => {
+    const t = start + r.lap * BASE + 30_000;
+    at(t, 'TeamRadio', {
+      Captures: {
+        [i]: { Utc: new Date(t).toISOString(), RacingNumber: r.num, Path: `TeamRadio/${r.file}.mp3` },
+      },
+    });
+  });
   at(
     pre,
     'ExtrapolatedClock',
@@ -193,6 +246,8 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
       if (best) sectorBest[i] = v;
       return { PersonalFastest: personal, OverallFastest: best };
     });
+    // Intermediate and finish line speeds, fixed per car and lap (no draw from rand).
+    const trap = (base: number, k: number) => ({ Value: String(base + ((lap * k + Number(d.num)) % 19)) });
     const segs = (i: number) =>
       Array.from({ length: 7 }, () => ({
         Status: flags[i]!.OverallFastest ? 2051 : flags[i]!.PersonalFastest ? 2049 : 2048,
@@ -206,6 +261,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
           '1': { Value: '' },
           '2': { Value: '' },
         },
+        Speeds: { I1: trap(282, 7) },
       }),
     );
     at(
@@ -213,6 +269,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
       'TimingData',
       line(d.num, {
         Sectors: { '1': { Value: (split[1]! / 1000).toFixed(3), ...flags[1], Segments: segs(1) } },
+        Speeds: { I2: trap(251, 3) },
       }),
     );
 
@@ -242,7 +299,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
           Value: position === 1 ? `LAP ${Math.min(lap + 1, LAPS)}` : `+${((t - aheadT) / 1000).toFixed(3)}`,
           Catching: false,
         },
-        Speeds: { ST: { Value: String(300 + Math.round(rand() * 25)) } },
+        Speeds: { ST: { Value: String(300 + Math.round(rand() * 25)) }, FL: trap(291, 5) },
         ...(stops[d.num] && PIT_LAP[d.num] === lap - 1 ? { PitOut: false } : {}),
       }),
     );
@@ -264,6 +321,19 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
       at(exit, 'TimingData', line(d.num, { InPit: false, PitOut: true }));
       at(exit, 'PitLaneTimeCollection', {
         PitTimes: { [d.num]: { RacingNumber: d.num, Duration: '21.0', Lap: String(lap) } },
+      });
+      // Stationary time between 2.2 and 3.4 s, fixed per car (no draw from rand, so the rest of
+      // the race stays as it was).
+      const stopTime = (2.2 + ((Number(d.num) * 7) % 13) / 10).toFixed(1);
+      at(exit, 'PitStopSeries', {
+        PitTimes: {
+          [d.num]: [
+            {
+              Timestamp: new Date(exit).toISOString(),
+              PitStop: { RacingNumber: d.num, PitStopTime: stopTime, PitLaneTime: '21.0', Lap: String(lap) },
+            },
+          ],
+        },
       });
       at(
         exit,
@@ -353,6 +423,22 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
     at(w + 2000, 'TelemetryCar', batch);
   }
 
+  // Car positions at 2 Hz in 2-second batches, along the demo track by each lap's progress.
+  for (let w = start; w < finish; w += 2000) {
+    const batch: Record<string, PosSample[]> = {};
+    for (const d of DRIVERS) {
+      const laps = cross[d.num]!;
+      batch[d.num] = [250, 750, 1250, 1750].map((dt) => {
+        const t = w + dt;
+        const lap = laps.findLastIndex((x) => x <= t);
+        const frac = lap < 0 || lap >= LAPS ? 0 : (t - laps[lap]!) / (laps[lap + 1]! - laps[lap]!);
+        const p = demoTrackPoint(frac);
+        return [t, p.x, p.y, 0];
+      });
+    }
+    at(w + 2000, 'TelemetryPos', batch);
+  }
+
   events.sort((a, b) => a.t - b.t);
   return { meta, events };
 }
@@ -370,6 +456,16 @@ export async function writeDemo(dataDir: string): Promise<SessionMeta> {
       updatedAt: Date.now(),
       events: events.length,
       telemetry: events.some((e) => e.topic === 'TelemetryCar'),
+    });
+  }
+  const transcripts = new TranscriptStore(path.join(dataDir, 'cache', 'radio'));
+  for (const r of DEMO_RADIO) {
+    await transcripts.put(`${DEMO_PATH}TeamRadio/${r.file}.mp3`, {
+      raw: r.en,
+      en: r.en,
+      de: r.de,
+      model: 'demo',
+      at: 0,
     });
   }
   return race.meta;

@@ -8,6 +8,8 @@ import { generateDemo } from '../cli/generate-demo';
 import type { LiveSource } from '../live/live-service';
 import { silentLogger } from '../log';
 import { Timeline } from '../timeline/timeline';
+import type { Alert } from '@f1dash/core';
+import { alertText } from './messages';
 import { PushService, type PushPayload, type PushSender } from './service';
 import webpush from 'web-push';
 import { loadVapidKeys, SubscriptionStore, type PushPrefs } from './subscriptions';
@@ -134,5 +136,38 @@ describe('PushService', () => {
     );
     expect(request.headers).toMatchObject({ 'Content-Encoding': 'aes128gcm', TTL: 300, Urgency: 'high' });
     expect((request.body as Buffer).length).toBeGreaterThan(100);
+  });
+});
+
+describe('notification texts', () => {
+  it('are German for German devices, race control wording included', () => {
+    const alert = (kind: Alert['kind'], data: Alert['data']): Alert => ({
+      kind,
+      t: 0,
+      cars: [],
+      tag: 't',
+      data,
+    });
+    expect(
+      alertText(alert('penalty', { tla: 'RUS', penalty: '5 s', reason: 'CAUSING A COLLISION' }), 'de'),
+    ).toEqual({
+      title: 'Strafe für RUS',
+      body: '5 s – Verursachen einer Kollision',
+    });
+    expect(alertText(alert('penalty', { tla: 'NOR', penalty: 'driveThrough', reason: '' }), 'en').body).toBe(
+      'Drive-through penalty',
+    );
+    expect(
+      alertText(
+        alert('investigation', {
+          cars: 'BEA, GAS',
+          message:
+            'TURN 13 INCIDENT INVOLVING CARS 87 (BEA) AND 10 (GAS) UNDER INVESTIGATION - CAUSING A COLLISION',
+        }),
+        'de',
+      ).body,
+    ).toBe(
+      'Vorfall in Kurve 13 mit Autos 87 (BEA) und 10 (GAS) wird untersucht – Verursachen einer Kollision',
+    );
   });
 });

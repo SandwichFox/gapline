@@ -1,8 +1,8 @@
 import type { CatalogEntry, CatalogMeeting, Fidelity } from '@f1dash/core';
-import { Database, HardDriveDownload, Radio } from 'lucide-react';
+import { Database, Download, Radio } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import { useCatalog } from '../lib/api';
+import { replayDownloadUrl, useCatalog } from '../lib/api';
 import { formatDate } from '../lib/format';
 
 const FIRST_YEAR = 1996;
@@ -103,11 +103,6 @@ function SessionRow({ session: s }: { session: CatalogEntry }) {
           <Radio size={12} className="text-accent" />
         </span>
       ) : null}
-      {s.prepared ? (
-        <span title={t('replays.downloaded')}>
-          <HardDriveDownload size={12} className="text-ink-3" />
-        </span>
-      ) : null}
       <FidelityBadge fidelity={s.fidelity} />
       <span className="w-24 text-right text-xs text-ink-3 tabular">
         {s.start
@@ -117,22 +112,37 @@ function SessionRow({ session: s }: { session: CatalogEntry }) {
     </>
   );
   return (
-    <li>
+    <li className="-mx-1.5 flex items-center">
       {s.replayable ? (
         <Link
           to={`/replays/${s.id}`}
           data-testid="session-link"
-          className="-mx-1.5 flex items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-surface-2"
+          className="flex min-w-0 flex-1 items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-surface-2"
         >
           {content}
         </Link>
       ) : (
         <div
-          className="-mx-1.5 flex items-center gap-2 px-1.5 py-1 text-sm text-ink-3"
+          className="flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1 text-sm text-ink-3"
           title={t('replays.notYet')}
         >
           {content}
         </div>
+      )}
+      {/* Sessions stored on this server can be saved as a file. */}
+      {s.prepared ? (
+        <a
+          href={replayDownloadUrl(s.id)}
+          download
+          data-testid="replay-download"
+          title={t('replays.download')}
+          aria-label={t('replays.download')}
+          className="rounded p-1 text-ink-3 hover:bg-surface-2 hover:text-ink-1"
+        >
+          <Download size={13} />
+        </a>
+      ) : (
+        <span className="w-[21px]" aria-hidden />
       )}
     </li>
   );

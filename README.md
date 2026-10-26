@@ -2,17 +2,19 @@
 
 A self-hosted Formula 1 dashboard: live timing and race control during sessions, replays of past races, and a strategy toolkit including the **Wheel of Doom** pit-rejoin and undercut calculator. English and German interface.
 
-> **Kurzfassung auf Deutsch:** Selbst gehostetes F1-Dashboard mit Live-Timing, Rennleitung, Streckenkarte, Boxenfunk, Telemetrie und Wiederholungen vergangener Rennen. Das **Wheel of Doom** zeigt, wo ein Fahrer nach einem Boxenstopp wieder einsetzen würde und ob ein Undercut oder Overcut eine Position bringt. Start mit `docker compose pull && docker compose up -d` (einmalig vorher `docker login ghcr.io`, siehe „Docker“ unten), dann `http://localhost:3000` öffnen. Die Oberfläche gibt es auf Deutsch und Englisch. Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wiederholungen ab 2018 dazu; das Token gilt etwa vier Tage. Zum Erneuern gibt es in den Einstellungen ein Lesezeichen: auf formula1.com anklicken, fertig.
+> **Kurzfassung auf Deutsch:** Selbst gehostetes F1-Dashboard mit Live-Timing, Rennleitung (auch auf Deutsch), Streckenkarte, Boxenfunk als Text und auf Deutsch, Telemetrie, Analyse-Seiten und Wiederholungen vergangener Rennen. Das **Wheel of Doom** zeigt, wo ein Fahrer nach einem Boxenstopp wieder einsetzen würde und ob ein Undercut oder Overcut eine Position bringt. Start mit `docker compose pull && docker compose up -d` (einmalig vorher `docker login ghcr.io`, siehe „Docker“ unten), dann `http://localhost:3000` öffnen. Die Oberfläche gibt es auf Deutsch und Englisch. Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wiederholungen ab 2018 dazu; das Token gilt etwa vier Tage. Zum Erneuern gibt es in den Einstellungen ein Lesezeichen: auf formula1.com anklicken, fertig.
 
 ## Features
 
 **Live**
 
 - Timing tower for race, qualifying and practice: gaps and intervals, last and best laps, sectors and mini-sectors coloured purple/green/yellow, tyres and tyre age, pit stops, positions gained, knockout zone in qualifying.
-- Race control feed with filters (flags, SC/VSC, stewards, track limits, DRS, blue flags), search and an optional chime.
-- Track status, extrapolated session clock, lap counter and weather.
-- Track map with yellow-flagged marshal sectors, SC/VSC/red colouring and live car positions (car positions need an F1 TV token).
-- Team radio with playback, tyre strategy chart, pit stop table, lap time / position / gap charts, car telemetry, championship prediction.
+- Tower views for laps, sectors with speed traps, tyres (stint, age, best lap of the stint, last stop), the car (speed, revs, gear, throttle, brake for every car at once), the starting grid and qualifying.
+- Race control feed with filters (flags, SC/VSC, stewards, track limits, DRS/overtake, blue flags), search, an optional chime, and the messages in German if you like.
+- Track status, extrapolated session clock, when the session ends, lap counter, and weather with the forecast for the session.
+- Track map with the start/finish line, the chosen driver's mini-sectors, yellow-flagged marshal sectors, SC/VSC/red colouring and live car positions (car positions need an F1 TV token).
+- **Team radio as text:** every clip written down and translated into German on your own server (see below), with playback.
+- Pit stops with average lane and stationary times, overall and per team; a driver panel, the starting grid with places gained, tyre strategy chart, lap time / position / gap charts, car telemetry, championship prediction.
 - Every session the server sees is recorded, so it can be replayed straight afterwards.
 
 **Replays**
@@ -20,6 +22,7 @@ A self-hosted Formula 1 dashboard: live timing and race control during sessions,
 - Every session from 2018 on with an F1 TV token (from F1's own archive), every session from 2023 on without one (via OpenF1), your own recordings, and races back to 1996 replayed lap by lap (via Jolpica).
 - Play, pause, speeds from 0.5× to 16×, ±10 s and lap stepping, and a scrubber marked with laps, SC/VSC/red periods and notable messages.
 - Shareable links that open at a lap or a moment, with your drivers and layout.
+- Download any stored session as a file.
 
 **Strategy**
 
@@ -27,6 +30,12 @@ A self-hosted Formula 1 dashboard: live timing and race control during sessions,
 - **Undercut / overcut calculator** against any rival, with every model input visible and editable, plus an undercut threat indicator for the car behind and a **pit window** for the next stop. Until a stint has enough laps, tyre degradation comes from this weekend's practice long runs.
 - **Cheap stop:** for every car, where it rejoins after a stop now versus under green flags, live under SC/VSC and as a what-if otherwise.
 - Battle tracker: cars within DRS range, trains, closing rates and laps until DRS. Head-to-head driver comparison.
+
+**Analysis**
+
+- **Lap times:** every lap of a session over the race, consistency as box plots and the fastest laps, without pit laps and outliers (105/107/110 %).
+- **Telemetry:** up to six laps over the distance with the running gap, speed, throttle, brake, gear, revs, longitudinal and lateral g and the elevation.
+- **Season:** every Grand Prix's pole, sprint and podium, every driver's results round by round, and how often each finished where; the standings with positions after every round, share of the points and sortable statistics.
 
 **Practice, qualifying and telemetry**
 
@@ -36,13 +45,13 @@ A self-hosted Formula 1 dashboard: live timing and race control during sessions,
 
 **Quality of life**
 
-- Drag-and-drop panel layout with Race, Quali, Strategy, Minimal and Practice presets.
+- Drag-and-drop panel layout with Race, Quali, Strategy, Minimal and Practice presets, your own named layouts, and full screen.
 - Pop any panel out into its own window or an always-on-top picture-in-picture window next to your stream.
 - Command palette (`Ctrl/⌘ K`) and keyboard shortcuts (`?`).
 - **Install as an app and get push notifications** for red flags, safety cars, penalties, pit stops and undercut chances, filtered to your favourite drivers and delayed by your broadcast delay so they don't spoil the TV picture (needs HTTPS).
 - Broadcast sync: align the live data with your TV using the session clock, the race start or a line crossing, and save presets per stream.
 - English and German; your local time zone or track time; km/h or mph, °C or °F; dark and light themes.
-- Schedule with countdown, standings, and results per round.
+- Schedule with countdown and weather forecast, reminders before sessions start, standings, and results per round.
 
 ## Quick start
 
@@ -89,18 +98,26 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 
 All settings are environment variables (see `.env.example`).
 
-| Variable         | Default           |                                                                              |
-| ---------------- | ----------------- | ---------------------------------------------------------------------------- |
-| `PORT`, `HOST`   | `3000`, `0.0.0.0` | Server address                                                               |
-| `DATA_DIR`       | `./data`          | Recordings, replays, caches, stored token                                    |
-| `F1TV_TOKEN`     | –                 | F1 TV token, unlocks live car positions and telemetry                        |
-| `ADMIN_TOKEN`    | –                 | Enables replacing the F1 TV token from the Settings page                     |
-| `OPENF1_API_KEY` | –                 | OpenF1 access token, only needed to download replays _during_ a live session |
-| `LIVE_TRANSPORT` | `auto`            | `websocket`, `sse`, or `auto` (WebSocket with SSE fallback)                  |
-| `LIVE_SOURCE`    | `f1`              | `f1`, `off`, or `simulate:<session id>`                                      |
-| `SIMULATE_SPEED` | `1`               | Playback speed for `simulate:`                                               |
-| `PUSH_SUBJECT`   | project URL       | Contact (`mailto:` or `https:`) sent to push services                        |
-| `LOG_LEVEL`      | `info`            |                                                                              |
+| Variable           | Default                          |                                                                                                                                       |
+| ------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`, `HOST`     | `3000`, `0.0.0.0`                | Server address                                                                                                                        |
+| `DATA_DIR`         | `./data`                         | Recordings, replays, caches, stored token                                                                                             |
+| `F1TV_TOKEN`       | –                                | F1 TV token, unlocks live car positions and telemetry                                                                                 |
+| `ADMIN_TOKEN`      | –                                | Enables replacing the F1 TV token from the Settings page                                                                              |
+| `OPENF1_API_KEY`   | –                                | OpenF1 access token, only needed to download replays _during_ a live session                                                          |
+| `LIVE_TRANSPORT`   | `auto`                           | `websocket`, `sse`, or `auto` (WebSocket with SSE fallback)                                                                           |
+| `LIVE_SOURCE`      | `f1`                             | `f1`, `off`, or `simulate:<session id>`                                                                                               |
+| `SIMULATE_SPEED`   | `1`                              | Playback speed for `simulate:`                                                                                                        |
+| `PUSH_SUBJECT`     | project URL                      | Contact (`mailto:` or `https:`) sent to push services                                                                                 |
+| `REMINDERS`        | on                               | `off` turns off the reminders before sessions start                                                                                   |
+| `OPEN_METEO_URL`   | Open-Meteo                       | Forecast API for session weather (free, no key; another Open-Meteo instance)                                                          |
+| `RADIO_TRANSCRIBE` | `live`                           | Team radio as text: `live` (every clip of the live session, plus the clips you look at), `demand` (only the clips you look at), `off` |
+| `RADIO_ASR_MODEL`  | `onnx-community/whisper-base.en` | Speech recognition model (an ONNX export of Whisper on Hugging Face)                                                                  |
+| `RADIO_TRANSLATE`  | on                               | `off` keeps team radio in English                                                                                                     |
+| `RADIO_THREADS`    | `2`                              | CPU threads for speech recognition                                                                                                    |
+| `RADIO_FAST`       | off                              | `on`: about twice as fast, with about twice the memory                                                                                |
+| `RADIO_ML_DIR`     | `apps/server/radio-ml`           | Where the speech packages are installed                                                                                               |
+| `LOG_LEVEL`        | `info`                           |                                                                                                                                       |
 
 ### F1 TV token
 
@@ -128,9 +145,21 @@ The dashboard can be installed as an app and send push notifications during live
 
 Notifications wait for your broadcast delay (Broadcast sync), so they arrive with the TV picture, not before it. The server keeps its push keys and the subscriptions in `DATA_DIR/push`. Push services want a contact address: set `PUSH_SUBJECT` to a `mailto:` or `https:` URL of yours (it defaults to this project's page).
 
+### Team radio as text
+
+The server writes down what is said on team radio and translates it into German, on your own machine: [Whisper](https://github.com/openai/whisper) for speech recognition and [Opus-MT](https://github.com/Helsinki-NLP/Opus-MT) for the translation, run with [transformers.js](https://github.com/huggingface/transformers.js). Nothing is sent to an online service.
+
+- The models (about 240 MB) are downloaded from Hugging Face the first time they are needed and kept in `DATA_DIR/models`.
+- The models run in a separate process that starts with the first clip and ends after 10 minutes without work. While it runs it needs about 0.8 GB of memory, which is all given back when it ends.
+- Measured on 4 CPU cores: about 5 seconds for 10 seconds of radio, or about 3 seconds with `RADIO_FAST=on` (about 1.6 GB). A race has one or two clips a minute, so new clips usually have text within seconds.
+- The recognition makes mistakes, especially with engine noise and accents. Drivers' and teams' names are corrected using the session's entry list, and common racing terms are corrected before and after translation. The panel says that the text is machine-made; in the German interface, the original is in the tooltip and the **DE** chip switches between the two.
+- `RADIO_ASR_MODEL=onnx-community/whisper-small.en` recognises more (names, numbers, penalties) but takes about 9 seconds for 10 seconds of radio, about 1.6 GB of memory and a 0.6 GB download.
+
+The Docker image includes the speech packages for amd64 and arm64 (about 65 MB); build with `--build-arg WITH_RADIO=false` for an image without them. Running from source, install them with `npm --prefix apps/server/radio-ml ci`; without them, team radio stays audio only.
+
 ### Behind a proxy
 
-Outbound requests, including the live WebSocket, follow `HTTPS_PROXY` and `NO_PROXY`.
+Outbound requests, including the live WebSocket and the model download, follow `HTTPS_PROXY` and `NO_PROXY`.
 
 ## Data sources
 
@@ -142,6 +171,8 @@ Outbound requests, including the live WebSocket, follow `HTTPS_PROXY` and `NO_PR
 | [OpenF1](https://openf1.org)                        | Replays 2023+                                              | Free outside live sessions; downloaded once and cached                      |
 | [Jolpica](https://github.com/jolpica/jolpica-f1)    | Schedule, standings, results, lap-by-lap replays 1996–2022 |                                                                             |
 | [MultiViewer](https://multiviewer.app) circuit data | Track maps, typical pit loss                               |                                                                             |
+| [Open-Meteo](https://open-meteo.com)                | Weather forecasts for sessions                             | Free, no key; CC BY 4.0                                                     |
+| [Hugging Face](https://huggingface.co)              | Speech recognition and translation models                  | Downloaded once, then everything runs on your server                        |
 
 ## How the Wheel of Doom works
 
@@ -151,7 +182,7 @@ Outbound requests, including the live WebSocket, follow `HTTPS_PROXY` and `NO_PR
 
 ## Keyboard shortcuts
 
-`Ctrl/⌘ K` command palette · `?` help · `1`–`5` layout presets · `Esc` close · in replays: `Space` play/pause, `←/→` ±10 s (with `Shift` ±1 min), `,`/`.` previous/next lap, `[`/`]` speed.
+`Ctrl/⌘ K` command palette · `?` help · `1`–`5` layout presets · `6`–`9` your own layouts · `f` full screen · `Esc` close · in replays: `Space` play/pause, `←/→` ±10 s (with `Shift` ±1 min), `,`/`.` previous/next lap, `[`/`]` speed.
 
 ## Development
 

@@ -134,6 +134,13 @@ export class PushService {
     await this.send(sub, { ...alertText(alert, sub.prefs.lang), tag: alert.tag, url: '/' });
   }
 
+  /** Sends a notification to one subscription right away (no broadcast delay), within the rate limit. */
+  async notify(endpoint: string, payload: PushPayload): Promise<void> {
+    const sub = this.store.get(endpoint);
+    if (!sub || !this.allow(endpoint)) return;
+    await this.send(sub, payload);
+  }
+
   /** Sends a test notification to one subscription; false when it is unknown or delivery failed. */
   async test(endpoint: string): Promise<boolean> {
     const sub = this.store.get(endpoint);

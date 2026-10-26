@@ -10,7 +10,9 @@
     "replays": "Wiederholungen",
     "schedule": "Kalender",
     "standings": "Wertung",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "analysis": "Analyse",
+    "season": "Saison"
   },
   "connection": {
     "idle": "Inaktiv",
@@ -32,7 +34,13 @@
     "remaining": "Verbleibend",
     "status": "Status",
     "trackAir": "Strecke / Luft",
-    "delay": "Verzögerung {{s}} s"
+    "delay": "Verzögerung {{s}} s",
+    "endsAt": "Ende",
+    "endsAtTitle": {
+      "clock": "Wenn die Session-Uhr abläuft",
+      "scheduled": "Geplantes Ende",
+      "laps": "Schätzung: Renndistanz im aktuellen Tempo des Führenden"
+    }
   },
   "sessionStatus": {
     "Inactive": "Nicht gestartet",
@@ -68,7 +76,9 @@
     "stopBoard": "Günstiger Stopp",
     "lapCompare": "Rundenvergleich",
     "longRuns": "Longruns",
-    "qualiProjection": "Quali-Cut-off"
+    "qualiProjection": "Quali-Cut-off",
+    "driver": "Fahrer",
+    "grid": "Startaufstellung"
   },
   "tyre": {
     "soft": "Soft",
@@ -105,7 +115,40 @@
     "drsRange": "Unter einer Sekunde: DRS-Reichweite",
     "theoBest": "Theo",
     "theoBestTitle": "Theoretische Bestzeit: Summe der besten Sektoren",
-    "theoGain": "{{s}} s schneller als die beste Runde"
+    "theoGain": "{{s}} s schneller als die beste Runde",
+    "views": "Ansichten",
+    "view": {
+      "lap": "Runde",
+      "sector": "Sektoren",
+      "tire": "Reifen",
+      "car": "Auto",
+      "grid": "Grid",
+      "quali": "Quali"
+    },
+    "stintN": "Stint {{n}}",
+    "pittedOn": "Stopp in Runde {{lap}}",
+    "newShort": "neu",
+    "tyreAge": "Alter",
+    "tyreAgeTitle": "Runden auf diesem Satz, auch die vor diesem Stint",
+    "stint": "Stint",
+    "stintLaps": "Rdn",
+    "stintStart": "Ab",
+    "stintBest": "Stint-Beste",
+    "stintBestTitle": "Schnellste Runde dieses Stints, ohne In- und Outlaps",
+    "lastPit": "Stopp",
+    "lastPitTitle": "Runde des letzten Boxenstopps",
+    "speed": "Tempo",
+    "gear": "Gang",
+    "rpm": "U/min",
+    "throttle": "Gas",
+    "brake": "Bremse",
+    "brakeOn": "Bremst",
+    "brakeOff": "Bremst nicht",
+    "grid": "Start",
+    "toCutoff": "Cut-off",
+    "toCutoffTitle": "Bestzeit in diesem Teil gegen das letzte Auto, das weiterkommt: drin (−) oder knapp draußen (+)",
+    "carHintLive": "Live-Fahrzeugdaten brauchen ein F1-TV-Token (Einstellungen).",
+    "carHintReplay": "Diese Aufzeichnung enthält keine Fahrzeugdaten."
   },
   "rc": {
     "filter": {
@@ -114,13 +157,14 @@
       "sc": "SC / VSC",
       "stewards": "Stewards",
       "limits": "Track Limits",
-      "drs": "DRS"
+      "drs": "DRS/Overtake"
     },
     "blue": "Blaue Flaggen",
     "blueTitle": "Blaue Flaggen anzeigen",
     "search": "Suchen",
     "empty": "Keine Meldungen",
-    "lap": "Rd. {{lap}}"
+    "lap": "Rd. {{lap}}",
+    "translateTitle": "Meldungen der Rennleitung auf Deutsch anzeigen (Original im Tooltip)"
   },
   "weather": {
     "empty": "Keine Wetterdaten",
@@ -132,14 +176,34 @@
     "humidity": "Luftfeuchte",
     "pressure": "Luftdruck",
     "wind": "Wind",
-    "windFrom": "Wind aus {{deg}}°"
+    "windFrom": "Wind aus {{deg}}°",
+    "conditionLabel": "Himmel",
+    "condition": {
+      "clear": "Klar",
+      "mainlyClear": "Überwiegend klar",
+      "partlyCloudy": "Teils bewölkt",
+      "cloudy": "Bewölkt",
+      "fog": "Nebel",
+      "drizzle": "Nieselregen",
+      "rain": "Regen",
+      "showers": "Schauer",
+      "snow": "Schnee",
+      "thunderstorm": "Gewitter"
+    },
+    "rainChance": "{{p}} % Regen",
+    "windKmh": "Wind {{v}} km/h",
+    "forecastFor": "Vorhersage {{session}}:",
+    "attribution": "Wetter: Open-Meteo"
   },
   "radio": {
     "all": "Alle",
     "selected": "Gewählter Fahrer",
     "empty": "Noch kein Boxenfunk",
     "play": "Abspielen",
-    "pause": "Pause"
+    "pause": "Pause",
+    "transcribing": "Wird erkannt …",
+    "auto": "Text automatisch erkannt und übersetzt; kann Fehler enthalten.",
+    "translateTitle": "Boxenfunk auf Deutsch anzeigen (Original im Tooltip)"
   },
   "tyres": {
     "empty": "Noch keine Stint-Daten",
@@ -156,8 +220,9 @@
     "round": "Lauf {{round}}",
     "testing": "Testfahrten",
     "recorded": "Von diesem Server live aufgezeichnet",
-    "downloaded": "Heruntergeladen",
-    "notYet": "Noch nicht verfügbar"
+    "notYet": "Noch nicht verfügbar",
+    "download": "Auf diesem Server gespeichert – Session als Datei speichern (gzip-NDJSON)",
+    "downloadShort": "Herunterladen"
   },
   "fidelity": {
     "full": "Voll",
@@ -197,7 +262,15 @@
   "map": {
     "unavailable": "Keine Streckenkarte für diese Session",
     "noPositions": "Live-Fahrzeugpositionen brauchen ein F1-TV-Token. In Wiederholungen sind sie enthalten.",
-    "yellowSector": "Gelbe Flagge im Streckenabschnitt {{n}}"
+    "yellowSector": "Gelbe Flagge im Streckenabschnitt {{n}}",
+    "startFinish": "Start-/Ziellinie",
+    "mini": {
+      "purple": "schnellste",
+      "green": "persönliche Bestzeit",
+      "yellow": "langsamer"
+    },
+    "miniApprox": "ungefähr",
+    "miniApproxTitle": "Für diese Strecke gibt es keine genauen Positionen der Mini-Sektoren; sie sind über die Strecke verteilt."
   },
   "charts": {
     "laps": "Rundenzeiten",
@@ -224,7 +297,14 @@
     "stop": "Stopp",
     "tyres": "Reifen",
     "time": "Zeit",
-    "inLane": "in der Gasse"
+    "inLane": "in der Gasse",
+    "laneAvg": "Gasse Ø",
+    "stopAvg": "Stand Ø",
+    "byTeam": "Je Team",
+    "team": "Team",
+    "stops": "Stopps",
+    "best": "Beste",
+    "avgTitle": "Schnitt ohne Reparaturen und beim Stopp abgesessene Strafen"
   },
   "championship": {
     "unavailable": "Für diese Session gibt es keine WM-Prognose.",
@@ -236,7 +316,8 @@
     "grid": "Start",
     "compare": "Vergleichen mit",
     "noCompare": "Niemand",
-    "stints": "Stints"
+    "stints": "Stints",
+    "pick": "Fahrer wählen"
   },
   "wheel": {
     "waiting": "Warte auf Abstände zwischen den Autos…",
@@ -351,7 +432,16 @@
     "done": "Fertig",
     "customize": "Anpassen",
     "custom": "Eigenes",
-    "panels": "Panels"
+    "panels": "Panels",
+    "mine": "Meine Layouts",
+    "noMine": "Noch keine gespeicherten Layouts. Panels anordnen und das Layout dann unter einem Namen speichern.",
+    "saveAs": "Speichern",
+    "saveAsName": "Name für das aktuelle Layout",
+    "mineFull": "Höchstens {{n}} Layouts",
+    "rename": "Umbenennen",
+    "overwrite": "Durch das aktuelle Layout ersetzen",
+    "delete": "Löschen",
+    "fullscreen": "Vollbild"
   },
   "palette": {
     "title": "Befehlspalette",
@@ -395,7 +485,9 @@
     "seek60": "1 Minute zurück / vor",
     "lap": "Vorherige / nächste Runde",
     "speed": "Langsamer / schneller",
-    "replayNote": "Wiedergabe-Kürzel gelten in Wiederholungen."
+    "replayNote": "Wiedergabe-Kürzel gelten in Wiederholungen.",
+    "userPresets": "Deine ersten vier gespeicherten Layouts",
+    "fullscreen": "Vollbild an/aus"
   },
   "share": {
     "copied": "Link kopiert",
@@ -442,7 +534,8 @@
       "Sprint": "Sprint",
       "Qualifying": "Qualifying",
       "Race": "Rennen"
-    }
+    },
+    "forecast": "Vorhersage"
   },
   "standings": {
     "title": "Wertung",
@@ -591,7 +684,8 @@
     "topSpeed": "Höchstgeschwindigkeit",
     "gains": "{{tla}} gewinnt am meisten",
     "note": "Distanz aus der Geschwindigkeit; beide Runden auf dieselbe Länge skaliert. Die Karte zeigt, wer auf jeweils 25 m schneller war.",
-    "fromDrawer": "Schnellste Runde vergleichen"
+    "fromDrawer": "Schnellste Runde vergleichen",
+    "rpm": "Drehzahl"
   },
   "longRuns": {
     "none": "Noch keine Longruns: Sie erscheinen nach fünf gleichmäßigen Runden auf einem Reifensatz.",
@@ -659,6 +753,107 @@
     },
     "favoritesOnly": "Auto-Meldungen nur für meine Lieblingsfahrer ({{drivers}})",
     "favoritesNone": "Auto-Meldungen nur für meine Lieblingsfahrer (keine gewählt: alle Fahrer)",
-    "delay": "Kommt mit deiner Broadcast-Verzögerung ({{s}} s), damit nichts vor dem TV-Bild verraten wird."
+    "delay": "Kommt mit deiner Broadcast-Verzögerung ({{s}} s), damit nichts vor dem TV-Bild verraten wird.",
+    "reminders": "Erinnerung vor Sessionbeginn",
+    "reminderLead": "Vorlauf",
+    "minutes": "{{n}} Minuten",
+    "sessionKind": {
+      "practice": "Training",
+      "qualifying": "Qualifying",
+      "sprint-qualifying": "Sprint-Qualifying",
+      "sprint": "Sprint",
+      "race": "Rennen"
+    }
+  },
+  "grid": {
+    "onlyRace": "Die Startaufstellung gibt es in Rennen und Sprints.",
+    "empty": "Noch keine Startplätze.",
+    "pitLane": "Start aus der Boxengasse",
+    "pit": "BG"
+  },
+  "analysis": {
+    "title": "Analyse",
+    "laps": "Rundenzeiten",
+    "telemetry": "Telemetrie",
+    "session": "Session",
+    "pick": "Session wählen",
+    "notStored": "{{name}} ist noch nicht auf diesem Server. Zum Auswerten herunterladen (das kann ein paar Minuten dauern).",
+    "download": "Session herunterladen",
+    "noLaps": "Keine gezeiteten Runden in dieser Session.",
+    "top5": "Top 5",
+    "all": "Alle",
+    "includePit": "Box-Runden",
+    "includeNeutral": "SC/VSC-Runden",
+    "cutoff": "Grenze",
+    "cutoffOff": "aus",
+    "seconds": "Sekunden",
+    "evolution": "Rundenzeiten-Verlauf",
+    "consistency": "Konstanz",
+    "consistencyNote": "Kasten: mittlere Hälfte der Runden, Strich: Median, Antennen: der Rest bis 1,5 Kastenlängen, Punkte: Ausreißer.",
+    "fastest": "Schnellste Runden",
+    "time": "Zeit",
+    "gap": "Abstand",
+    "noneSelected": "Oben Fahrer wählen.",
+    "noTelemetry": "Diese Session hat keine Fahrzeugdaten; Runden lassen sich nur nach Zeit vergleichen.",
+    "driverN": "Fahrer {{n}}",
+    "lapOf": "Runde von {{tla}}",
+    "reference": "Referenz",
+    "remove": "Entfernen",
+    "addLap": "Runde hinzufügen",
+    "channel": {
+      "delta": "Abstand zur Referenz (s)",
+      "speed": "Tempo (km/h)",
+      "throttle": "Gas (%)",
+      "brake": "Bremse",
+      "gear": "Gang",
+      "rpm": "Drehzahl",
+      "gLong": "Längs-g (Bremsen negativ)",
+      "gLat": "Quer-g",
+      "elevation": "Höhe"
+    }
+  },
+  "season": {
+    "title": "Saison",
+    "view": {
+      "gp": "Grands Prix",
+      "matrix": "Ergebnisse",
+      "distribution": "Verteilung"
+    },
+    "round": "Lauf",
+    "gp": "Grand Prix",
+    "pole": "Pole",
+    "sprintPole": "Sprint-Pole",
+    "sprintWinner": "Sprint-Sieger",
+    "first": "1.",
+    "second": "2.",
+    "third": "3.",
+    "matrixNote": "Ergebnisse der Grands Prix; Gold, Silber, Bronze fürs Podium, grün für Punkte, rot für Ausfälle und Disqualifikationen.",
+    "withSprints": "Sprints mitzählen",
+    "analysis": "WM-Auswertung",
+    "evolution": "Platz nach jedem Lauf",
+    "share": "Anteil an den Punkten",
+    "stats": "Statistik",
+    "stat": {
+      "points": "Pkt",
+      "wins": "Siege",
+      "podiums": "Podien",
+      "poles": "Poles",
+      "pointsFinishes": "In Pkt",
+      "dnfs": "Ausf.",
+      "fastestLaps": "SR",
+      "sprintWins": "Spr.-S",
+      "avgFinish": "Ø Platz"
+    },
+    "statTitle": {
+      "points": "Punkte (Grands Prix und Sprints)",
+      "wins": "Grand-Prix-Siege",
+      "podiums": "Grand-Prix-Podien",
+      "poles": "Pole-Positions",
+      "pointsFinishes": "Grand-Prix-Platzierungen in den Punkten",
+      "dnfs": "Ausfälle",
+      "fastestLaps": "Schnellste Runden",
+      "sprintWins": "Sprint-Siege",
+      "avgFinish": "Durchschnittliche Grand-Prix-Platzierung (gewertet)"
+    }
   }
 }

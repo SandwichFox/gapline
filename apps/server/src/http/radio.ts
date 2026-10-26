@@ -1,43 +1,46 @@
-// Team radio clips: proxied from F1's static host and cached on disk. Only TeamRadio mp3 paths are
-// accepted, so this cannot be used to fetch anything else.
+// Team radio: the clips (proxied from F1's static host and cached) and their transcripts.
 
-import { createReadStream } from 'node:fs';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import type { FastifyInstance } from 'fastify';
-import { httpFetch } from '../http';
+import { z } from 'zod';
+import { ClipError, isRadioPath, type RadioClips } from '../radio/clips';
+import type { RadioService } from '../radio/service';
 
-export const STATIC_BASE = 'https://livetiming.formula1.com/static/';
-const RADIO_PATH = /^\d{4}\/[\w-]+\/[\w-]+\/TeamRadio\/[\w-]+\.mp3$/;
+const MAX_PATHS = 100;
 
-export function isRadioPath(p: string): boolean {
-  return RADIO_PATH.test(p);
-}
+const RequestBody = z.object({
+  paths: z.array(z.string().max(200)).max(MAX_PATHS),
+  names: z.array(z.string().max(40)).max(100).optional(),
+});
 
-export function registerRadio(app: FastifyInstance, dataDir: string, token: () => string | undefined) {
-  const cacheDir = path.join(dataDir, 'cache', 'radio');
-
+export function registerRadio(app: FastifyInstance, clips: RadioClips, radio: RadioService) {
   app.get<{ Querystring: { path?: string } }>('/api/radio', async (req, reply) => {
     const p = req.query.path ?? '';
     if (!isRadioPath(p)) return reply.code(400).send({ error: 'invalid radio path' });
-    const file = path.join(cacheDir, p);
-    reply.header('cache-control', 'public, max-age=31536000, immutable').type('audio/mpeg');
     try {
-      await fs.access(file);
-      return reply.send(createReadStream(file));
-    } catch {
-      // not cached yet
-    }
-    const t = token();
-    const res = await httpFetch(STATIC_BASE + p, { headers: t ? { authorization: `Bearer ${t}` } : {} });
-    if (!res.ok)
+      const mp3 = await clips.get(p);
       return reply
-        .code(res.status === 404 ? 404 : 502)
-        .type('application/json')
-        .send({ error: `upstream ${res.status}` });
-    const buf = Buffer.from(await res.arrayBuffer());
-    await fs.mkdir(path.dirname(file), { recursive: true });
-    await fs.writeFile(file, buf);
-    return reply.send(buf);
+        .header('cache-control', 'public, max-age=31536000, immutable')
+        .type('audio/mpeg')
+        .send(mp3);
+    } catch (e) {
+      if (!(e instanceof ClipError)) throw e;
+      return reply.code(e.status === 404 ? 404 : 502).send({ error: e.message });
+    }
+  });
+
+  // Transcripts of the given clips (comma-separated paths), as far as they exist.
+  app.get<{ Querystring: { paths?: string } }>('/api/radio/transcripts', async (req, reply) => {
+    const paths = (req.query.paths ?? '').split(',').filter(isRadioPath);
+    if (paths.length > MAX_PATHS) return reply.code(400).send({ error: 'too many paths' });
+    return { status: radio.status, items: await radio.items(paths) };
+  });
+
+  // Asks for transcripts of the given clips, the most urgent first; answers like the GET.
+  app.post('/api/radio/transcripts', async (req, reply) => {
+    const body = RequestBody.safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: 'invalid request' });
+    const paths = body.data.paths.filter(isRadioPath);
+    await radio.request(paths, body.data.names ?? []);
+    return { status: radio.status, items: await radio.items(paths) };
   });
 }

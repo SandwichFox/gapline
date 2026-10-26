@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
+import { useRef } from 'react';
 import type {
   CarSample,
   CatalogResponse,
@@ -6,8 +7,12 @@ import type {
   MeetingLongRuns,
   PosSample,
   PrepareStatus,
+  RadioTranscriptsResponse,
   ResultsResponse,
+  RoundWeather,
   ScheduleResponse,
+  SeasonResponse,
+  SessionLaps,
   SessionMeta,
   StandingsResponse,
   TokenStatus,
@@ -58,10 +63,45 @@ export function prepareReplay(id: string): Promise<PrepareStatus> {
   return api<PrepareStatus>(`/api/replays/${encodeURIComponent(id)}/prepare`, { method: 'POST' });
 }
 
+/** The stored session file (gzip NDJSON), served as a download. */
+export const replayDownloadUrl = (id: string) => `/api/replays/${encodeURIComponent(id)}/download`;
+
 export function useSchedule(year: number) {
   return useQuery({
     queryKey: ['schedule', year],
     queryFn: () => api<ScheduleResponse>(`/api/schedule?year=${year}`),
+  });
+}
+
+/** Forecasts for a weekend's sessions; only fetched for weekends within the forecast horizon. */
+export function useRoundWeather(year: number, round: number | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ['weather', year, round],
+    queryFn: () => api<RoundWeather>(`/api/weather/${year}/${round}`),
+    enabled: enabled && round !== undefined,
+    staleTime: 15 * 60_000,
+    retry: false,
+  });
+}
+
+/** The weather now and the forecast at the live session's circuit. */
+export function useLiveWeather(enabled = true) {
+  return useQuery({
+    queryKey: ['weather', 'live'],
+    queryFn: () => api<RoundWeather>('/api/weather/live'),
+    enabled,
+    staleTime: 10 * 60_000,
+    refetchInterval: 15 * 60_000,
+    retry: false,
+  });
+}
+
+/** A season's results round by round (Jolpica). */
+export function useSeason(year: number) {
+  return useQuery({
+    queryKey: ['season', year],
+    queryFn: () => api<SeasonResponse>(`/api/season/${year}`),
+    staleTime: 15 * 60_000,
   });
 }
 
@@ -121,6 +161,30 @@ export function useLapTelemetry(
   });
 }
 
+/** Several laps' telemetry at once, for the telemetry analysis. */
+export function useLapTelemetries(session: string | undefined, picks: { driver?: string; lap?: number }[]) {
+  return useQueries({
+    queries: picks.map((p) => ({
+      queryKey: ['lap-telemetry', session, p.driver, p.lap],
+      queryFn: () => api<LapTelemetry>(`/api/telemetry/${session}/${p.driver}/${p.lap}`),
+      enabled: Boolean(session && p.driver && p.lap),
+      staleTime: session === 'live' ? 60_000 : Infinity,
+      retry: false,
+    })),
+  });
+}
+
+/** Every lap of a session; a 404 means the session isn't stored on the server yet. */
+export function useSessionLaps(id: string | undefined) {
+  return useQuery({
+    queryKey: ['analysis', id],
+    queryFn: () => api<SessionLaps>(`/api/analysis/${encodeURIComponent(id!)}/laps`),
+    enabled: Boolean(id),
+    staleTime: id === 'live' ? 30_000 : Infinity,
+    retry: false,
+  });
+}
+
 /** Practice long runs of a meeting; polls while practice sessions are being downloaded. */
 export function useMeetingLongRuns(
   meetingKey: number | undefined,
@@ -133,5 +197,31 @@ export function useMeetingLongRuns(
     enabled: Boolean(meetingKey),
     staleTime: 5 * 60_000,
     refetchInterval: polling ? 5000 : false,
+  });
+}
+
+/**
+ * Transcripts of team radio clips (most urgent first). Clips not asked about yet are requested,
+ * which the server skips when they are done or waiting; while any is waiting, this checks again.
+ */
+export function useRadioTranscripts(paths: string[], names: string[]) {
+  const asked = useRef(new Set<string>());
+  return useQuery({
+    queryKey: ['radio-transcripts', paths.join(',')],
+    enabled: paths.length > 0,
+    placeholderData: keepPreviousData,
+    queryFn: () => {
+      const fresh = paths.filter((p) => !asked.current.has(p));
+      if (!fresh.length)
+        return api<RadioTranscriptsResponse>(`/api/radio/transcripts?paths=${paths.join(',')}`);
+      for (const p of fresh) asked.current.add(p);
+      return api<RadioTranscriptsResponse>('/api/radio/transcripts', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ paths, names }),
+      });
+    },
+    refetchInterval: (q) =>
+      Object.values(q.state.data?.items ?? {}).some((i) => i.state === 'pending') ? 3000 : false,
   });
 }

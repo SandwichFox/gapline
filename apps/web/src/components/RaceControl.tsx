@@ -1,4 +1,4 @@
-import { selectRaceControl, type RcMessage } from '@f1dash/core';
+import { selectRaceControl, translateRc, type RcMessage } from '@f1dash/core';
 import { AlertTriangle, Car, Flag, Gauge, Info, Search, ShieldAlert } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +25,7 @@ const FLAG_STYLE: Record<string, { bg: string; fg: string }> = {
 export function messageKind(m: RcMessage): Exclude<RcFilter, 'all'> | 'other' {
   const text = (m.Message ?? '').toUpperCase();
   if (m.Category === 'SafetyCar' || /SAFETY CAR|\bVSC\b/.test(text)) return 'sc';
-  if (m.Category === 'Drs') return 'drs';
+  if (m.Category === 'Drs' || /\b(DRS|OVERTAKE) (ENABLED|DISABLED)\b/.test(text)) return 'drs';
   if (/TRACK LIMITS|DELETED/.test(text)) return 'limits';
   if (/INVESTIGATION|PENALTY|STEWARDS|NOTED|REPRIMAND|SUMMONED/.test(text)) return 'stewards';
   if (m.Category === 'Flag') return 'flags';
@@ -48,21 +48,31 @@ function Icon({ m }: { m: RcMessage }) {
 }
 
 export function RaceControl() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const state = useSession((s) => s.state);
   const gmtOffset = state.topics.SessionInfo?.GmtOffset;
-  const { timeZone, rcHideBlue, rcChime, set } = useSettings();
+  const { timeZone, rcHideBlue, rcChime, rcTranslate, set } = useSettings();
+  // Race control writes in English; with a German interface the messages can be shown in German.
+  const german = i18n.language.startsWith('de');
+  const translate = german && rcTranslate;
   const [filter, setFilter] = useState<RcFilter>('all');
   const [query, setQuery] = useState('');
   const now = usePlaybackNow(2000);
-  const messages = useMemo(() => selectRaceControl(state), [state]);
+  const messages = useMemo(
+    () =>
+      selectRaceControl(state).map((m) => ({
+        ...m,
+        text: (translate && m.Message ? translateRc(m.Message) : undefined) ?? m.Message ?? '',
+      })),
+    [state, translate],
+  );
 
   const visible = useMemo(() => {
     const q = query.trim().toUpperCase();
     return messages.filter((m) => {
       if (rcHideBlue && isBlueFlag(m)) return false;
       if (filter !== 'all' && messageKind(m) !== filter) return false;
-      if (q && !(m.Message ?? '').toUpperCase().includes(q)) return false;
+      if (q && !`${m.Message ?? ''} ${m.text}`.toUpperCase().includes(q)) return false;
       return true;
     });
   }, [messages, filter, query, rcHideBlue]);
@@ -82,6 +92,15 @@ export function RaceControl() {
         <Chip active={!rcHideBlue} onClick={() => set({ rcHideBlue: !rcHideBlue })} title={t('rc.blueTitle')}>
           {t('rc.blue')}
         </Chip>
+        {german ? (
+          <Chip
+            active={rcTranslate}
+            onClick={() => set({ rcTranslate: !rcTranslate })}
+            title={t('rc.translateTitle')}
+          >
+            DE
+          </Chip>
+        ) : null}
         <label className="ml-auto flex items-center gap-1 rounded bg-surface-2 px-1.5">
           <Search size={12} className="text-ink-3" />
           <input
@@ -126,8 +145,11 @@ export function RaceControl() {
                       {m.Scope === 'Sector' && m.Sector ? ` · S${m.Sector}` : ''}
                     </span>
                   ) : null}
-                  <span className={kind === 'stewards' || kind === 'sc' ? 'font-medium' : 'text-ink-2'}>
-                    {m.Message}
+                  <span
+                    className={kind === 'stewards' || kind === 'sc' ? 'font-medium' : 'text-ink-2'}
+                    title={m.text !== m.Message ? m.Message : undefined}
+                  >
+                    {m.text}
                   </span>
                 </div>
               </li>
