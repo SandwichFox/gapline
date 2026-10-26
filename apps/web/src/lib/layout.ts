@@ -18,6 +18,7 @@ export const PANEL_IDS = [
   'battles',
   'h2h',
   'championship',
+  'stopBoard',
 ] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
 
@@ -64,13 +65,14 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
   strategy: [
     p('timing', 0, 0, 5, 22),
     p('wheel', 5, 0, 4, 16),
-    p('undercut', 9, 0, 3, 11),
-    p('battles', 9, 11, 3, 11),
-    p('pits', 5, 16, 4, 6),
-    p('h2h', 0, 22, 5, 14),
-    p('tyres', 5, 22, 7, 14),
-    p('charts', 0, 36, 6, 11),
-    p('raceControl', 6, 36, 6, 11),
+    p('undercut', 9, 0, 3, 14),
+    p('stopBoard', 9, 14, 3, 14),
+    p('pits', 5, 16, 4, 12),
+    p('battles', 0, 22, 5, 6),
+    p('h2h', 0, 28, 5, 14),
+    p('tyres', 5, 28, 7, 14),
+    p('charts', 0, 42, 6, 11),
+    p('raceControl', 6, 42, 6, 11),
   ],
   minimal: [
     p('timing', 0, 0, 8, 22),

@@ -4,11 +4,13 @@ import {
   DEFAULT_FRESH_GAIN,
   fitDegradation,
   observedFreshGain,
+  optimalStop,
   referencePace,
   simulateExchange,
   type CarModel,
   type DriverRow,
   type Exchange,
+  type PitWindow,
 } from '@f1dash/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,14 +19,23 @@ import { useSession } from '../lib/store';
 import { Empty } from './Panel';
 import { TyreBadge } from './TyreBadge';
 
-type Field = 'myPace' | 'rivalPace' | 'myDeg' | 'rivalDeg' | 'freshGain' | 'freshDeg' | 'warmup';
+type Field =
+  | 'myPace'
+  | 'rivalPace'
+  | 'myDeg'
+  | 'rivalDeg'
+  | 'freshGain'
+  | 'freshDeg'
+  | 'warmup'
+  | 'myPenalty'
+  | 'rivalPenalty';
 
 const NEXT_COMPOUND: Record<string, string> = { SOFT: 'MEDIUM', MEDIUM: 'HARD', HARD: 'MEDIUM' };
 
 export function Undercut() {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
-  const { rows, gaps, driver, pitLoss } = useStrategy();
+  const { rows, gaps, driver, pitLoss, penaltyMs, lapsLeft } = useStrategy();
   const [rivalNum, setRivalNum] = useState<string>();
   const [compound, setCompound] = useState<string>();
   const [overrides, setOverrides] = useState<Partial<Record<Field, number>>>({});
@@ -47,6 +58,9 @@ export function Undercut() {
       freshGain: observedFreshGain(laps, next),
       freshDeg: undefined as number | undefined,
       warmup: undefined as number | undefined,
+      // Open time penalties from race control, served at the next stop.
+      myPenalty: penaltyMs(driver.num) || undefined,
+      rivalPenalty: penaltyMs(rival.num) || undefined,
     };
     const defaults: Record<Field, number> = {
       myPace: auto.myPace ?? 90_000,
@@ -56,12 +70,14 @@ export function Undercut() {
       freshGain: DEFAULT_FRESH_GAIN[next] ?? 1000,
       freshDeg: 40,
       warmup: 300,
+      myPenalty: 0,
+      rivalPenalty: 0,
     };
     const value = (f: Field) => overrides[f] ?? auto[f] ?? defaults[f];
     const source = (f: Field): 'manual' | 'measured' | 'default' =>
       overrides[f] !== undefined ? 'manual' : auto[f] !== undefined ? 'measured' : 'default';
     return { value, source };
-  }, [driver, rival, state, next, overrides]);
+  }, [driver, rival, state, next, overrides, penaltyMs]);
 
   if (!driver || !rival || !model) return <Empty>{t('undercut.waiting')}</Empty>;
 
@@ -78,6 +94,7 @@ export function Undercut() {
     freshGainMs: model.value('freshGain'),
     freshDegMs: model.value('freshDeg'),
     warmupMs: model.value('warmup'),
+    penaltyMs: model.value('myPenalty'),
   };
   const them: CarModel = {
     paceMs: model.value('rivalPace'),
@@ -85,6 +102,7 @@ export function Undercut() {
     freshGainMs: model.value('freshGain'),
     freshDegMs: model.value('freshDeg'),
     warmupMs: model.value('warmup'),
+    penaltyMs: model.value('rivalPenalty'),
   };
   const gap = rivalAhead ? gapTo(rival, driver) : gapTo(driver, rival);
   const attacker = rivalAhead ? me : them;
@@ -106,6 +124,7 @@ export function Undercut() {
             ...them,
             paceMs: referencePace(state.derived.laps[behind.num] ?? []) ?? me.paceMs,
             degMs: fitDegradation(state.derived.laps[behind.num] ?? [])?.slopeMs ?? me.degMs,
+            penaltyMs: penaltyMs(behind.num),
           },
           defender: me,
           gapMs: gapTo(driver, behind)!,
@@ -123,7 +142,13 @@ export function Undercut() {
     { f: 'freshGain', label: t('undercut.freshGain'), unit: 's', scale: 1000 },
     { f: 'freshDeg', label: t('undercut.freshDeg'), unit: 's/lap', scale: 1000 },
     { f: 'warmup', label: t('undercut.warmup'), unit: 's', scale: 1000 },
+    { f: 'myPenalty', label: t('undercut.penalty', { tla: driver.tla }), unit: 's', scale: 1000 },
+    { f: 'rivalPenalty', label: t('undercut.penalty', { tla: rival.tla }), unit: 's', scale: 1000 },
   ];
+  // The best lap for this driver's next stop, with the same model and the chosen compound.
+  const pitWindow =
+    lapsLeft !== undefined ? optimalStop({ car: me, lapsLeft, pitLossMs: pitLoss.ms }) : undefined;
+  const lapOf = (after: number) => driver.laps + 1 + after;
 
   return (
     <div className="flex flex-col gap-2 p-2 text-[13px]" data-testid="undercut">
@@ -211,6 +236,10 @@ export function Undercut() {
         </p>
       ) : null}
 
+      {pitWindow ? (
+        <PitWindowLine window={pitWindow} lapOf={lapOf} compound={next} stopped={driver.tyre.stints >= 2} />
+      ) : null}
+
       <details className="rounded-md bg-surface-2 px-2 py-1">
         <summary className="cursor-pointer text-xs text-ink-2">{t('undercut.inputs')}</summary>
         <div className="mt-1 grid grid-cols-[1fr_auto_auto] items-center gap-x-2 gap-y-1 text-xs">
@@ -240,6 +269,60 @@ export function Undercut() {
           {t('undercut.model', { loss: (pitLoss.ms / 1000).toFixed(1) })}
         </p>
       </details>
+    </div>
+  );
+}
+
+/**
+ * The best lap for the next stop. A car that has already stopped once has met the two-compound
+ * rule, so when running to the end is faster than any stop, that is what it says.
+ */
+function PitWindowLine({
+  window: w,
+  lapOf,
+  compound,
+  stopped,
+}: {
+  window: PitWindow;
+  lapOf: (after: number) => number;
+  compound: string;
+  stopped: boolean;
+}) {
+  const { t } = useTranslation();
+  const best = w.totalsMs[w.bestAfter]!;
+  const s = (ms: number) => (ms / 1000).toFixed(1);
+  if (stopped && w.noStopMs <= best) {
+    return (
+      <p className="rounded-md border border-line px-2 py-1.5 text-xs" data-testid="pit-window">
+        <span className="font-semibold">{t('undercut.windowNone')}</span>{' '}
+        <span className="text-ink-3 tabular">
+          {t('undercut.windowNoneBy', { s: s(best - w.noStopMs), lap: lapOf(w.bestAfter) })}
+        </span>
+      </p>
+    );
+  }
+  return (
+    <div className="rounded-md border border-line px-2 py-1.5 text-xs" data-testid="pit-window">
+      <div>
+        <span className="text-ink-3">
+          {t('undercut.window', { compound: t(`tyre.${compound.toLowerCase()}`) })}
+        </span>{' '}
+        <span className="font-semibold tabular">
+          {w.fromAfter === w.toAfter
+            ? t('undercut.windowLap', { lap: lapOf(w.bestAfter) })
+            : t('undercut.windowRange', {
+                from: lapOf(w.fromAfter),
+                to: lapOf(w.toAfter),
+                best: lapOf(w.bestAfter),
+              })}
+        </span>
+      </div>
+      <div className="mt-0.5 text-ink-3 tabular">
+        {w.bestAfter > 0
+          ? t('undercut.windowNow', { s: s(w.totalsMs[0]! - best) })
+          : t('undercut.windowNowBest')}
+        {stopped ? ` · ${t('undercut.windowNoStop', { s: `+${s(w.noStopMs - best)}` })}` : ''}
+      </div>
     </div>
   );
 }

@@ -11,6 +11,8 @@ export interface CarModel {
   freshGainMs: number;
   freshDegMs: number;
   warmupMs: number;
+  /** Open time penalty served during the stop (ms). */
+  penaltyMs?: number;
 }
 
 export interface Exchange {
@@ -27,7 +29,8 @@ export function lapTimes(car: CarModel, stopAfterLap: number, laps: number, pitL
   const out: number[] = [];
   for (let i = 1; i <= laps; i++) {
     if (i <= stopAfterLap) out.push(car.paceMs + car.degMs * i);
-    else if (i === stopAfterLap + 1) out.push(car.paceMs - car.freshGainMs + pitLossMs + car.warmupMs);
+    else if (i === stopAfterLap + 1)
+      out.push(car.paceMs - car.freshGainMs + pitLossMs + car.warmupMs + (car.penaltyMs ?? 0));
     else out.push(car.paceMs - car.freshGainMs + car.freshDegMs * (i - stopAfterLap - 2));
   }
   return out;
