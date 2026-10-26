@@ -88,3 +88,18 @@ test('layouts can be saved under a name, and the dashboard goes fullscreen', asy
   await page.keyboard.press('f');
   await expect(page.locator('nav')).toBeVisible();
 });
+
+test('the track map marks the line and the selected driver’s mini-sectors', async ({ page }) => {
+  await page.goto('/replays/demo-race?lap=6&drivers=RIV');
+  const map = page.getByTestId('panel-map');
+  await expect(map.getByTestId('sf-marker')).toHaveCount(1);
+  // Seven mini-sectors per sector, at the demo track's own boundaries.
+  await expect(map.getByTestId('mini-sector')).toHaveCount(21);
+  await expect(map.getByTestId('mini-sector-legend')).toContainText('RIV');
+  await expect(map.getByTestId('mini-sector-legend')).not.toContainText('approx.');
+  // The demo race has car positions now: the dots are drawn.
+  await page.getByTestId('play-toggle').click();
+  await expect(
+    map.locator('g[style*="cursor: pointer"]:not([style*="display: none"])').first(),
+  ).toBeVisible();
+});

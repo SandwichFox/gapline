@@ -257,7 +257,15 @@
   "map": {
     "unavailable": "No track map for this session",
     "noPositions": "Live car positions need an F1 TV token. Replays include them.",
-    "yellowSector": "Yellow flag in marshal sector {{n}}"
+    "yellowSector": "Yellow flag in marshal sector {{n}}",
+    "startFinish": "Start/finish line",
+    "mini": {
+      "purple": "fastest",
+      "green": "personal best",
+      "yellow": "slower"
+    },
+    "miniApprox": "approx.",
+    "miniApproxTitle": "The circuit data has no exact mini-sector positions; they are spread along the track."
   },
   "charts": {
     "laps": "Lap times",
