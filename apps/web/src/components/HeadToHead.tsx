@@ -53,7 +53,7 @@ export function HeadToHead() {
   const Row = ({ label, av, bv }: { label: string; av: ReactNode; bv: ReactNode }) => (
     <tr className="border-t border-line/50">
       <td className="py-1 text-right font-semibold">{av}</td>
-      <td className="px-2 text-center text-[11px] text-ink-3">{label}</td>
+      <td className="px-2 text-center text-[0.6875rem] text-ink-3">{label}</td>
       <td className="py-1 font-semibold">{bv}</td>
     </tr>
   );
@@ -67,7 +67,7 @@ export function HeadToHead() {
         <Picker value={b.num} onChange={(v) => setCompare(v)} />
         <span className="h-4 w-1 rounded-sm" style={{ background: b.color }} />
       </div>
-      <table className="w-full text-[13px] tabular">
+      <table className="w-full text-[0.8125rem] tabular">
         <tbody>
           <Row label={t('drawer.position')} av={a.position ?? '–'} bv={b.position ?? '–'} />
           <Row label={t('tower.best')} av={a.bestLap.value ?? '–'} bv={b.bestLap.value ?? '–'} />
@@ -94,7 +94,7 @@ export function HeadToHead() {
       </table>
       {delta.length > 1 ? (
         <div>
-          <div className="px-1 text-[10px] font-semibold tracking-wide text-ink-3 uppercase">
+          <div className="px-1 text-[0.625rem] font-semibold tracking-wide text-ink-3 uppercase">
             {t('h2h.gap', { a: a.tla, b: b.tla })}
           </div>
           <LineChart
@@ -108,7 +108,7 @@ export function HeadToHead() {
       ) : null}
       {lapsOf(a).length > 1 ? (
         <div>
-          <div className="px-1 text-[10px] font-semibold tracking-wide text-ink-3 uppercase">
+          <div className="px-1 text-[0.625rem] font-semibold tracking-wide text-ink-3 uppercase">
             {t('charts.laps')}
           </div>
           <LineChart

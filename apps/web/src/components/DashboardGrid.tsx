@@ -4,19 +4,22 @@ import { createPortal } from 'react-dom';
 import ReactGridLayout, { useContainerWidth, type Layout } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import { useTranslation } from 'react-i18next';
+import { rowHeight } from '../lib/appearance';
 import { PANEL_IDS, useLayout, type PanelId, type PanelPlacement } from '../lib/layout';
 import { pipSupported, syncTheme, usePopouts } from '../lib/popout';
 import { useSettings } from '../lib/settings';
+import { useAppearance } from '../lib/use-appearance';
 import { PANELS } from '../panels/registry';
 import { Panel } from './Panel';
 
-const ROW = 30;
-const GAP = 8;
 const STACK_BELOW = 900;
 
 export function DashboardGrid() {
   const { t } = useTranslation();
   const { placements, editing, setPlacements } = useLayout();
+  // Rows grow with text size and density, so panels keep showing what they did.
+  const row = rowHeight(useAppearance().appearance);
+  const gap = useSettings((s) => s.panelGap);
   const windows = usePopouts((s) => s.windows);
   const { width, containerRef, mounted } = useContainerWidth({ measureBeforeMount: true });
   const stacked = width < STACK_BELOW;
@@ -32,7 +35,7 @@ export function DashboardGrid() {
           {[...placements]
             .sort((a, b) => a.y - b.y || a.x - b.x)
             .map((p) => (
-              <div key={p.i} style={{ height: Math.min(640, p.h * ROW + (p.h - 1) * GAP) }}>
+              <div key={p.i} style={{ height: Math.min(640, p.h * row + (p.h - 1) * gap) }}>
                 {panel(p.i)}
               </div>
             ))}
@@ -41,7 +44,7 @@ export function DashboardGrid() {
         <ReactGridLayout
           width={width}
           layout={placements.map((p) => ({ ...p, minW: PANELS[p.i].minW, minH: PANELS[p.i].minH }))}
-          gridConfig={{ cols: 12, rowHeight: ROW, margin: [GAP, GAP], containerPadding: [0, 0] }}
+          gridConfig={{ cols: 12, rowHeight: row, margin: [gap, gap], containerPadding: [0, 0] }}
           dragConfig={{ enabled: editing, handle: '.panel-drag' }}
           resizeConfig={{ enabled: editing, handles: ['se'] }}
           onLayoutChange={(layout: Layout) => {
@@ -149,10 +152,15 @@ function IconAction({
 function PopoutPortals() {
   const { t } = useTranslation();
   const windows = usePopouts((s) => s.windows);
-  const theme = useSettings((s) => s.theme);
+  // Any change of theme or appearance reaches the pop-outs.
+  const settings = useSettings();
   useEffect(() => {
-    for (const w of Object.values(windows)) if (w && !w.closed) syncTheme(w.document);
-  }, [windows, theme]);
+    // After the app shell has applied the change to this document.
+    const id = requestAnimationFrame(() => {
+      for (const w of Object.values(windows)) if (w && !w.closed) syncTheme(w.document);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [windows, settings]);
   return (
     <>
       {(Object.entries(windows) as [PanelId, Window][]).map(([id, win]) => {

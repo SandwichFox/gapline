@@ -129,7 +129,7 @@ export function TeamRadio({ driver }: { driver?: string }) {
                       <span className="block h-full bg-ink-1" style={{ width: `${progress * 100}%` }} />
                     </span>
                   ) : null}
-                  <span className="text-[11px] text-ink-3 tabular">
+                  <span className="text-[0.6875rem] text-ink-3 tabular">
                     {formatTimeOfDay(c.t, timeZone, gmtOffset)}
                   </span>
                 </div>
@@ -152,7 +152,7 @@ export function TeamRadio({ driver }: { driver?: string }) {
         </ul>
       )}
       {anyText ? (
-        <p className="border-t border-line px-3 py-1 text-[10px] text-ink-3">{t('radio.auto')}</p>
+        <p className="border-t border-line px-3 py-1 text-[0.625rem] text-ink-3">{t('radio.auto')}</p>
       ) : null}
     </div>
   );

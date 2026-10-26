@@ -13,6 +13,7 @@ import {
   pushSupported,
   sendTest,
 } from '../lib/push';
+import { ACCENTS, DEFAULT_APPEARANCE, PANEL_GAP, RADIUS, TEXT_SCALE } from '../lib/appearance';
 import { PRESET_IDS, useLayout } from '../lib/layout';
 import { DEFAULT_COLUMNS, useSettings, type ColumnId, type Settings as SettingsState } from '../lib/settings';
 import { useToast } from '../lib/toast';
@@ -45,7 +46,13 @@ export function Settings() {
     <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4" data-testid="settings">
       <h1 className="text-xl font-semibold">{t('settings.title')}</h1>
 
-      <Section title={t('settings.appearance')}>
+      <Section title={t('settings.appearance')} id="appearance">
+        <Field label={t('appearance.design')}>
+          {choice('design', [
+            ['glass', t('appearance.glass')],
+            ['classic', t('appearance.classic')],
+          ])}
+        </Field>
         <Field label={t('settings.theme')}>
           {choice('theme', [
             ['dark', t('settings.dark')],
@@ -53,6 +60,116 @@ export function Settings() {
             ['system', t('settings.system')],
           ])}
         </Field>
+        <Field label={t('appearance.accent')}>
+          <div className="flex flex-wrap items-center gap-1.5" data-testid="accent">
+            {ACCENTS.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                aria-label={t(`appearance.accents.${a.id}`)}
+                title={t(`appearance.accents.${a.id}`)}
+                aria-pressed={s.accent.toLowerCase() === a.color}
+                onClick={() => s.set({ accent: a.color })}
+                className="size-6 rounded-full border border-line ring-offset-2 ring-offset-surface-1 aria-pressed:ring-2 aria-pressed:ring-ink-1"
+                style={{ background: a.color }}
+              />
+            ))}
+            <label className="ml-1 flex items-center gap-1 text-xs text-ink-2">
+              <input
+                type="color"
+                value={s.accent}
+                onChange={(e) => s.set({ accent: e.target.value })}
+                className="size-6 cursor-pointer rounded border border-line bg-transparent"
+              />
+              {t('appearance.custom')}
+            </label>
+          </div>
+        </Field>
+        {s.design === 'glass' ? (
+          <>
+            <Field label={t('appearance.backdrop')}>
+              {choice('backdrop', [
+                ['aurora', t('appearance.aurora')],
+                ['gradient', t('appearance.gradient')],
+                ['team', t('appearance.team')],
+              ])}
+              {s.backdrop === 'team' ? (
+                <p className="mt-1 text-xs text-ink-3">{t('appearance.teamHint')}</p>
+              ) : null}
+            </Field>
+            <Field label={t('appearance.glassStrength')}>
+              <Slider
+                label={t('appearance.glassStrength')}
+                value={s.glass}
+                min={0}
+                max={100}
+                step={5}
+                disabled={s.reduceTransparency}
+                onChange={(glass) => s.set({ glass })}
+                format={(v) =>
+                  v < 34 ? t('appearance.frosted') : v < 67 ? t('appearance.balanced') : t('appearance.clear')
+                }
+              />
+              <label className="mt-1.5 flex items-center gap-2 text-sm text-ink-2">
+                <input
+                  type="checkbox"
+                  checked={s.reduceTransparency}
+                  onChange={(e) => s.set({ reduceTransparency: e.target.checked })}
+                />
+                {t('appearance.reduceTransparency')}
+              </label>
+            </Field>
+          </>
+        ) : null}
+        <Field label={t('appearance.density')}>
+          {choice('density', [
+            ['compact', t('appearance.compact')],
+            ['normal', t('appearance.normal')],
+            ['comfortable', t('appearance.comfortable')],
+          ])}
+        </Field>
+        <Field label={t('appearance.textSize')}>
+          <Slider
+            label={t('appearance.textSize')}
+            value={s.textScale}
+            min={TEXT_SCALE.min}
+            max={TEXT_SCALE.max}
+            step={5}
+            onChange={(textScale) => s.set({ textScale })}
+            format={(v) => `${v} %`}
+          />
+        </Field>
+        <Field label={t('appearance.corners')}>
+          <Slider
+            label={t('appearance.corners')}
+            value={s.radius ?? (s.design === 'glass' ? 18 : 8)}
+            min={RADIUS.min}
+            max={RADIUS.max}
+            step={1}
+            onChange={(radius) => s.set({ radius })}
+            format={(v) => `${v} px${s.radius === undefined ? ` · ${t('appearance.designDefault')}` : ''}`}
+          />
+        </Field>
+        <Field label={t('appearance.panelGap')}>
+          <Slider
+            label={t('appearance.panelGap')}
+            value={s.panelGap}
+            min={PANEL_GAP.min}
+            max={PANEL_GAP.max}
+            step={1}
+            onChange={(panelGap) => s.set({ panelGap })}
+            format={(v) => `${v} px`}
+          />
+        </Field>
+        <div>
+          <button
+            type="button"
+            onClick={() => s.set({ ...DEFAULT_APPEARANCE, design: s.design, radius: undefined })}
+            className="rounded-md bg-surface-2 px-2.5 py-1 text-sm text-ink-2 hover:text-ink-1"
+          >
+            {t('appearance.reset')}
+          </button>
+        </div>
         <Field label={t('settings.language')}>
           {choice('language', [
             ['auto', t('settings.auto')],
@@ -194,10 +311,47 @@ export function Settings() {
 
 function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section id={id} className="rounded-lg border border-line bg-surface-1 p-4">
+    <section id={id} className="glass rounded-panel border border-line bg-surface-1 p-4">
       <h2 className="mb-3 text-xs font-semibold tracking-wide text-ink-2 uppercase">{title}</h2>
       <div className="flex flex-col gap-3">{children}</div>
     </section>
+  );
+}
+
+function Slider({
+  label,
+  value,
+  min,
+  max,
+  step,
+  disabled,
+  onChange,
+  format,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  disabled?: boolean;
+  onChange: (v: number) => void;
+  format: (v: number) => string;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <input
+        type="range"
+        aria-label={label}
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-48 accent-[var(--accent)] disabled:opacity-40"
+      />
+      <span className="text-sm text-ink-2 tabular">{format(value)}</span>
+    </div>
   );
 }
 

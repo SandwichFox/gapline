@@ -855,5 +855,41 @@
       "sprintWins": "Sprint wins",
       "avgFinish": "Average classified Grand Prix finish"
     }
+  },
+  "appearance": {
+    "design": "Design",
+    "glass": "Glass",
+    "classic": "Classic (legacy)",
+    "accent": "Accent colour",
+    "custom": "Custom",
+    "accents": {
+      "f1": "F1 red",
+      "papaya": "Papaya",
+      "teal": "Teal",
+      "blue": "Racing blue",
+      "green": "Racing green",
+      "pink": "Pink",
+      "violet": "Violet",
+      "silver": "Silver"
+    },
+    "backdrop": "Background",
+    "aurora": "Aurora",
+    "gradient": "Gradient",
+    "team": "Team colours",
+    "teamHint": "The team colours of your favourite drivers (below) in the current session; the accent colour until there is one.",
+    "glassStrength": "Glass",
+    "frosted": "Frosted",
+    "balanced": "Balanced",
+    "clear": "Clear",
+    "reduceTransparency": "Reduce transparency (no blur, nearly solid panels)",
+    "density": "Density",
+    "compact": "Compact",
+    "normal": "Normal",
+    "comfortable": "Comfortable",
+    "textSize": "Text size",
+    "corners": "Corners",
+    "designDefault": "design default",
+    "panelGap": "Panel spacing",
+    "reset": "Reset appearance"
   }
 }

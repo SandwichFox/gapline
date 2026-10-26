@@ -11,10 +11,12 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { applyLanguage } from '../i18n';
+import { applyAppearance } from '../lib/appearance';
 import { useFullscreen } from '../lib/fullscreen';
 import { usePushPrefsSync } from '../lib/push';
 import { useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
+import { useAppearance } from '../lib/use-appearance';
 import { useToast } from '../lib/toast';
 import { GlobalShortcuts } from './GlobalShortcuts';
 import { TokenBanner } from './TokenBanner';
@@ -34,6 +36,12 @@ export function AppShell() {
     else root.setAttribute('data-theme', theme);
   }, [theme]);
 
+  const { appearance, teamColors } = useAppearance();
+  useEffect(
+    () => applyAppearance(document.documentElement, appearance, teamColors),
+    [appearance, teamColors],
+  );
+
   useEffect(() => applyLanguage(language), [language]);
   usePushPrefsSync();
 
@@ -49,9 +57,16 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-full flex-col">
+      {appearance.design === 'glass' ? (
+        <div className="app-backdrop" aria-hidden>
+          <span />
+          <span />
+          <span />
+        </div>
+      ) : null}
       <nav
         hidden={fullscreen}
-        className="sticky top-0 z-30 flex h-11 items-center gap-1 border-b border-line bg-page/95 px-3 backdrop-blur"
+        className="app-nav glass sticky top-0 z-30 flex h-11 items-center gap-1 border-b border-line bg-page/95 px-3 backdrop-blur"
       >
         <NavLink
           to="/"
@@ -100,7 +115,7 @@ export function AppShell() {
       {toast ? (
         <div
           role="status"
-          className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-ink-1 px-3 py-2 text-sm text-page shadow-xl"
+          className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-panel bg-ink-1 px-3 py-2 text-sm text-page shadow-xl"
         >
           {toast}
         </div>

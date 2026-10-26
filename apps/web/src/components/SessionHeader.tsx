@@ -34,17 +34,17 @@ export function SessionHeader({ right }: { right?: ReactNode }) {
   return (
     <header
       data-testid="session-header"
-      className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-line bg-surface-1 px-3 py-2.5 md:px-4"
+      className="flex flex-wrap items-center gap-x-5 gap-y-2 glass relative z-20 rounded-panel border border-line bg-surface-1 px-3 py-2.5 md:px-4"
     >
       <div className="min-w-0 max-md:w-full">
         <div className="flex items-center gap-2">
           {mode === 'live' ? (
-            <span className="inline-flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">
+            <span className="inline-flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-white uppercase">
               <span className="size-1.5 animate-pulse rounded-full bg-white" />
               {t('header.live')}
             </span>
           ) : mode === 'replay' ? (
-            <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-ink-2 uppercase">
+            <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-ink-2 uppercase">
               {t('header.replay')}
             </span>
           ) : null}
@@ -118,7 +118,7 @@ export function SessionHeader({ right }: { right?: ReactNode }) {
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="shrink-0 leading-tight whitespace-nowrap">
-      <div className="text-[10px] font-medium tracking-wide text-ink-3 uppercase">{label}</div>
+      <div className="text-[0.625rem] font-medium tracking-wide text-ink-3 uppercase">{label}</div>
       <div className="text-sm font-semibold tabular">{children}</div>
     </div>
   );

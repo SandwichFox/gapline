@@ -36,7 +36,7 @@ export function Schedule() {
           return (
             <li
               key={r.round}
-              className={`rounded-lg border bg-surface-1 p-3 ${r.round === currentRound ? 'border-accent' : 'border-line'} ${past ? 'opacity-80' : ''}`}
+              className={`glass rounded-panel border bg-surface-1 p-3 ${r.round === currentRound ? 'border-accent' : 'border-line'} ${past ? 'opacity-80' : ''}`}
             >
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="text-xs font-semibold text-ink-3 tabular">
@@ -149,7 +149,7 @@ function NextSession({
   const pad = (n: number) => String(n).padStart(2, '0');
   return (
     <section
-      className="mb-4 flex flex-wrap items-center gap-4 rounded-lg border border-line bg-surface-1 p-4"
+      className="mb-4 flex flex-wrap items-center gap-4 glass rounded-panel border border-line bg-surface-1 p-4"
       data-testid="next-session"
     >
       <div>

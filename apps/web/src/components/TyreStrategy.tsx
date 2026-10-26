@@ -1,5 +1,6 @@
 import { selectDriverRows, selectStints, type StintView } from '@f1dash/core';
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useElementWidth } from '../lib/hooks';
 import { useSession } from '../lib/store';
@@ -18,7 +19,15 @@ export function TyreStrategy() {
   const selected = useUi((s) => s.selected);
   const rows = useMemo(() => selectDriverRows(state), [state]);
   const stints = useMemo(() => selectStints(state), [state]);
-  const [hover, setHover] = useState<{ num: string; stint: StintView; x: number; y: number }>();
+  // The tooltip goes to the end of its document's body (the panel's own window when popped out):
+  // inside a glass panel, `fixed` would be relative to the panel.
+  const [hover, setHover] = useState<{
+    num: string;
+    stint: StintView;
+    x: number;
+    y: number;
+    doc: Document;
+  }>();
   const [ref, measured] = useElementWidth<HTMLDivElement>();
   const totalLaps = state.topics.LapCount?.TotalLaps;
   const maxLap = Math.max(
@@ -71,7 +80,13 @@ export function TyreStrategy() {
                   <g
                     key={k}
                     onMouseEnter={(e) =>
-                      setHover({ num: r.num, stint: { ...s, endLap: end }, x: e.clientX, y: e.clientY })
+                      setHover({
+                        num: r.num,
+                        stint: { ...s, endLap: end },
+                        x: e.clientX,
+                        y: e.clientY,
+                        doc: e.currentTarget.ownerDocument,
+                      })
                     }
                     onMouseLeave={() => setHover(undefined)}
                   >
@@ -96,22 +111,25 @@ export function TyreStrategy() {
           );
         })}
       </svg>
-      {hover ? (
-        <div
-          role="tooltip"
-          className="pointer-events-none fixed z-50 rounded-md border border-line bg-surface-2 px-2 py-1 text-xs shadow-lg"
-          style={{ left: hover.x + 12, top: hover.y + 12 }}
-        >
-          <div className="font-semibold">
-            {t(`tyre.${hover.stint.compound.toLowerCase()}`, { defaultValue: hover.stint.compound })}
-            {hover.stint.isNew ? '' : ` · ${t('tyres.used')}`}
-          </div>
-          <div className="text-ink-2 tabular">
-            {t('tyres.laps', { from: hover.stint.startLap, to: hover.stint.endLap })}
-            {hover.stint.startAge ? ` · ${t('tyres.startAge', { n: hover.stint.startAge })}` : ''}
-          </div>
-        </div>
-      ) : null}
+      {hover
+        ? createPortal(
+            <div
+              role="tooltip"
+              className="pointer-events-none fixed z-50 glass-menu rounded-menu border border-line bg-surface-2 px-2 py-1 text-xs shadow-lg"
+              style={{ left: hover.x + 12, top: hover.y + 12 }}
+            >
+              <div className="font-semibold">
+                {t(`tyre.${hover.stint.compound.toLowerCase()}`, { defaultValue: hover.stint.compound })}
+                {hover.stint.isNew ? '' : ` · ${t('tyres.used')}`}
+              </div>
+              <div className="text-ink-2 tabular">
+                {t('tyres.laps', { from: hover.stint.startLap, to: hover.stint.endLap })}
+                {hover.stint.startAge ? ` · ${t('tyres.startAge', { n: hover.stint.startAge })}` : ''}
+              </div>
+            </div>,
+            hover.doc.body,
+          )
+        : null}
     </div>
   );
 }

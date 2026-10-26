@@ -80,7 +80,7 @@ export function LayoutToolbar() {
             {t('layout.panels')} ({shown.size})
           </summary>
           {/* Anchored to the toolbar, so it stays on screen wherever the toolbar wraps. */}
-          <div className="absolute top-full right-0 z-40 mt-1 w-56 rounded-md border border-line bg-surface-2 p-1 shadow-xl">
+          <div className="absolute top-full right-0 z-40 mt-1 w-56 glass-menu rounded-menu border border-line bg-surface-2 p-1 shadow-xl">
             {PANEL_IDS.map((id) => (
               <label
                 key={id}
@@ -133,7 +133,7 @@ function UserPresetsMenu() {
         {/* Only the icon until a saved layout is in use, to keep the header on one line. */}
         <span className={active ? '' : 'sr-only'}>{active?.name ?? t('layout.mine')}</span>
       </summary>
-      <div className="absolute top-full right-0 z-40 mt-1 w-72 rounded-md border border-line bg-surface-2 p-1 text-sm shadow-xl">
+      <div className="absolute top-full right-0 z-40 mt-1 w-72 glass-menu rounded-menu border border-line bg-surface-2 p-1 text-sm shadow-xl">
         {layout.userPresets.length ? null : (
           <p className="px-2 py-1.5 text-xs text-ink-3">{t('layout.noMine')}</p>
         )}

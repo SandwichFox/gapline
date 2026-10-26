@@ -132,7 +132,7 @@ function Download({ id, entry }: { id: string; entry?: CatalogEntry }) {
   const { t } = useTranslation();
   const [started, setStarted] = useState(false);
   return (
-    <div className="mt-4 rounded-lg border border-line bg-surface-1 p-4 text-sm">
+    <div className="glass mt-4 rounded-panel border border-line bg-surface-1 p-4 text-sm">
       <p className="mb-3 text-ink-2">
         {t('analysis.notStored', { name: entry ? `${entry.meetingName} · ${entry.sessionName}` : id })}
       </p>

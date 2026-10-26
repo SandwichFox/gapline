@@ -71,7 +71,7 @@ export function WeatherAttribution() {
       href="https://open-meteo.com/"
       target="_blank"
       rel="noreferrer"
-      className="text-[10px] text-ink-3 underline-offset-2 hover:underline"
+      className="text-[0.625rem] text-ink-3 underline-offset-2 hover:underline"
     >
       {t('weather.attribution')}
     </a>

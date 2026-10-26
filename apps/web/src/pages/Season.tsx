@@ -75,7 +75,7 @@ function GrandsPrix({ season }: { season: SeasonResponse }) {
     <Card title={t('season.view.gp')}>
       <div className="overflow-x-auto">
         <table className="w-full text-sm whitespace-nowrap tabular" data-testid="season-gp">
-          <thead className="text-[10px] tracking-wide text-ink-3 uppercase">
+          <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
             <tr>
               <th className="py-1 pr-2 text-right font-semibold">{t('season.round')}</th>
               <th className="px-2 text-left font-semibold">{t('season.gp')}</th>
@@ -165,7 +165,7 @@ function Matrix({ season }: { season: SeasonResponse }) {
     <Card title={t('season.view.matrix')} note={t('season.matrixNote')}>
       <div className="overflow-x-auto">
         <table className="text-xs whitespace-nowrap tabular" data-testid="season-matrix">
-          <thead className="text-[10px] text-ink-3">
+          <thead className="text-[0.625rem] text-ink-3">
             <tr>
               <th className="sticky left-0 z-[1] bg-surface-1 py-1 pr-2 text-left font-semibold uppercase">
                 {t('tower.driver')}
@@ -227,7 +227,7 @@ function Distribution({ season }: { season: SeasonResponse }) {
       </label>
       <div className="overflow-x-auto">
         <table className="text-xs whitespace-nowrap tabular" data-testid="season-distribution">
-          <thead className="text-[10px] text-ink-3">
+          <thead className="text-[0.625rem] text-ink-3">
             <tr>
               <th className="sticky left-0 z-[1] bg-surface-1 py-1 pr-2 text-left font-semibold uppercase">
                 {t('tower.driver')}

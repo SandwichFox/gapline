@@ -44,7 +44,7 @@ export function PitOpportunities() {
   const byNum = new Map(rows.map((r) => [r.num, r]));
 
   return (
-    <div className="flex h-full flex-col text-[13px]" data-testid="stop-board">
+    <div className="flex h-full flex-col text-[0.8125rem]" data-testid="stop-board">
       <div
         className={`flex flex-wrap items-center gap-1.5 border-b border-line px-2 py-1.5 text-xs ${neutral ? 'bg-s-serious/15' : ''}`}
       >
@@ -72,7 +72,7 @@ export function PitOpportunities() {
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
         <table className="w-full tabular">
-          <thead className="sticky top-0 bg-surface-1 text-[10px] tracking-wide text-ink-3 uppercase">
+          <thead className="sticky top-0 bg-surface-1 text-[0.625rem] tracking-wide text-ink-3 uppercase">
             <tr>
               <th className="py-1 pl-2 text-left font-semibold">{t('stops.car')}</th>
               <th className="text-left font-semibold">{t('stops.tyre')}</th>
@@ -102,9 +102,9 @@ export function PitOpportunities() {
                       {r?.tla ?? c.num}
                     </span>
                     {pen ? (
-                      <span className="ml-1 text-[11px] font-bold text-s-warning">+{pen / 1000}</span>
+                      <span className="ml-1 text-[0.6875rem] font-bold text-s-warning">+{pen / 1000}</span>
                     ) : null}
-                    {stoppedNow ? <span className="ml-1 text-[11px]">{t('stops.stopped')}</span> : null}
+                    {stoppedNow ? <span className="ml-1 text-[0.6875rem]">{t('stops.stopped')}</span> : null}
                   </td>
                   <td>
                     <span className="inline-flex items-center gap-1">
@@ -123,7 +123,7 @@ export function PitOpportunities() {
           </tbody>
         </table>
       </div>
-      <p className="border-t border-line px-2 py-1 text-[11px] text-ink-3">{t('stops.note')}</p>
+      <p className="border-t border-line px-2 py-1 text-[0.6875rem] text-ink-3">{t('stops.note')}</p>
     </div>
   );
 }
