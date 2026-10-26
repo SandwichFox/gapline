@@ -26,6 +26,8 @@ const child = spawn(process.execPath, [path.join(server, 'index.js')], {
     LIVE_SOURCE: 'simulate:demo-race',
     SIMULATE_SPEED: '10',
     LOG_LEVEL: 'warn',
+    ADMIN_TOKEN: 'e2e-admin',
+    F1TV_TOKEN: '',
   },
 });
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig));

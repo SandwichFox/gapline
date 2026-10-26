@@ -501,12 +501,35 @@
     "tokenEnv": "To change the token here, start the server with ADMIN_TOKEN set. Otherwise set F1TV_TOKEN and restart.",
     "about": "About",
     "disclaimer": "F1 Dash is an unofficial project and is not associated with Formula 1 companies. F1, FORMULA ONE, FORMULA 1 and related marks are trademarks of Formula One Licensing B.V. For personal use only.",
-    "credits": "Data: F1 live timing, OpenF1, Jolpica (Ergast successor), MultiViewer circuit data."
+    "credits": "Data: F1 live timing, OpenF1, Jolpica (Ergast successor), MultiViewer circuit data.",
+    "rememberAdmin": "Remember the admin token in this browser",
+    "bookmarkTitle": "Renew with one click",
+    "bookmarkStep1": "Drag this link to your bookmarks bar:",
+    "bookmarkName": "F1 Dash: get token",
+    "bookmarkStep2": "Log in at www.formula1.com and click the bookmark there.",
+    "bookmarkStep3": "A new tab opens these settings and saves the token. If the admin token is remembered, no further input is needed.",
+    "bookmarkDrag": "Drag the link to your bookmarks bar; it works on www.formula1.com.",
+    "bookmarkManual": "Create the bookmark by hand",
+    "bookmarkManualHint": "Create a bookmark and paste this as its address:",
+    "copy": "Copy",
+    "copied": "Copied",
+    "handoffWaiting": "Waiting for the token from formula1.com…",
+    "handoffReceived": "Token received from formula1.com ({{product}}, valid until {{until}}). Enter the admin token and save it.",
+    "handoffSaved": "Token from formula1.com saved, valid until {{until}}. You can close this tab.",
+    "handoffSame": "formula1.com still has the same token (valid until {{until}}). For a new one, log out there and back in, then click the bookmark again.",
+    "handoffExpired": "The token on formula1.com has expired too. Log out there and back in, then click the bookmark again.",
+    "handoffInvalid": "formula1.com did not send a usable token."
   },
   "tokenBanner": {
     "expiring": "Your F1 TV token expires on {{until}}. Renew it to keep live car data and positions.",
     "expired": "Your F1 TV token has expired. Live car data and positions are off until you add a new one.",
     "action": "Settings",
     "dismiss": "Dismiss"
+  },
+  "bookmarklet": {
+    "site": "This bookmark works on www.formula1.com. Open it, log in and click the bookmark there.",
+    "cookie": "No F1 TV login found. Log in at formula1.com and try again. If it still fails, your browser does not let pages read the login cookie; copy the token with the developer tools instead (see the F1 Dash settings).",
+    "popup": "Your browser blocked the new tab. Allow pop-ups for www.formula1.com and click the bookmark again.",
+    "timeout": "F1 Dash at {{origin}} did not answer. Is the server running there?"
   }
 }

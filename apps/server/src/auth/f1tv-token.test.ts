@@ -1,30 +1,36 @@
-import { describe, expect, it } from 'vitest';
-import { extractToken, tokenStatus } from './f1tv-token';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { TokenStore } from './f1tv-token';
 
-const payload = { exp: 2_000_000_000, SubscribedProduct: 'F1 TV Access', SubscriptionStatus: 'active' };
-const jwt = `eyJhbGciOiJSUzI1NiJ9.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.c2ln`;
+const jwt = (exp: number) =>
+  `e30.${Buffer.from(JSON.stringify({ exp, SubscribedProduct: 'F1 TV Access' })).toString('base64url')}.c2ln`;
 
-describe('F1 TV token', () => {
-  it('accepts the raw JWT and the login-session cookie in its usual forms', () => {
-    const cookie = JSON.stringify({ data: { subscriptionStatus: 'active', subscriptionToken: jwt } });
-    expect(extractToken(jwt)).toBe(jwt);
-    expect(extractToken(cookie)).toBe(jwt);
-    expect(extractToken(encodeURIComponent(cookie))).toBe(jwt);
-    expect(extractToken(`login-session=${encodeURIComponent(cookie)}`)).toBe(jwt);
-    expect(extractToken('nonsense')).toBeUndefined();
+describe('TokenStore', () => {
+  let dir: string;
+  beforeEach(async () => {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-token-'));
+  });
+  afterEach(() => fs.rm(dir, { recursive: true, force: true }));
+
+  it('prefers a renewed token saved through the admin API over an older F1TV_TOKEN', async () => {
+    const env = jwt(2_000_000_000);
+    const renewed = jwt(2_000_400_000);
+    await new TokenStore(dir).set(renewed);
+
+    const store = new TokenStore(dir, env);
+    await store.load();
+    expect(store.get()).toBe(renewed);
+    expect(store.status().source).toBe('admin');
   });
 
-  it('reports expiry and product without exposing the token', () => {
-    const status = tokenStatus(jwt, 'env', 1_000_000_000_000);
-    expect(status).toEqual({
-      present: true,
-      valid: true,
-      expiresAt: 2_000_000_000_000,
-      product: 'F1 TV Access',
-      subscriptionStatus: 'active',
-      source: 'env',
-    });
-    expect(JSON.stringify(status)).not.toContain(jwt);
-    expect(tokenStatus(jwt, 'env', 3_000_000_000_000).valid).toBe(false);
+  it('keeps F1TV_TOKEN when it is newer than the saved token', async () => {
+    await new TokenStore(dir).set(jwt(2_000_000_000));
+    const env = jwt(2_000_400_000);
+    const store = new TokenStore(dir, env);
+    await store.load();
+    expect(store.get()).toBe(env);
+    expect(store.status().source).toBe('env');
   });
 });

@@ -59,3 +59,61 @@ test('Wheel of Doom shows where a driver rejoins', async ({ page }, info) => {
     contentType: 'image/png',
   });
 });
+
+test('the bookmark hands a renewed F1 TV token to the settings', async ({ page, context }) => {
+  const claims = {
+    exp: Math.floor(Date.now() / 1000) + 4 * 86400,
+    SubscribedProduct: 'F1 TV Access Monthly',
+  };
+  const token = `e30.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.c2ln`;
+
+  await page.goto('/settings');
+  await page.getByRole('radio', { name: 'English' }).click();
+  await page.getByLabel('Admin token (ADMIN_TOKEN on the server)').fill('e2e-admin');
+  await page.getByLabel('Remember the admin token in this browser').check();
+  const href = await page.getByTestId('bookmarklet').getByRole('link').getAttribute('href');
+  expect(href).toMatch(/^javascript:/);
+
+  // A stand-in for www.formula1.com with a logged-in session.
+  await context.route('https://www.formula1.com/**', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><button id="bookmark">bookmark</button>',
+    }),
+  );
+  await context.addCookies([
+    {
+      name: 'login-session',
+      value: encodeURIComponent(JSON.stringify({ data: { subscriptionToken: token } })),
+      domain: '.formula1.com',
+      path: '/',
+      secure: true,
+    },
+  ]);
+  const f1 = await context.newPage();
+  const alerts: string[] = [];
+  f1.on('dialog', (d) => {
+    alerts.push(d.message());
+    void d.dismiss();
+  });
+  await f1.goto('https://www.formula1.com/en');
+  await f1.evaluate(
+    (code) => {
+      document.getElementById('bookmark')!.onclick = () => (0, eval)(code);
+    },
+    decodeURIComponent(href!.slice('javascript:'.length)),
+  );
+  const opened = context.waitForEvent('page');
+  await f1.click('#bookmark');
+  const settings = await opened;
+
+  await expect(settings.getByTestId('token-message')).toContainText('Token from formula1.com saved');
+  await expect(settings.getByText(/F1 TV Access Monthly token valid until/)).toBeVisible();
+  await expect(settings).toHaveURL(/\/settings$/);
+  expect(alerts).toEqual([]);
+
+  const removed = await settings.request.delete('/api/admin/f1tv-token', {
+    headers: { authorization: 'Bearer e2e-admin' },
+  });
+  expect(removed.ok()).toBe(true);
+});

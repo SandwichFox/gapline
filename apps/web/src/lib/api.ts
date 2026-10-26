@@ -7,6 +7,7 @@ import type {
   ScheduleResponse,
   SessionMeta,
   StandingsResponse,
+  TokenStatus,
 } from '@f1dash/core';
 
 export class ApiError extends Error {
@@ -73,16 +74,6 @@ export function useResults(year: number, round: number) {
     queryKey: ['results', year, round],
     queryFn: () => api<ResultsResponse>(`/api/results/${year}/${round}`),
   });
-}
-
-export interface TokenStatus {
-  present: boolean;
-  valid: boolean;
-  expiresAt?: number;
-  product?: string;
-  subscriptionStatus?: string;
-  source?: 'env' | 'admin';
-  error?: string;
 }
 
 export interface ServerStatus {

@@ -2,7 +2,7 @@
 
 A self-hosted Formula 1 dashboard: live timing and race control during sessions, replays of past races, and a strategy toolkit including the **Wheel of Doom** pit-rejoin and undercut calculator. English and German interface.
 
-> **Kurzfassung auf Deutsch:** Selbst gehostetes F1-Dashboard mit Live-Timing, Rennleitung, Streckenkarte, Boxenfunk, Telemetrie und Wiederholungen vergangener Rennen. Das **Wheel of Doom** zeigt, wo ein Fahrer nach einem Boxenstopp wieder einsetzen würde und ob ein Undercut oder Overcut eine Position bringt. Start mit `docker compose up`, dann `http://localhost:3000` öffnen. Die Oberfläche gibt es auf Deutsch und Englisch. Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wiederholungen ab 2018 dazu; das Token gilt etwa vier Tage und muss dann erneuert werden.
+> **Kurzfassung auf Deutsch:** Selbst gehostetes F1-Dashboard mit Live-Timing, Rennleitung, Streckenkarte, Boxenfunk, Telemetrie und Wiederholungen vergangener Rennen. Das **Wheel of Doom** zeigt, wo ein Fahrer nach einem Boxenstopp wieder einsetzen würde und ob ein Undercut oder Overcut eine Position bringt. Start mit `docker compose up`, dann `http://localhost:3000` öffnen. Die Oberfläche gibt es auf Deutsch und Englisch. Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wiederholungen ab 2018 dazu; das Token gilt etwa vier Tage. Zum Erneuern gibt es in den Einstellungen ein Lesezeichen: auf formula1.com anklicken, fertig.
 
 ## Features
 
@@ -95,6 +95,8 @@ F1 TV **Access** is enough; Pro isn't required. An Access token has been confirm
 2. Open the browser's developer tools → Application/Storage → Cookies → `https://www.formula1.com`.
 3. Copy the value of the `login-session` cookie.
 4. Set it as `F1TV_TOKEN`, or paste it on the Settings page (requires `ADMIN_TOKEN`). You can paste the whole cookie value; the server extracts the token from it.
+
+**Renewing with one click:** with `ADMIN_TOKEN` set, the Settings page offers an “F1 Dash: get token” bookmark. Drag it to your bookmarks bar, log in at www.formula1.com and click it there. It opens the dashboard's settings in a new tab and hands over the login cookie with `postMessage`, so the token never appears in a URL or the browser history. If you tick “Remember the admin token”, the token is saved without further input. A token saved this way also replaces an older `F1TV_TOKEN` after a restart. If formula1.com still has the same token, log out and back in there first.
 
 Tokens are valid for about four days. The Settings page shows when, and a notice appears two days before. Renew the token before a race weekend; with an expired token the server keeps running without car data and positions. The token is only ever sent to F1, never to browsers.
 
