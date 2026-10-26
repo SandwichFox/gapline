@@ -1,77 +1,11 @@
-// F1 TV subscription token. Users copy it from the `login-session` cookie on formula1.com; the
-// cookie value is URL-encoded JSON with `data.subscriptionToken`, which is a JWT. The token is
-// only ever sent to F1, never back to browsers.
+// The server's F1 TV token (parsing lives in core). The token is only ever sent to F1, never back
+// to browsers.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { extractToken, tokenStatus, type TokenStatus } from '@f1dash/core';
 
-export interface TokenStatus {
-  present: boolean;
-  valid: boolean;
-  expiresAt?: number;
-  product?: string;
-  subscriptionStatus?: string;
-  source?: 'env' | 'admin';
-  error?: string;
-}
-
-interface JwtPayload {
-  exp?: number;
-  SubscriptionStatus?: string;
-  SubscribedProduct?: string;
-  subscribedProduct?: string;
-}
-
-/** Accepts a raw JWT, the `login-session` cookie value (encoded or not), or its JSON. */
-export function extractToken(input: string): string | undefined {
-  let value = input.trim().replace(/^login-session=/, '');
-  if (!value) return undefined;
-  if (value.includes('%7B') || value.includes('%22')) {
-    try {
-      value = decodeURIComponent(value);
-    } catch {
-      return undefined;
-    }
-  }
-  if (value.startsWith('{')) {
-    try {
-      const json = JSON.parse(value) as { data?: { subscriptionToken?: string }; subscriptionToken?: string };
-      value = json.data?.subscriptionToken ?? json.subscriptionToken ?? '';
-    } catch {
-      return undefined;
-    }
-  }
-  return /^[\w-]+\.[\w-]+\.[\w-]*$/.test(value) ? value : undefined;
-}
-
-export function decodeJwt(token: string): JwtPayload | undefined {
-  const part = token.split('.')[1];
-  if (!part) return undefined;
-  try {
-    return JSON.parse(Buffer.from(part, 'base64url').toString('utf8')) as JwtPayload;
-  } catch {
-    return undefined;
-  }
-}
-
-export function tokenStatus(
-  token: string | undefined,
-  source?: TokenStatus['source'],
-  now = Date.now(),
-): TokenStatus {
-  if (!token) return { present: false, valid: false };
-  const payload = decodeJwt(token);
-  if (!payload) return { present: true, valid: false, source, error: 'not a JWT' };
-  const expiresAt = payload.exp ? payload.exp * 1000 : undefined;
-  return {
-    present: true,
-    valid: expiresAt === undefined || expiresAt > now,
-    expiresAt,
-    product: payload.SubscribedProduct ?? payload.subscribedProduct,
-    subscriptionStatus: payload.SubscriptionStatus,
-    source,
-  };
-}
+export { extractToken, tokenStatus, type TokenStatus };
 
 /** Holds the token: from F1TV_TOKEN, or set at runtime through the admin API (persisted in DATA_DIR). */
 export class TokenStore {
@@ -88,16 +22,19 @@ export class TokenStore {
     }
   }
 
+  /** Loads a token saved through the admin API; it wins over F1TV_TOKEN once it outlives it. */
   async load(): Promise<void> {
-    if (this.token) return;
+    let stored: string | undefined;
     try {
-      const t = extractToken(await fs.readFile(this.file, 'utf8'));
-      if (t) {
-        this.token = t;
-        this.source = 'admin';
-      }
+      stored = extractToken(await fs.readFile(this.file, 'utf8'));
     } catch {
       // no stored token
+    }
+    if (!stored) return;
+    const expiry = (t: string | undefined) => (t ? (tokenStatus(t).expiresAt ?? Infinity) : -Infinity);
+    if (expiry(stored) > expiry(this.token)) {
+      this.token = stored;
+      this.source = 'admin';
     }
   }
 

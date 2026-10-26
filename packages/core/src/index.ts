@@ -8,3 +8,4 @@ export * from './telemetry';
 export * from './protocol';
 export * from './api';
 export * from './strategy';
+export * from './token';
