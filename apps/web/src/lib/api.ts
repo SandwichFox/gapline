@@ -3,6 +3,7 @@ import type {
   CarSample,
   CatalogResponse,
   LiveStatus,
+  MeetingLongRuns,
   PosSample,
   PrepareStatus,
   ResultsResponse,
@@ -117,5 +118,20 @@ export function useLapTelemetry(
     enabled: Boolean(session && driver && lap),
     staleTime: session === 'live' ? 60_000 : Infinity,
     retry: false,
+  });
+}
+
+/** Practice long runs of a meeting; polls while practice sessions are being downloaded. */
+export function useMeetingLongRuns(
+  meetingKey: number | undefined,
+  year: number | undefined,
+  polling = false,
+) {
+  return useQuery({
+    queryKey: ['meeting-longruns', meetingKey, year],
+    queryFn: () => api<MeetingLongRuns>(`/api/meetings/${meetingKey}/longruns${year ? `?year=${year}` : ''}`),
+    enabled: Boolean(meetingKey),
+    staleTime: 5 * 60_000,
+    refetchInterval: polling ? 5000 : false,
   });
 }

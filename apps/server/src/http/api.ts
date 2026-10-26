@@ -12,6 +12,7 @@ import type { SessionStore } from '../timeline/store';
 import { getCircuit } from '../sources/multiviewer';
 import { registerAdmin } from './admin';
 import { registerInfo } from './info';
+import { registerMeetings } from './meetings';
 import { registerRadio } from './radio';
 import { SESSION_ID } from './session-id';
 import { registerTelemetry } from './telemetry';
@@ -43,6 +44,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerInfo(app, deps.jolpica);
   registerAdmin(app, deps);
   registerTelemetry(app, deps);
+  registerMeetings(app, { ...deps, log: app.log });
 
   app.get('/api/health', async () => ({ ok: true }));
 

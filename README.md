@@ -23,13 +23,20 @@ A self-hosted Formula 1 dashboard: live timing and race control during sessions,
 
 **Strategy**
 
-- **Wheel of Doom:** the field laid out around one lap of time, with a ghost showing where the chosen driver would rejoin after a stop now. It flags traffic at the rejoin point and switches pit loss automatically between green, VSC and SC.
-- **Undercut / overcut calculator** against any rival, with every model input visible and editable, plus an undercut threat indicator for the car behind.
+- **Wheel of Doom:** the field laid out around one lap of time, with a ghost showing where the chosen driver would rejoin after a stop now. It flags traffic at the rejoin point, switches pit loss automatically between green, VSC and SC, and adds open time penalties from race control.
+- **Undercut / overcut calculator** against any rival, with every model input visible and editable, plus an undercut threat indicator for the car behind and a **pit window** for the next stop. Until a stint has enough laps, tyre degradation comes from this weekend's practice long runs.
+- **Cheap stop:** for every car, where it rejoins after a stop now versus under green flags, live under SC/VSC and as a what-if otherwise.
 - Battle tracker: cars within DRS range, trains, closing rates and laps until DRS. Head-to-head driver comparison.
+
+**Practice, qualifying and telemetry**
+
+- **Lap comparison:** any two laps over the distance, with the running gap, speed, throttle, brake and gear, and a map coloured by who was faster where.
+- **Long runs** in practice: race-pace stints with pace and degradation per compound.
+- **Qualifying cut-off:** the projected order once the laps in progress are done, who is in danger, and what each car needs to get through. Theoretical best laps in the panel and as an optional tower column.
 
 **Quality of life**
 
-- Drag-and-drop panel layout with Race, Quali, Strategy and Minimal presets.
+- Drag-and-drop panel layout with Race, Quali, Strategy, Minimal and Practice presets.
 - Pop any panel out into its own window or an always-on-top picture-in-picture window next to your stream.
 - Command palette (`Ctrl/⌘ K`) and keyboard shortcuts (`?`).
 - Broadcast sync: align the live data with your TV using the session clock, the race start or a line crossing, and save presets per stream.
@@ -133,7 +140,7 @@ Outbound requests, including the live WebSocket, follow `HTTPS_PROXY` and `NO_PR
 
 ## Keyboard shortcuts
 
-`Ctrl/⌘ K` command palette · `?` help · `1`–`4` layout presets · `Esc` close · in replays: `Space` play/pause, `←/→` ±10 s (with `Shift` ±1 min), `,`/`.` previous/next lap, `[`/`]` speed.
+`Ctrl/⌘ K` command palette · `?` help · `1`–`5` layout presets · `Esc` close · in replays: `Space` play/pause, `←/→` ±10 s (with `Shift` ±1 min), `,`/`.` previous/next lap, `[`/`]` speed.
 
 ## Development
 

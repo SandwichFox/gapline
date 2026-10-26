@@ -4,8 +4,10 @@ import { ChampionshipPrediction } from '../components/ChampionshipPrediction';
 import { Charts } from '../components/Charts';
 import { HeadToHead } from '../components/HeadToHead';
 import { LapCompare } from '../components/LapCompare';
+import { LongRuns } from '../components/LongRuns';
 import { PitOpportunities } from '../components/PitOpportunities';
 import { PitStops } from '../components/PitStops';
+import { QualiProjection } from '../components/QualiProjection';
 import { RaceControl } from '../components/RaceControl';
 import { TeamRadio } from '../components/TeamRadio';
 import { Telemetry } from '../components/Telemetry';
@@ -54,6 +56,14 @@ export const PANELS: Record<PanelId, PanelDef> = {
     fill: true,
     minW: 6,
     minH: 12,
+  },
+  longRuns: { title: 'panels.longRuns', render: () => <LongRuns />, fill: true, minW: 4, minH: 8 },
+  qualiProjection: {
+    title: 'panels.qualiProjection',
+    render: () => <QualiProjection />,
+    fill: true,
+    minW: 3,
+    minH: 8,
   },
   championship: {
     title: 'panels.championship',

@@ -66,7 +66,9 @@
     "battles": "Duelle",
     "h2h": "Direktvergleich",
     "stopBoard": "Günstiger Stopp",
-    "lapCompare": "Rundenvergleich"
+    "lapCompare": "Rundenvergleich",
+    "longRuns": "Longruns",
+    "qualiProjection": "Quali-Cut-off"
   },
   "tyre": {
     "soft": "Soft",
@@ -100,7 +102,10 @@
     "favorite": "Zu Favoriten hinzufügen",
     "unfavorite": "Aus Favoriten entfernen",
     "leader": "Führend",
-    "drsRange": "Unter einer Sekunde: DRS-Reichweite"
+    "drsRange": "Unter einer Sekunde: DRS-Reichweite",
+    "theoBest": "Theo",
+    "theoBestTitle": "Theoretische Bestzeit: Summe der besten Sektoren",
+    "theoGain": "{{s}} s schneller als die beste Runde"
   },
   "rc": {
     "filter": {
@@ -289,7 +294,8 @@
     "source": {
       "manual": "manuell",
       "measured": "gemessen",
-      "default": "Standard"
+      "default": "Standard",
+      "practice": "Training"
     },
     "model": "Jedes Auto fährt seine aktuelle Pace plus Reifenabbau bis zum Stopp; der Stopp kostet {{loss}} s plus Aufwärmen, danach sind neue Reifen um den Reifenvorteil schneller. Marge = wer vorn liegt, wenn beide gestoppt haben. Eine Schätzung, keine Vorhersage.",
     "verdict": {
@@ -305,7 +311,11 @@
     "windowNowBest": "Am Ende dieser Runde zu boxen ist am besten",
     "windowNoStop": "ohne weiteren Stopp: {{s}} s",
     "windowNone": "Kein weiterer Stopp nötig:",
-    "windowNoneBy": "Durchfahren ist {{s}} s schneller als der beste Stopp (Runde {{lap}})"
+    "windowNoneBy": "Durchfahren ist {{s}} s schneller als der beste Stopp (Runde {{lap}})",
+    "practiceFrom": "Abbau, bis genug Rennrunden da sind: Longruns aus {{sessions}}.",
+    "practiceNone": "Von diesem Wochenende ist kein Training für die Abbau-Startwerte gespeichert.",
+    "practiceLoad": "{{sessions}} laden",
+    "practiceLoading": "Training wird geladen …"
   },
   "battles": {
     "none": "Gerade keine engen Duelle",
@@ -335,7 +345,8 @@
       "race": "Rennen",
       "quali": "Quali",
       "strategy": "Strategie",
-      "minimal": "Minimal"
+      "minimal": "Minimal",
+      "practice": "Training"
     },
     "done": "Fertig",
     "customize": "Anpassen",
@@ -479,7 +490,8 @@
       "tyre": "Reifen",
       "pits": "Boxenstopps",
       "gained": "Gewonnene Plätze",
-      "speedTrap": "Speedtrap"
+      "speedTrap": "Speedtrap",
+      "theoBest": "Theoretische Bestzeit"
     },
     "chime": "Signalton bei neuen Meldungen",
     "favorites": "Lieblingsfahrer",
@@ -579,5 +591,39 @@
     "gains": "{{tla}} gewinnt am meisten",
     "note": "Distanz aus der Geschwindigkeit; beide Runden auf dieselbe Länge skaliert. Die Karte zeigt, wer auf jeweils 25 m schneller war.",
     "fromDrawer": "Schnellste Runde vergleichen"
+  },
+  "longRuns": {
+    "none": "Noch keine Longruns: Sie erscheinen nach fünf gleichmäßigen Runden auf einem Reifensatz.",
+    "all": "Alle",
+    "sort": "Sortieren",
+    "by": {
+      "pace": "Pace",
+      "deg": "Abbau",
+      "laps": "Runden"
+    },
+    "driver": "Fahrer",
+    "tyre": "Reifen",
+    "laps": "Runden",
+    "pace": "Median",
+    "gap": "Abstand",
+    "deg": "Abbau (s/Rd.)",
+    "chart": "Rundenzeiten im Verlauf des Runs",
+    "lapOfRun": "Runde im Run",
+    "note": "Nur gleichmäßige Runden: Out- und In-Runden, gelbe Flaggen, Verkehr und Abkühlrunden fallen weg. Der Abbau enthält den Spritverbrauch und kann daher negativ sein."
+  },
+  "quali": {
+    "none": "Wird im Qualifying angezeigt.",
+    "advance": "{{n}} kommen weiter",
+    "cutoff": "Cut-off",
+    "final": "Letzter Abschnitt: kein Cut-off",
+    "pos": "Pos.",
+    "driver": "Fahrer",
+    "best": "Beste",
+    "onLap": "Auf Runde",
+    "theo": "Theo",
+    "toCutoff": "Zum Cut-off",
+    "danger": "in Gefahr",
+    "needs": "braucht {{s}}",
+    "note": "Positionen nach den laufenden Runden; der Rest jeder schnellen Runde im Tempo der besten Runde des Fahrers. „Zum Cut-off“: Vorsprung auf den ersten Ausscheidenden oder die noch fehlende Zeit."
   }
 }

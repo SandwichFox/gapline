@@ -47,6 +47,14 @@ export function fitDegradation(laps: LapRecord[]): Degradation | undefined {
   if (stint.length < 3) return undefined;
   const xs = stint.map((l) => l.tyreAge!);
   const ys = stint.map((l) => l.time);
+  const { slope, mx, my } = linearFit(xs, ys);
+  const clamped = Math.max(-200, Math.min(500, slope));
+  const age = xs[xs.length - 1]!;
+  return { slopeMs: clamped, currentMs: my + clamped * (age - mx), laps: xs.length };
+}
+
+/** Least-squares line through the points: slope and the means it passes through. */
+export function linearFit(xs: number[], ys: number[]): { slope: number; mx: number; my: number } {
   const n = xs.length;
   const mx = xs.reduce((a, b) => a + b, 0) / n;
   const my = ys.reduce((a, b) => a + b, 0) / n;
@@ -56,10 +64,7 @@ export function fitDegradation(laps: LapRecord[]): Degradation | undefined {
     num += (xs[i]! - mx) * (ys[i]! - my);
     den += (xs[i]! - mx) ** 2;
   }
-  const slope = den > 0 ? num / den : 0;
-  const clamped = Math.max(-200, Math.min(500, slope));
-  const age = xs[n - 1]!;
-  return { slopeMs: clamped, currentMs: my + clamped * (age - mx), laps: n };
+  return { slope: den > 0 ? num / den : 0, mx, my };
 }
 
 function lastPitLap(laps: LapRecord[]): number | undefined {

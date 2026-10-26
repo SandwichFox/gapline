@@ -20,6 +20,8 @@ export const PANEL_IDS = [
   'championship',
   'stopBoard',
   'lapCompare',
+  'longRuns',
+  'qualiProjection',
 ] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
 
@@ -31,8 +33,8 @@ export interface PanelPlacement {
   h: number;
 }
 
-export type PresetId = 'race' | 'quali' | 'strategy' | 'minimal';
-export const PRESET_IDS: PresetId[] = ['race', 'quali', 'strategy', 'minimal'];
+export type PresetId = 'race' | 'quali' | 'strategy' | 'minimal' | 'practice';
+export const PRESET_IDS: PresetId[] = ['race', 'quali', 'strategy', 'minimal', 'practice'];
 
 const p = (i: PanelId, x: number, y: number, w: number, h: number): PanelPlacement => ({ i, x, y, w, h });
 
@@ -54,8 +56,9 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
   ],
   quali: [
     p('timing', 0, 0, 8, 22),
-    p('map', 8, 0, 4, 11),
-    p('raceControl', 8, 11, 4, 11),
+    p('qualiProjection', 8, 0, 4, 22),
+    p('map', 8, 22, 4, 11),
+    p('raceControl', 8, 33, 4, 11),
     p('charts', 0, 22, 6, 11),
     p('telemetry', 6, 22, 6, 11),
     p('h2h', 0, 33, 6, 14),
@@ -63,6 +66,17 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
     p('weather', 9, 33, 3, 4),
     p('tyres', 9, 37, 3, 10),
     p('lapCompare', 0, 47, 12, 22),
+  ],
+  practice: [
+    p('timing', 0, 0, 7, 22),
+    p('longRuns', 7, 0, 5, 22),
+    p('map', 0, 22, 4, 11),
+    p('raceControl', 4, 22, 4, 11),
+    p('weather', 8, 22, 4, 4),
+    p('tyres', 8, 26, 4, 7),
+    p('lapCompare', 0, 33, 12, 22),
+    p('charts', 0, 55, 6, 11),
+    p('radio', 6, 55, 6, 11),
   ],
   strategy: [
     p('timing', 0, 0, 5, 22),
