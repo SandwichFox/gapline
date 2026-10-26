@@ -13,7 +13,22 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
 
-# --- runtime: the bundled server (no node_modules needed) and the static web app ---
+# --- radio: speech recognition for team radio, native code for the target platform ---
+# Runs on the build machine and fetches the target's binaries, so nothing is emulated. Build with
+# --build-arg WITH_RADIO=false for an image without it (about 45 MB smaller).
+FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS radio
+ARG TARGETARCH
+ARG WITH_RADIO=true
+WORKDIR /radio-ml
+COPY apps/server/radio-ml/package.json apps/server/radio-ml/package-lock.json apps/server/radio-ml/prune.mjs ./
+RUN mkdir -p node_modules && \
+    arch=$(case "$TARGETARCH" in amd64) echo x64 ;; arm64) echo arm64 ;; esac) && \
+    if [ "$WITH_RADIO" = "true" ] && [ -n "$arch" ]; then \
+      npm ci --omit=dev --ignore-scripts --no-audit --no-fund --os=linux --cpu="$arch" --libc=glibc && \
+      node prune.mjs node_modules "$arch"; \
+    fi
+
+# --- runtime: the bundled server, the static web app and the speech packages ---
 FROM node:22-bookworm-slim
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
@@ -23,6 +38,8 @@ ENV NODE_ENV=production \
 WORKDIR /app
 COPY --from=build /app/apps/server/dist ./server
 COPY --from=build /app/apps/web/dist ./web
+COPY --from=radio /radio-ml/package.json ./radio-ml/
+COPY --from=radio /radio-ml/node_modules ./radio-ml/node_modules
 COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/
 RUN mkdir -p /data && chown node:node /data
 VOLUME ["/data"]

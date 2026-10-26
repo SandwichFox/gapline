@@ -12,7 +12,7 @@ import {
 import { sessionKind } from '@f1dash/core';
 import { RateLimiter, sleep, type DiskCache } from '../cache/disk-cache';
 import { httpFetch, HttpError } from '../http';
-import { STATIC_BASE } from '../http/radio';
+import { STATIC_BASE } from '../radio/clips';
 
 export const OPENF1 = 'https://api.openf1.org/v1';
 

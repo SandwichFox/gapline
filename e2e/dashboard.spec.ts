@@ -224,6 +224,15 @@ test('the app can be installed and turns on notifications', async ({ page, reque
   const worker = await page.evaluate(async () => (await navigator.serviceWorker.ready).active?.scriptURL);
   expect(worker).toMatch(/\/sw\.js$/);
 
+  // Reminders before sessions start go to the server with the other preferences.
+  const reminders = section.getByTestId('reminders');
+  const synced = page.waitForRequest(
+    (r) => r.url().endsWith('/api/push/subscribe') && r.postDataJSON().prefs.reminders.leadMin === 30,
+  );
+  await reminders.getByLabel('Race').check();
+  await reminders.getByRole('combobox').selectOption('30');
+  expect((await synced).postDataJSON().prefs.reminders).toEqual({ kinds: ['race'], leadMin: 30 });
+
   // The server keeps the subscription: a test notification is attempted (the stand-in has no push service).
   expect((await request.post('/api/push/test', { data: { endpoint } })).status()).toBe(502);
   await section.getByTestId('push-toggle').click();

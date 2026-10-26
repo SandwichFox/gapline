@@ -192,22 +192,51 @@ export class Jolpica {
     return data.MRData.RaceTable.Races[0];
   }
 
-  /** All results of a season, keyed by round (for the season results page). */
-  async seasonResults(year: number): Promise<JolpicaRace[]> {
-    const races = new Map<string, JolpicaRace>();
+  /**
+   * One kind of result for a whole season, a race per round. Jolpica pages by result row, so a
+   * round can be split over two pages; its rows are joined.
+   */
+  private async seasonOf(
+    year: number,
+    path: 'results' | 'sprint' | 'qualifying',
+    key: 'Results' | 'SprintResults' | 'QualifyingResults',
+  ): Promise<JolpicaRace[]> {
+    type Race = JolpicaRace & Record<string, unknown>;
+    const rows = (r: Race) => (r[key] as unknown[] | undefined) ?? [];
+    const current = year >= new Date().getUTCFullYear();
+    const races = new Map<string, Race>();
     for (let offset = 0; ; offset += 100) {
-      const data = await this.get<MRData<{ RaceTable: { Races: JolpicaRace[] } }>>(
-        `/${year}/results.json?limit=100&offset=${offset}`,
-        6 * 3600_000,
+      const data = await this.get<MRData<{ RaceTable: { Races: Race[] } }>>(
+        `/${year}/${path}.json?limit=100&offset=${offset}`,
+        current ? 6 * 3600_000 : 30 * 86400_000,
       );
       for (const r of data.MRData.RaceTable.Races) {
         const prev = races.get(r.round);
-        if (prev) prev.Results = [...(prev.Results ?? []), ...(r.Results ?? [])];
+        if (prev) (prev as Record<string, unknown>)[key] = [...rows(prev), ...rows(r)];
         else races.set(r.round, r);
       }
       if (offset + 100 >= Number(data.MRData.total)) break;
     }
-    return [...races.values()];
+    return [...races.values()].sort((a, b) => Number(a.round) - Number(b.round));
+  }
+
+  /** All race results of a season, a race per round. */
+  async seasonResults(year: number): Promise<JolpicaRace[]> {
+    return this.seasonOf(year, 'results', 'Results');
+  }
+
+  async seasonSprints(year: number): Promise<(JolpicaRace & { SprintResults?: JolpicaResult[] })[]> {
+    return this.seasonOf(year, 'sprint', 'SprintResults') as Promise<
+      (JolpicaRace & { SprintResults?: JolpicaResult[] })[]
+    >;
+  }
+
+  async seasonQualifying(
+    year: number,
+  ): Promise<(JolpicaRace & { QualifyingResults?: JolpicaQualifying[] })[]> {
+    return this.seasonOf(year, 'qualifying', 'QualifyingResults') as Promise<
+      (JolpicaRace & { QualifyingResults?: JolpicaQualifying[] })[]
+    >;
   }
 
   async laps(year: number, round: number, onPage?: (done: number, total: number) => void) {
@@ -452,7 +481,8 @@ export function lapModeEvents(
 
   // Retirements.
   for (const r of results) {
-    if (r.status === 'Finished' || /^\+\d+ Laps?$/.test(r.status)) continue;
+    // Lapped cars finished too ("+1 Lap" in older seasons, "Lapped" since 2025).
+    if (r.status === 'Finished' || r.status === 'Lapped' || /^\+\d+ Laps?$/.test(r.status)) continue;
     const list = cross.get(r.number);
     const last = list?.[list.length - 1] ?? t0;
     // Retired cars drop to the bottom of the order, like in the live feed.

@@ -1,8 +1,9 @@
 // Read models derived from F1State for the UI.
 
 import { asList, at } from './merge';
-import { kindOfInfo, isQualiLike } from './session';
+import { kindOfInfo, isQualiLike, isRaceLike, trackLocalToUtc } from './session';
 import type { F1State } from './state';
+import { referencePace } from './strategy/pace';
 import { parseClock, parseLapTime, parseUtc } from './time';
 import type { RaceControlMessage, Stint, TimedValue, TimingSector } from './types';
 
@@ -35,7 +36,16 @@ export interface DriverRow {
   lastLap: { value?: string; color: CellColor };
   bestLap: { value?: string; lap?: number; overallBest: boolean };
   sectors: SectorCell[];
-  speeds: { i1?: string; i2?: string; fl?: string; st?: string; stColor: CellColor };
+  speeds: {
+    i1?: string;
+    i2?: string;
+    fl?: string;
+    st?: string;
+    i1Color: CellColor;
+    i2Color: CellColor;
+    flColor: CellColor;
+    stColor: CellColor;
+  };
   tyre: { compound?: string; isNew?: boolean; age?: number; stints: number };
   pitStops: number;
   inPit: boolean;
@@ -134,6 +144,9 @@ export function selectDriverRows(state: F1State): DriverRow[] {
         i2: l.Speeds?.I2?.Value || undefined,
         fl: l.Speeds?.FL?.Value || undefined,
         st: l.Speeds?.ST?.Value || undefined,
+        i1Color: cellColor(l.Speeds?.I1),
+        i2Color: cellColor(l.Speeds?.I2),
+        flColor: cellColor(l.Speeds?.FL),
         stColor: cellColor(l.Speeds?.ST),
       },
       tyre: {
@@ -156,6 +169,20 @@ export function selectDriverRows(state: F1State): DriverRow[] {
     });
   }
   return rows.sort((a, b) => a.line - b.line || Number(a.num) - Number(b.num));
+}
+
+export interface StartingGrid {
+  /** Cars that started from a grid slot, in grid order. */
+  slots: DriverRow[];
+  /** Cars without a grid slot: pit lane starters. */
+  pitLane: DriverRow[];
+}
+
+/** The starting grid from the driver rows; undefined when the session has no grid. */
+export function startingGrid(rows: DriverRow[]): StartingGrid | undefined {
+  const slots = rows.filter((r) => r.gridPos).sort((a, b) => a.gridPos! - b.gridPos!);
+  if (!slots.length) return undefined;
+  return { slots, pitLane: rows.filter((r) => !r.gridPos) };
 }
 
 export interface SessionHeader {
@@ -205,6 +232,44 @@ export function selectRemaining(state: F1State, now: number): number | undefined
   const at = parseUtc(clock.Utc);
   if (at === undefined) return remaining;
   return Math.max(0, remaining - Math.max(0, now - at));
+}
+
+export interface SessionEnd {
+  t: number;
+  /**
+   * clock: when the running (or stopped) session clock reaches zero; scheduled: the timetable, before
+   * the session starts; laps: a race reaching its distance at the leader's current pace first.
+   */
+  kind: 'clock' | 'scheduled' | 'laps';
+}
+
+const OVER = new Set(['Finished', 'Finalised', 'Ends']);
+
+/** When the session is expected to end, as seen at playback time `now`; undefined once it is over. */
+export function selectSessionEnd(state: F1State, now: number): SessionEnd | undefined {
+  const status = state.topics.SessionStatus?.Status;
+  if (status && OVER.has(status)) return undefined;
+  const info = state.topics.SessionInfo;
+  const remaining = selectRemaining(state, now);
+  const started = state.derived.sessionStatusLog.some((s) => s.status === 'Started');
+  let end: SessionEnd | undefined;
+  if (remaining !== undefined && (started || state.topics.ExtrapolatedClock?.Extrapolating)) {
+    end = { t: now + remaining, kind: 'clock' };
+  } else {
+    const scheduled = parseUtc(trackLocalToUtc(info?.EndDate, info?.GmtOffset));
+    if (scheduled !== undefined) end = { t: scheduled, kind: 'scheduled' };
+  }
+  if (!isRaceLike(kindOfInfo(info)) || !started) return end;
+
+  // Races usually reach their distance long before the clock runs out.
+  const total = state.topics.LapCount?.TotalLaps;
+  const leader = Object.entries(state.topics.TimingData?.Lines ?? {}).find(([, l]) => l?.Position === '1');
+  const laps = leader ? (state.derived.laps[leader[0]] ?? []) : [];
+  const last = laps[laps.length - 1];
+  const pace = referencePace(laps, 5);
+  if (!total || !last || pace === undefined) return end;
+  const byLaps = last.t + Math.max(0, total - last.lap) * pace;
+  return end && end.t <= byLaps ? end : { t: Math.max(byLaps, now), kind: 'laps' };
 }
 
 export interface RcMessage extends RaceControlMessage {

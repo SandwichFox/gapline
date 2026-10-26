@@ -1,7 +1,8 @@
-import type { ScheduleRound, ScheduleSession } from '@f1dash/core';
+import { FORECAST_HORIZON_DAYS, type ScheduleRound, type ScheduleSession } from '@f1dash/core';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import { useSchedule } from '../lib/api';
+import { ForecastLine, WeatherAttribution } from '../components/WeatherIcon';
+import { useRoundWeather, useSchedule } from '../lib/api';
 import { formatDate, locale } from '../lib/format';
 import { useWallNow } from '../lib/hooks';
 
@@ -24,7 +25,7 @@ export function Schedule() {
         <YearSelect year={year} onChange={(y) => setParams({ year: String(y) })} from={1950} />
       </div>
 
-      {next ? <NextSession round={next.r} session={next.s} now={now} /> : null}
+      {next ? <NextSession year={year} round={next.r} session={next.s} now={now} /> : null}
       {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
       {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
 
@@ -62,29 +63,7 @@ export function Schedule() {
                   ) : null}
                 </span>
               </div>
-              <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3 lg:grid-cols-5">
-                {r.sessions.map((s) => (
-                  <li
-                    key={s.name}
-                    className={Date.parse(s.start) + sessionLength(s) < now ? 'text-ink-3' : ''}
-                  >
-                    <div
-                      className={`text-xs ${s.kind === 'race' ? 'font-semibold text-ink-1' : 'text-ink-2'}`}
-                    >
-                      {t(`schedule.session.${s.name}`, { defaultValue: s.name })}
-                    </div>
-                    <div className="tabular">
-                      {formatDate(s.start, {
-                        weekday: 'short',
-                        day: '2-digit',
-                        month: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <RoundSessions year={year} round={r} now={now} />
             </li>
           );
         })}
@@ -95,16 +74,71 @@ export function Schedule() {
 
 const sessionLength = (s: ScheduleSession) => (s.kind === 'race' ? 2 * 3600_000 : 3600_000);
 
+/** A weekend has a forecast once one of its sessions is within the forecast horizon. */
+const forecastDue = (r: ScheduleRound, now: number) =>
+  r.lat !== undefined &&
+  r.sessions.some((s) => {
+    const t = Date.parse(s.start);
+    return t + sessionLength(s) > now && t < now + FORECAST_HORIZON_DAYS * 86400_000;
+  });
+
+function RoundSessions({ year, round: r, now }: { year: number; round: ScheduleRound; now: number }) {
+  const { t } = useTranslation();
+  const due = forecastDue(r, now);
+  const weather = useRoundWeather(year, r.round, due);
+  const forecast = new Map(weather.data?.sessions.map((s) => [s.name, s.forecast]));
+  return (
+    <>
+      <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3 lg:grid-cols-5">
+        {r.sessions.map((s) => {
+          const over = Date.parse(s.start) + sessionLength(s) < now;
+          const f = over ? undefined : forecast.get(s.name);
+          return (
+            <li key={s.name} className={over ? 'text-ink-3' : ''}>
+              <div className={`text-xs ${s.kind === 'race' ? 'font-semibold text-ink-1' : 'text-ink-2'}`}>
+                {t(`schedule.session.${s.name}`, { defaultValue: s.name })}
+              </div>
+              <div className="tabular">
+                {formatDate(s.start, {
+                  weekday: 'short',
+                  day: '2-digit',
+                  month: 'short',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </div>
+              {f ? (
+                <div className="text-xs">
+                  <ForecastLine hour={f} />
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      {weather.data?.sessions.some((s) => s.forecast) ? (
+        <div className="mt-1 text-right">
+          <WeatherAttribution />
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 function NextSession({
+  year,
   round,
   session,
   now,
 }: {
+  year: number;
   round: ScheduleRound;
   session: ScheduleSession;
   now: number;
 }) {
   const { t } = useTranslation();
+  const weather = useRoundWeather(year, round.round, forecastDue(round, now));
+  const forecast = weather.data?.sessions.find((s) => s.name === session.name)?.forecast;
   const start = Date.parse(session.start);
   const diff = start - now;
   const running = diff <= 0;
@@ -128,6 +162,11 @@ function NextSession({
         <div className="text-sm text-ink-2">
           {new Intl.DateTimeFormat(locale(), { dateStyle: 'full', timeStyle: 'short' }).format(start)}
         </div>
+        {forecast ? (
+          <div className="mt-1 text-sm" data-testid="next-forecast">
+            <ForecastLine hour={forecast} detail />
+          </div>
+        ) : null}
       </div>
       <div className="ml-auto text-right">
         {running ? (

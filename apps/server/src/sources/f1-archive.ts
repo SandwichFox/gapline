@@ -12,7 +12,7 @@ import {
 } from '@f1dash/core';
 import type { DiskCache } from '../cache/disk-cache';
 import { httpFetch, HttpError } from '../http';
-import { STATIC_BASE } from '../http/radio';
+import { STATIC_BASE } from '../radio/clips';
 import { feedToEvents } from '../live/ingest';
 import type { Logger } from '../log';
 

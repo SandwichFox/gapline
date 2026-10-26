@@ -1,9 +1,15 @@
 // Notification texts in English and German.
 
-import type { Alert, AlertKind } from '@f1dash/core';
+import { translateRc, translateRcReason, type Alert, type AlertKind } from '@f1dash/core';
 
 type Lang = 'en' | 'de';
 type Text = (d: Alert['data']) => { title: string; body: string };
+
+const PENALTY: Record<Lang, Record<string, string>> = {
+  en: { driveThrough: 'Drive-through penalty', stopGo: 'Stop-and-go penalty' },
+  de: { driveThrough: 'Durchfahrtsstrafe', stopGo: 'Stop-and-Go-Strafe' },
+};
+const penalty = (lang: Lang, p: Alert['data'][string] | undefined) => PENALTY[lang][String(p)] ?? String(p);
 
 const TEXTS: Record<Lang, Record<AlertKind, Text>> = {
   en: {
@@ -15,7 +21,7 @@ const TEXTS: Record<Lang, Record<AlertKind, Text>> = {
     chequered: (d) => ({ title: 'Chequered flag', body: `${d.session} is over.` }),
     penalty: (d) => ({
       title: `Penalty for ${d.tla}`,
-      body: `${d.penalty}${d.reason ? ` – ${d.reason}` : ''}`,
+      body: `${penalty('en', d.penalty)}${d.reason ? ` – ${d.reason}` : ''}`,
     }),
     investigation: (d) => ({ title: `Investigation: ${d.cars}`, body: String(d.message) }),
     pit: (d) => ({ title: `${d.tla} pits`, body: `Pit stop on lap ${d.lap}.` }),
@@ -34,9 +40,12 @@ const TEXTS: Record<Lang, Record<AlertKind, Text>> = {
     chequered: (d) => ({ title: 'Zielflagge', body: `${d.session} ist vorbei.` }),
     penalty: (d) => ({
       title: `Strafe für ${d.tla}`,
-      body: `${d.penalty}${d.reason ? ` – ${d.reason}` : ''}`,
+      body: `${penalty('de', d.penalty)}${d.reason ? ` – ${translateRcReason(String(d.reason))}` : ''}`,
     }),
-    investigation: (d) => ({ title: `Untersuchung: ${d.cars}`, body: String(d.message) }),
+    investigation: (d) => ({
+      title: `Untersuchung: ${d.cars}`,
+      body: translateRc(String(d.message)) ?? String(d.message),
+    }),
     pit: (d) => ({ title: `${d.tla} an der Box`, body: `Boxenstopp in Runde ${d.lap}.` }),
     retired: (d) => ({ title: `${d.tla} ist raus`, body: 'Aus der Session ausgeschieden.' }),
     undercut: (d) => ({
@@ -54,4 +63,34 @@ export function testText(lang: Lang): { title: string; body: string } {
   return lang === 'de'
     ? { title: 'F1 Dash', body: 'Benachrichtigungen funktionieren.' }
     : { title: 'F1 Dash', body: 'Notifications are working.' };
+}
+
+const SESSION_DE: Record<string, string> = {
+  'Practice 1': '1. Training',
+  'Practice 2': '2. Training',
+  'Practice 3': '3. Training',
+  'Sprint Qualifying': 'Sprint-Qualifying',
+  Sprint: 'Sprint',
+  Qualifying: 'Qualifying',
+  Race: 'Rennen',
+};
+
+/** "Qualifying in 15 min": a reminder before a session starts. */
+export function reminderText(
+  meeting: string,
+  session: string,
+  leadMin: number,
+  lang: Lang,
+): { title: string; body: string } {
+  if (lang === 'de') {
+    const name = SESSION_DE[session] ?? session;
+    return {
+      title: `${name} in ${leadMin} Min.`,
+      body: `${meeting}: ${name} beginnt in ${leadMin} Minuten.`,
+    };
+  }
+  return {
+    title: `${session} in ${leadMin} min`,
+    body: `${meeting}: ${session} starts in ${leadMin} minutes.`,
+  };
 }

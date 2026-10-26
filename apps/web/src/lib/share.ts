@@ -21,7 +21,8 @@ export function shareUrl(): string {
   }
   const drivers = [tla(selected), tla(compare)].filter(Boolean);
   if (drivers.length) params.set('drivers', drivers.join(','));
-  if (preset !== 'custom') params.set('layout', preset);
+  // Only built-in presets: the recipient doesn't have this browser's own layouts.
+  if ((PRESET_IDS as string[]).includes(preset)) params.set('layout', preset);
   const path = mode === 'replay' && session ? `/replays/${session.id}` : '/';
   const qs = params.toString();
   return `${location.origin}${path}${qs ? `?${qs}` : ''}`;

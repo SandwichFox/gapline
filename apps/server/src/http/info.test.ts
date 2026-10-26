@@ -2,7 +2,7 @@ import type { FastifyRequest } from 'fastify';
 import { describe, expect, it } from 'vitest';
 import type { JolpicaRace } from '../sources/jolpica';
 import { isAdmin } from './admin';
-import { scheduleRound } from './info';
+import { scheduleRound } from '../sources/schedule';
 
 describe('scheduleRound', () => {
   it('lists sprint weekend sessions in time order', () => {
