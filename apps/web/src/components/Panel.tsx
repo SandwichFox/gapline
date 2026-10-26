@@ -24,7 +24,7 @@ export function Panel({
         <h2 className="truncate text-xs font-semibold tracking-wide text-ink-2 uppercase">{title}</h2>
         <div className="ml-auto flex items-center gap-1">{actions}</div>
       </header>
-      <div className={`scroll-thin min-h-0 flex-1 overflow-auto ${bodyClassName}`}>{children}</div>
+      <div className={`scroll-thin relative min-h-0 flex-1 overflow-auto ${bodyClassName}`}>{children}</div>
     </section>
   );
 }

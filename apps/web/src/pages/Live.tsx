@@ -44,7 +44,7 @@ export function Live() {
           onClick={openBroadcastSync}
           data-testid="sync-button"
           title={t('sync.title')}
-          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-ink-2 hover:bg-surface-2"
+          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs whitespace-nowrap text-ink-2 hover:bg-surface-2"
         >
           <Timer size={13} />
           {liveDelayMs ? t('header.delay', { s: (liveDelayMs / 1000).toFixed(1) }) : t('sync.button')}

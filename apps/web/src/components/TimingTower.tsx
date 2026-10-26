@@ -35,12 +35,27 @@ const SEGMENT_BG: Record<SegmentColor, string> = {
   none: 'var(--surface-3)',
 };
 
+// Position and driver stay in view when the tower scrolls sideways on a narrow screen. The rows
+// have 0.5rem padding and gaps; the shadows paint the row's background over those too.
+const POS_WIDTH = '2.1rem';
+const PIN_POS: CSSProperties = {
+  left: '0.5rem',
+  boxShadow: '-0.5rem 0 0 var(--row-bg), 0.5rem 0 0 var(--row-bg)',
+};
+const PIN_DRIVER: CSSProperties = {
+  left: `calc(1rem + ${POS_WIDTH})`,
+  boxShadow: '0.5rem 0 0 var(--row-bg)',
+};
+const PINNED = 'sticky z-[1] flex items-center self-stretch bg-(--row-bg)';
+
 interface Column {
   id: string;
   header: ReactNode;
   width: string;
   align?: 'right' | 'center';
   title?: string;
+  /** Stays at the left edge when the tower scrolls sideways. */
+  pin?: CSSProperties;
   onHeaderClick?: () => void;
   cell: (row: DriverRow, index: number) => ReactNode;
 }
@@ -76,14 +91,16 @@ export function TimingTower() {
     {
       id: 'pos',
       header: t('tower.pos'),
-      width: '2.1rem',
+      width: POS_WIDTH,
       align: 'center',
+      pin: PIN_POS,
       cell: (r) => <span className="font-bold">{r.showPosition && r.position ? r.position : '–'}</span>,
     },
     {
       id: 'driver',
       header: t('tower.driver'),
       width: '7.2rem',
+      pin: PIN_DRIVER,
       cell: (r) => (
         <DriverCell row={r} favorite={favorites.includes(r.tla)} onFavorite={() => toggleFavorite(r.tla)} />
       ),
@@ -247,7 +264,7 @@ export function TimingTower() {
     <div className="min-w-max text-[13px] tabular" role="table" aria-label={t('panels.timing')}>
       <div
         role="row"
-        className="sticky top-0 z-10 grid h-7 items-center gap-x-2 border-b border-line bg-surface-1 px-2 text-[10px] font-semibold tracking-wide text-ink-3 uppercase"
+        className="sticky top-0 z-10 grid h-7 grid-rows-[100%] items-center gap-x-2 border-b border-line bg-(--row-bg) px-2 text-[10px] font-semibold tracking-wide text-ink-3 uppercase [--row-bg:var(--surface-1)]"
         style={{ gridTemplateColumns: template }}
       >
         {columns.map((c) => (
@@ -256,7 +273,8 @@ export function TimingTower() {
             role="columnheader"
             title={c.title}
             onClick={c.onHeaderClick}
-            className={`${alignClass(c.align)} ${c.onHeaderClick ? 'cursor-pointer select-none hover:text-ink-1' : ''}`}
+            className={`${alignClass(c.align, c.pin)} ${c.pin ? PINNED : ''} ${c.onHeaderClick ? 'cursor-pointer select-none hover:text-ink-1' : ''}`}
+            style={c.pin}
           >
             {c.header}
           </div>
@@ -275,13 +293,22 @@ export function TimingTower() {
             aria-selected={isSelected}
             onClick={() => select(isSelected ? undefined : r.num)}
             onDoubleClick={() => openDrawer(r.num)}
-            className={`grid h-[30px] cursor-pointer items-center select-none gap-x-2 px-2 transition-colors ${
-              isSelected ? 'bg-surface-3' : favorites.includes(r.tla) ? 'bg-surface-2' : 'hover:bg-surface-2'
+            className={`grid h-[30px] cursor-pointer items-center select-none gap-x-2 bg-(--row-bg) px-2 ${
+              isSelected
+                ? '[--row-bg:var(--surface-3)]'
+                : favorites.includes(r.tla)
+                  ? '[--row-bg:var(--surface-2)]'
+                  : '[--row-bg:var(--surface-1)] hover:[--row-bg:var(--surface-2)]'
             } ${out ? 'opacity-45' : ''} ${dropAfter && i === dropAfter - 1 ? 'border-b border-dashed border-s-critical' : 'border-b border-line/40'}`}
             style={style}
           >
             {columns.map((c) => (
-              <div key={c.id} role="cell" className={`min-w-0 truncate ${alignClass(c.align)}`}>
+              <div
+                key={c.id}
+                role="cell"
+                className={`min-w-0 truncate ${alignClass(c.align, c.pin)} ${c.pin ? PINNED : ''}`}
+                style={c.pin}
+              >
                 {c.cell(r, i)}
               </div>
             ))}
@@ -292,7 +319,9 @@ export function TimingTower() {
   );
 }
 
-function alignClass(a: Column['align']) {
+function alignClass(a: Column['align'], pinned?: CSSProperties) {
+  // Pinned cells are flex boxes, aligned by justify rather than text-align.
+  if (pinned) return a === 'right' ? 'justify-end' : a === 'center' ? 'justify-center' : '';
   return a === 'right' ? 'text-right' : a === 'center' ? 'text-center' : '';
 }
 
