@@ -12,10 +12,12 @@ import { ACCENTS } from '../lib/appearance';
 import { newOverlayKey, overlayKey, useSettings } from '../lib/settings';
 import {
   DEFAULT_OVERLAY,
+  EDGE,
   overlayPath,
   overlayQuery,
   parseOverlay,
   POSITIONS,
+  SIZE,
   WIDGETS,
   type OverlayOptions,
   type Position,
@@ -225,30 +227,67 @@ export function Stream() {
         size={size('full')}
         testId="overlay-card-full"
       >
+        <Row label={t('stream.edge')}>
+          <div className="flex items-center gap-3">
+            <input
+              type="range"
+              aria-label={t('stream.edge')}
+              min={EDGE.min}
+              max={EDGE.max}
+              step={4}
+              value={o.edge}
+              onChange={(e) => update({ edge: Number(e.target.value) })}
+              className="w-48 accent-[var(--accent)]"
+            />
+            <span className="text-sm text-ink-2 tabular">{o.edge} px</span>
+          </div>
+        </Row>
         <div className="grid gap-2 sm:grid-cols-2">
-          {WIDGETS.map((w) => (
-            <Row key={w} label={t(`stream.widget.${w}`)}>
-              <PillSelect
-                value={o.layout[w] ?? ''}
-                aria-label={t(`stream.widget.${w}`)}
+          {WIDGETS.map((w) => {
+            const name = t(`stream.widget.${w}`);
+            const pos = o.layout[w];
+            const pct = Math.round((o.sizes[w] ?? 1) * 100);
+            return (
+              <div
+                key={w}
                 data-testid={`layout-${w}`}
-                onChange={(e) => {
-                  const pos = e.target.value as Position | '';
-                  const layout = { ...o.layout };
-                  if (pos) layout[w] = pos;
-                  else delete layout[w];
-                  update({ layout });
-                }}
+                className="flex items-center gap-3 rounded-lg border border-line p-2.5"
               >
-                <option value="">{t('stream.pos.off')}</option>
-                {POSITIONS.map((p) => (
-                  <option key={p} value={p}>
-                    {t(`stream.pos.${p}`)}
-                  </option>
-                ))}
-              </PillSelect>
-            </Row>
-          ))}
+                <SpotPicker
+                  label={name}
+                  value={pos}
+                  onChange={(next) => {
+                    const layout = { ...o.layout };
+                    if (next) layout[w] = next;
+                    else delete layout[w];
+                    update({ layout });
+                  }}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-medium">{name}</div>
+                  <div className="text-xs text-ink-3">{t(`stream.pos.${pos ?? 'off'}`)}</div>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <input
+                      type="range"
+                      aria-label={t('stream.widgetSize', { widget: name })}
+                      min={SIZE.min * 100}
+                      max={SIZE.max * 100}
+                      step={5}
+                      value={pct}
+                      disabled={!pos}
+                      onChange={(e) => {
+                        const sizes = { ...o.sizes, [w]: Number(e.target.value) / 100 };
+                        if (sizes[w] === 1) delete sizes[w];
+                        update({ sizes });
+                      }}
+                      className="w-28 accent-[var(--accent)] disabled:opacity-40"
+                    />
+                    <span className="text-xs text-ink-2 tabular">{pct} %</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </WidgetCard>
 
@@ -367,6 +406,49 @@ function Preview({ url, size: [w, h] }: { url: string; size: [number, number] })
           className="absolute top-0 left-0 origin-top-left border-0"
         />
       ) : null}
+    </div>
+  );
+}
+
+/** Where on the screen: nine spots, as on a screen; the chosen one again, or "Off", takes it off. */
+function SpotPicker({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value?: Position;
+  onChange: (pos?: Position) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex shrink-0 flex-col items-center gap-1">
+      <div
+        role="radiogroup"
+        aria-label={label}
+        className="grid grid-cols-3 gap-0.5 rounded-md bg-surface-2 p-1"
+      >
+        {POSITIONS.map((p) => (
+          <button
+            key={p}
+            type="button"
+            role="radio"
+            aria-checked={value === p}
+            aria-label={t(`stream.pos.${p}`)}
+            title={t(`stream.pos.${p}`)}
+            onClick={() => onChange(value === p ? undefined : p)}
+            className="h-4 w-6 rounded-sm border border-line hover:bg-surface-3 aria-checked:border-transparent aria-checked:bg-[var(--accent)]"
+          />
+        ))}
+      </div>
+      <button
+        type="button"
+        disabled={!value}
+        onClick={() => onChange(undefined)}
+        className="text-[0.6875rem] text-ink-3 hover:text-ink-1 disabled:opacity-40"
+      >
+        {t('stream.pos.off')}
+      </button>
     </div>
   );
 }
