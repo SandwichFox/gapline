@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import type {
   CarSample,
   CatalogResponse,
@@ -9,6 +9,7 @@ import type {
   ResultsResponse,
   RoundWeather,
   ScheduleResponse,
+  SessionLaps,
   SessionMeta,
   StandingsResponse,
   TokenStatus,
@@ -144,6 +145,30 @@ export function useLapTelemetry(
     queryFn: () => api<LapTelemetry>(`/api/telemetry/${session}/${driver}/${lap}`),
     enabled: Boolean(session && driver && lap),
     staleTime: session === 'live' ? 60_000 : Infinity,
+    retry: false,
+  });
+}
+
+/** Several laps' telemetry at once, for the telemetry analysis. */
+export function useLapTelemetries(session: string | undefined, picks: { driver?: string; lap?: number }[]) {
+  return useQueries({
+    queries: picks.map((p) => ({
+      queryKey: ['lap-telemetry', session, p.driver, p.lap],
+      queryFn: () => api<LapTelemetry>(`/api/telemetry/${session}/${p.driver}/${p.lap}`),
+      enabled: Boolean(session && p.driver && p.lap),
+      staleTime: session === 'live' ? 60_000 : Infinity,
+      retry: false,
+    })),
+  });
+}
+
+/** Every lap of a session; a 404 means the session isn't stored on the server yet. */
+export function useSessionLaps(id: string | undefined) {
+  return useQuery({
+    queryKey: ['analysis', id],
+    queryFn: () => api<SessionLaps>(`/api/analysis/${encodeURIComponent(id!)}/laps`),
+    enabled: Boolean(id),
+    staleTime: id === 'live' ? 30_000 : Infinity,
     retry: false,
   });
 }

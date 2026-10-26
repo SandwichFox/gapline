@@ -17,6 +17,10 @@ test('pages fit the width of a phone', async ({ page }) => {
     ['/schedule', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
     ['/standings', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
     ['/settings', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
+    [
+      '/analysis/laps?year=2026&session=demo-race',
+      () => expect(page.getByTestId('lap-evolution')).toBeVisible(),
+    ],
   ] as const) {
     await page.goto(route);
     await ready();

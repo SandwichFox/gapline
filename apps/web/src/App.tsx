@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createBrowserRouter, RouterProvider } from 'react-router';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { AppShell } from './components/AppShell';
+import { Analysis } from './pages/analysis/Analysis';
 import { Live } from './pages/Live';
 import { Replay } from './pages/Replay';
 import { Replays } from './pages/Replays';
@@ -20,6 +21,9 @@ const router = createBrowserRouter([
       { path: 'replays/:id', element: <Replay /> },
       { path: 'schedule', element: <Schedule /> },
       { path: 'standings', element: <Standings /> },
+      { path: 'analysis', element: <Navigate to="/analysis/laps" replace /> },
+      { path: 'analysis/laps', element: <Analysis tab="laps" /> },
+      { path: 'analysis/telemetry', element: <Analysis tab="telemetry" /> },
       { path: 'results/:year/:round', element: <Results /> },
       { path: 'settings', element: <Settings /> },
     ],

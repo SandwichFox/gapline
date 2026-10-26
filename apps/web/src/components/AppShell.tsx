@@ -1,4 +1,4 @@
-import { CalendarDays, History, Radio, Settings as SettingsIcon, Trophy } from 'lucide-react';
+import { CalendarDays, ChartSpline, History, Radio, Settings as SettingsIcon, Trophy } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
@@ -34,6 +34,7 @@ export function AppShell() {
     { to: '/replays', label: t('nav.replays'), icon: <History size={15} /> },
     { to: '/schedule', label: t('nav.schedule'), icon: <CalendarDays size={15} /> },
     { to: '/standings', label: t('nav.standings'), icon: <Trophy size={15} /> },
+    { to: '/analysis', label: t('nav.analysis'), icon: <ChartSpline size={15} /> },
     { to: '/settings', label: t('nav.settings'), icon: <SettingsIcon size={15} /> },
   ];
 

@@ -10,7 +10,8 @@
     "replays": "Wiederholungen",
     "schedule": "Kalender",
     "standings": "Wertung",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "analysis": "Analyse"
   },
   "connection": {
     "idle": "Inaktiv",
@@ -679,7 +680,8 @@
     "topSpeed": "Höchstgeschwindigkeit",
     "gains": "{{tla}} gewinnt am meisten",
     "note": "Distanz aus der Geschwindigkeit; beide Runden auf dieselbe Länge skaliert. Die Karte zeigt, wer auf jeweils 25 m schneller war.",
-    "fromDrawer": "Schnellste Runde vergleichen"
+    "fromDrawer": "Schnellste Runde vergleichen",
+    "rpm": "Drehzahl"
   },
   "longRuns": {
     "none": "Noch keine Longruns: Sie erscheinen nach fünf gleichmäßigen Runden auf einem Reifensatz.",
@@ -764,5 +766,46 @@
     "empty": "Noch keine Startplätze.",
     "pitLane": "Start aus der Boxengasse",
     "pit": "BG"
+  },
+  "analysis": {
+    "title": "Analyse",
+    "laps": "Rundenzeiten",
+    "telemetry": "Telemetrie",
+    "session": "Session",
+    "pick": "Session wählen",
+    "notStored": "{{name}} ist noch nicht auf diesem Server. Zum Auswerten herunterladen (das kann ein paar Minuten dauern).",
+    "download": "Session herunterladen",
+    "noLaps": "Keine gezeiteten Runden in dieser Session.",
+    "top5": "Top 5",
+    "all": "Alle",
+    "includePit": "Box-Runden",
+    "includeNeutral": "SC/VSC-Runden",
+    "cutoff": "Grenze",
+    "cutoffOff": "aus",
+    "seconds": "Sekunden",
+    "evolution": "Rundenzeiten-Verlauf",
+    "consistency": "Konstanz",
+    "consistencyNote": "Kasten: mittlere Hälfte der Runden, Strich: Median, Antennen: der Rest bis 1,5 Kastenlängen, Punkte: Ausreißer.",
+    "fastest": "Schnellste Runden",
+    "time": "Zeit",
+    "gap": "Abstand",
+    "noneSelected": "Oben Fahrer wählen.",
+    "noTelemetry": "Diese Session hat keine Fahrzeugdaten; Runden lassen sich nur nach Zeit vergleichen.",
+    "driverN": "Fahrer {{n}}",
+    "lapOf": "Runde von {{tla}}",
+    "reference": "Referenz",
+    "remove": "Entfernen",
+    "addLap": "Runde hinzufügen",
+    "channel": {
+      "delta": "Abstand zur Referenz (s)",
+      "speed": "Tempo (km/h)",
+      "throttle": "Gas (%)",
+      "brake": "Bremse",
+      "gear": "Gang",
+      "rpm": "Drehzahl",
+      "gLong": "Längs-g (Bremsen negativ)",
+      "gLat": "Quer-g",
+      "elevation": "Höhe"
+    }
   }
 }
