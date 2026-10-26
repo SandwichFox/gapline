@@ -9,12 +9,15 @@ import { TokenStore } from './auth/f1tv-token';
 import { DiskCache } from './cache/disk-cache';
 import type { Config } from './config';
 import { registerApi } from './http/api';
+import { registerPush } from './http/push';
 import { LiveService, type LiveSource } from './live/live-service';
 import { SimulatedLive } from './live/simulated';
 import { Catalog } from './sources/catalog';
 import { F1Archive } from './sources/f1-archive';
 import { Jolpica } from './sources/jolpica';
 import { OpenF1 } from './sources/openf1';
+import { PushService, webPushSender, type PushSender } from './push/service';
+import { loadVapidKeys, SubscriptionStore } from './push/subscriptions';
 import { Preparer } from './sources/prepare';
 import { ReplayService } from './timeline/replays';
 import { SessionStore } from './timeline/store';
@@ -29,7 +32,10 @@ export interface App {
   preparer: Preparer;
 }
 
-export async function buildApp(config: Config, opts: { live?: LiveSource | false } = {}): Promise<App> {
+export async function buildApp(
+  config: Config,
+  opts: { live?: LiveSource | false; pushSender?: PushSender } = {},
+): Promise<App> {
   const server = Fastify({ logger: { level: config.logLevel }, trustProxy: true });
   const log = server.log;
   const store = new SessionStore(config.dataDir);
@@ -50,6 +56,18 @@ export async function buildApp(config: Config, opts: { live?: LiveSource | false
     live = new SimulatedLive(store, config.liveSource.slice('simulate:'.length), config.simulateSpeed, log);
   }
 
+  // Notifications for live sessions.
+  const pushStore = new SubscriptionStore(config.dataDir);
+  await pushStore.load();
+  const vapid = await loadVapidKeys(config.dataDir);
+  const push = new PushService(
+    pushStore,
+    opts.pushSender ?? webPushSender(vapid, config.pushSubject, log),
+    log,
+  );
+  if (live) push.attach(live);
+  server.addHook('onClose', async () => push.stop());
+
   await server.register(fastifyWebsocket, { options: { maxPayload: 64 * 1024, perMessageDeflate: true } });
   registerWs(server, { live, replays, log });
   await registerApi(server, {
@@ -65,8 +83,17 @@ export async function buildApp(config: Config, opts: { live?: LiveSource | false
     archive,
   });
 
+  registerPush(server, { publicKey: vapid.publicKey, store: pushStore, service: push });
+
   if (fs.existsSync(path.join(config.webDist, 'index.html'))) {
-    await server.register(fastifyStatic, { root: config.webDist });
+    await server.register(fastifyStatic, {
+      root: config.webDist,
+      // The service worker and the manifest must not be cached, so updates reach installed apps.
+      setHeaders: (reply, file) => {
+        if (/(?:^|[\\/])(?:sw\.js|manifest\.webmanifest)$/.test(file))
+          reply.header('cache-control', 'no-cache');
+      },
+    });
     // Client-side routes get the app; missing files (paths with an extension) stay 404.
     server.setNotFoundHandler((req, reply) => {
       const pathname = req.url.split('?')[0]!;

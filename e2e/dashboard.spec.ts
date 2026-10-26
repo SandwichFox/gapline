@@ -180,3 +180,53 @@ test('qualifying projection sees a late lap knock a car out', async ({ page }) =
   await expect(panel.getByTestId('quali-row').filter({ hasText: 'VAL' })).toContainText('~1:27.862');
   await expect(panel.getByTestId('quali-line')).toHaveCount(1);
 });
+
+test('the app can be installed and turns on notifications', async ({ page, request }) => {
+  const manifest = await request.get('/manifest.webmanifest');
+  expect(manifest.ok()).toBe(true);
+  expect(manifest.headers()['cache-control']).toBe('no-cache');
+  expect(await manifest.json()).toMatchObject({ display: 'standalone', start_url: '/' });
+  expect((await request.get('/sw.js')).headers()['cache-control']).toBe('no-cache');
+  expect((await request.get('/icon-512.png')).ok()).toBe(true);
+
+  const endpoint = 'https://push.invalid/e2e-device';
+  // Headless Chromium has no notification permission and can't reach a real push service: stand in
+  // for the browser's permission and subscription.
+  await page.addInitScript((endpoint) => {
+    Object.defineProperty(Notification, 'permission', { get: () => 'granted' });
+    Notification.requestPermission = async () => 'granted';
+    let subscribed = false;
+    const fake = {
+      endpoint,
+      options: { applicationServerKey: null },
+      toJSON: () => ({
+        endpoint,
+        keys: { p256dh: 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA', auth: 'tBHItJI5svbpez7KI4CCXg' },
+      }),
+      unsubscribe: async () => {
+        subscribed = false;
+        return true;
+      },
+    };
+    PushManager.prototype.subscribe = async () => {
+      subscribed = true;
+      return fake as unknown as PushSubscription;
+    };
+    PushManager.prototype.getSubscription = async () =>
+      subscribed ? (fake as unknown as PushSubscription) : null;
+  }, endpoint);
+
+  await page.goto('/settings');
+  await page.getByRole('radio', { name: 'English' }).click();
+  const section = page.getByTestId('notifications');
+  await section.getByTestId('push-toggle').click();
+  await expect(section).toContainText('On for this device');
+  const worker = await page.evaluate(async () => (await navigator.serviceWorker.ready).active?.scriptURL);
+  expect(worker).toMatch(/\/sw\.js$/);
+
+  // The server keeps the subscription: a test notification is attempted (the stand-in has no push service).
+  expect((await request.post('/api/push/test', { data: { endpoint } })).status()).toBe(502);
+  await section.getByTestId('push-toggle').click();
+  await expect(section).toContainText('Off on this device');
+  expect((await request.post('/api/push/test', { data: { endpoint } })).status()).toBe(404);
+});

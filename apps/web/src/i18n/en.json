@@ -625,5 +625,39 @@
     "danger": "in danger",
     "needs": "needs {{s}}",
     "note": "Positions after the laps in progress, with the rest of each push lap at the pace of the driver’s best lap. “To cut-off”: margin over the first car out, or the time still needed."
+  },
+  "push": {
+    "title": "Notifications",
+    "needsHttps": "Notifications and installing the app need HTTPS (or localhost). Open the dashboard over HTTPS to turn them on.",
+    "homeScreen": "On iPhone and iPad: tap Share → Add to Home Screen, then open F1 Dash from the home screen and turn notifications on there.",
+    "denied": "Notifications are blocked for this site. Allow them in the browser’s site settings.",
+    "failed": "That didn’t work: {{error}}",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "test": "Send a test",
+    "testSent": "Test notification sent.",
+    "on": "On for this device during live sessions.",
+    "off": "Off on this device.",
+    "group": {
+      "session": "Session",
+      "stewards": "Stewards",
+      "cars": "Cars"
+    },
+    "kind": {
+      "start": "Session start",
+      "red": "Red flag",
+      "sc": "Safety car",
+      "vsc": "Virtual safety car",
+      "green": "Green flag after a neutralisation",
+      "chequered": "Chequered flag",
+      "penalty": "Penalties",
+      "investigation": "Investigations",
+      "pit": "Pit stops",
+      "retired": "Retirements",
+      "undercut": "Undercut on"
+    },
+    "favoritesOnly": "Car notifications only for my favourites ({{drivers}})",
+    "favoritesNone": "Car notifications only for my favourites (none set: all drivers)",
+    "delay": "Sent with your broadcast delay ({{s}} s), so they don’t spoil the TV picture."
   }
 }
