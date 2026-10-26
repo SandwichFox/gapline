@@ -2,7 +2,7 @@
 
 A self-hosted Formula 1 dashboard: live timing and race control during sessions, replays of past races, and a strategy toolkit including the **Wheel of Doom** pit-rejoin and undercut calculator. English and German interface.
 
-> **Kurzfassung auf Deutsch:** Selbst gehostetes F1-Dashboard mit Live-Timing, Rennleitung, Streckenkarte, Boxenfunk, Telemetrie und Wiederholungen vergangener Rennen. Das **Wheel of Doom** zeigt, wo ein Fahrer nach einem Boxenstopp wieder einsetzen würde und ob ein Undercut oder Overcut eine Position bringt. Start mit `docker compose up`, dann `http://localhost:3000` öffnen. Die Oberfläche gibt es auf Deutsch und Englisch. Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wiederholungen ab 2018 dazu; das Token gilt etwa vier Tage. Zum Erneuern gibt es in den Einstellungen ein Lesezeichen: auf formula1.com anklicken, fertig.
+> **Kurzfassung auf Deutsch:** Selbst gehostetes F1-Dashboard mit Live-Timing, Rennleitung, Streckenkarte, Boxenfunk, Telemetrie und Wiederholungen vergangener Rennen. Das **Wheel of Doom** zeigt, wo ein Fahrer nach einem Boxenstopp wieder einsetzen würde und ob ein Undercut oder Overcut eine Position bringt. Start mit `docker compose pull && docker compose up -d` (einmalig vorher `docker login ghcr.io`, siehe „Docker“ unten), dann `http://localhost:3000` öffnen. Die Oberfläche gibt es auf Deutsch und Englisch. Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wiederholungen ab 2018 dazu; das Token gilt etwa vier Tage. Zum Erneuern gibt es in den Einstellungen ein Lesezeichen: auf formula1.com anklicken, fertig.
 
 ## Features
 
@@ -40,12 +40,22 @@ A self-hosted Formula 1 dashboard: live timing and race control during sessions,
 
 ### Docker (recommended)
 
+The image is published as `ghcr.io/sandwichfox/f1-dash` for amd64 and arm64 (Raspberry Pi, ARM-based NAS, Apple Silicon). The package is private, so log in once on the machine that runs it:
+
+1. Create a GitHub token (classic) with the `read:packages` scope: GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic).
+2. Run `docker login ghcr.io -u SandwichFox` and enter the token as the password.
+
+Then, next to `docker-compose.yml` from this repository:
+
 ```sh
 cp .env.example .env    # optional: add F1TV_TOKEN, ADMIN_TOKEN …
+docker compose pull
 docker compose up -d
 ```
 
-Open <http://localhost:3000>. Recordings, downloaded replays and caches are kept in `./data`.
+Open <http://localhost:3000>. Recordings, downloaded replays and caches are kept in `./data`; the container sets the folder's permissions itself. To use another port, change the left side of `ports` in `docker-compose.yml`.
+
+To update, run `docker compose pull && docker compose up -d` again. To build the image from source instead of pulling it, use `docker compose up -d --build`.
 
 ### From source
 
