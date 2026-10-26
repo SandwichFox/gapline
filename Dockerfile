@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 
 # --- build: install the workspace and build web + server ---
-FROM node:22-bookworm-slim AS build
+# Runs on the build machine's platform: its output is plain JavaScript, the same for every target.
+FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS build
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -22,10 +23,12 @@ ENV NODE_ENV=production \
 WORKDIR /app
 COPY --from=build /app/apps/server/dist ./server
 COPY --from=build /app/apps/web/dist ./web
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/
 RUN mkdir -p /data && chown node:node /data
-USER node
 VOLUME ["/data"]
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
   CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+# The entrypoint fixes the data directory's owner, then runs the server as `node`.
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["node", "server/index.js"]
