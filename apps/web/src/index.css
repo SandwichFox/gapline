@@ -1,0 +1,142 @@
+@import 'tailwindcss';
+
+/* Design tokens. Dark is the default theme; light is selected via data-theme or the OS setting. */
+:root {
+  color-scheme: dark;
+  --page: #0d0d0d;
+  --surface-1: #1a1a19;
+  --surface-2: #242422;
+  --surface-3: #2e2e2b;
+  --ink-1: #f0efec;
+  --ink-2: #c3c2b7;
+  --ink-3: #898781;
+  --grid: #2c2c2a;
+  --axis: #383835;
+  --border: rgba(255, 255, 255, 0.1);
+  --accent: #e10600;
+
+  /* Timing colours (F1 conventions), stepped per theme for legibility. */
+  --t-purple: #c084fc;
+  --t-green: #4ade80;
+  --t-yellow: #facc15;
+  --t-pit: #60a5fa;
+
+  /* Status (fixed): good / warning / serious / critical. */
+  --s-good: #0ca30c;
+  --s-warning: #fab219;
+  --s-serious: #ec835a;
+  --s-critical: #d03b3b;
+
+  /* Tyre compounds. */
+  --tyre-soft: #e8403a;
+  --tyre-medium: #f5c518;
+  --tyre-hard: #ecebe6;
+  --tyre-inter: #3fb24a;
+  --tyre-wet: #2f7fd6;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface-1: #fcfcfb;
+    --surface-2: #f0efec;
+    --surface-3: #e5e4de;
+    --ink-1: #0b0b0b;
+    --ink-2: #52514e;
+    --ink-3: #6d6b66;
+    --grid: #e1e0d9;
+    --axis: #c3c2b7;
+    --border: rgba(11, 11, 11, 0.1);
+    --t-purple: #7e22ce;
+    --t-green: #15803d;
+    --t-yellow: #a16207;
+    --t-pit: #1d4ed8;
+    --tyre-hard: #b9b8b0;
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface-1: #fcfcfb;
+  --surface-2: #f0efec;
+  --surface-3: #e5e4de;
+  --ink-1: #0b0b0b;
+  --ink-2: #52514e;
+  --ink-3: #6d6b66;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.1);
+  --t-purple: #7e22ce;
+  --t-green: #15803d;
+  --t-yellow: #a16207;
+  --t-pit: #1d4ed8;
+  --tyre-hard: #b9b8b0;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-grid: var(--grid);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-t-purple: var(--t-purple);
+  --color-t-green: var(--t-green);
+  --color-t-yellow: var(--t-yellow);
+  --color-t-pit: var(--t-pit);
+  --color-s-good: var(--s-good);
+  --color-s-warning: var(--s-warning);
+  --color-s-serious: var(--s-serious);
+  --color-s-critical: var(--s-critical);
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink-1);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thin scrollbars inside panels. */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-3) transparent;
+}
+
+@keyframes flash-in {
+  from {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+.flash-in {
+  animation: flash-in 2.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash-in {
+    animation: none;
+  }
+}

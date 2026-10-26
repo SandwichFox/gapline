@@ -1,0 +1,86 @@
+import { CalendarDays, History, Radio, Settings as SettingsIcon, Trophy } from 'lucide-react';
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NavLink, Outlet } from 'react-router';
+import { applyLanguage } from '../i18n';
+import { useSettings } from '../lib/settings';
+import { useSession } from '../lib/store';
+import { useToast } from '../lib/toast';
+import { GlobalShortcuts } from './GlobalShortcuts';
+import { TokenBanner } from './TokenBanner';
+
+export function AppShell() {
+  const { t } = useTranslation();
+  const theme = useSettings((s) => s.theme);
+  const language = useSettings((s) => s.language);
+  const connection = useSession((s) => s.connection);
+  const toast = useToast((s) => s.message);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'system') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  useEffect(() => applyLanguage(language), [language]);
+
+  const links = [
+    { to: '/', label: t('nav.live'), icon: <Radio size={15} />, end: true },
+    { to: '/replays', label: t('nav.replays'), icon: <History size={15} /> },
+    { to: '/schedule', label: t('nav.schedule'), icon: <CalendarDays size={15} /> },
+    { to: '/standings', label: t('nav.standings'), icon: <Trophy size={15} /> },
+    { to: '/settings', label: t('nav.settings'), icon: <SettingsIcon size={15} /> },
+  ];
+
+  return (
+    <div className="flex min-h-full flex-col">
+      <nav className="sticky top-0 z-30 flex h-11 items-center gap-1 border-b border-line bg-page/95 px-3 backdrop-blur">
+        <NavLink to="/" className="mr-3 flex items-center gap-1.5 font-bold tracking-tight">
+          <img src="/favicon.svg" alt="" className="size-5" />
+          F1 Dash
+        </NavLink>
+        <div className="scroll-thin flex min-w-0 items-center gap-0.5 overflow-x-auto">
+          {links.map((l) => (
+            <NavLink
+              key={l.to}
+              to={l.to}
+              end={l.end}
+              className={({ isActive }) =>
+                `flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm ${
+                  isActive ? 'bg-surface-2 font-medium text-ink-1' : 'text-ink-2 hover:text-ink-1'
+                }`
+              }
+            >
+              {l.icon}
+              <span className="hidden sm:inline">{l.label}</span>
+            </NavLink>
+          ))}
+        </div>
+        <div
+          className="ml-auto flex items-center gap-1.5 text-xs text-ink-3"
+          title={t(`connection.${connection}`)}
+        >
+          <span
+            className={`size-2 rounded-full ${
+              connection === 'open' ? 'bg-s-good' : connection === 'connecting' ? 'bg-s-warning' : 'bg-ink-3'
+            }`}
+          />
+          <span className="hidden md:inline">{t(`connection.${connection}`)}</span>
+        </div>
+      </nav>
+      <TokenBanner />
+      <main className="min-h-0 flex-1">
+        <Outlet />
+      </main>
+      <GlobalShortcuts />
+      {toast ? (
+        <div
+          role="status"
+          className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-ink-1 px-3 py-2 text-sm text-page shadow-xl"
+        >
+          {toast}
+        </div>
+      ) : null}
+    </div>
+  );
+}

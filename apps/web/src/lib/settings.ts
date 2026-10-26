@@ -1,0 +1,76 @@
+// User preferences, persisted per browser.
+
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+export type ColumnId =
+  'gap' | 'lastLap' | 'bestLap' | 'sectors' | 'miniSectors' | 'tyre' | 'pits' | 'gained' | 'speedTrap';
+
+export interface DelayPreset {
+  name: string;
+  delayMs: number;
+}
+
+export interface Settings {
+  theme: 'dark' | 'light' | 'system';
+  language: 'auto' | 'en' | 'de';
+  timeZone: 'local' | 'track';
+  speedUnit: 'kmh' | 'mph';
+  tempUnit: 'c' | 'f';
+  gapMode: 'gap' | 'interval';
+  /** Driver TLAs (stable across seasons, unlike numbers). */
+  favorites: string[];
+  columns: Record<ColumnId, boolean>;
+  rcHideBlue: boolean;
+  rcChime: boolean;
+  liveDelayMs: number;
+  delayPresets: DelayPreset[];
+  set(patch: Partial<Omit<Settings, 'set' | 'toggleFavorite' | 'toggleColumn'>>): void;
+  toggleFavorite(tla: string): void;
+  toggleColumn(id: ColumnId): void;
+}
+
+export const DEFAULT_COLUMNS: Record<ColumnId, boolean> = {
+  gap: true,
+  lastLap: true,
+  bestLap: true,
+  sectors: true,
+  miniSectors: true,
+  tyre: true,
+  pits: true,
+  gained: true,
+  speedTrap: false,
+};
+
+export const useSettings = create<Settings>()(
+  persist(
+    (set, get) => ({
+      theme: 'dark',
+      language: 'auto',
+      timeZone: 'local',
+      speedUnit: 'kmh',
+      tempUnit: 'c',
+      gapMode: 'interval',
+      favorites: [],
+      columns: DEFAULT_COLUMNS,
+      rcHideBlue: true,
+      rcChime: false,
+      liveDelayMs: 0,
+      delayPresets: [],
+      set: (patch) => set(patch),
+      toggleFavorite: (tla) => {
+        const favs = get().favorites;
+        set({ favorites: favs.includes(tla) ? favs.filter((f) => f !== tla) : [...favs, tla] });
+      },
+      toggleColumn: (id) => set({ columns: { ...get().columns, [id]: !get().columns[id] } }),
+    }),
+    {
+      name: 'f1dash.settings',
+      version: 1,
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<Settings>;
+        return { ...current, ...p, columns: { ...DEFAULT_COLUMNS, ...p.columns } };
+      },
+    },
+  ),
+);

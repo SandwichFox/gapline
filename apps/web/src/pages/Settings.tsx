@@ -1,0 +1,488 @@
+import { extractToken, tokenStatus } from '@f1dash/core';
+import { Bookmark, CheckCircle2, CircleAlert, CircleDashed, Copy, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useQueryClient } from '@tanstack/react-query';
+import { api, ApiError, useServerStatus } from '../lib/api';
+import { formatDate } from '../lib/format';
+import { PRESET_IDS, useLayout } from '../lib/layout';
+import { DEFAULT_COLUMNS, useSettings, type ColumnId, type Settings as SettingsState } from '../lib/settings';
+import { useToast } from '../lib/toast';
+import { bookmarklet, useTokenHandoff } from '../lib/token-handoff';
+
+export function Settings() {
+  const { t } = useTranslation();
+  const s = useSettings();
+  const layout = useLayout();
+  const [fav, setFav] = useState('');
+
+  const choice = <K extends keyof SettingsState>(key: K, options: [SettingsState[K], string][]) => (
+    <div className="flex flex-wrap gap-1" role="radiogroup">
+      {options.map(([value, label]) => (
+        <button
+          key={String(value)}
+          type="button"
+          role="radio"
+          aria-checked={s[key] === value}
+          onClick={() => s.set({ [key]: value } as Partial<SettingsState>)}
+          className={`rounded-md px-2.5 py-1 text-sm ${s[key] === value ? 'bg-ink-1 text-page' : 'bg-surface-2 text-ink-2 hover:text-ink-1'}`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4" data-testid="settings">
+      <h1 className="text-xl font-semibold">{t('settings.title')}</h1>
+
+      <Section title={t('settings.appearance')}>
+        <Field label={t('settings.theme')}>
+          {choice('theme', [
+            ['dark', t('settings.dark')],
+            ['light', t('settings.light')],
+            ['system', t('settings.system')],
+          ])}
+        </Field>
+        <Field label={t('settings.language')}>
+          {choice('language', [
+            ['auto', t('settings.auto')],
+            ['en', 'English'],
+            ['de', 'Deutsch'],
+          ])}
+        </Field>
+      </Section>
+
+      <Section title={t('settings.unitsTime')}>
+        <Field label={t('settings.timeZone')}>
+          {choice('timeZone', [
+            ['local', t('settings.localTime')],
+            ['track', t('settings.trackTime')],
+          ])}
+        </Field>
+        <Field label={t('settings.speed')}>
+          {choice('speedUnit', [
+            ['kmh', 'km/h'],
+            ['mph', 'mph'],
+          ])}
+        </Field>
+        <Field label={t('settings.temperature')}>
+          {choice('tempUnit', [
+            ['c', '°C'],
+            ['f', '°F'],
+          ])}
+        </Field>
+      </Section>
+
+      <Section title={t('settings.timing')}>
+        <Field label={t('settings.gap')}>
+          {choice('gapMode', [
+            ['interval', t('tower.interval')],
+            ['gap', t('settings.gapToLeader')],
+          ])}
+        </Field>
+        <Field label={t('settings.columns')}>
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            {(Object.keys(DEFAULT_COLUMNS) as ColumnId[]).map((c) => (
+              <label key={c} className="flex items-center gap-1.5 text-sm">
+                <input type="checkbox" checked={s.columns[c]} onChange={() => s.toggleColumn(c)} />
+                {t(`settings.column.${c}`)}
+              </label>
+            ))}
+          </div>
+        </Field>
+        <Field label={t('panels.raceControl')}>
+          <div className="flex flex-col gap-1 text-sm">
+            <label className="flex items-center gap-1.5">
+              <input type="checkbox" checked={s.rcChime} onChange={() => s.set({ rcChime: !s.rcChime })} />
+              {t('settings.chime')}
+            </label>
+            <label className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={!s.rcHideBlue}
+                onChange={() => s.set({ rcHideBlue: !s.rcHideBlue })}
+              />
+              {t('rc.blueTitle')}
+            </label>
+          </div>
+        </Field>
+        <Field label={t('settings.favorites')}>
+          <div className="flex flex-wrap items-center gap-1">
+            {s.favorites.map((f) => (
+              <span
+                key={f}
+                className="inline-flex items-center gap-1 rounded bg-surface-2 py-0.5 pl-2 text-sm font-semibold"
+              >
+                {f}
+                <button
+                  type="button"
+                  aria-label={t('tower.unfavorite')}
+                  onClick={() => s.toggleFavorite(f)}
+                  className="px-1 text-ink-3 hover:text-ink-1"
+                >
+                  <Trash2 size={12} />
+                </button>
+              </span>
+            ))}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const tla = fav.trim().toUpperCase();
+                if (/^[A-Z]{3}$/.test(tla) && !s.favorites.includes(tla)) s.toggleFavorite(tla);
+                setFav('');
+              }}
+            >
+              <input
+                value={fav}
+                onChange={(e) => setFav(e.target.value)}
+                maxLength={3}
+                placeholder="VER"
+                aria-label={t('settings.addFavorite')}
+                className="w-16 rounded border border-line bg-surface-2 px-2 py-0.5 text-sm uppercase"
+              />
+            </form>
+          </div>
+        </Field>
+      </Section>
+
+      <Section title={t('settings.layout')}>
+        <Field label={t('layout.presets')}>
+          <div className="flex flex-wrap gap-1">
+            {PRESET_IDS.map((id) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => layout.applyPreset(id)}
+                className={`rounded-md px-2.5 py-1 text-sm ${layout.preset === id ? 'bg-ink-1 text-page' : 'bg-surface-2 text-ink-2 hover:text-ink-1'}`}
+              >
+                {t(`layout.preset.${id}`)}
+              </button>
+            ))}
+          </div>
+        </Field>
+        <Field label={t('sync.presets')}>
+          <span className="text-sm text-ink-2">
+            {t('settings.delayNow', { s: (s.liveDelayMs / 1000).toFixed(1) })}
+            {s.delayPresets.length
+              ? ` · ${s.delayPresets.map((p) => `${p.name} (${(p.delayMs / 1000).toFixed(1)} s)`).join(', ')}`
+              : ''}
+          </span>
+        </Field>
+      </Section>
+
+      <Sources />
+      <TokenSection />
+
+      <Section title={t('settings.about')}>
+        <p className="text-sm text-ink-2">{t('settings.disclaimer')}</p>
+        <p className="text-sm text-ink-3">{t('settings.credits')}</p>
+      </Section>
+    </div>
+  );
+}
+
+function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
+  return (
+    <section id={id} className="rounded-lg border border-line bg-surface-1 p-4">
+      <h2 className="mb-3 text-xs font-semibold tracking-wide text-ink-2 uppercase">{title}</h2>
+      <div className="flex flex-col gap-3">{children}</div>
+    </section>
+  );
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:items-center">
+      <div className="text-sm text-ink-2">{label}</div>
+      <div>{children}</div>
+    </div>
+  );
+}
+
+function StatusLine({ ok, warn, children }: { ok?: boolean; warn?: boolean; children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-2 text-sm">
+      {ok ? (
+        <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-s-good" />
+      ) : warn ? (
+        <CircleAlert size={16} className="mt-0.5 shrink-0 text-s-warning" />
+      ) : (
+        <CircleDashed size={16} className="mt-0.5 shrink-0 text-ink-3" />
+      )}
+      <span>{children}</span>
+    </div>
+  );
+}
+
+function Sources() {
+  const { t } = useTranslation();
+  const { data } = useServerStatus();
+  if (!data) return null;
+  const live = data.live;
+  return (
+    <Section title={t('settings.sources')}>
+      <div data-testid="sources" className="flex flex-col gap-1.5">
+        <StatusLine ok={live?.connected} warn={live ? !live.connected : false}>
+          {live
+            ? live.connected
+              ? t('settings.liveConnected', { transport: live.transport ?? '–', topics: live.topics.length })
+              : t('settings.liveDisconnected', { error: live.error ?? '' })
+            : t('settings.liveOff', { source: data.liveSource })}
+        </StatusLine>
+        <StatusLine ok={live?.topics.includes('Position') || live?.topics.includes('Position.z')}>
+          {live?.topics.some((x) => x.startsWith('Position'))
+            ? t('settings.positionsYes')
+            : t('settings.positionsNo')}
+        </StatusLine>
+        <StatusLine ok={data.archive === true}>
+          {data.archive ? t('settings.archiveYes') : t('settings.archiveNo')}
+        </StatusLine>
+        <StatusLine ok>{t('settings.openf1')}</StatusLine>
+      </div>
+    </Section>
+  );
+}
+
+const ADMIN_KEY = 'f1dash.admin';
+
+/** The admin token lives in sessionStorage, or in localStorage when the user asks to remember it. */
+function readAdmin(): { value: string; remember: boolean } {
+  try {
+    const stored = localStorage.getItem(ADMIN_KEY);
+    if (stored) return { value: stored, remember: true };
+    return { value: sessionStorage.getItem(ADMIN_KEY) ?? '', remember: false };
+  } catch {
+    return { value: '', remember: false };
+  }
+}
+
+function storeAdmin(value: string, remember: boolean): void {
+  try {
+    (remember ? localStorage : sessionStorage).setItem(ADMIN_KEY, value);
+    (remember ? sessionStorage : localStorage).removeItem(ADMIN_KEY);
+  } catch {
+    // storage unavailable
+  }
+}
+
+function TokenSection() {
+  const { t } = useTranslation();
+  const { data } = useServerStatus();
+  const queryClient = useQueryClient();
+  const [initialAdmin] = useState(readAdmin);
+  const [admin, setAdmin] = useState(initialAdmin.value);
+  const [remember, setRemember] = useState(initialAdmin.remember);
+  const [token, setToken] = useState('');
+  const [message, setMessage] = useState<string>();
+  const status = data?.token;
+  const until = (ms: number | undefined) =>
+    ms ? formatDate(ms, { dateStyle: 'medium', timeStyle: 'short' }) : '–';
+
+  const send = async (method: 'POST' | 'DELETE', input = token, done?: string) => {
+    setMessage(undefined);
+    storeAdmin(admin, remember);
+    try {
+      await api('/api/admin/f1tv-token', {
+        method,
+        headers: { authorization: `Bearer ${admin}`, 'content-type': 'application/json' },
+        body: method === 'POST' ? JSON.stringify({ token: input }) : undefined,
+      });
+      setToken('');
+      setMessage(done ?? (method === 'POST' ? t('settings.tokenSaved') : t('settings.tokenRemoved')));
+      void queryClient.invalidateQueries({ queryKey: ['status'] });
+    } catch (err) {
+      setMessage(
+        err instanceof ApiError && err.status === 401
+          ? t('settings.adminWrong')
+          : String((err as Error).message),
+      );
+    }
+  };
+
+  const handoff = useTokenHandoff((value) => {
+    const received = tokenStatus(extractToken(value));
+    if (!received.present || received.error) return setMessage(t('settings.handoffInvalid'));
+    if (!received.valid) return setMessage(t('settings.handoffExpired'));
+    if (status?.valid && received.expiresAt === status.expiresAt)
+      return setMessage(t('settings.handoffSame', { until: until(received.expiresAt) }));
+    setToken(value);
+    if (admin) void send('POST', value, t('settings.handoffSaved', { until: until(received.expiresAt) }));
+    else
+      setMessage(
+        t('settings.handoffReceived', {
+          product: received.product ?? 'F1 TV',
+          until: until(received.expiresAt),
+        }),
+      );
+  });
+
+  useEffect(() => {
+    if (handoff) document.getElementById('f1tv-token')?.scrollIntoView({ block: 'start' });
+  }, [handoff]);
+
+  const shown = message ?? (handoff ? t('settings.handoffWaiting') : undefined);
+
+  return (
+    <Section title={t('settings.token')} id="f1tv-token">
+      <StatusLine ok={status?.valid} warn={status?.present && !status.valid}>
+        {!status?.present
+          ? t('settings.tokenNone')
+          : status.valid
+            ? t('settings.tokenValid', {
+                product: status.product ?? 'F1 TV',
+                until: until(status.expiresAt),
+              })
+            : t('settings.tokenExpired')}
+      </StatusLine>
+      {shown ? (
+        <p role="status" data-testid="token-message" className="text-sm font-medium">
+          {shown}
+        </p>
+      ) : null}
+      {data?.adminEnabled ? <Bookmarklet /> : null}
+      <details className="text-sm text-ink-2">
+        <summary className="cursor-pointer">{t('settings.tokenHow')}</summary>
+        <ol className="mt-2 list-decimal space-y-1 pl-5">
+          <li>{t('settings.tokenStep1')}</li>
+          <li>{t('settings.tokenStep2')}</li>
+          <li>{t('settings.tokenStep3')}</li>
+          <li>{t('settings.tokenStep4')}</li>
+        </ol>
+      </details>
+      {data?.adminEnabled ? (
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send('POST');
+          }}
+        >
+          <input
+            type="password"
+            value={admin}
+            onChange={(e) => setAdmin(e.target.value)}
+            placeholder={t('settings.adminToken')}
+            aria-label={t('settings.adminToken')}
+            autoComplete="off"
+            className="rounded border border-line bg-surface-2 px-2 py-1 text-sm"
+          />
+          <label className="flex items-center gap-1.5 text-sm text-ink-2">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => {
+                setRemember(e.target.checked);
+                if (admin) storeAdmin(admin, e.target.checked);
+              }}
+            />
+            {t('settings.rememberAdmin')}
+          </label>
+          <textarea
+            value={token}
+            onChange={(e) => setToken(e.target.value)}
+            placeholder={t('settings.tokenPlaceholder')}
+            aria-label={t('settings.tokenPlaceholder')}
+            rows={3}
+            className="rounded border border-line bg-surface-2 px-2 py-1 font-mono text-xs"
+          />
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={!admin || !token}
+              className="rounded-md bg-ink-1 px-3 py-1 text-sm text-page disabled:opacity-40"
+            >
+              {t('settings.tokenSave')}
+            </button>
+            {status?.present ? (
+              <button
+                type="button"
+                disabled={!admin}
+                onClick={() => void send('DELETE')}
+                className="rounded-md bg-surface-2 px-3 py-1 text-sm"
+              >
+                {t('settings.tokenRemove')}
+              </button>
+            ) : null}
+          </div>
+        </form>
+      ) : (
+        <p className="text-sm text-ink-3">{t('settings.tokenEnv')}</p>
+      )}
+    </Section>
+  );
+}
+
+/** The "get token" bookmark, to drag into the bookmarks bar. */
+function Bookmarklet() {
+  const { t } = useTranslation();
+  const showToast = useToast((s) => s.show);
+  const link = useRef<HTMLAnchorElement>(null);
+  const [copied, setCopied] = useState(false);
+  const href = useMemo(
+    () =>
+      bookmarklet(location.origin, {
+        site: t('bookmarklet.site'),
+        cookie: t('bookmarklet.cookie'),
+        popup: t('bookmarklet.popup'),
+        timeout: t('bookmarklet.timeout', { origin: location.origin }),
+      }),
+    [t],
+  );
+  // React refuses javascript: URLs as props, so the address is set on the element directly.
+  useEffect(() => {
+    link.current?.setAttribute('href', href);
+  }, [href]);
+
+  return (
+    <div className="flex flex-col gap-1.5 text-sm" data-testid="bookmarklet">
+      <div className="font-medium">{t('settings.bookmarkTitle')}</div>
+      <ol className="list-decimal space-y-1.5 pl-5 text-ink-2">
+        <li>
+          {t('settings.bookmarkStep1')}{' '}
+          <a
+            ref={link}
+            draggable
+            onClick={(e) => {
+              e.preventDefault();
+              showToast(t('settings.bookmarkDrag'));
+            }}
+            className="ml-1 inline-flex cursor-grab items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-0.5 font-medium text-ink-1"
+          >
+            <Bookmark size={13} />
+            {t('settings.bookmarkName')}
+          </a>
+        </li>
+        <li>{t('settings.bookmarkStep2')}</li>
+        <li>{t('settings.bookmarkStep3')}</li>
+      </ol>
+      <details className="text-ink-2">
+        <summary className="cursor-pointer">{t('settings.bookmarkManual')}</summary>
+        <p className="mt-1">{t('settings.bookmarkManualHint')}</p>
+        <div className="mt-1 flex gap-2">
+          <input
+            readOnly
+            value={href}
+            onFocus={(e) => e.target.select()}
+            aria-label={t('settings.bookmarkName')}
+            className="min-w-0 flex-1 rounded border border-line bg-surface-2 px-2 py-1 font-mono text-xs"
+          />
+          <button
+            type="button"
+            onClick={() =>
+              void navigator.clipboard?.writeText(href).then(
+                () => setCopied(true),
+                () => setCopied(false),
+              )
+            }
+            className="inline-flex items-center gap-1 rounded-md bg-surface-2 px-2.5 py-1 text-sm"
+          >
+            <Copy size={13} />
+            {copied ? t('settings.copied') : t('settings.copy')}
+          </button>
+        </div>
+      </details>
+    </div>
+  );
+}

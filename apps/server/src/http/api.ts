@@ -1,0 +1,89 @@
+import type { FastifyInstance } from 'fastify';
+import type { TokenStore } from '../auth/f1tv-token';
+import type { DiskCache } from '../cache/disk-cache';
+import type { Config } from '../config';
+import type { LiveSource } from '../live/live-service';
+import type { Catalog } from '../sources/catalog';
+import type { F1Archive } from '../sources/f1-archive';
+import type { Jolpica } from '../sources/jolpica';
+import type { Preparer } from '../sources/prepare';
+import type { ReplayService } from '../timeline/replays';
+import type { SessionStore } from '../timeline/store';
+import { getCircuit } from '../sources/multiviewer';
+import { registerAdmin } from './admin';
+import { registerInfo } from './info';
+import { registerRadio } from './radio';
+
+export interface ApiDeps {
+  config: Config;
+  live?: LiveSource;
+  replays: ReplayService;
+  store: SessionStore;
+  tokens: TokenStore;
+  catalog: Catalog;
+  preparer: Preparer;
+  jolpica: Jolpica;
+  cache: DiskCache;
+  archive: F1Archive;
+}
+
+const SESSION_ID = /^(\d{1,7}|jolpica-\d{4}-\d{1,2}|demo-[\w-]{1,32})$/;
+
+function yearParam(v: string | undefined): number {
+  const y = Number(v ?? new Date().getUTCFullYear());
+  if (!Number.isInteger(y) || y < 1950 || y > 2100)
+    throw Object.assign(new Error('invalid year'), { statusCode: 400 });
+  return y;
+}
+
+export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<void> {
+  const { live, tokens, catalog, preparer, replays } = deps;
+
+  registerRadio(app, deps.config.dataDir, () => tokens.get());
+  registerInfo(app, deps.jolpica);
+  registerAdmin(app, deps);
+
+  app.get('/api/health', async () => ({ ok: true }));
+
+  app.get('/api/status', async () => {
+    // The first status request starts the archive probe; later ones report its result.
+    if (deps.archive.available === undefined) void deps.archive.probe();
+    return {
+      live: live ? live.status : null,
+      liveSession: live?.timeline?.meta ?? null,
+      token: tokens.status(),
+      archive: deps.archive.available ?? null,
+      adminEnabled: Boolean(deps.config.adminToken),
+      liveSource: deps.config.liveSource,
+    };
+  });
+
+  app.get<{ Params: { key: string; year: string } }>('/api/circuits/:key/:year', async (req, reply) => {
+    const key = Number(req.params.key);
+    const year = yearParam(req.params.year);
+    if (!Number.isInteger(key) || key <= 0) return reply.code(400).send({ error: 'invalid circuit key' });
+    const circuit = await getCircuit(deps.cache, key, year);
+    if (!circuit) return reply.code(404).send({ error: 'no circuit data' });
+    reply.header('cache-control', 'public, max-age=86400');
+    return circuit;
+  });
+
+  app.get<{ Querystring: { year?: string } }>('/api/catalog', async (req) =>
+    catalog.year(yearParam(req.query.year)),
+  );
+
+  app.get<{ Params: { id: string } }>('/api/replays/:id', async (req, reply) => {
+    if (!SESSION_ID.test(req.params.id)) return reply.code(400).send({ error: 'invalid session id' });
+    return preparer.status(req.params.id);
+  });
+
+  app.post<{ Params: { id: string } }>('/api/replays/:id/prepare', async (req, reply) => {
+    const { id } = req.params;
+    if (!SESSION_ID.test(id)) return reply.code(400).send({ error: 'invalid session id' });
+    preparer.prepare(id).then(
+      () => replays.invalidate(id),
+      () => {},
+    );
+    return preparer.status(id);
+  });
+}

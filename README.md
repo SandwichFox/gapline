@@ -1,0 +1,150 @@
+# F1 Dash
+
+A self-hosted Formula 1 dashboard: live timing and race control during sessions, replays of past races, and a strategy toolkit including the **Wheel of Doom** pit-rejoin and undercut calculator. English and German interface.
+
+> **Kurzfassung auf Deutsch:** Selbst gehostetes F1-Dashboard mit Live-Timing, Rennleitung, Streckenkarte, Boxenfunk, Telemetrie und Wiederholungen vergangener Rennen. Das **Wheel of Doom** zeigt, wo ein Fahrer nach einem Boxenstopp wieder einsetzen würde und ob ein Undercut oder Overcut eine Position bringt. Start mit `docker compose up`, dann `http://localhost:3000` öffnen. Die Oberfläche gibt es auf Deutsch und Englisch. Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wiederholungen ab 2018 dazu; das Token gilt etwa vier Tage. Zum Erneuern gibt es in den Einstellungen ein Lesezeichen: auf formula1.com anklicken, fertig.
+
+## Features
+
+**Live**
+
+- Timing tower for race, qualifying and practice: gaps and intervals, last and best laps, sectors and mini-sectors coloured purple/green/yellow, tyres and tyre age, pit stops, positions gained, knockout zone in qualifying.
+- Race control feed with filters (flags, SC/VSC, stewards, track limits, DRS, blue flags), search and an optional chime.
+- Track status, extrapolated session clock, lap counter and weather.
+- Track map with yellow-flagged marshal sectors, SC/VSC/red colouring and live car positions (car positions need an F1 TV token).
+- Team radio with playback, tyre strategy chart, pit stop table, lap time / position / gap charts, car telemetry, championship prediction.
+- Every session the server sees is recorded, so it can be replayed straight afterwards.
+
+**Replays**
+
+- Every session from 2018 on with an F1 TV token (from F1's own archive), every session from 2023 on without one (via OpenF1), your own recordings, and races back to 1996 replayed lap by lap (via Jolpica).
+- Play, pause, speeds from 0.5× to 16×, ±10 s and lap stepping, and a scrubber marked with laps, SC/VSC/red periods and notable messages.
+- Shareable links that open at a lap or a moment, with your drivers and layout.
+
+**Strategy**
+
+- **Wheel of Doom:** the field laid out around one lap of time, with a ghost showing where the chosen driver would rejoin after a stop now. It flags traffic at the rejoin point and switches pit loss automatically between green, VSC and SC.
+- **Undercut / overcut calculator** against any rival, with every model input visible and editable, plus an undercut threat indicator for the car behind.
+- Battle tracker: cars within DRS range, trains, closing rates and laps until DRS. Head-to-head driver comparison.
+
+**Quality of life**
+
+- Drag-and-drop panel layout with Race, Quali, Strategy and Minimal presets.
+- Pop any panel out into its own window or an always-on-top picture-in-picture window next to your stream.
+- Command palette (`Ctrl/⌘ K`) and keyboard shortcuts (`?`).
+- Broadcast sync: align the live data with your TV using the session clock, the race start or a line crossing, and save presets per stream.
+- English and German; your local time zone or track time; km/h or mph, °C or °F; dark and light themes.
+- Schedule with countdown, standings, and results per round.
+
+## Quick start
+
+### Docker (recommended)
+
+```sh
+cp .env.example .env    # optional: add F1TV_TOKEN, ADMIN_TOKEN …
+docker compose up -d
+```
+
+Open <http://localhost:3000>. Recordings, downloaded replays and caches are kept in `./data`.
+
+### From source
+
+Requires Node.js 22.12+ and pnpm 10 (`corepack enable`).
+
+```sh
+pnpm install
+pnpm dev          # server on :3000, web app on :5173 (proxying /api and /ws)
+```
+
+Production build: `pnpm build && pnpm start`.
+
+### Try it without live data
+
+```sh
+pnpm demo                                  # writes a synthetic "Demo Grand Prix" to ./data
+LIVE_SOURCE=simulate:demo-race pnpm dev    # plays it as if it were live
+```
+
+The demo session is entirely made up: fictional drivers and teams. It's the same data the end-to-end tests use.
+
+## Configuration
+
+All settings are environment variables (see `.env.example`).
+
+| Variable         | Default           |                                                                              |
+| ---------------- | ----------------- | ---------------------------------------------------------------------------- |
+| `PORT`, `HOST`   | `3000`, `0.0.0.0` | Server address                                                               |
+| `DATA_DIR`       | `./data`          | Recordings, replays, caches, stored token                                    |
+| `F1TV_TOKEN`     | –                 | F1 TV token, unlocks live car positions and telemetry                        |
+| `ADMIN_TOKEN`    | –                 | Enables replacing the F1 TV token from the Settings page                     |
+| `OPENF1_API_KEY` | –                 | OpenF1 access token, only needed to download replays _during_ a live session |
+| `LIVE_TRANSPORT` | `auto`            | `websocket`, `sse`, or `auto` (WebSocket with SSE fallback)                  |
+| `LIVE_SOURCE`    | `f1`              | `f1`, `off`, or `simulate:<session id>`                                      |
+| `SIMULATE_SPEED` | `1`               | Playback speed for `simulate:`                                               |
+| `LOG_LEVEL`      | `info`            |                                                                              |
+
+### F1 TV token
+
+Without a token you get everything except live car positions, live telemetry, live pit stop times and the live championship prediction. Replays from 2023 include positions and telemetry either way.
+
+With a token you also get F1's session archive: full replays (sectors, telemetry, car positions, team radio) back to 2018, downloaded in well under a minute per session.
+
+F1 TV **Access** is enough; Pro isn't required. An Access token has been confirmed to unlock live car data, positions, the championship prediction and the archive.
+
+1. Log in at formula1.com with your F1 TV account.
+2. Open the browser's developer tools → Application/Storage → Cookies → `https://www.formula1.com`.
+3. Copy the value of the `login-session` cookie.
+4. Set it as `F1TV_TOKEN`, or paste it on the Settings page (requires `ADMIN_TOKEN`). You can paste the whole cookie value; the server extracts the token from it.
+
+**Renewing with one click:** with `ADMIN_TOKEN` set, the Settings page offers an “F1 Dash: get token” bookmark. Drag it to your bookmarks bar, log in at www.formula1.com and click it there. It opens the dashboard's settings in a new tab and hands over the login cookie with `postMessage`, so the token never appears in a URL or the browser history. If you tick “Remember the admin token”, the token is saved without further input. A token saved this way also replaces an older `F1TV_TOKEN` after a restart. If formula1.com still has the same token, log out and back in there first.
+
+Tokens are valid for about four days. The Settings page shows when, and a notice appears two days before. Renew the token before a race weekend; with an expired token the server keeps running without car data and positions. The token is only ever sent to F1, never to browsers.
+
+### Behind a proxy
+
+Outbound requests, including the live WebSocket, follow `HTTPS_PROXY` and `NO_PROXY`.
+
+## Data sources
+
+| Source                                              | Used for                                                   | Notes                                                                       |
+| --------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
+| F1 live timing (SignalR Core)                       | Live sessions                                              | Car data and positions need an F1 TV token                                  |
+| Own recordings                                      | Replays                                                    | Every live session the server sees                                          |
+| F1 session archive                                  | Replays 2018+                                              | Needs an F1 TV token (Access is enough); preferred whenever it is available |
+| [OpenF1](https://openf1.org)                        | Replays 2023+                                              | Free outside live sessions; downloaded once and cached                      |
+| [Jolpica](https://github.com/jolpica/jolpica-f1)    | Schedule, standings, results, lap-by-lap replays 1996–2022 |                                                                             |
+| [MultiViewer](https://multiviewer.app) circuit data | Track maps, typical pit loss                               |                                                                             |
+
+## How the Wheel of Doom works
+
+- **Gaps:** taken from the times at which cars crossed the same timing point, which is exact even for lapped cars. The circle represents one lap at the chosen driver's recent clean-lap pace.
+- **Pit loss:** measured from in-laps and out-laps during this session when possible, otherwise taken from circuit data. It switches to the SC or VSC value under those conditions, and can be overridden by hand.
+- **Undercut/overcut:** each car runs its current pace plus tyre degradation (a linear fit over its current stint) until it stops. The stop costs the pit loss plus an out-lap warm-up, and fresh tyres then run faster by the fresh-tyre gain, measured from this session's stops when available. The margin is who is ahead once both cars have stopped. It is an estimate, and every input can be changed in the panel.
+
+## Keyboard shortcuts
+
+`Ctrl/⌘ K` command palette · `?` help · `1`–`4` layout presets · `Esc` close · in replays: `Space` play/pause, `←/→` ±10 s (with `Shift` ±1 min), `,`/`.` previous/next lap, `[`/`]` speed.
+
+## Development
+
+```
+packages/core   shared: feed types, delta merging, reducer, selectors, strategy maths, protocol
+apps/server     Fastify + WebSocket: SignalR client, recorder, timelines, replay sources, REST API
+apps/web        React + Vite + Tailwind dashboard
+e2e             Playwright tests against the built app and the demo session
+```
+
+The core idea: every source (live feed, recording, F1 archive, OpenF1, Jolpica) becomes one timeline of F1-format topic events. A shared reducer turns events into state. Live mode is a playback cursor at "now minus delay"; replay mode is a cursor you can move. Both use the same WebSocket protocol, so the frontend doesn't distinguish them.
+
+```sh
+pnpm test          # unit tests (vitest)
+pnpm lint          # eslint
+pnpm typecheck
+pnpm build && pnpm e2e   # Playwright end-to-end tests
+```
+
+`pnpm --filter @f1dash/server import-capture <file>` converts a raw capture of the SignalR feed into a stored recording.
+
+## Disclaimer
+
+F1 Dash is an unofficial project and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V. Data belongs to its respective owners; this project is for personal, non-commercial use.
