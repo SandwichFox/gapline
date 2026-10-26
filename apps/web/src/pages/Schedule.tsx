@@ -1,6 +1,8 @@
 import { FORECAST_HORIZON_DAYS, type ScheduleRound, type ScheduleSession } from '@f1dash/core';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
+import { PillSelect } from '../components/PillSelect';
+import { TopBar } from '../components/TopBar';
 import { ForecastLine, WeatherAttribution } from '../components/WeatherIcon';
 import { useRoundWeather, useSchedule } from '../lib/api';
 import { formatDate, locale } from '../lib/format';
@@ -20,10 +22,9 @@ export function Schedule() {
 
   return (
     <div className="mx-auto max-w-6xl p-4 md:p-6">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{t('schedule.title')}</h1>
+      <TopBar title={t('schedule.title')} className="mb-4">
         <YearSelect year={year} onChange={(y) => setParams({ year: String(y) })} from={1950} />
-      </div>
+      </TopBar>
 
       {next ? <NextSession year={year} round={next.r} session={next.s} now={now} /> : null}
       {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
@@ -198,17 +199,13 @@ export function YearSelect({
   return (
     <label className="ml-auto flex items-center gap-2 text-sm text-ink-2">
       {t('replays.season')}
-      <select
-        value={year}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="rounded-md border border-line bg-surface-2 px-2 py-1 text-ink-1"
-      >
+      <PillSelect value={year} onChange={(e) => onChange(Number(e.target.value))} selectClassName="text-sm">
         {Array.from({ length: thisYear - from + 1 }, (_, i) => thisYear - i).map((y) => (
           <option key={y} value={y}>
             {y}
           </option>
         ))}
-      </select>
+      </PillSelect>
     </label>
   );
 }

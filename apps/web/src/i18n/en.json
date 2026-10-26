@@ -6,6 +6,7 @@
     "close": "Close"
   },
   "nav": {
+    "pages": "Pages",
     "live": "Live",
     "replays": "Replays",
     "schedule": "Schedule",

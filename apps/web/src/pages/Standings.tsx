@@ -2,6 +2,7 @@ import type { StandingRow } from '@f1dash/core';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { ChampionshipCharts } from '../components/ChampionshipCharts';
+import { TopBar } from '../components/TopBar';
 import { useSeason, useStandings } from '../lib/api';
 import { YearSelect } from './Schedule';
 
@@ -14,13 +15,13 @@ export function Standings() {
   const season = useSeason(year);
   return (
     <div className="mx-auto max-w-7xl p-4 md:p-6">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{t('standings.title')}</h1>
-        {data?.round ? (
-          <span className="text-sm text-ink-3">{t('standings.afterRound', { round: data.round })}</span>
-        ) : null}
+      <TopBar
+        title={t('standings.title')}
+        subtitle={data?.round ? t('standings.afterRound', { round: data.round }) : undefined}
+        className="mb-4"
+      >
         <YearSelect year={year} onChange={(y) => setParams({ year: String(y) })} from={1950} />
-      </div>
+      </TopBar>
       {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
       {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
       {data ? (

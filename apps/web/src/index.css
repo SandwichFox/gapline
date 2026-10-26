@@ -173,6 +173,11 @@ body,
 #root {
   height: 100%;
 }
+/* Installed on a phone the app reaches under the status bar and around the notch: keep clear of
+   them (the tab bar keeps clear of the home indicator itself). */
+#root {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
 
 body {
   margin: 0;
@@ -258,12 +263,55 @@ body {
   }
 }
 
-/* The navigation floats as a capsule in the glass design. */
-:root[data-design='glass'] .app-nav {
-  top: 10px;
-  margin: 10px 12px 0;
-  border: 1px solid var(--glass-edge);
+/* The two bars: the pages in a tab bar floating at the bottom, everything else in one bar at the
+   top. Their corners follow the panels', a little rounder; on glass the tab bar is a capsule. */
+.tab-bar,
+.top-bar {
+  border-radius: calc(var(--panel-radius, 8px) + 4px);
+}
+.tab-bar {
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.45);
+}
+:root[data-design='glass'] .tab-bar {
+  border-radius: calc(var(--panel-radius, 24px) + 8px);
+}
+:root[data-design='glass'] .tab-bar .seg {
+  background: none;
+  box-shadow: none;
+}
+.brand {
+  background: var(--surface-2);
+}
+:root[data-design='glass'] .brand {
+  background: var(--pill);
+  box-shadow:
+    inset 1px 1px 0 0 var(--rim-hi),
+    inset -1px -1px 0 0 var(--rim-lo);
+}
+.bar-divider {
+  margin-block: 0.375rem;
+}
+:root[data-design='glass'] .track-pill {
   border-radius: 999px;
+  padding-inline: 0.75rem;
+}
+:root[data-design='glass'] .pill-select {
+  background-color: var(--pill);
+  border-color: var(--glass-edge);
+  box-shadow:
+    inset 1px 1px 0 0 var(--rim-hi),
+    inset -1px -1px 0 0 var(--rim-lo);
+}
+.pill-select option,
+.pill-select optgroup {
+  background: var(--surface-2);
+  color: var(--ink-1);
+}
+/* What doesn't fit scrolls sideways, fading out at the edge. */
+.bar-scroll {
+  padding-right: 1.5rem;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 1.5rem), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 1.5rem), transparent);
 }
 
 /* What the glass shows: a few large, soft colour fields, drifting slowly (`aurora`). */
