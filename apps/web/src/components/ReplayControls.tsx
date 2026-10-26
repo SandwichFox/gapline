@@ -117,7 +117,7 @@ export function ReplayControls() {
   return (
     <div
       data-testid="replay-controls"
-      className="flex flex-col gap-1.5 rounded-lg border border-line bg-surface-1 px-3 py-2"
+      className="glass flex flex-col gap-1.5 rounded-panel border border-line bg-surface-1 px-3 py-2"
     >
       <div className="flex flex-wrap items-center gap-1">
         <IconButton label={t('replay.prevLap')} onClick={() => replayActions.seekLap(-1)}>
@@ -337,7 +337,9 @@ function Scrubber({
           style={{ left: pct(l.t), background: 'var(--axis)' }}
         >
           {l.lap % labelEvery === 0 ? (
-            <span className="absolute top-1.5 -translate-x-1/2 text-[9px] text-ink-3 tabular">{l.lap}</span>
+            <span className="absolute top-1.5 -translate-x-1/2 text-[0.5625rem] text-ink-3 tabular">
+              {l.lap}
+            </span>
           ) : null}
         </span>
       ))}
@@ -348,7 +350,7 @@ function Scrubber({
       />
       {tip !== undefined ? (
         <span
-          className="pointer-events-none absolute -top-7 rounded bg-surface-3 px-1.5 py-0.5 text-[11px] whitespace-nowrap tabular"
+          className="pointer-events-none absolute -top-7 rounded bg-surface-3 px-1.5 py-0.5 text-[0.6875rem] whitespace-nowrap tabular"
           style={{ left: pct(tip), transform: `translateX(-${tipShift}%)` }}
         >
           {formatClock(Math.abs(tip - sessionStart))}

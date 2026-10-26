@@ -1,0 +1,60 @@
+import { expect, test } from '@playwright/test';
+
+// The glass design is the default; the classic one stays available, and the appearance options
+// apply at once.
+
+test('switches between the glass and the classic design, and applies the options', async ({ page }) => {
+  await page.goto('/settings');
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-design', 'glass');
+  await expect(page.locator('.app-backdrop')).toHaveCount(1);
+  const panel = page.locator('#appearance');
+  await expect(panel).toHaveCSS('backdrop-filter', /blur/);
+
+  // Accent, text size, corners and transparency end up as variables on the page.
+  await page.getByTestId('accent').getByRole('button', { name: 'Papaya' }).click();
+  expect(await root.evaluate((el) => el.style.getPropertyValue('--accent'))).toBe('#ff8000');
+  await page.getByRole('slider', { name: 'Text size' }).fill('115');
+  await expect(root).toHaveCSS('font-size', '18.4px');
+  await page.getByRole('slider', { name: 'Corners' }).fill('4');
+  await expect(panel).toHaveCSS('border-radius', '4px');
+  await page.getByText('Reduce transparency').click();
+  await expect(root).toHaveAttribute('data-reduce-transparency', '');
+  await expect(panel).toHaveCSS('backdrop-filter', 'none');
+
+  // The classic design: no backdrop, solid panels; reset keeps the design.
+  await page.getByRole('radio', { name: 'Classic (legacy)' }).click();
+  await expect(root).toHaveAttribute('data-design', 'classic');
+  await expect(page.locator('.app-backdrop')).toHaveCount(0);
+  await expect(page.getByRole('slider', { name: 'Glass' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reset appearance' }).click();
+  await expect(root).toHaveAttribute('data-design', 'classic');
+  await expect(root).toHaveCSS('font-size', '16px');
+  await expect(panel).toHaveCSS('border-radius', '8px');
+
+  // Kept across reloads.
+  await page.reload();
+  await expect(root).toHaveAttribute('data-design', 'classic');
+});
+
+test('the dashboard grid grows with the text size', async ({ page }) => {
+  await page.goto('/');
+  const timing = page.getByTestId('panel-timing');
+  const before = (await timing.boundingBox())!.height;
+  await page.goto('/settings');
+  await page.getByRole('slider', { name: 'Text size' }).fill('120');
+  await page.goto('/');
+  await expect.poll(async () => (await timing.boundingBox())!.height).toBeGreaterThan(before * 1.15);
+});
+
+test('a tooltip over a glass panel appears at the pointer', async ({ page }) => {
+  await page.goto('/replays/demo-race?lap=19');
+  const chart = page.getByTestId('tyre-strategy');
+  await chart.scrollIntoViewIfNeeded();
+  const stint = (await chart.locator('g.cursor-pointer g rect').first().boundingBox())!;
+  const at = { x: stint.x + 6, y: stint.y + stint.height / 2 };
+  await page.mouse.move(at.x, at.y);
+  const tip = (await page.getByRole('tooltip').boundingBox())!;
+  expect(Math.abs(tip.x - (at.x + 12))).toBeLessThan(2);
+  expect(Math.abs(tip.y - (at.y + 12))).toBeLessThan(2);
+});

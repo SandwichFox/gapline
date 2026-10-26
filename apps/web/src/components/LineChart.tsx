@@ -130,7 +130,10 @@ export function LineChart({
   return (
     <div ref={ref} className="relative w-full" data-testid={testId}>
       {highlighted.length > 1 ? (
-        <ul className="mb-1 flex flex-wrap gap-x-3 gap-y-0.5 px-1 text-[11px] text-ink-2" aria-label="Legend">
+        <ul
+          className="mb-1 flex flex-wrap gap-x-3 gap-y-0.5 px-1 text-[0.6875rem] text-ink-2"
+          aria-label="Legend"
+        >
           {highlighted.map((s) => (
             <li key={s.id} className="flex items-center gap-1">
               <LineKey color={s.color} dashed={s.dashed} />
@@ -241,7 +244,7 @@ export function LineChart({
       {hoverX !== undefined && rows.length && !noTooltip ? (
         <div
           role="tooltip"
-          className="pointer-events-none absolute top-6 z-10 min-w-28 rounded-md border border-line bg-surface-2 px-2 py-1.5 text-xs shadow-lg"
+          className="pointer-events-none absolute top-6 z-10 min-w-28 glass-menu rounded-menu border border-line bg-surface-2 px-2 py-1.5 text-xs shadow-lg"
           style={sx(hoverX) > w / 2 ? { right: w - sx(hoverX) + 10 } : { left: sx(hoverX) + 10 }}
         >
           <div className="mb-1 text-ink-3">{xTitle ? `${xTitle} ${xFormat(hoverX)}` : xFormat(hoverX)}</div>

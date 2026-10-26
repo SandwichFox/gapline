@@ -18,7 +18,7 @@ export function Panel({
   return (
     <section
       data-testid={testId}
-      className={`flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface-1 ${className}`}
+      className={`flex min-h-0 min-w-0 flex-col overflow-hidden glass rounded-panel border border-line bg-surface-1 ${className}`}
     >
       <header className="flex h-9 shrink-0 items-center gap-2 border-b border-line px-3">
         <h2 className="truncate text-xs font-semibold tracking-wide text-ink-2 uppercase">{title}</h2>
@@ -52,7 +52,7 @@ export function Chip({
       title={title}
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
+      className={`rounded px-1.5 py-0.5 text-[0.6875rem] font-medium transition-colors ${
         active ? 'bg-ink-1 text-page' : 'text-ink-2 hover:bg-surface-2'
       }`}
     >

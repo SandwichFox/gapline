@@ -3,6 +3,7 @@
 import type { AlertKind, ScheduleSession } from '@f1dash/core';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { DEFAULT_APPEARANCE, type Appearance } from './appearance';
 
 export type ColumnId =
   | 'gap'
@@ -24,7 +25,7 @@ export interface DelayPreset {
   delayMs: number;
 }
 
-export interface Settings {
+export interface Settings extends Appearance {
   theme: 'dark' | 'light' | 'system';
   language: 'auto' | 'en' | 'de';
   timeZone: 'local' | 'track';
@@ -72,6 +73,7 @@ export const DEFAULT_COLUMNS: Record<ColumnId, boolean> = {
 export const useSettings = create<Settings>()(
   persist(
     (set, get) => ({
+      ...DEFAULT_APPEARANCE,
       theme: 'dark',
       language: 'auto',
       timeZone: 'local',

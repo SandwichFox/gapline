@@ -31,10 +31,10 @@ export function Battles() {
   };
 
   return (
-    <div className="flex flex-col gap-3 p-3 text-[13px]" data-testid="battles">
+    <div className="flex flex-col gap-3 p-3 text-[0.8125rem]" data-testid="battles">
       {battles.length ? (
         <section>
-          <h3 className="mb-1 text-[10px] font-semibold tracking-wide text-ink-3 uppercase">
+          <h3 className="mb-1 text-[0.625rem] font-semibold tracking-wide text-ink-3 uppercase">
             {t('battles.drsRange')}
           </h3>
           <ul className="flex flex-col gap-1.5">
@@ -53,7 +53,7 @@ export function Battles() {
                     </span>
                   ))}
                   {b.cars.length > 2 ? (
-                    <span className="ml-auto rounded bg-t-green/15 px-1 text-[10px] font-semibold text-t-green uppercase">
+                    <span className="ml-auto rounded bg-t-green/15 px-1 text-[0.625rem] font-semibold text-t-green uppercase">
                       {t('battles.train', { n: b.cars.length })}
                     </span>
                   ) : null}
@@ -65,7 +65,7 @@ export function Battles() {
       ) : null}
       {watch.length ? (
         <section>
-          <h3 className="mb-1 text-[10px] font-semibold tracking-wide text-ink-3 uppercase">
+          <h3 className="mb-1 text-[0.625rem] font-semibold tracking-wide text-ink-3 uppercase">
             {t('battles.closing')}
           </h3>
           <ul className="flex flex-col gap-1">

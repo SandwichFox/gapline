@@ -21,7 +21,7 @@ export function Charts() {
           </Chip>
         ))}
         {tab === 'laps' ? (
-          <label className="ml-auto flex items-center gap-1 text-[11px] text-ink-2">
+          <label className="ml-auto flex items-center gap-1 text-[0.6875rem] text-ink-2">
             <input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} />
             {t('charts.includeSlow')}
           </label>

@@ -26,7 +26,7 @@ export function ViewTabs({
           aria-selected={v === view}
           data-testid={`tower-view-${v}`}
           onClick={() => onChange(v)}
-          className={`rounded px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${
+          className={`rounded px-2 py-0.5 text-[0.6875rem] font-semibold tracking-wide uppercase ${
             v === view ? 'bg-ink-1 text-page' : 'text-ink-3 hover:bg-surface-2 hover:text-ink-1'
           }`}
         >

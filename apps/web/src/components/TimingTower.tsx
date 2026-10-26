@@ -8,7 +8,7 @@ import {
   selectTyreInfo,
   theoreticalBest,
 } from '@f1dash/core';
-import { useMemo, type CSSProperties } from 'react';
+import { useCallback, useMemo, useRef, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlaybackNow } from '../lib/hooks';
 import { useSettings, type ColumnId } from '../lib/settings';
@@ -18,10 +18,23 @@ import { Empty } from './Panel';
 import { availableViews, towerColumns, type Column } from './tower/columns';
 import { ViewTabs } from './tower/ViewTabs';
 
-const PINNED = 'sticky z-[1] flex items-center self-stretch bg-(--row-bg)';
+const PINNED = 'sticky z-[1] flex items-center self-stretch bg-(--pin-bg)';
 
 export function TimingTower() {
   const { t } = useTranslation();
+  // Pinned columns only need to hide what scrolls beneath them once the tower is scrolled sideways
+  // (in the glass design they are see-through otherwise).
+  const detach = useRef<() => void>(undefined);
+  const root = useCallback((el: HTMLDivElement | null) => {
+    detach.current?.();
+    detach.current = undefined;
+    const box = el?.parentElement;
+    if (!el || !box) return;
+    const update = () => el.toggleAttribute('data-scrolled-x', box.scrollLeft > 0);
+    box.addEventListener('scroll', update, { passive: true });
+    update();
+    detach.current = () => box.removeEventListener('scroll', update);
+  }, []);
   const state = useSession((s) => s.state);
   const mode = useSession((s) => s.mode);
   const rows = useMemo(() => selectDriverRows(state), [state]);
@@ -91,14 +104,19 @@ export function TimingTower() {
       : undefined;
 
   return (
-    <div className="min-w-max text-[13px] tabular" role="table" aria-label={t('panels.timing')}>
-      <div className="sticky top-0 z-10 bg-surface-1">
+    <div
+      ref={root}
+      className="min-w-max text-[0.8125rem] tabular"
+      role="table"
+      aria-label={t('panels.timing')}
+    >
+      <div className="tower-head sticky top-0 z-10 bg-surface-1">
         {views.length > 1 ? (
           <ViewTabs views={views} view={view} onChange={(v) => set({ towerView: v })} />
         ) : null}
         <div
           role="row"
-          className="grid h-7 grid-rows-[100%] items-center gap-x-2 border-b border-line bg-(--row-bg) px-2 text-[10px] font-semibold tracking-wide text-ink-3 uppercase [--row-bg:var(--surface-1)]"
+          className="tower-row grid h-7 grid-rows-[100%] items-center gap-x-2 border-b border-line bg-(--row-bg) px-2 text-[0.625rem] font-semibold tracking-wide text-ink-3 uppercase [--row-bg:var(--row-base)]"
           style={{ gridTemplateColumns: template }}
         >
           {columns.map((c) => (
@@ -133,12 +151,12 @@ export function TimingTower() {
             aria-selected={isSelected}
             onClick={() => select(isSelected ? undefined : r.num)}
             onDoubleClick={() => openDrawer(r.num)}
-            className={`grid h-[30px] cursor-pointer items-center select-none gap-x-2 bg-(--row-bg) px-2 ${
+            className={`tower-row grid h-[1.875rem] cursor-pointer items-center select-none gap-x-2 bg-(--row-bg) px-2 ${
               isSelected
                 ? '[--row-bg:var(--surface-3)]'
                 : favorites.includes(r.tla)
                   ? '[--row-bg:var(--surface-2)]'
-                  : '[--row-bg:var(--surface-1)] hover:[--row-bg:var(--surface-2)]'
+                  : '[--row-bg:var(--row-base)] hover:[--row-bg:var(--surface-2)]'
             } ${out ? 'opacity-45' : ''} ${dropAfter && i === dropAfter - 1 ? 'border-b border-dashed border-s-critical' : 'border-b border-line/40'}`}
             style={style}
           >

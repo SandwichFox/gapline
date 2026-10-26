@@ -152,7 +152,7 @@ export function DriverDetails({
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="bg-surface-1 px-3 py-2">
-      <dt className="text-[10px] font-medium tracking-wide text-ink-3 uppercase">{label}</dt>
+      <dt className="text-[0.625rem] font-medium tracking-wide text-ink-3 uppercase">{label}</dt>
       <dd className="font-semibold tabular">{children}</dd>
     </div>
   );

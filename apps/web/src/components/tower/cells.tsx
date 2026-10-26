@@ -53,10 +53,10 @@ export function DriverCell({
       <span className="font-bold tracking-wide" title={`${row.name} · ${row.team}`}>
         {row.tla}
       </span>
-      <span className="text-[10px] text-ink-3">{row.num}</span>
+      <span className="text-[0.625rem] text-ink-3">{row.num}</span>
       {status ? (
         <span
-          className={`rounded px-1 text-[9px] font-bold uppercase ${
+          className={`rounded px-1 text-[0.5625rem] font-bold uppercase ${
             row.inPit || row.pitOut ? 'bg-t-pit/20 text-t-pit' : 'bg-surface-3 text-ink-2'
           }`}
         >
@@ -189,7 +189,7 @@ export function DrsCell({ sample }: { sample?: CarSample }) {
   if (state === 'off') return <span className="text-ink-3">–</span>;
   return (
     <span
-      className={`rounded px-1 text-[10px] font-bold ${
+      className={`rounded px-1 text-[0.625rem] font-bold ${
         state === 'open' ? 'bg-t-green text-page' : 'border border-t-green text-t-green'
       }`}
     >

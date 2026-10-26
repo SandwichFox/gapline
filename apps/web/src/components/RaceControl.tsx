@@ -124,11 +124,11 @@ export function RaceControl() {
               <li
                 key={m.id}
                 data-testid="rc-message"
-                className={`flex gap-2 border-b border-line/50 px-3 py-1.5 text-[13px] ${fresh ? 'flash-in' : ''} ${
+                className={`flex gap-2 border-b border-line/50 px-3 py-1.5 text-[0.8125rem] ${fresh ? 'flash-in' : ''} ${
                   kind === 'stewards' ? 'bg-s-warning/5' : ''
                 }`}
               >
-                <div className="w-14 shrink-0 pt-0.5 text-[11px] leading-tight text-ink-3 tabular">
+                <div className="w-14 shrink-0 pt-0.5 text-[0.6875rem] leading-tight text-ink-3 tabular">
                   {formatTimeOfDay(m.t, timeZone, gmtOffset)}
                   {m.Lap ? <div>{t('rc.lap', { lap: m.Lap })}</div> : null}
                 </div>
@@ -138,7 +138,7 @@ export function RaceControl() {
                 <div className="min-w-0 flex-1">
                   {flag ? (
                     <span
-                      className="mr-1.5 inline-block rounded px-1 align-[1px] text-[9px] font-bold uppercase"
+                      className="mr-1.5 inline-block rounded px-1 align-[1px] text-[0.5625rem] font-bold uppercase"
                       style={{ background: flag.bg, color: flag.fg }}
                     >
                       {m.Flag}

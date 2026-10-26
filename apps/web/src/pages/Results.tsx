@@ -48,9 +48,9 @@ export function Results() {
           {rows.length === 0 ? (
             <p className="text-ink-3">{t('results.none')}</p>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-line bg-surface-1">
+            <div className="glass overflow-x-auto rounded-panel border border-line bg-surface-1">
               <table className="w-full text-sm tabular" data-testid="results">
-                <thead className="text-[10px] tracking-wide text-ink-3 uppercase">
+                <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
                   <tr>
                     <th className="w-10 px-3 py-2 text-right font-semibold">{t('tower.pos')}</th>
                     <th className="px-2 text-left font-semibold">{t('tower.driver')}</th>

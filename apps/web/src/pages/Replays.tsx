@@ -73,9 +73,9 @@ export function Replays() {
 function MeetingCard({ meeting }: { meeting: CatalogMeeting }) {
   const { t } = useTranslation();
   return (
-    <article className="rounded-lg border border-line bg-surface-1 p-3">
+    <article className="glass rounded-panel border border-line bg-surface-1 p-3">
       <header className="mb-2">
-        <div className="text-[11px] font-medium tracking-wide text-ink-3 uppercase">
+        <div className="text-[0.6875rem] font-medium tracking-wide text-ink-3 uppercase">
           {meeting.round ? t('replays.round', { round: meeting.round }) : t('replays.testing')}
           {meeting.start ? ` · ${formatDate(meeting.start)}` : ''}
         </div>
@@ -153,7 +153,7 @@ export function FidelityBadge({ fidelity }: { fidelity: Fidelity }) {
   return (
     <span
       title={t(`fidelity.${fidelity}Title`)}
-      className={`inline-flex items-center gap-1 rounded px-1 text-[10px] font-semibold uppercase ${
+      className={`inline-flex items-center gap-1 rounded px-1 text-[0.625rem] font-semibold uppercase ${
         fidelity === 'full'
           ? 'bg-t-green/15 text-t-green'
           : fidelity === 'timing'

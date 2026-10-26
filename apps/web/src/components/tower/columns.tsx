@@ -65,11 +65,11 @@ export interface ColumnContext {
 const POS_WIDTH = '2.1rem';
 const PIN_POS: CSSProperties = {
   left: '0.5rem',
-  boxShadow: '-0.5rem 0 0 var(--row-bg), 0.5rem 0 0 var(--row-bg)',
+  boxShadow: '-0.5rem 0 0 var(--pin-bg), 0.5rem 0 0 var(--pin-bg)',
 };
 const PIN_DRIVER: CSSProperties = {
   left: `calc(1rem + ${POS_WIDTH})`,
-  boxShadow: '0.5rem 0 0 var(--row-bg)',
+  boxShadow: '0.5rem 0 0 var(--pin-bg)',
 };
 
 const dash = <span className="text-ink-3">–</span>;
@@ -380,7 +380,8 @@ function qualiView(c: ColumnContext): Column[] {
       width: '4.6rem',
       align: 'right',
       cell: (r) => {
-        if (r.knockedOut) return <span className="rounded bg-surface-3 px-1 text-[10px] font-bold">KO</span>;
+        if (r.knockedOut)
+          return <span className="rounded bg-surface-3 px-1 text-[0.625rem] font-bold">KO</span>;
         const row = q?.rows.find((x) => x.num === r.num);
         if (!q?.advance || q.cutoffMs === undefined || row?.bestMs === undefined) return dash;
         const d = row.bestMs - q.cutoffMs;
