@@ -13,3 +13,4 @@ export * from './lapcompare';
 export * from './sessionanalysis';
 export * from './alerts';
 export * from './pitstats';
+export * from './tower';

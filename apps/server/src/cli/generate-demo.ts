@@ -193,6 +193,8 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
       if (best) sectorBest[i] = v;
       return { PersonalFastest: personal, OverallFastest: best };
     });
+    // Intermediate and finish line speeds, fixed per car and lap (no draw from rand).
+    const trap = (base: number, k: number) => ({ Value: String(base + ((lap * k + Number(d.num)) % 19)) });
     const segs = (i: number) =>
       Array.from({ length: 7 }, () => ({
         Status: flags[i]!.OverallFastest ? 2051 : flags[i]!.PersonalFastest ? 2049 : 2048,
@@ -206,6 +208,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
           '1': { Value: '' },
           '2': { Value: '' },
         },
+        Speeds: { I1: trap(282, 7) },
       }),
     );
     at(
@@ -213,6 +216,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
       'TimingData',
       line(d.num, {
         Sectors: { '1': { Value: (split[1]! / 1000).toFixed(3), ...flags[1], Segments: segs(1) } },
+        Speeds: { I2: trap(251, 3) },
       }),
     );
 
@@ -242,7 +246,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
           Value: position === 1 ? `LAP ${Math.min(lap + 1, LAPS)}` : `+${((t - aheadT) / 1000).toFixed(3)}`,
           Catching: false,
         },
-        Speeds: { ST: { Value: String(300 + Math.round(rand() * 25)) } },
+        Speeds: { ST: { Value: String(300 + Math.round(rand() * 25)) }, FL: trap(291, 5) },
         ...(stops[d.num] && PIT_LAP[d.num] === lap - 1 ? { PitOut: false } : {}),
       }),
     );

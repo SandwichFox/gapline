@@ -36,7 +36,16 @@ export interface DriverRow {
   lastLap: { value?: string; color: CellColor };
   bestLap: { value?: string; lap?: number; overallBest: boolean };
   sectors: SectorCell[];
-  speeds: { i1?: string; i2?: string; fl?: string; st?: string; stColor: CellColor };
+  speeds: {
+    i1?: string;
+    i2?: string;
+    fl?: string;
+    st?: string;
+    i1Color: CellColor;
+    i2Color: CellColor;
+    flColor: CellColor;
+    stColor: CellColor;
+  };
   tyre: { compound?: string; isNew?: boolean; age?: number; stints: number };
   pitStops: number;
   inPit: boolean;
@@ -135,6 +144,9 @@ export function selectDriverRows(state: F1State): DriverRow[] {
         i2: l.Speeds?.I2?.Value || undefined,
         fl: l.Speeds?.FL?.Value || undefined,
         st: l.Speeds?.ST?.Value || undefined,
+        i1Color: cellColor(l.Speeds?.I1),
+        i2Color: cellColor(l.Speeds?.I2),
+        flColor: cellColor(l.Speeds?.FL),
         stColor: cellColor(l.Speeds?.ST),
       },
       tyre: {
