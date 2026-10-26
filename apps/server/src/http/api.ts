@@ -3,6 +3,8 @@ import type { TokenStore } from '../auth/f1tv-token';
 import type { DiskCache } from '../cache/disk-cache';
 import type { Config } from '../config';
 import type { LiveSource } from '../live/live-service';
+import type { RadioClips } from '../radio/clips';
+import type { RadioService } from '../radio/service';
 import type { Catalog } from '../sources/catalog';
 import type { F1Archive } from '../sources/f1-archive';
 import type { Jolpica } from '../sources/jolpica';
@@ -33,6 +35,8 @@ export interface ApiDeps {
   jolpica: Jolpica;
   cache: DiskCache;
   archive: F1Archive;
+  clips: RadioClips;
+  radio: RadioService;
 }
 
 function yearParam(v: string | undefined): number {
@@ -45,7 +49,7 @@ function yearParam(v: string | undefined): number {
 export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<void> {
   const { live, tokens, catalog, preparer, replays } = deps;
 
-  registerRadio(app, deps.config.dataDir, () => tokens.get());
+  registerRadio(app, deps.clips, deps.radio);
   registerInfo(app, deps.jolpica);
   registerAdmin(app, deps);
   registerTelemetry(app, deps);

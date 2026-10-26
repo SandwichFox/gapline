@@ -9,11 +9,47 @@ import {
   type PosSample,
   type SessionMeta,
 } from '@f1dash/core';
+import path from 'node:path';
+import { TranscriptStore } from '../radio/transcripts';
 import { SessionStore, writeEvents } from '../timeline/store';
 import { DEMO_CIRCUIT_KEY, DEMO_MEETING_KEY, DRIVERS, demoTrackPoint, rng } from './demo-data';
 import { generatePractice, generateQualifying } from './demo-sessions';
 
 export const DEMO_ID = 'demo-race';
+/** Where the race's team radio would be on F1's static host. */
+export const DEMO_PATH = '2026/2026-01-04_Demo_Grand_Prix/2026-01-04_Race/';
+
+/** Team radio with ready transcripts (there is no audio): lap, driver, words. */
+export const DEMO_RADIO = [
+  {
+    lap: 3,
+    num: '4',
+    file: 'RIV_4_20260104_140500',
+    en: 'Gap to Dubois is 1.2 seconds. Keep pushing.',
+    de: 'Der Abstand zu Dubois beträgt 1,2 Sekunden. Weiter pushen.',
+  },
+  {
+    lap: 8,
+    num: '7',
+    file: 'DUB_7_20260104_141200',
+    en: 'Safety car, safety car. Box this lap, box.',
+    de: 'Safety Car, Safety Car. Komm in dieser Runde an die Box.',
+  },
+  {
+    lap: 12,
+    num: '16',
+    file: 'HAL_16_20260104_141800',
+    en: 'The tyres are gone, I have no grip at all.',
+    de: 'Die Reifen sind hinüber, ich habe überhaupt keinen Grip.',
+  },
+  {
+    lap: 18,
+    num: '11',
+    file: 'KOV_11_20260104_142700',
+    en: 'Copy. Two laps to go, bring it home.',
+    de: 'Verstanden. Noch zwei Runden, bring es nach Hause.',
+  },
+];
 
 const LAPS = 20;
 const BASE = 90_000;
@@ -108,6 +144,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
       Name: 'Race',
       StartDate: new Date(start + 3600_000).toISOString().slice(0, 19),
       GmtOffset: '01:00:00',
+      Path: DEMO_PATH,
     },
     true,
   );
@@ -146,6 +183,15 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
   at(pre, 'SessionStatus', { Status: 'Inactive' }, true);
   at(pre, 'LapCount', { CurrentLap: 1, TotalLaps: LAPS }, true);
   at(pre, 'RaceControlMessages', { Messages: [] }, true);
+  at(pre, 'TeamRadio', { Captures: [] }, true);
+  DEMO_RADIO.forEach((r, i) => {
+    const t = start + r.lap * BASE + 30_000;
+    at(t, 'TeamRadio', {
+      Captures: {
+        [i]: { Utc: new Date(t).toISOString(), RacingNumber: r.num, Path: `TeamRadio/${r.file}.mp3` },
+      },
+    });
+  });
   at(
     pre,
     'ExtrapolatedClock',
@@ -410,6 +456,16 @@ export async function writeDemo(dataDir: string): Promise<SessionMeta> {
       updatedAt: Date.now(),
       events: events.length,
       telemetry: events.some((e) => e.topic === 'TelemetryCar'),
+    });
+  }
+  const transcripts = new TranscriptStore(path.join(dataDir, 'cache', 'radio'));
+  for (const r of DEMO_RADIO) {
+    await transcripts.put(`${DEMO_PATH}TeamRadio/${r.file}.mp3`, {
+      raw: r.en,
+      en: r.en,
+      de: r.de,
+      model: 'demo',
+      at: 0,
     });
   }
   return race.meta;

@@ -39,6 +39,8 @@ export interface Settings {
   rcChime: boolean;
   /** Race control messages in German when the interface is German. */
   rcTranslate: boolean;
+  /** Team radio transcripts in German (in the German interface). */
+  radioTranslate: boolean;
   liveDelayMs: number;
   delayPresets: DelayPreset[];
   /** This device receives push notifications. */
@@ -82,6 +84,7 @@ export const useSettings = create<Settings>()(
       rcHideBlue: true,
       rcChime: false,
       rcTranslate: true,
+      radioTranslate: true,
       liveDelayMs: 0,
       delayPresets: [],
       pushEnabled: false,

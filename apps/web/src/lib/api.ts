@@ -1,4 +1,5 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
+import { useRef } from 'react';
 import type {
   CarSample,
   CatalogResponse,
@@ -6,6 +7,7 @@ import type {
   MeetingLongRuns,
   PosSample,
   PrepareStatus,
+  RadioTranscriptsResponse,
   ResultsResponse,
   RoundWeather,
   ScheduleResponse,
@@ -195,5 +197,31 @@ export function useMeetingLongRuns(
     enabled: Boolean(meetingKey),
     staleTime: 5 * 60_000,
     refetchInterval: polling ? 5000 : false,
+  });
+}
+
+/**
+ * Transcripts of team radio clips (most urgent first). Clips not asked about yet are requested,
+ * which the server skips when they are done or waiting; while any is waiting, this checks again.
+ */
+export function useRadioTranscripts(paths: string[], names: string[]) {
+  const asked = useRef(new Set<string>());
+  return useQuery({
+    queryKey: ['radio-transcripts', paths.join(',')],
+    enabled: paths.length > 0,
+    placeholderData: keepPreviousData,
+    queryFn: () => {
+      const fresh = paths.filter((p) => !asked.current.has(p));
+      if (!fresh.length)
+        return api<RadioTranscriptsResponse>(`/api/radio/transcripts?paths=${paths.join(',')}`);
+      for (const p of fresh) asked.current.add(p);
+      return api<RadioTranscriptsResponse>('/api/radio/transcripts', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ paths, names }),
+      });
+    },
+    refetchInterval: (q) =>
+      Object.values(q.state.data?.items ?? {}).some((i) => i.state === 'pending') ? 3000 : false,
   });
 }
