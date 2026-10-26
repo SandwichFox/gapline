@@ -15,6 +15,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLapTelemetry } from '../lib/api';
 import { buildGeometry, useCircuit } from '../lib/circuit';
+import { similarColor } from '../lib/focus';
 import { useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
 import { LineChart, type Series } from './LineChart';
@@ -100,7 +101,7 @@ function LapCompareView({ initialA, initialB }: { initialA?: string; initialB?: 
   const rowB = rows.find((r) => r.num === bNum);
   const colorA = rowA?.color ?? 'var(--ink-1)';
   // Team-mates share a colour; the second car is then drawn dashed.
-  const sameColour = rowA?.color === rowB?.color;
+  const sameColour = similarColor(colorA, rowB?.color ?? '');
   const colorB = rowB?.color ?? 'var(--ink-2)';
   const lapA = laps[aNum]?.find((l) => l.lap === aLap);
   const lapB = laps[bNum]?.find((l) => l.lap === bLap);
@@ -329,6 +330,14 @@ function Charts({
             yTicks={[2, 4, 6, 8]}
             yFormat={(v) => String(v)}
             ariaLabel={t('compare.gear')}
+          />
+          <Label>{t('compare.rpm')}</Label>
+          <LineChart
+            {...common}
+            height={90}
+            series={series((p) => p.rpm)}
+            yFormat={(v) => `${Math.round(v / 100) / 10}k`}
+            ariaLabel={t('compare.rpm')}
           />
         </div>
         <div className="flex flex-col gap-2 text-xs">

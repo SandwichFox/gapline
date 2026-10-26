@@ -1,9 +1,11 @@
 import {
   interpolatePos,
+  miniSectorLayout,
   selectDriverRows,
   selectYellowSectors,
   teamColor,
   trackStatusKey,
+  type SegmentColor,
 } from '@f1dash/core';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +13,14 @@ import { buildGeometry, pathOf, sectorPaths, useCircuit } from '../lib/circuit';
 import { playbackNow, useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
 import { Empty } from './Panel';
+
+const SEGMENT_STROKE: Record<SegmentColor, string> = {
+  purple: 'var(--t-purple)',
+  green: 'var(--t-green)',
+  yellow: 'var(--t-yellow)',
+  pit: 'var(--t-pit)',
+  none: 'var(--ink-3)',
+};
 
 const STATUS_STROKE: Record<string, string> = {
   sc: 'var(--s-serious)',
@@ -33,6 +43,15 @@ export function TrackMap() {
   const selected = useUi((s) => s.selected);
   const select = useUi((s) => s.select);
   const status = trackStatusKey(state.topics.TrackStatus?.Status);
+  // The selected driver's mini-sectors along the track, coloured as in the timing.
+  const segments = rows.find((r) => r.num === selected)?.sectors.flatMap((sec) => sec.segments) ?? [];
+  const miniSectors = useMemo(
+    () =>
+      geometry && segments.length
+        ? miniSectorLayout(geometry.distance, segments.length, circuit.data?.miniSectorsIndexes)
+        : undefined,
+    [geometry, segments.length, circuit.data],
+  );
   const dots = useRef(new Map<string, SVGGElement>());
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -114,6 +133,34 @@ export function TrackMap() {
               <title>{t('map.yellowSector', { n: sec.number })}</title>
             </path>
           ))}
+        {miniSectors?.ranges.map(([from, to], i) => {
+          const color = segments[i] ?? 'none';
+          return (
+            <path
+              key={i}
+              data-testid="mini-sector"
+              data-status={color}
+              d={pathOf(geometry.track.slice(from, to + 1))}
+              fill="none"
+              stroke={SEGMENT_STROKE[color]}
+              strokeOpacity={color === 'none' ? 0.6 : 1}
+              strokeWidth={s * 0.009}
+              strokeDasharray={color === 'none' ? `${s * 0.008} ${s * 0.01}` : undefined}
+              strokeLinecap="butt"
+            />
+          );
+        })}
+        <line
+          data-testid="sf-marker"
+          x1={geometry.startFinish[0][0]}
+          y1={geometry.startFinish[0][1]}
+          x2={geometry.startFinish[1][0]}
+          y2={geometry.startFinish[1][1]}
+          stroke="var(--ink-1)"
+          strokeWidth={s * 0.007}
+        >
+          <title>{t('map.startFinish')}</title>
+        </line>
         {geometry.corners.map((c) => (
           <text
             key={c.label}
@@ -166,6 +213,25 @@ export function TrackMap() {
             );
           })}
       </svg>
+      {miniSectors ? (
+        <div
+          data-testid="mini-sector-legend"
+          className="absolute top-2 left-2 flex items-center gap-2 rounded bg-surface-2/90 px-2 py-1 text-[11px] text-ink-2"
+        >
+          <span className="font-semibold text-ink-1">{rows.find((r) => r.num === selected)?.tla}</span>
+          {(['purple', 'green', 'yellow'] as const).map((c) => (
+            <span key={c} className="inline-flex items-center gap-1">
+              <span className="h-1 w-3 rounded-sm" style={{ background: SEGMENT_STROKE[c] }} />
+              {t(`map.mini.${c}`)}
+            </span>
+          ))}
+          {miniSectors.kind === 'exact' ? null : (
+            <span className="text-ink-3" title={t('map.miniApproxTitle')}>
+              {t('map.miniApprox')}
+            </span>
+          )}
+        </div>
+      ) : null}
       {capabilities && !capabilities.positions ? (
         <p className="absolute inset-x-2 bottom-2 rounded bg-surface-2/90 px-2 py-1 text-xs text-ink-2">
           {t('map.noPositions')}

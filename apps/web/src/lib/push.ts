@@ -1,7 +1,7 @@
 // Web push on this device: the service worker, the browser's push subscription, and the
 // preferences the server filters notifications by.
 
-import type { AlertKind } from '@f1dash/core';
+import type { AlertKind, ScheduleSession } from '@f1dash/core';
 import { useEffect } from 'react';
 import i18n from '../i18n';
 import { api } from './api';
@@ -48,6 +48,7 @@ export interface PushPrefs {
   drivers: string[];
   lang: 'en' | 'de';
   delayMs: number;
+  reminders: { kinds: ScheduleSession['kind'][]; leadMin: number };
 }
 
 /** The preferences sent to the server, from the settings. */
@@ -58,6 +59,7 @@ export function currentPrefs(): PushPrefs {
     drivers: s.pushFavoritesOnly ? s.favorites : [],
     lang: i18n.language?.startsWith('de') ? 'de' : 'en',
     delayMs: Math.round(s.liveDelayMs),
+    reminders: { kinds: s.reminderKinds, leadMin: s.reminderLeadMin },
   };
 }
 
@@ -126,6 +128,8 @@ export function usePushPrefsSync(): void {
   const favorites = useSettings((s) => s.favorites);
   const delay = useSettings((s) => s.liveDelayMs);
   const language = useSettings((s) => s.language);
+  const reminderKinds = useSettings((s) => s.reminderKinds);
+  const reminderLead = useSettings((s) => s.reminderLeadMin);
   useEffect(() => {
     if (!enabled || !pushSupported()) return;
     const timer = setTimeout(() => {
@@ -134,5 +138,5 @@ export function usePushPrefsSync(): void {
         .catch(() => {});
     }, 1000);
     return () => clearTimeout(timer);
-  }, [enabled, kinds, favoritesOnly, favorites, delay, language]);
+  }, [enabled, kinds, favoritesOnly, favorites, delay, language, reminderKinds, reminderLead]);
 }

@@ -1,4 +1,4 @@
-import { extractToken, tokenStatus, type AlertKind } from '@f1dash/core';
+import { extractToken, SCHEDULE_KINDS, tokenStatus, type AlertKind } from '@f1dash/core';
 import { Bookmark, CheckCircle2, CircleAlert, CircleDashed, Copy, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -595,6 +595,43 @@ function Notifications() {
                 : t('push.favoritesNone')}
             </label>
             <p className="text-ink-3">{t('push.delay', { s: (s.liveDelayMs / 1000).toFixed(1) })}</p>
+            <fieldset className="flex flex-col gap-1" data-testid="reminders">
+              <legend className="mb-1 text-xs font-semibold tracking-wide text-ink-3 uppercase">
+                {t('push.reminders')}
+              </legend>
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                {SCHEDULE_KINDS.map((k) => (
+                  <label key={k} className="flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={s.reminderKinds.includes(k)}
+                      onChange={() =>
+                        s.set({
+                          reminderKinds: s.reminderKinds.includes(k)
+                            ? s.reminderKinds.filter((x) => x !== k)
+                            : [...s.reminderKinds, k],
+                        })
+                      }
+                    />
+                    {t(`push.sessionKind.${k}`)}
+                  </label>
+                ))}
+              </div>
+              <label className="flex items-center gap-1.5">
+                {t('push.reminderLead')}
+                <select
+                  value={s.reminderLeadMin}
+                  onChange={(e) => s.set({ reminderLeadMin: Number(e.target.value) })}
+                  className="rounded-md border border-line bg-surface-2 px-1.5 py-0.5"
+                >
+                  {[5, 10, 15, 30, 60].map((m) => (
+                    <option key={m} value={m}>
+                      {t('push.minutes', { n: m })}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </fieldset>
           </>
         )}
         {message ? (

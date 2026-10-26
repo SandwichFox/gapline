@@ -1,18 +1,27 @@
-import { selectWeather } from '@f1dash/core';
+import { selectWeather, weatherCondition } from '@f1dash/core';
 import { ArrowUp, CloudRain, Droplets, Gauge, Sun, Thermometer, Wind } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLiveWeather } from '../lib/api';
 import { formatNumber, formatTemp } from '../lib/format';
+import { useWallNow } from '../lib/hooks';
 import { useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
 import { Empty } from './Panel';
+import { ForecastLine, WeatherAttribution, WeatherIcon } from './WeatherIcon';
 
 export function Weather() {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
   const { tempUnit, speedUnit } = useSettings();
+  const mode = useSession((s) => s.mode);
   const w = useMemo(() => selectWeather(state), [state]);
+  // The feed only says rain or dry; live, the forecast service adds the sky and what's coming.
+  const live = useLiveWeather(mode === 'live');
+  const now = useWallNow(60_000);
   if (!w) return <Empty>{t('weather.empty')}</Empty>;
+  const condition = w.rainfall ? 'rain' : weatherCondition(live.data?.current?.code);
+  const next = live.data?.sessions.find((s) => s.forecast && Date.parse(s.start) > now);
   const wind =
     w.windSpeed === undefined
       ? '–'
@@ -31,11 +40,19 @@ export function Weather() {
         label={t('weather.air')}
         value={formatTemp(w.airTemp, tempUnit)}
       />
-      <Tile
-        icon={w.rainfall ? <CloudRain size={14} /> : <Sun size={14} />}
-        label={t('weather.rainfall')}
-        value={w.rainfall ? t('weather.rain') : t('weather.dry')}
-      />
+      {condition ? (
+        <Tile
+          icon={<WeatherIcon condition={condition} size={14} />}
+          label={t('weather.conditionLabel')}
+          value={<span data-testid="weather-condition">{t(`weather.condition.${condition}`)}</span>}
+        />
+      ) : (
+        <Tile
+          icon={w.rainfall ? <CloudRain size={14} /> : <Sun size={14} />}
+          label={t('weather.rainfall')}
+          value={w.rainfall ? t('weather.rain') : t('weather.dry')}
+        />
+      )}
       <Tile
         icon={<Droplets size={14} />}
         label={t('weather.humidity')}
@@ -63,6 +80,19 @@ export function Weather() {
           </span>
         }
       />
+      {next?.forecast ? (
+        <div className="col-span-3 flex flex-wrap items-center gap-x-2 gap-y-1 bg-surface-1 px-3 py-2 text-xs">
+          <span className="text-ink-3">
+            {t('weather.forecastFor', {
+              session: t(`schedule.session.${next.name}`, { defaultValue: next.name }),
+            })}
+          </span>
+          <ForecastLine hour={next.forecast} />
+          <span className="ml-auto">
+            <WeatherAttribution />
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Battles } from '../components/Battles';
 import { ChampionshipPrediction } from '../components/ChampionshipPrediction';
 import { Charts } from '../components/Charts';
+import { DriverPanel } from '../components/DriverPanel';
 import { HeadToHead } from '../components/HeadToHead';
 import { LapCompare } from '../components/LapCompare';
 import { LongRuns } from '../components/LongRuns';
@@ -9,6 +10,7 @@ import { PitOpportunities } from '../components/PitOpportunities';
 import { PitStops } from '../components/PitStops';
 import { QualiProjection } from '../components/QualiProjection';
 import { RaceControl } from '../components/RaceControl';
+import { StartingGrid } from '../components/StartingGrid';
 import { TeamRadio } from '../components/TeamRadio';
 import { Telemetry } from '../components/Telemetry';
 import { TimingTower } from '../components/TimingTower';
@@ -72,4 +74,6 @@ export const PANELS: Record<PanelId, PanelDef> = {
     minW: 2,
     minH: 5,
   },
+  driver: { title: 'panels.driver', render: () => <DriverPanel />, minW: 3, minH: 8 },
+  grid: { title: 'panels.grid', render: () => <StartingGrid />, minW: 3, minH: 8 },
 };

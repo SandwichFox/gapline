@@ -2,7 +2,13 @@
 import { build } from 'esbuild';
 
 await build({
-  entryPoints: ['src/index.ts', 'src/cli/import-capture.ts', 'src/cli/generate-demo.ts'],
+  entryPoints: [
+    'src/index.ts',
+    'src/cli/import-capture.ts',
+    'src/cli/generate-demo.ts',
+    // The speech worker thread, loaded by src/radio/engine.ts.
+    { in: 'src/radio/worker.ts', out: 'radio-worker' },
+  ],
   outdir: 'dist',
   bundle: true,
   platform: 'node',

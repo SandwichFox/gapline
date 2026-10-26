@@ -1,0 +1,46 @@
+import { expect, test, type Page } from '@playwright/test';
+import { DEMO_QUALI_FOCUS } from '../apps/server/src/cli/demo-sessions';
+
+// The timing tower's views on the synthetic demo sessions (see e2e/serve.mjs).
+
+const row = (page: Page, tla: string) => page.locator(`[data-testid=tower-row][data-driver=${tla}]`);
+const cell = (page: Page, tla: string, n: number) => row(page, tla).getByRole('cell').nth(n);
+const headers = (page: Page) => page.getByRole('table', { name: 'Timing' }).getByRole('columnheader');
+
+test('sector, tyre, car and grid views of a race', async ({ page }) => {
+  await page.goto('/replays/demo-race?lap=15');
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  await expect(page.getByTestId('tower-view-quali')).toHaveCount(0);
+
+  await page.getByTestId('tower-view-sector').click();
+  await expect(headers(page)).toHaveText(['Pos', 'Driver', 'Last', 'S1', 'S2', 'S3', 'I1', 'I2', 'FL', 'ST']);
+  await expect(cell(page, 'RIV', 6)).toHaveText(/^\d{3}$/);
+
+  // RIV pitted at the end of lap 12 for hards: second stint.
+  await page.getByTestId('tower-view-tire').click();
+  await expect(cell(page, 'RIV', 4)).toHaveText('2');
+  await expect(cell(page, 'RIV', 6)).toHaveText('13');
+  await expect(cell(page, 'RIV', 8)).toHaveText('12');
+
+  await page.getByTestId('tower-view-car').click();
+  await page.getByTestId('play-toggle').click();
+  await expect(cell(page, 'RIV', 2)).toHaveText(/^\d{2,3}$/);
+  await expect(cell(page, 'RIV', 3)).toHaveText(/^[2-8]$/);
+
+  await page.getByTestId('tower-view-grid').click();
+  await expect(cell(page, 'RIV', 2)).toHaveText('1');
+  await expect(cell(page, 'MAR', 2)).toHaveText('10');
+  // The view is remembered.
+  await page.reload();
+  await expect(page.getByTestId('tower-view-grid')).toHaveAttribute('aria-selected', 'true');
+});
+
+test('the quali view marks the cars knocked out', async ({ page }) => {
+  // Early in Q2: three cars went out at the end of Q1.
+  await page.goto(`/replays/demo-quali?t=${DEMO_QUALI_FOCUS + 9 * 60_000}`);
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  await expect(page.getByTestId('tower-view-grid')).toHaveCount(0);
+  await page.getByTestId('tower-view-quali').click();
+  await expect(headers(page)).toHaveText(['Pos', 'Driver', 'Q1', 'Q2', 'Q3', 'Cut-off', 'Laps']);
+  await expect(page.getByTestId('tower-row').getByText('KO', { exact: true })).toHaveCount(3);
+});

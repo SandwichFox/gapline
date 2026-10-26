@@ -1,6 +1,8 @@
 // Shapes of the REST API shared by server and web.
 
-import type { CatalogEntry } from './session';
+import type { CatalogEntry, SessionMeta } from './session';
+import type { LapRecord } from './state';
+import type { ForecastHour } from './weather';
 
 export interface CatalogMeeting {
   key: string;
@@ -36,10 +38,12 @@ export interface PrepareStatus {
   partial?: boolean;
 }
 
+export const SCHEDULE_KINDS = ['practice', 'qualifying', 'sprint-qualifying', 'sprint', 'race'] as const;
+
 export interface ScheduleSession {
   /** Name as on the official timetable ("Practice 1", "Sprint Qualifying", "Race", …). */
   name: string;
-  kind: 'practice' | 'qualifying' | 'sprint-qualifying' | 'sprint' | 'race';
+  kind: (typeof SCHEDULE_KINDS)[number];
   start: string;
 }
 
@@ -49,7 +53,18 @@ export interface ScheduleRound {
   circuit: string;
   locality: string;
   country: string;
+  /** The circuit's location, for weather forecasts. */
+  lat?: number;
+  lon?: number;
   sessions: ScheduleSession[];
+}
+
+/** Forecast for a weekend's sessions (those within the forecast horizon) and, live, the weather now. */
+export interface RoundWeather {
+  year: number;
+  round: number;
+  sessions: (ScheduleSession & { forecast?: ForecastHour })[];
+  current?: ForecastHour;
 }
 
 export interface ScheduleResponse {
@@ -115,4 +130,86 @@ export interface MeetingLongRuns {
   /** Practice sessions of the meeting that are not stored yet. */
   missing: { id: string; name: string }[];
   byCompound: Record<string, { degMs: number; paceMs: number; runs: number; laps: number }>;
+}
+
+export interface AnalysisDriver {
+  num: string;
+  tla: string;
+  name: string;
+  team: string;
+  color: string;
+  /** Final (or current) position. */
+  position?: number;
+}
+
+/** Every lap of a session, for the lap time and telemetry analysis. */
+export interface SessionLaps {
+  meta: SessionMeta;
+  drivers: AnalysisDriver[];
+  laps: Record<string, LapRecord[]>;
+  /** Car data is stored, so laps can be compared by telemetry. */
+  telemetry: boolean;
+}
+
+/** finished: classified (lapped cars included); nc: running at the end but not classified. */
+export type ResultOutcome = 'finished' | 'dnf' | 'dns' | 'dsq' | 'nc';
+
+export interface SeasonResult {
+  /** Classified position. */
+  pos?: number;
+  /** As published: "1", "R" (retired), "D" (disqualified), "W" (withdrawn), "N" (not classified)… */
+  text: string;
+  outcome: ResultOutcome;
+  points: number;
+  grid?: number;
+  /** Team at this round; drivers can change teams during a season. */
+  team: string;
+  fastestLap?: boolean;
+}
+
+export interface SeasonEntity {
+  id: string;
+  name: string;
+  code?: string;
+  color?: string;
+}
+
+export interface SeasonRound {
+  round: number;
+  name: string;
+  country?: string;
+  date: string;
+  /** Driver ids. */
+  pole?: string;
+  sprintPole?: string;
+  sprintWinner?: string;
+  podium: string[];
+  fastestLap?: string;
+  /** By driver id. */
+  race: Record<string, SeasonResult>;
+  sprint?: Record<string, SeasonResult>;
+}
+
+/** A season's results round by round, for the season page and the standings charts. */
+export interface SeasonResponse {
+  year: number;
+  rounds: SeasonRound[];
+  /** With the team of their latest race. */
+  drivers: (SeasonEntity & { team: string })[];
+  teams: SeasonEntity[];
+}
+
+/**
+ * Whether the server writes team radio transcripts: not at all, not possible (the speech packages
+ * are not installed), for clips someone asks for, or also for every clip of the live session.
+ */
+export type RadioTranscribeStatus = 'off' | 'unavailable' | 'demand' | 'live';
+
+export type RadioTranscriptItem =
+  { state: 'done'; en: string; de?: string } | { state: 'pending' } | { state: 'failed' };
+
+export interface RadioTranscriptsResponse {
+  status: RadioTranscribeStatus;
+  /** By clip path (session path + capture path); clips nobody asked for are left out. */
+  items: Record<string, RadioTranscriptItem>;
 }

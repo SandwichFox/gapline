@@ -81,18 +81,29 @@ export function upperBound<T extends readonly number[]>(samples: readonly T[], t
   return lo;
 }
 
+/** The newest car sample at or before t, unless it is older than `maxAgeMs` (car stopped sending). */
+export function latestCarAt(
+  samples: readonly CarSample[] | undefined,
+  t: number,
+  maxAgeMs = 3000,
+): CarSample | undefined {
+  if (!samples?.length) return undefined;
+  const s = samples[upperBound(samples, t) - 1];
+  return s && t - s[0] <= maxAgeMs ? s : undefined;
+}
+
 /** Linear interpolation of a position at time t; holds the nearest sample outside the range. */
 export function interpolatePos(
   samples: readonly PosSample[],
   t: number,
-): { x: number; y: number } | undefined {
+): { x: number; y: number; z: number } | undefined {
   if (samples.length === 0) return undefined;
   const i = upperBound(samples, t);
   const b = samples[i];
   const a = samples[i - 1];
-  if (!a) return { x: b![1], y: b![2] };
-  if (!b) return { x: a[1], y: a[2] };
+  if (!a) return { x: b![1], y: b![2], z: b![3] };
+  if (!b) return { x: a[1], y: a[2], z: a[3] };
   const span = b[0] - a[0];
   const f = span > 0 ? (t - a[0]) / span : 0;
-  return { x: a[1] + (b[1] - a[1]) * f, y: a[2] + (b[2] - a[2]) * f };
+  return { x: a[1] + (b[1] - a[1]) * f, y: a[2] + (b[2] - a[2]) * f, z: a[3] + (b[3] - a[3]) * f };
 }
