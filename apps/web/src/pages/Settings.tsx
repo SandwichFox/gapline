@@ -1,10 +1,18 @@
-import { extractToken, tokenStatus } from '@f1dash/core';
+import { extractToken, tokenStatus, type AlertKind } from '@f1dash/core';
 import { Bookmark, CheckCircle2, CircleAlert, CircleDashed, Copy, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, useServerStatus } from '../lib/api';
 import { formatDate } from '../lib/format';
+import {
+  disablePush,
+  enablePush,
+  needsHomeScreen,
+  PushPermissionError,
+  pushSupported,
+  sendTest,
+} from '../lib/push';
 import { PRESET_IDS, useLayout } from '../lib/layout';
 import { DEFAULT_COLUMNS, useSettings, type ColumnId, type Settings as SettingsState } from '../lib/settings';
 import { useToast } from '../lib/toast';
@@ -173,6 +181,7 @@ export function Settings() {
       </Section>
 
       <Sources />
+      <Notifications />
       <TokenSection />
 
       <Section title={t('settings.about')}>
@@ -484,5 +493,116 @@ function Bookmarklet() {
         </div>
       </details>
     </div>
+  );
+}
+
+const KIND_GROUPS: { title: string; kinds: AlertKind[] }[] = [
+  { title: 'push.group.session', kinds: ['start', 'red', 'sc', 'vsc', 'green', 'chequered'] },
+  { title: 'push.group.stewards', kinds: ['penalty', 'investigation'] },
+  { title: 'push.group.cars', kinds: ['pit', 'retired', 'undercut'] },
+];
+
+/** Push notifications for live sessions on this device. */
+function Notifications() {
+  const { t } = useTranslation();
+  const s = useSettings();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string>();
+  const supported = pushSupported();
+  const denied = supported && Notification.permission === 'denied';
+
+  const run = async (action: () => Promise<void>, done?: string) => {
+    setBusy(true);
+    setMessage(undefined);
+    try {
+      await action();
+      if (done) setMessage(done);
+    } catch (err) {
+      setMessage(
+        err instanceof PushPermissionError
+          ? t('push.denied')
+          : t('push.failed', { error: String((err as Error).message) }),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Section title={t('push.title')}>
+      <div className="flex flex-col gap-2 text-sm" data-testid="notifications">
+        {!supported ? (
+          <p className="text-ink-2">{t('push.needsHttps')}</p>
+        ) : (
+          <>
+            {needsHomeScreen() ? <p className="text-s-warning">{t('push.homeScreen')}</p> : null}
+            {denied ? <p className="text-s-warning">{t('push.denied')}</p> : null}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={busy || denied}
+                onClick={() => void run(s.pushEnabled ? disablePush : enablePush)}
+                className={`rounded-md px-3 py-1 text-sm disabled:opacity-40 ${s.pushEnabled ? 'bg-surface-2' : 'bg-ink-1 text-page'}`}
+                data-testid="push-toggle"
+              >
+                {s.pushEnabled ? t('push.disable') : t('push.enable')}
+              </button>
+              {s.pushEnabled ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void run(sendTest, t('push.testSent'))}
+                  className="rounded-md bg-surface-2 px-3 py-1 text-sm"
+                >
+                  {t('push.test')}
+                </button>
+              ) : null}
+              <span className="text-ink-3">{s.pushEnabled ? t('push.on') : t('push.off')}</span>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {KIND_GROUPS.map((g) => (
+                <fieldset key={g.title} className="flex flex-col gap-1">
+                  <legend className="mb-1 text-xs font-semibold tracking-wide text-ink-3 uppercase">
+                    {t(g.title)}
+                  </legend>
+                  {g.kinds.map((k) => (
+                    <label key={k} className="flex items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={s.pushKinds.includes(k)}
+                        onChange={() =>
+                          s.set({
+                            pushKinds: s.pushKinds.includes(k)
+                              ? s.pushKinds.filter((x) => x !== k)
+                              : [...s.pushKinds, k],
+                          })
+                        }
+                      />
+                      {t(`push.kind.${k}`)}
+                    </label>
+                  ))}
+                </fieldset>
+              ))}
+            </div>
+            <label className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={s.pushFavoritesOnly}
+                onChange={() => s.set({ pushFavoritesOnly: !s.pushFavoritesOnly })}
+              />
+              {s.favorites.length
+                ? t('push.favoritesOnly', { drivers: s.favorites.join(', ') })
+                : t('push.favoritesNone')}
+            </label>
+            <p className="text-ink-3">{t('push.delay', { s: (s.liveDelayMs / 1000).toFixed(1) })}</p>
+          </>
+        )}
+        {message ? (
+          <p role="status" className="text-ink-2" data-testid="push-message">
+            {message}
+          </p>
+        ) : null}
+      </div>
+    </Section>
   );
 }

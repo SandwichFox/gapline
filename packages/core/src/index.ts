@@ -9,3 +9,6 @@ export * from './protocol';
 export * from './api';
 export * from './strategy';
 export * from './token';
+export * from './lapcompare';
+export * from './sessionanalysis';
+export * from './alerts';

@@ -6,10 +6,14 @@ import {
   median,
   observedPitLoss,
   parsePitLossTable,
+  pendingTimePenaltyMs,
   referencePace,
   selectDriverRows,
+  selectPenalties,
   type DriverRow,
+  type PendingPenalty,
   type PitLoss,
+  type PitLossMode,
   type WheelCar,
 } from '@f1dash/core';
 import { useMemo } from 'react';
@@ -25,7 +29,17 @@ export interface StrategyContext {
   /** Reference lap time used for the wheel (ms). */
   lapMs: number;
   pitLoss: PitLoss;
+  /** Pit loss under green flags, for comparing with a stop under SC/VSC. */
+  greenPitLoss: PitLoss;
+  /** Pit loss for a given track status, ignoring the manual override. */
+  pitLossFor: (mode: PitLossMode) => PitLoss;
   observedPitLossMs?: number;
+  /** Open penalties per car. */
+  penalties: Record<string, PendingPenalty[]>;
+  /** Open time penalties of a car, served at its next stop (ms). */
+  penaltyMs: (num: string) => number;
+  /** Laps left in the race, when the feed gives a total. */
+  lapsLeft?: number;
 }
 
 export function useStrategy(): StrategyContext {
@@ -38,9 +52,11 @@ export function useStrategy(): StrategyContext {
   return useMemo(() => {
     const rows = selectDriverRows(state);
     const gaps = gapsToLeader(rows, state.derived.points);
+    const penalties = selectPenalties(state);
+    const penaltyMs = (num: string) => pendingTimePenaltyMs(penalties[num]);
     const cars: WheelCar[] = rows
       .filter((r) => !r.retired && gaps.has(r.num))
-      .map((r) => ({ num: r.num, gapMs: gaps.get(r.num)!, inPit: r.inPit }));
+      .map((r) => ({ num: r.num, gapMs: gaps.get(r.num)!, inPit: r.inPit, penaltyMs: penaltyMs(r.num) }));
     const driver = rows.find((r) => r.num === (strategyDriver ?? selected)) ?? rows.find((r) => !r.retired);
     const leader = rows[0]?.num;
     const lapMs =
@@ -53,13 +69,34 @@ export function useStrategy(): StrategyContext {
       ) ??
       90_000;
     const observed = observedPitLoss(state.derived.laps, state.derived.pitStops);
+    const table = parsePitLossTable(circuit.data?.pitLoss);
     const pitLoss = currentPitLoss({
       trackStatus: state.topics.TrackStatus?.Status,
-      circuit: parsePitLossTable(circuit.data?.pitLoss),
+      circuit: table,
       observedMs: observed,
       overrideMs: pitLossOverrideMs,
       mode: pitLossMode === 'auto' ? undefined : pitLossMode,
     });
-    return { rows, cars, gaps, driver, lapMs, pitLoss, observedPitLossMs: observed };
+    const pitLossFor = (mode: PitLossMode) => currentPitLoss({ circuit: table, observedMs: observed, mode });
+    const greenPitLoss = pitLossFor('normal');
+    // The race ends with the leader, so count from the lap the leader is on.
+    const total = state.topics.LapCount?.TotalLaps;
+    const current = state.topics.LapCount?.CurrentLap;
+    const lapsLeft =
+      total !== undefined && current !== undefined ? Math.max(0, total - current + 1) : undefined;
+    return {
+      rows,
+      cars,
+      gaps,
+      driver,
+      lapMs,
+      pitLoss,
+      greenPitLoss,
+      pitLossFor,
+      observedPitLossMs: observed,
+      penalties,
+      penaltyMs,
+      lapsLeft,
+    };
   }, [state, selected, strategyDriver, pitLossMode, pitLossOverrideMs, circuit.data]);
 }

@@ -1,9 +1,11 @@
 import {
+  formatLapTime,
   isQualiLike,
   isRaceLike,
   kindOfInfo,
   parseGap,
   selectDriverRows,
+  theoreticalBest,
   type CellColor,
   type DriverRow,
   type SegmentColor,
@@ -61,7 +63,14 @@ export function TimingTower() {
   // Lap-by-lap sessions have no sector, tyre or speed data.
   const show = (id: ColumnId) =>
     visible[id] &&
-    !(lapsOnly && (id === 'sectors' || id === 'miniSectors' || id === 'tyre' || id === 'speedTrap'));
+    !(
+      lapsOnly &&
+      (id === 'sectors' || id === 'miniSectors' || id === 'tyre' || id === 'speedTrap' || id === 'theoBest')
+    );
+  const theo = useMemo(
+    () => (visible.theoBest ? new Map(rows.map((r) => [r.num, theoreticalBest(state, r.num)])) : undefined),
+    [visible.theoBest, rows, state],
+  );
 
   const columns: Column[] = [
     {
@@ -145,6 +154,26 @@ export function TimingTower() {
         cell: (r) => <SectorCell row={r} index={s} minis={show('miniSectors')} />,
       });
     }
+  }
+
+  if (show('theoBest')) {
+    columns.push({
+      id: 'theo',
+      header: t('tower.theoBest'),
+      title: t('tower.theoBestTitle'),
+      width: '4.6rem',
+      align: 'right',
+      cell: (r) => {
+        const tb = theo?.get(r.num);
+        return tb ? (
+          <span title={tb.gainMs ? t('tower.theoGain', { s: (tb.gainMs / 1000).toFixed(3) }) : undefined}>
+            {formatLapTime(tb.ms)}
+          </span>
+        ) : (
+          <span className="text-ink-3">–</span>
+        );
+      },
+    });
   }
 
   if (show('speedTrap')) {

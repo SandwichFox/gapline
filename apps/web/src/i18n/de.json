@@ -64,7 +64,11 @@
     "wheel": "Wheel of Doom",
     "undercut": "Undercut / Overcut",
     "battles": "Duelle",
-    "h2h": "Direktvergleich"
+    "h2h": "Direktvergleich",
+    "stopBoard": "Günstiger Stopp",
+    "lapCompare": "Rundenvergleich",
+    "longRuns": "Longruns",
+    "qualiProjection": "Quali-Cut-off"
   },
   "tyre": {
     "soft": "Soft",
@@ -98,7 +102,10 @@
     "favorite": "Zu Favoriten hinzufügen",
     "unfavorite": "Aus Favoriten entfernen",
     "leader": "Führend",
-    "drsRange": "Unter einer Sekunde: DRS-Reichweite"
+    "drsRange": "Unter einer Sekunde: DRS-Reichweite",
+    "theoBest": "Theo",
+    "theoBestTitle": "Theoretische Bestzeit: Summe der besten Sektoren",
+    "theoGain": "{{s}} s schneller als die beste Runde"
   },
   "rc": {
     "filter": {
@@ -257,7 +264,9 @@
     "cheapStop": "Günstiger Stopp",
     "traffic": "Verkehr beim Wiedereinstieg: {{cars}}",
     "clearAir": "Freie Fahrt beim Wiedereinstieg",
-    "estimate": "Schätzung"
+    "estimate": "Schätzung",
+    "penaltiesAtFinish": "Strafen im Ziel",
+    "penaltyIncluded": "Inklusive {{s}} s Strafe, abgesessen beim Stopp"
   },
   "undercut": {
     "waiting": "Wähle einen Fahrer mit einem Auto vor oder hinter sich",
@@ -285,14 +294,28 @@
     "source": {
       "manual": "manuell",
       "measured": "gemessen",
-      "default": "Standard"
+      "default": "Standard",
+      "practice": "Training"
     },
     "model": "Jedes Auto fährt seine aktuelle Pace plus Reifenabbau bis zum Stopp; der Stopp kostet {{loss}} s plus Aufwärmen, danach sind neue Reifen um den Reifenvorteil schneller. Marge = wer vorn liegt, wenn beide gestoppt haben. Eine Schätzung, keine Vorhersage.",
     "verdict": {
       "yes": "Kommt vorn heraus",
       "close": "Zu knapp",
       "no": "Bleibt dahinter"
-    }
+    },
+    "penalty": "Strafe {{tla}}",
+    "window": "Boxenfenster (ein Stopp, auf {{compound}}):",
+    "windowLap": "Runde {{lap}}",
+    "windowRange": "Runden {{from}}–{{to}}, am besten {{best}}",
+    "windowNow": "Am Ende dieser Runde zu boxen kostet {{s}} s mehr",
+    "windowNowBest": "Am Ende dieser Runde zu boxen ist am besten",
+    "windowNoStop": "ohne weiteren Stopp: {{s}} s",
+    "windowNone": "Kein weiterer Stopp nötig:",
+    "windowNoneBy": "Durchfahren ist {{s}} s schneller als der beste Stopp (Runde {{lap}})",
+    "practiceFrom": "Abbau, bis genug Rennrunden da sind: Longruns aus {{sessions}}.",
+    "practiceNone": "Von diesem Wochenende ist kein Training für die Abbau-Startwerte gespeichert.",
+    "practiceLoad": "{{sessions}} laden",
+    "practiceLoading": "Training wird geladen …"
   },
   "battles": {
     "none": "Gerade keine engen Duelle",
@@ -322,7 +345,8 @@
       "race": "Rennen",
       "quali": "Quali",
       "strategy": "Strategie",
-      "minimal": "Minimal"
+      "minimal": "Minimal",
+      "practice": "Training"
     },
     "done": "Fertig",
     "customize": "Anpassen",
@@ -466,7 +490,8 @@
       "tyre": "Reifen",
       "pits": "Boxenstopps",
       "gained": "Gewonnene Plätze",
-      "speedTrap": "Speedtrap"
+      "speedTrap": "Speedtrap",
+      "theoBest": "Theoretische Bestzeit"
     },
     "chime": "Signalton bei neuen Meldungen",
     "favorites": "Lieblingsfahrer",
@@ -531,5 +556,108 @@
     "cookie": "Kein F1-TV-Login gefunden. Melde dich auf formula1.com an und versuche es noch einmal. Klappt es dann immer noch nicht, lässt der Browser das Login-Cookie nicht auslesen; kopiere das Token dann über die Entwicklertools (siehe Einstellungen von F1 Dash).",
     "popup": "Der Browser hat den neuen Tab blockiert. Erlaube Pop-ups für www.formula1.com und klicke das Lesezeichen noch einmal an.",
     "timeout": "F1 Dash unter {{origin}} hat nicht geantwortet. Läuft der Server dort?"
+  },
+  "stops": {
+    "whatIf": "Bei einem",
+    "live": {
+      "sc": "Safety-Car: günstiger Stopp",
+      "vsc": "VSC: günstiger Stopp"
+    },
+    "losses": "Stopp {{now}} s statt {{green}} s (−{{saving}} s)",
+    "car": "Auto",
+    "tyre": "Reifen",
+    "now": "Stopp unter {{mode}}",
+    "green": "Unter Grün",
+    "gain": "Plätze",
+    "stopped": "gestoppt",
+    "note": "Positionen nach dem Stopp aus den aktuellen Abständen. Hinter dem Safety-Car rückt das Feld zusammen, der echte Gewinn ist dann oft größer. Strafen werden zum Stopp addiert."
+  },
+  "compare": {
+    "driver": "Fahrer {{which}}",
+    "lap": "Runde {{which}}",
+    "lapOption": "Runde {{lap}} · {{time}}",
+    "swap": "Tauschen",
+    "waiting": "Warte auf gefahrene Runden …",
+    "noTelemetry": "Für diese Session gibt es keine Fahrzeug-Telemetrie zum Vergleichen.",
+    "unavailable": "Für eine der Runden gibt es keine Telemetrie.",
+    "hint": "Fahre über die Diagramme, um {{a}} und {{b}} an jeder Stelle der Runde zu vergleichen.",
+    "delta": "Abstand {{b}} zu {{a}} (s, + = {{b}} dahinter)",
+    "speed": "Geschwindigkeit (km/h)",
+    "throttle": "Gas (%)",
+    "brake": "Bremse",
+    "gear": "Gang",
+    "on": "an",
+    "topSpeed": "Höchstgeschwindigkeit",
+    "gains": "{{tla}} gewinnt am meisten",
+    "note": "Distanz aus der Geschwindigkeit; beide Runden auf dieselbe Länge skaliert. Die Karte zeigt, wer auf jeweils 25 m schneller war.",
+    "fromDrawer": "Schnellste Runde vergleichen"
+  },
+  "longRuns": {
+    "none": "Noch keine Longruns: Sie erscheinen nach fünf gleichmäßigen Runden auf einem Reifensatz.",
+    "all": "Alle",
+    "sort": "Sortieren",
+    "by": {
+      "pace": "Pace",
+      "deg": "Abbau",
+      "laps": "Runden"
+    },
+    "driver": "Fahrer",
+    "tyre": "Reifen",
+    "laps": "Runden",
+    "pace": "Median",
+    "gap": "Abstand",
+    "deg": "Abbau (s/Rd.)",
+    "chart": "Rundenzeiten im Verlauf des Runs",
+    "lapOfRun": "Runde im Run",
+    "note": "Nur gleichmäßige Runden: Out- und In-Runden, gelbe Flaggen, Verkehr und Abkühlrunden fallen weg. Der Abbau enthält den Spritverbrauch und kann daher negativ sein."
+  },
+  "quali": {
+    "none": "Wird im Qualifying angezeigt.",
+    "advance": "{{n}} kommen weiter",
+    "cutoff": "Cut-off",
+    "final": "Letzter Abschnitt: kein Cut-off",
+    "pos": "Pos.",
+    "driver": "Fahrer",
+    "best": "Beste",
+    "onLap": "Auf Runde",
+    "theo": "Theo",
+    "toCutoff": "Zum Cut-off",
+    "danger": "in Gefahr",
+    "needs": "braucht {{s}}",
+    "note": "Positionen nach den laufenden Runden; der Rest jeder schnellen Runde im Tempo der besten Runde des Fahrers. „Zum Cut-off“: Vorsprung auf den ersten Ausscheidenden oder die noch fehlende Zeit."
+  },
+  "push": {
+    "title": "Benachrichtigungen",
+    "needsHttps": "Benachrichtigungen und die Installation als App brauchen HTTPS (oder localhost). Öffne das Dashboard über HTTPS, um sie einzuschalten.",
+    "homeScreen": "Auf iPhone und iPad: Teilen → Zum Home-Bildschirm, dann F1 Dash vom Home-Bildschirm öffnen und dort die Benachrichtigungen einschalten.",
+    "denied": "Benachrichtigungen sind für diese Seite blockiert. Erlaube sie in den Website-Einstellungen des Browsers.",
+    "failed": "Das hat nicht geklappt: {{error}}",
+    "enable": "Einschalten",
+    "disable": "Ausschalten",
+    "test": "Test senden",
+    "testSent": "Test-Benachrichtigung gesendet.",
+    "on": "Auf diesem Gerät während Live-Sessions an.",
+    "off": "Auf diesem Gerät aus.",
+    "group": {
+      "session": "Session",
+      "stewards": "Rennkommissare",
+      "cars": "Autos"
+    },
+    "kind": {
+      "start": "Session-Start",
+      "red": "Rote Flagge",
+      "sc": "Safety-Car",
+      "vsc": "Virtuelles Safety-Car",
+      "green": "Grüne Flagge nach Neutralisation",
+      "chequered": "Zielflagge",
+      "penalty": "Strafen",
+      "investigation": "Untersuchungen",
+      "pit": "Boxenstopps",
+      "retired": "Ausfälle",
+      "undercut": "Undercut möglich"
+    },
+    "favoritesOnly": "Auto-Meldungen nur für meine Lieblingsfahrer ({{drivers}})",
+    "favoritesNone": "Auto-Meldungen nur für meine Lieblingsfahrer (keine gewählt: alle Fahrer)",
+    "delay": "Kommt mit deiner Broadcast-Verzögerung ({{s}} s), damit nichts vor dem TV-Bild verraten wird."
   }
 }

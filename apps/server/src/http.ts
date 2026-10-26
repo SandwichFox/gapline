@@ -39,18 +39,23 @@ export function bypassesProxy(url: URL, noProxy: string): boolean {
   return false;
 }
 
-/**
- * An agent for libraries that take Node agents rather than an undici dispatcher (the WebSocket
- * client). Follows the same environment variables as `dispatcher`; undefined means connect
- * directly.
- */
-export function proxyAgentFor(url: string, env: NodeJS.ProcessEnv = process.env): NodeAgent | undefined {
+/** The proxy for a URL from HTTPS_PROXY/HTTP_PROXY and NO_PROXY, as `dispatcher` uses them. */
+export function proxyUrlFor(url: string, env: NodeJS.ProcessEnv = process.env): string | undefined {
   const u = new URL(url);
   const secure = u.protocol === 'https:' || u.protocol === 'wss:';
   const httpProxy = env.HTTP_PROXY || env.http_proxy;
   const proxy = secure ? env.HTTPS_PROXY || env.https_proxy || httpProxy : httpProxy;
   if (!proxy || bypassesProxy(u, env.NO_PROXY ?? env.no_proxy ?? '')) return undefined;
-  return new HttpsProxyAgent(proxy);
+  return proxy;
+}
+
+/**
+ * An agent for libraries that take Node agents rather than an undici dispatcher (the WebSocket
+ * client). Undefined means connect directly.
+ */
+export function proxyAgentFor(url: string, env: NodeJS.ProcessEnv = process.env): NodeAgent | undefined {
+  const proxy = proxyUrlFor(url, env);
+  return proxy ? new HttpsProxyAgent(proxy) : undefined;
 }
 
 export const USER_AGENT = 'f1-dash/0.1 (+https://github.com/sandwichfox/f1-dash)';

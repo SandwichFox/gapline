@@ -27,6 +27,13 @@ interface Props {
   onSeriesClick?: (id: string) => void;
   testId?: string;
   ariaLabel: string;
+  /** Controlled crosshair, to keep several charts in sync. */
+  hoverX?: number;
+  onHoverX?: (x: number | undefined) => void;
+  /** Hide the floating tooltip (for charts that show values elsewhere). */
+  noTooltip?: boolean;
+  /** Fixed y-axis ticks, for small charts. */
+  yTicks?: number[];
 }
 
 const M = { top: 8, right: 14, bottom: 24, left: 50 };
@@ -55,9 +62,15 @@ export function LineChart({
   onSeriesClick,
   testId,
   ariaLabel,
+  hoverX: controlledHoverX,
+  onHoverX,
+  noTooltip,
+  yTicks: fixedYTicks,
 }: Props) {
   const [ref, width] = useElementWidth<HTMLDivElement>();
-  const [hoverX, setHoverX] = useState<number>();
+  const [ownHoverX, setOwnHoverX] = useState<number>();
+  const hoverX = onHoverX ? controlledHoverX : ownHoverX;
+  const setHoverX = onHoverX ?? setOwnHoverX;
   const highlighted = series.filter((s) => !s.muted);
 
   const { xs, x0, x1, y0, y1 } = useMemo(() => {
@@ -82,9 +95,10 @@ export function LineChart({
     return M.top + (invertY ? f : 1 - f) * ih;
   };
   const yTicks =
-    integerY && y1 - y0 <= 25
+    fixedYTicks ??
+    (integerY && y1 - y0 <= 25
       ? range(Math.ceil(y0), Math.floor(y1), y1 - y0 > 12 ? 2 : 1)
-      : niceTicks(y0, y1, 5);
+      : niceTicks(y0, y1, 5));
   // Whole-number data (laps) keeps whole-number ticks.
   const integerX = xs.every((x) => Number.isInteger(x));
   const xTicks = niceTicks(x0, x1, Math.max(2, Math.floor(iw / 70))).filter(
@@ -224,7 +238,7 @@ export function LineChart({
           </g>
         ) : null}
       </svg>
-      {hoverX !== undefined && rows.length ? (
+      {hoverX !== undefined && rows.length && !noTooltip ? (
         <div
           role="tooltip"
           className="pointer-events-none absolute top-6 z-10 min-w-28 rounded-md border border-line bg-surface-2 px-2 py-1.5 text-xs shadow-lg"

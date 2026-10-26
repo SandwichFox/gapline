@@ -4,21 +4,10 @@
 
 import { formatLapTime, type CarSample, type FeedEvent, type SessionMeta } from '@f1dash/core';
 import { SessionStore, writeEvents } from '../timeline/store';
+import { DEMO_MEETING_KEY, DRIVERS, rng } from './demo-data';
+import { generatePractice, generateQualifying } from './demo-sessions';
 
 export const DEMO_ID = 'demo-race';
-
-const DRIVERS = [
-  { num: '4', tla: 'RIV', first: 'Alex', last: 'Rivera', team: 'Aurora Racing', colour: '3671C6', pace: 0 },
-  { num: '11', tla: 'KOV', first: 'Mira', last: 'Kovac', team: 'Aurora Racing', colour: '3671C6', pace: 250 },
-  { num: '7', tla: 'DUB', first: 'Jules', last: 'Dubois', team: 'Comet GP', colour: 'E8002D', pace: 120 },
-  { num: '21', tla: 'SAN', first: 'Teo', last: 'Santos', team: 'Comet GP', colour: 'E8002D', pace: 380 },
-  { num: '16', tla: 'HAL', first: 'Ines', last: 'Halvorsen', team: 'Nimbus F1', colour: '27F4D2', pace: 300 },
-  { num: '33', tla: 'OKA', first: 'Ren', last: 'Okafor', team: 'Nimbus F1', colour: '27F4D2', pace: 520 },
-  { num: '9', tla: 'BRE', first: 'Noah', last: 'Brenner', team: 'Vortex', colour: 'FF8000', pace: 450 },
-  { num: '28', tla: 'LUN', first: 'Ada', last: 'Lund', team: 'Vortex', colour: 'FF8000', pace: 600 },
-  { num: '50', tla: 'VAL', first: 'Sol', last: 'Valdez', team: 'Zephyr', colour: '229971', pace: 800 },
-  { num: '62', tla: 'MAR', first: 'Eli', last: 'Marchetti', team: 'Zephyr', colour: '229971', pace: 950 },
-];
 
 const LAPS = 20;
 const BASE = 90_000;
@@ -37,16 +26,6 @@ const PIT_LAP: Record<string, number> = {
   '62': 13,
 };
 
-function rng(seed: number) {
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
   meta: SessionMeta;
   events: FeedEvent[];
@@ -55,6 +34,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
   const meta: SessionMeta = {
     id: DEMO_ID,
     year: 2026,
+    meetingKey: DEMO_MEETING_KEY,
     meetingName: 'Demo Grand Prix (synthetic)',
     sessionName: 'Race',
     sessionType: 'Race',
@@ -110,6 +90,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
     'SessionInfo',
     {
       Meeting: {
+        Key: DEMO_MEETING_KEY,
         Name: meta.meetingName,
         Location: 'Testville',
         Country: { Code: 'DEM', Name: 'Demoland' },
@@ -376,19 +357,22 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
   return { meta, events };
 }
 
+/** Writes the demo weekend: practice, qualifying and the race. Returns the race. */
 export async function writeDemo(dataDir: string): Promise<SessionMeta> {
-  const { meta, events } = generateDemo();
   const store = new SessionStore(dataDir);
-  await writeEvents(store.eventsFile(DEMO_ID, 'recording'), events);
-  await store.updateSource(DEMO_ID, meta, 'recording', {
-    complete: true,
-    from: events[0]!.t,
-    to: events[events.length - 1]!.t,
-    updatedAt: Date.now(),
-    events: events.length,
-    telemetry: true,
-  });
-  return meta;
+  const race = generateDemo();
+  for (const { meta, events } of [generatePractice(), generateQualifying(), race]) {
+    await writeEvents(store.eventsFile(meta.id, 'recording'), events);
+    await store.updateSource(meta.id, meta, 'recording', {
+      complete: true,
+      from: events[0]!.t,
+      to: events[events.length - 1]!.t,
+      updatedAt: Date.now(),
+      events: events.length,
+      telemetry: events.some((e) => e.topic === 'TelemetryCar'),
+    });
+  }
+  return race.meta;
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()!)) {
