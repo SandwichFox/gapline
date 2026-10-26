@@ -20,9 +20,9 @@ export function SessionHeader({ right }: { right?: ReactNode }) {
   return (
     <header
       data-testid="session-header"
-      className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-line bg-surface-1 px-4 py-2.5"
+      className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-line bg-surface-1 px-3 py-2.5 md:px-4"
     >
-      <div className="min-w-0">
+      <div className="min-w-0 max-md:w-full">
         <div className="flex items-center gap-2">
           {mode === 'live' ? (
             <span className="inline-flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">
@@ -41,49 +41,54 @@ export function SessionHeader({ right }: { right?: ReactNode }) {
         </p>
       </div>
 
-      <TrackStatusPill code={h.trackStatus} />
+      {/* On a phone the values share one row that scrolls sideways; wider, they flow in the header. */}
+      <div className="scroll-thin flex w-full items-center gap-x-4 overflow-x-auto md:contents">
+        <TrackStatusPill code={h.trackStatus} />
 
-      <Stat label={h.qualiPart ? t('header.part') : t('header.lap')}>
-        {h.qualiPart ? (
-          `Q${h.qualiPart}`
-        ) : h.lap !== undefined ? (
-          <span data-testid="lap-counter">
-            {h.lap}
-            {h.totalLaps ? <span className="text-ink-3"> / {h.totalLaps}</span> : null}
-          </span>
-        ) : (
-          '–'
-        )}
-      </Stat>
-
-      <Stat label={t('header.remaining')}>
-        <span data-testid="session-clock">{remaining !== undefined ? formatClock(remaining) : '–'}</span>
-      </Stat>
-
-      {h.sessionStatus && h.sessionStatus !== 'Started' ? (
-        <Stat label={t('header.status')}>
-          <span className={h.sessionStatus === 'Aborted' ? 'text-s-critical' : ''}>
-            {t(`sessionStatus.${h.sessionStatus}`, { defaultValue: h.sessionStatus })}
-          </span>
+        <Stat label={h.qualiPart ? t('header.part') : t('header.lap')}>
+          {h.qualiPart ? (
+            `Q${h.qualiPart}`
+          ) : h.lap !== undefined ? (
+            <span data-testid="lap-counter">
+              {h.lap}
+              {h.totalLaps ? <span className="text-ink-3"> / {h.totalLaps}</span> : null}
+            </span>
+          ) : (
+            '–'
+          )}
         </Stat>
-      ) : null}
 
-      {weather ? (
-        <Stat label={t('header.trackAir')}>
-          {formatTemp(weather.trackTemp, tempUnit)} <span className="text-ink-3">/</span>{' '}
-          {formatTemp(weather.airTemp, tempUnit)}
-          {weather.rainfall ? <span className="ml-1 text-t-pit">{t('weather.rain')}</span> : null}
+        <Stat label={t('header.remaining')}>
+          <span data-testid="session-clock">{remaining !== undefined ? formatClock(remaining) : '–'}</span>
         </Stat>
-      ) : null}
 
-      <div className="ml-auto flex items-center gap-3">{right}</div>
+        {h.sessionStatus && h.sessionStatus !== 'Started' ? (
+          <Stat label={t('header.status')}>
+            <span className={h.sessionStatus === 'Aborted' ? 'text-s-critical' : ''}>
+              {t(`sessionStatus.${h.sessionStatus}`, { defaultValue: h.sessionStatus })}
+            </span>
+          </Stat>
+        ) : null}
+
+        {weather ? (
+          <Stat label={t('header.trackAir')}>
+            {formatTemp(weather.trackTemp, tempUnit)} <span className="text-ink-3">/</span>{' '}
+            {formatTemp(weather.airTemp, tempUnit)}
+            {weather.rainfall ? <span className="ml-1 text-t-pit">{t('weather.rain')}</span> : null}
+          </Stat>
+        ) : null}
+      </div>
+
+      <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 max-md:border-t max-md:border-line max-md:pt-2 md:ml-auto md:w-auto">
+        {right}
+      </div>
     </header>
   );
 }
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="leading-tight">
+    <div className="shrink-0 leading-tight whitespace-nowrap">
       <div className="text-[10px] font-medium tracking-wide text-ink-3 uppercase">{label}</div>
       <div className="text-sm font-semibold tabular">{children}</div>
     </div>

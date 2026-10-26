@@ -110,6 +110,8 @@ body {
   color: var(--ink-1);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  /* Nothing may widen the page on a phone; wide content scrolls inside its own box. */
+  overflow-x: clip;
 }
 
 .tabular {

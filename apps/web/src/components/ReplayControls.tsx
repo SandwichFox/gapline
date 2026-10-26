@@ -141,8 +141,22 @@ export function ReplayControls() {
         <IconButton label={t('replay.nextLap')} onClick={() => replayActions.seekLap(1)}>
           <ChevronsRight size={16} />
         </IconButton>
+        {/* A menu on a phone, where the buttons would push the time onto a third row. */}
+        <select
+          value={clock.speed}
+          onChange={(e) => connection.send({ type: 'speed', speed: Number(e.target.value) })}
+          aria-label={t('replay.speed')}
+          data-testid="speed-select"
+          className="ml-1 rounded-md border border-line bg-surface-2 px-1.5 py-1 text-xs tabular sm:hidden"
+        >
+          {SPEEDS.map((s) => (
+            <option key={s} value={s}>
+              {s}×
+            </option>
+          ))}
+        </select>
         <div
-          className="ml-2 flex items-center rounded-md bg-surface-2 p-0.5"
+          className="ml-2 hidden items-center rounded-md bg-surface-2 p-0.5 sm:flex"
           role="group"
           aria-label={t('replay.speed')}
         >
@@ -161,17 +175,19 @@ export function ReplayControls() {
         <IconButton label={t('share.copyMoment')} onClick={() => void copyShareLink()}>
           <Link2 size={15} />
         </IconButton>
-        <div className="ml-auto flex items-baseline gap-3 text-sm tabular">
+        <div className="flex w-full items-baseline justify-between gap-3 text-sm whitespace-nowrap tabular sm:ml-auto sm:w-auto">
           {lap !== undefined ? (
             <span data-testid="replay-lap">
               {t('replay.lap', { lap })}
               {totalLaps ? <span className="text-ink-3"> / {totalLaps}</span> : null}
             </span>
           ) : null}
-          <span className="font-semibold" data-testid="replay-time">
-            {elapsed < 0 ? `−${formatClock(-elapsed)}` : formatClock(elapsed)}
+          <span className="ml-auto flex items-baseline gap-3">
+            <span className="font-semibold" data-testid="replay-time">
+              {elapsed < 0 ? `−${formatClock(-elapsed)}` : formatClock(elapsed)}
+            </span>
+            <span className="text-ink-3">/ {formatClock(range.end - start)}</span>
           </span>
-          <span className="text-ink-3">/ {formatClock(range.end - start)}</span>
         </div>
       </div>
       <Scrubber start={range.start} end={range.end} sessionStart={start} now={now} markers={markers} />
@@ -257,6 +273,8 @@ function Scrubber({
 
   const shown = drag ?? now;
   const tip = drag ?? hover;
+  // Centred over the pointer, but slid inwards at the ends so it stays within the bar.
+  const tipShift = tip === undefined ? 0 : ((Math.min(Math.max(tip, start), end) - start) / span) * 100;
 
   return (
     <div
@@ -330,8 +348,8 @@ function Scrubber({
       />
       {tip !== undefined ? (
         <span
-          className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded bg-surface-3 px-1.5 py-0.5 text-[11px] whitespace-nowrap tabular"
-          style={{ left: pct(tip) }}
+          className="pointer-events-none absolute -top-7 rounded bg-surface-3 px-1.5 py-0.5 text-[11px] whitespace-nowrap tabular"
+          style={{ left: pct(tip), transform: `translateX(-${tipShift}%)` }}
         >
           {formatClock(Math.abs(tip - sessionStart))}
           {lapAt(markers, tip) !== undefined ? ` · ${t('replay.lap', { lap: lapAt(markers, tip) })}` : ''}
