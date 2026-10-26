@@ -5,6 +5,8 @@ export interface WheelCar {
   /** Time behind the leader (ms). */
   gapMs: number;
   inPit?: boolean;
+  /** Open time penalty, served at the next stop or added at the finish (ms). */
+  penaltyMs?: number;
 }
 
 export interface Rejoin {

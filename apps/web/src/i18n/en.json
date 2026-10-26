@@ -64,7 +64,8 @@
     "wheel": "Wheel of Doom",
     "undercut": "Undercut / overcut",
     "battles": "Battles",
-    "h2h": "Head to head"
+    "h2h": "Head to head",
+    "stopBoard": "Cheap stop"
   },
   "tyre": {
     "soft": "Soft",
@@ -257,7 +258,9 @@
     "cheapStop": "Cheap stop",
     "traffic": "Traffic at rejoin: {{cars}}",
     "clearAir": "Clear air at rejoin",
-    "estimate": "Estimate"
+    "estimate": "Estimate",
+    "penaltiesAtFinish": "Penalties at the finish",
+    "penaltyIncluded": "Includes a {{s}} s penalty, served at the stop"
   },
   "undercut": {
     "waiting": "Pick a driver with a car ahead or behind",
@@ -292,7 +295,16 @@
       "yes": "Ends up ahead",
       "close": "Too close to call",
       "no": "Ends up behind"
-    }
+    },
+    "penalty": "Penalty {{tla}}",
+    "window": "Pit window (one stop, onto {{compound}}):",
+    "windowLap": "lap {{lap}}",
+    "windowRange": "laps {{from}}–{{to}}, best {{best}}",
+    "windowNow": "Pitting at the end of this lap costs {{s}} s more",
+    "windowNowBest": "Pitting at the end of this lap is best",
+    "windowNoStop": "no further stop: {{s}} s",
+    "windowNone": "No further stop needed:",
+    "windowNoneBy": "running to the end is {{s}} s faster than the best stop (lap {{lap}})"
   },
   "battles": {
     "none": "No close battles right now",
@@ -531,5 +543,20 @@
     "cookie": "No F1 TV login found. Log in at formula1.com and try again. If it still fails, your browser does not let pages read the login cookie; copy the token with the developer tools instead (see the F1 Dash settings).",
     "popup": "Your browser blocked the new tab. Allow pop-ups for www.formula1.com and click the bookmark again.",
     "timeout": "F1 Dash at {{origin}} did not answer. Is the server running there?"
+  },
+  "stops": {
+    "whatIf": "If there were a",
+    "live": {
+      "sc": "Safety car: cheap stop",
+      "vsc": "VSC: cheap stop"
+    },
+    "losses": "Stop {{now}} s instead of {{green}} s (−{{saving}} s)",
+    "car": "Car",
+    "tyre": "Tyre",
+    "now": "Stop under {{mode}}",
+    "green": "Under green",
+    "gain": "Places",
+    "stopped": "stopped",
+    "note": "Rejoin positions from the current gaps. Under a safety car the field closes up, so the real gains are often larger. Penalties are added to the stop."
   }
 }

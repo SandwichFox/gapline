@@ -117,3 +117,22 @@ test('the bookmark hands a renewed F1 TV token to the settings', async ({ page, 
   });
   expect(removed.ok()).toBe(true);
 });
+
+test('strategy panels account for penalties and a cheap stop under the safety car', async ({ page }) => {
+  await page.goto('/replays/demo-race?lap=18');
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  await page.getByTestId('play-toggle').click();
+  await page.keyboard.press('3');
+  const board = page.getByTestId('stop-board');
+  await expect(board.getByTestId('stop-row')).toHaveCount(10);
+  // BRE's open 5 s penalty from lap 17 is shown and added to a stop.
+  await expect(board.getByTestId('stop-row').filter({ hasText: 'BRE' })).toContainText('+5');
+  const wheelDriver = page.getByTestId('wheel-driver');
+  const bre = (await wheelDriver.locator('option').allTextContents()).find((o) => o.includes('BRE'))!;
+  await wheelDriver.selectOption({ label: bre });
+  await expect(page.getByTestId('wheel-penalty')).toContainText('5.0 s');
+
+  await page.goto('/replays/demo-race?lap=9');
+  await page.getByTestId('play-toggle').click();
+  await expect(board).toContainText('Safety car: cheap stop');
+});

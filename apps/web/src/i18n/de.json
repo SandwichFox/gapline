@@ -64,7 +64,8 @@
     "wheel": "Wheel of Doom",
     "undercut": "Undercut / Overcut",
     "battles": "Duelle",
-    "h2h": "Direktvergleich"
+    "h2h": "Direktvergleich",
+    "stopBoard": "Günstiger Stopp"
   },
   "tyre": {
     "soft": "Soft",
@@ -257,7 +258,9 @@
     "cheapStop": "Günstiger Stopp",
     "traffic": "Verkehr beim Wiedereinstieg: {{cars}}",
     "clearAir": "Freie Fahrt beim Wiedereinstieg",
-    "estimate": "Schätzung"
+    "estimate": "Schätzung",
+    "penaltiesAtFinish": "Strafen im Ziel",
+    "penaltyIncluded": "Inklusive {{s}} s Strafe, abgesessen beim Stopp"
   },
   "undercut": {
     "waiting": "Wähle einen Fahrer mit einem Auto vor oder hinter sich",
@@ -292,7 +295,16 @@
       "yes": "Kommt vorn heraus",
       "close": "Zu knapp",
       "no": "Bleibt dahinter"
-    }
+    },
+    "penalty": "Strafe {{tla}}",
+    "window": "Boxenfenster (ein Stopp, auf {{compound}}):",
+    "windowLap": "Runde {{lap}}",
+    "windowRange": "Runden {{from}}–{{to}}, am besten {{best}}",
+    "windowNow": "Am Ende dieser Runde zu boxen kostet {{s}} s mehr",
+    "windowNowBest": "Am Ende dieser Runde zu boxen ist am besten",
+    "windowNoStop": "ohne weiteren Stopp: {{s}} s",
+    "windowNone": "Kein weiterer Stopp nötig:",
+    "windowNoneBy": "Durchfahren ist {{s}} s schneller als der beste Stopp (Runde {{lap}})"
   },
   "battles": {
     "none": "Gerade keine engen Duelle",
@@ -531,5 +543,20 @@
     "cookie": "Kein F1-TV-Login gefunden. Melde dich auf formula1.com an und versuche es noch einmal. Klappt es dann immer noch nicht, lässt der Browser das Login-Cookie nicht auslesen; kopiere das Token dann über die Entwicklertools (siehe Einstellungen von F1 Dash).",
     "popup": "Der Browser hat den neuen Tab blockiert. Erlaube Pop-ups für www.formula1.com und klicke das Lesezeichen noch einmal an.",
     "timeout": "F1 Dash unter {{origin}} hat nicht geantwortet. Läuft der Server dort?"
+  },
+  "stops": {
+    "whatIf": "Bei einem",
+    "live": {
+      "sc": "Safety-Car: günstiger Stopp",
+      "vsc": "VSC: günstiger Stopp"
+    },
+    "losses": "Stopp {{now}} s statt {{green}} s (−{{saving}} s)",
+    "car": "Auto",
+    "tyre": "Reifen",
+    "now": "Stopp unter {{mode}}",
+    "green": "Unter Grün",
+    "gain": "Plätze",
+    "stopped": "gestoppt",
+    "note": "Positionen nach dem Stopp aus den aktuellen Abständen. Hinter dem Safety-Car rückt das Feld zusammen, der echte Gewinn ist dann oft größer. Strafen werden zum Stopp addiert."
   }
 }

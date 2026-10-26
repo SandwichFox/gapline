@@ -3,6 +3,7 @@ import { Battles } from '../components/Battles';
 import { ChampionshipPrediction } from '../components/ChampionshipPrediction';
 import { Charts } from '../components/Charts';
 import { HeadToHead } from '../components/HeadToHead';
+import { PitOpportunities } from '../components/PitOpportunities';
 import { PitStops } from '../components/PitStops';
 import { RaceControl } from '../components/RaceControl';
 import { TeamRadio } from '../components/TeamRadio';
@@ -39,6 +40,13 @@ export const PANELS: Record<PanelId, PanelDef> = {
   undercut: { title: 'panels.undercut', render: () => <Undercut />, minW: 3, minH: 6 },
   battles: { title: 'panels.battles', render: () => <Battles />, minW: 2, minH: 4 },
   h2h: { title: 'panels.h2h', render: () => <HeadToHead />, minW: 3, minH: 8 },
+  stopBoard: {
+    title: 'panels.stopBoard',
+    render: () => <PitOpportunities />,
+    fill: true,
+    minW: 3,
+    minH: 6,
+  },
   championship: {
     title: 'panels.championship',
     render: () => <ChampionshipPrediction />,
