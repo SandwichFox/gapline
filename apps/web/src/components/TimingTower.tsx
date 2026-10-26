@@ -17,6 +17,7 @@ import { formatSpeed } from '../lib/format';
 import { useSettings, type ColumnId } from '../lib/settings';
 import { useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
+import { Gained } from './Gained';
 import { Empty } from './Panel';
 import { TyreBadge } from './TyreBadge';
 
@@ -420,14 +421,5 @@ function SectorCell({ row, index, minis }: { row: DriverRow; index: number; mini
         </span>
       ) : null}
     </div>
-  );
-}
-
-function Gained({ n }: { n?: number }) {
-  if (!n) return <span className="text-ink-3">–</span>;
-  return n > 0 ? (
-    <span className="text-t-green">▲{n}</span>
-  ) : (
-    <span className="text-s-critical">▼{Math.abs(n)}</span>
   );
 }

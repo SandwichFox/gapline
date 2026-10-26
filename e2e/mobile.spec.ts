@@ -34,7 +34,7 @@ test('layout presets are a menu on a phone', async ({ page }) => {
   // The panel list opens within the screen.
   await toolbar.getByRole('button', { name: 'Customise' }).tap();
   await toolbar.getByText(/^Panels \(/).tap();
-  const list = await toolbar.locator('details > div').boundingBox();
+  const list = await toolbar.getByTestId('panel-picker').locator('div').boundingBox();
   expect(list!.x).toBeGreaterThanOrEqual(0);
   expect(list!.x + list!.width).toBeLessThanOrEqual(390);
 });

@@ -265,6 +265,19 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
       at(exit, 'PitLaneTimeCollection', {
         PitTimes: { [d.num]: { RacingNumber: d.num, Duration: '21.0', Lap: String(lap) } },
       });
+      // Stationary time between 2.2 and 3.4 s, fixed per car (no draw from rand, so the rest of
+      // the race stays as it was).
+      const stopTime = (2.2 + ((Number(d.num) * 7) % 13) / 10).toFixed(1);
+      at(exit, 'PitStopSeries', {
+        PitTimes: {
+          [d.num]: [
+            {
+              Timestamp: new Date(exit).toISOString(),
+              PitStop: { RacingNumber: d.num, PitStopTime: stopTime, PitLaneTime: '21.0', Lap: String(lap) },
+            },
+          ],
+        },
+      });
       at(
         exit,
         'TimingAppData',

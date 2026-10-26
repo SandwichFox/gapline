@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { applyLanguage } from '../i18n';
+import { useFullscreen } from '../lib/fullscreen';
 import { usePushPrefsSync } from '../lib/push';
 import { useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
@@ -16,6 +17,8 @@ export function AppShell() {
   const language = useSettings((s) => s.language);
   const connection = useSession((s) => s.connection);
   const toast = useToast((s) => s.message);
+  // Fullscreen is for watching: the dashboard gets the whole screen.
+  const fullscreen = useFullscreen().active;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -36,7 +39,10 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <nav className="sticky top-0 z-30 flex h-11 items-center gap-1 border-b border-line bg-page/95 px-3 backdrop-blur">
+      <nav
+        hidden={fullscreen}
+        className="sticky top-0 z-30 flex h-11 items-center gap-1 border-b border-line bg-page/95 px-3 backdrop-blur"
+      >
         <NavLink to="/" className="mr-3 flex items-center gap-1.5 font-bold tracking-tight">
           <img src="/favicon.svg" alt="" className="size-5" />
           F1 Dash
@@ -70,7 +76,7 @@ export function AppShell() {
           <span className="hidden md:inline">{t(`connection.${connection}`)}</span>
         </div>
       </nav>
-      <TokenBanner />
+      {fullscreen ? null : <TokenBanner />}
       <main className="min-h-0 flex-1">
         <Outlet />
       </main>

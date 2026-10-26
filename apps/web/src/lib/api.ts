@@ -58,6 +58,9 @@ export function prepareReplay(id: string): Promise<PrepareStatus> {
   return api<PrepareStatus>(`/api/replays/${encodeURIComponent(id)}/prepare`, { method: 'POST' });
 }
 
+/** The stored session file (gzip NDJSON), served as a download. */
+export const replayDownloadUrl = (id: string) => `/api/replays/${encodeURIComponent(id)}/download`;
+
 export function useSchedule(year: number) {
   return useQuery({
     queryKey: ['schedule', year],

@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { Download } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Dashboard } from '../components/Dashboard';
 import { ReplayControls, replayActions } from '../components/ReplayControls';
-import { prepareReplay, useReplayStatus } from '../lib/api';
+import { prepareReplay, replayDownloadUrl, useReplayStatus } from '../lib/api';
 import { connection } from '../lib/connection';
 import { useShareParams } from '../lib/share';
 import { useSession } from '../lib/store';
@@ -114,6 +115,18 @@ export function Replay() {
 
   return (
     <Dashboard
+      headerRight={
+        <a
+          href={replayDownloadUrl(id)}
+          download
+          data-testid="replay-download"
+          title={t('replays.download')}
+          aria-label={t('replays.downloadShort')}
+          className="rounded-md p-1 text-ink-2 hover:bg-surface-2 hover:text-ink-1"
+        >
+          <Download size={14} />
+        </a>
+      }
       footer={
         <>
           <ReplayControls />

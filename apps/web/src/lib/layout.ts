@@ -22,6 +22,8 @@ export const PANEL_IDS = [
   'lapCompare',
   'longRuns',
   'qualiProjection',
+  'driver',
+  'grid',
 ] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
 
@@ -98,11 +100,31 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
   ],
 };
 
-export interface LayoutState {
-  preset: PresetId | 'custom';
+/** A layout saved under a name by the user. */
+export interface UserPreset {
+  id: string;
+  name: string;
   placements: PanelPlacement[];
+}
+
+export const MAX_USER_PRESETS = 20;
+const NAME_MAX = 40;
+
+export type ActivePreset = PresetId | 'custom' | `user:${string}`;
+
+export interface LayoutState {
+  preset: ActivePreset;
+  placements: PanelPlacement[];
+  userPresets: UserPreset[];
   editing: boolean;
   applyPreset(id: PresetId): void;
+  /** Saves the current layout under a name; returns its id, or undefined when the list is full. */
+  saveUserPreset(name: string): string | undefined;
+  applyUserPreset(id: string): void;
+  renameUserPreset(id: string, name: string): void;
+  /** Replaces a saved layout with the current one. */
+  overwriteUserPreset(id: string): void;
+  deleteUserPreset(id: string): void;
   setPlacements(placements: PanelPlacement[]): void;
   togglePanel(id: PanelId): void;
   /** Adds a panel at the bottom, full width, unless it is already shown. */
@@ -110,13 +132,53 @@ export interface LayoutState {
   setEditing(editing: boolean): void;
 }
 
+const knownPanels = (placements: PanelPlacement[]) =>
+  placements.filter((x) => (PANEL_IDS as readonly string[]).includes(x.i));
+const cleanName = (name: string) => name.trim().slice(0, NAME_MAX);
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
 export const useLayout = create<LayoutState>()(
   persist(
     (set, get) => ({
       preset: 'race',
       placements: PRESETS.race,
+      userPresets: [],
       editing: false,
       applyPreset: (id) => set({ preset: id, placements: PRESETS[id] }),
+      saveUserPreset: (name) => {
+        const { userPresets, placements } = get();
+        if (userPresets.length >= MAX_USER_PRESETS || !cleanName(name)) return undefined;
+        const id = newId();
+        set({
+          userPresets: [...userPresets, { id, name: cleanName(name), placements }],
+          preset: `user:${id}`,
+        });
+        return id;
+      },
+      applyUserPreset: (id) => {
+        const saved = get().userPresets.find((u) => u.id === id);
+        if (saved) set({ placements: saved.placements, preset: `user:${id}` });
+      },
+      renameUserPreset: (id, name) => {
+        if (!cleanName(name)) return;
+        set({
+          userPresets: get().userPresets.map((u) => (u.id === id ? { ...u, name: cleanName(name) } : u)),
+        });
+      },
+      overwriteUserPreset: (id) => {
+        const { placements } = get();
+        set({
+          userPresets: get().userPresets.map((u) => (u.id === id ? { ...u, placements } : u)),
+          preset: `user:${id}`,
+        });
+      },
+      deleteUserPreset: (id) => {
+        const { preset, userPresets } = get();
+        set({
+          userPresets: userPresets.filter((u) => u.id !== id),
+          preset: preset === `user:${id}` ? 'custom' : preset,
+        });
+      },
       setPlacements: (placements) => set({ placements, preset: 'custom' }),
       togglePanel: (id) => {
         const { placements } = get();
@@ -138,13 +200,15 @@ export const useLayout = create<LayoutState>()(
     {
       name: 'f1dash.layout',
       version: 1,
-      partialize: (s) => ({ preset: s.preset, placements: s.placements }),
+      partialize: (s) => ({ preset: s.preset, placements: s.placements, userPresets: s.userPresets }),
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<LayoutState>;
-        const placements = (saved.placements ?? current.placements).filter((x) =>
-          (PANEL_IDS as readonly string[]).includes(x.i),
-        );
-        return { ...current, ...saved, placements };
+        // Panels that no longer exist are dropped, also from saved layouts.
+        const placements = knownPanels(saved.placements ?? current.placements);
+        const userPresets = (saved.userPresets ?? [])
+          .filter((u) => u && typeof u.id === 'string' && typeof u.name === 'string')
+          .map((u) => ({ ...u, placements: knownPanels(u.placements ?? []) }));
+        return { ...current, ...saved, placements, userPresets };
       },
     },
   ),
