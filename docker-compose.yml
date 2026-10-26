@@ -1,13 +1,20 @@
 services:
   f1-dash:
+    # Published for amd64 and arm64. `docker compose up --build` builds it from source instead.
+    image: ghcr.io/sandwichfox/f1-dash:latest
     build: .
-    image: f1-dash:latest
     restart: unless-stopped
     ports:
+      # Change the left side to use another port on the host.
       - '3000:3000'
     env_file:
       - path: .env
         required: false
+    environment:
+      # Fixed inside the container; these take precedence over .env.
+      HOST: 0.0.0.0
+      PORT: '3000'
+      DATA_DIR: /data
     volumes:
       # Recordings, downloaded replays, caches and a stored F1 TV token live here.
       - ./data:/data
