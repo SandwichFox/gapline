@@ -164,7 +164,7 @@ The Docker image includes the speech packages for amd64 and arm64 (about 65 MB);
 Timing graphics for your stream: open **Settings → Stream overlay** (or `/stream`) for the overlay builder.
 
 1. In OBS, add a **Browser Source** to your scene.
-2. Copy a widget's URL from the builder into it, and set the width and height the builder shows. Each widget can be its own source, placed and scaled freely, or all of them can share one full-screen source.
+2. Copy a widget's URL from the builder into it, and set the width and height the builder shows. Each widget can be its own source, placed and scaled freely, or all of them can share one full-screen source: there each widget goes in one of nine spots (top, middle or bottom; left, centre or right) at its own size, as far from the screen edge as you like.
 3. That's it: the page is see-through, no custom CSS is needed.
 
 The widgets are a leaderboard (positions, gap to the car ahead or the leader, tyres, pit stops; overtakes slide into place), a session bar (the lap or the session clock, safety cars and flags), race control messages with team radio as subtitles (transcribed, and translated in German if you like), and the track map. They come in a TV-graphics look or in your app design, in English or German, at any size.
