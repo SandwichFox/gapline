@@ -198,3 +198,18 @@ export interface SeasonResponse {
   drivers: (SeasonEntity & { team: string })[];
   teams: SeasonEntity[];
 }
+
+/**
+ * Whether the server writes team radio transcripts: not at all, not possible (the speech packages
+ * are not installed), for clips someone asks for, or also for every clip of the live session.
+ */
+export type RadioTranscribeStatus = 'off' | 'unavailable' | 'demand' | 'live';
+
+export type RadioTranscriptItem =
+  { state: 'done'; en: string; de?: string } | { state: 'pending' } | { state: 'failed' };
+
+export interface RadioTranscriptsResponse {
+  status: RadioTranscribeStatus;
+  /** By clip path (session path + capture path); clips nobody asked for are left out. */
+  items: Record<string, RadioTranscriptItem>;
+}

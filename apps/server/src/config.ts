@@ -1,4 +1,6 @@
 import path from 'node:path';
+import { DEFAULT_ASR_MODEL, isModelId } from './radio/models';
+import type { RadioMode } from './radio/service';
 
 export type LiveTransport = 'auto' | 'websocket' | 'sse';
 
@@ -20,6 +22,19 @@ export interface Config {
   pushSubject: string;
   /** Reminders before sessions start, for devices that asked for them. */
   reminders: boolean;
+  radio: {
+    /** Team radio transcripts: none, for clips someone asks for, or also every live clip. */
+    mode: RadioMode;
+    /** Hugging Face id of the Whisper model (ONNX export). */
+    asrModel: string;
+    /** Also translate transcripts into German. */
+    translate: boolean;
+    threads: number;
+    /** Twice as fast with twice the memory (ONNX Runtime's memory arena). */
+    fast: boolean;
+    /** Where the speech packages are installed (apps/server/radio-ml). */
+    mlDir: string;
+  };
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -27,6 +42,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!['auto', 'websocket', 'sse'].includes(transport)) {
     throw new Error(`LIVE_TRANSPORT must be auto, websocket or sse (got ${transport})`);
   }
+  const radioMode = env.RADIO_TRANSCRIBE ?? 'live';
+  if (!['off', 'demand', 'live'].includes(radioMode)) {
+    throw new Error(`RADIO_TRANSCRIBE must be off, demand or live (got ${radioMode})`);
+  }
+  const asrModel = env.RADIO_ASR_MODEL || DEFAULT_ASR_MODEL;
+  if (!isModelId(asrModel))
+    throw new Error(`RADIO_ASR_MODEL must be a Hugging Face model id (got ${asrModel})`);
+  const threads = Number(env.RADIO_THREADS ?? 2);
   return {
     host: env.HOST ?? '0.0.0.0',
     port: Number(env.PORT ?? 3000),
@@ -41,5 +64,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     reminders: env.REMINDERS !== 'off',
     simulateSpeed: Number(env.SIMULATE_SPEED ?? 1),
     logLevel: env.LOG_LEVEL ?? 'info',
+    radio: {
+      mode: radioMode as RadioMode,
+      asrModel,
+      translate: env.RADIO_TRANSLATE !== 'off',
+      threads: Number.isInteger(threads) && threads > 0 ? threads : 2,
+      fast: env.RADIO_FAST === 'on',
+      mlDir: path.resolve(env.RADIO_ML_DIR ?? path.join(import.meta.dirname, '../radio-ml')),
+    },
   };
 }

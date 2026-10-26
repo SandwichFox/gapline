@@ -200,7 +200,10 @@
     "selected": "Selected driver",
     "empty": "No team radio yet",
     "play": "Play",
-    "pause": "Pause"
+    "pause": "Pause",
+    "transcribing": "Transcribing…",
+    "auto": "Text recognised automatically; it can contain mistakes.",
+    "translateTitle": "Show team radio in German (original in the tooltip)"
   },
   "tyres": {
     "empty": "No stint data yet",

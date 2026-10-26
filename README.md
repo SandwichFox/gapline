@@ -89,20 +89,26 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 
 All settings are environment variables (see `.env.example`).
 
-| Variable         | Default           |                                                                              |
-| ---------------- | ----------------- | ---------------------------------------------------------------------------- |
-| `PORT`, `HOST`   | `3000`, `0.0.0.0` | Server address                                                               |
-| `DATA_DIR`       | `./data`          | Recordings, replays, caches, stored token                                    |
-| `F1TV_TOKEN`     | –                 | F1 TV token, unlocks live car positions and telemetry                        |
-| `ADMIN_TOKEN`    | –                 | Enables replacing the F1 TV token from the Settings page                     |
-| `OPENF1_API_KEY` | –                 | OpenF1 access token, only needed to download replays _during_ a live session |
-| `LIVE_TRANSPORT` | `auto`            | `websocket`, `sse`, or `auto` (WebSocket with SSE fallback)                  |
-| `LIVE_SOURCE`    | `f1`              | `f1`, `off`, or `simulate:<session id>`                                      |
-| `SIMULATE_SPEED` | `1`               | Playback speed for `simulate:`                                               |
-| `PUSH_SUBJECT`   | project URL       | Contact (`mailto:` or `https:`) sent to push services                        |
-| `REMINDERS`      | on                | `off` turns off the reminders before sessions start                          |
-| `OPEN_METEO_URL` | Open-Meteo        | Forecast API for session weather (free, no key; another Open-Meteo instance) |
-| `LOG_LEVEL`      | `info`            |                                                                              |
+| Variable           | Default                          |                                                                                                                                       |
+| ------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`, `HOST`     | `3000`, `0.0.0.0`                | Server address                                                                                                                        |
+| `DATA_DIR`         | `./data`                         | Recordings, replays, caches, stored token                                                                                             |
+| `F1TV_TOKEN`       | –                                | F1 TV token, unlocks live car positions and telemetry                                                                                 |
+| `ADMIN_TOKEN`      | –                                | Enables replacing the F1 TV token from the Settings page                                                                              |
+| `OPENF1_API_KEY`   | –                                | OpenF1 access token, only needed to download replays _during_ a live session                                                          |
+| `LIVE_TRANSPORT`   | `auto`                           | `websocket`, `sse`, or `auto` (WebSocket with SSE fallback)                                                                           |
+| `LIVE_SOURCE`      | `f1`                             | `f1`, `off`, or `simulate:<session id>`                                                                                               |
+| `SIMULATE_SPEED`   | `1`                              | Playback speed for `simulate:`                                                                                                        |
+| `PUSH_SUBJECT`     | project URL                      | Contact (`mailto:` or `https:`) sent to push services                                                                                 |
+| `REMINDERS`        | on                               | `off` turns off the reminders before sessions start                                                                                   |
+| `OPEN_METEO_URL`   | Open-Meteo                       | Forecast API for session weather (free, no key; another Open-Meteo instance)                                                          |
+| `RADIO_TRANSCRIBE` | `live`                           | Team radio as text: `live` (every clip of the live session, plus the clips you look at), `demand` (only the clips you look at), `off` |
+| `RADIO_ASR_MODEL`  | `onnx-community/whisper-base.en` | Speech recognition model (an ONNX export of Whisper on Hugging Face)                                                                  |
+| `RADIO_TRANSLATE`  | on                               | `off` keeps team radio in English                                                                                                     |
+| `RADIO_THREADS`    | `2`                              | CPU threads for speech recognition                                                                                                    |
+| `RADIO_FAST`       | off                              | `on`: about twice as fast, with about twice the memory                                                                                |
+| `RADIO_ML_DIR`     | `apps/server/radio-ml`           | Where the speech packages are installed                                                                                               |
+| `LOG_LEVEL`        | `info`                           |                                                                                                                                       |
 
 ### F1 TV token
 
@@ -130,9 +136,21 @@ The dashboard can be installed as an app and send push notifications during live
 
 Notifications wait for your broadcast delay (Broadcast sync), so they arrive with the TV picture, not before it. The server keeps its push keys and the subscriptions in `DATA_DIR/push`. Push services want a contact address: set `PUSH_SUBJECT` to a `mailto:` or `https:` URL of yours (it defaults to this project's page).
 
+### Team radio as text
+
+The server writes down what is said on team radio and translates it into German, on your own machine: [Whisper](https://github.com/openai/whisper) for speech recognition and [Opus-MT](https://github.com/Helsinki-NLP/Opus-MT) for the translation, run with [transformers.js](https://github.com/huggingface/transformers.js). Nothing is sent to an online service.
+
+- The models (about 240 MB) are downloaded from Hugging Face the first time they are needed and kept in `DATA_DIR/models`.
+- The models run in a separate process that starts with the first clip and ends after 10 minutes without work. While it runs it needs about 0.8 GB of memory, which is all given back when it ends.
+- Measured on 4 CPU cores: about 5 seconds for 10 seconds of radio, or about 3 seconds with `RADIO_FAST=on` (about 1.6 GB). A race has one or two clips a minute, so new clips usually have text within seconds.
+- The recognition makes mistakes, especially with engine noise and accents. Drivers' and teams' names are corrected using the session's entry list, and common racing terms are corrected before and after translation. The panel says that the text is machine-made; in the German interface, the original is in the tooltip and the **DE** chip switches between the two.
+- `RADIO_ASR_MODEL=onnx-community/whisper-small.en` recognises more (names, numbers, penalties) but takes about 9 seconds for 10 seconds of radio, about 1.6 GB of memory and a 0.6 GB download.
+
+The Docker image includes the speech packages for amd64 and arm64 (about 65 MB); build with `--build-arg WITH_RADIO=false` for an image without them. Running from source, install them with `npm --prefix apps/server/radio-ml ci`; without them, team radio stays audio only.
+
 ### Behind a proxy
 
-Outbound requests, including the live WebSocket, follow `HTTPS_PROXY` and `NO_PROXY`.
+Outbound requests, including the live WebSocket and the model download, follow `HTTPS_PROXY` and `NO_PROXY`.
 
 ## Data sources
 

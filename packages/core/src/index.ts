@@ -19,3 +19,4 @@ export * from './weather';
 export * from './minisectors';
 export * from './lapanalysis';
 export * from './season';
+export * from './radiotext';

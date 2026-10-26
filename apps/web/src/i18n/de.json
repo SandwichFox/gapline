@@ -200,7 +200,10 @@
     "selected": "Gewählter Fahrer",
     "empty": "Noch kein Boxenfunk",
     "play": "Abspielen",
-    "pause": "Pause"
+    "pause": "Pause",
+    "transcribing": "Wird erkannt …",
+    "auto": "Text automatisch erkannt und übersetzt; kann Fehler enthalten.",
+    "translateTitle": "Boxenfunk auf Deutsch anzeigen (Original im Tooltip)"
   },
   "tyres": {
     "empty": "Noch keine Stint-Daten",

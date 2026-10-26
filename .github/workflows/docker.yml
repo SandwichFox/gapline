@@ -49,3 +49,29 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # The speech packages are native code for each platform: load each image (from the cache of
+      # the build above), check that they load, and report the image size.
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: f1-dash:smoke-amd64
+          cache-from: type=gha
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/arm64
+          load: true
+          tags: f1-dash:smoke-arm64
+          cache-from: type=gha
+      - name: Smoke test
+        run: |
+          for arch in amd64 arm64; do
+            docker run --rm --platform linux/$arch --entrypoint node f1-dash:smoke-$arch -e "
+              const r = require('module').createRequire('/app/radio-ml/package.json');
+              r('@huggingface/transformers');
+              import(require('url').pathToFileURL(r.resolve('mpg123-decoder')).href)
+                .then(() => console.log('$arch: speech packages load'));"
+            docker image inspect f1-dash:smoke-$arch --format "$arch: {{.Size}} bytes"
+          done
