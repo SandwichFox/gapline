@@ -1,0 +1,174 @@
+// Stream overlays are configured entirely in their URL: OBS's browser source has its own storage,
+// so nothing set in the app reaches it. These read and write those URLs.
+
+export const WIDGETS = ['leaderboard', 'session', 'messages', 'map'] as const;
+export type Widget = (typeof WIDGETS)[number];
+
+/** Where a widget sits on the full-screen overlay. */
+export const POSITIONS = ['tl', 'tc', 'tr', 'bl', 'bc', 'br'] as const;
+export type Position = (typeof POSITIONS)[number];
+
+export type OverlaySource =
+  /** What the dashboard with this overlay key plays. */
+  | { kind: 'follow'; key: string }
+  /** A replay of its own (previews, tests). */
+  | { kind: 'replay'; id: string; lap?: number }
+  | { kind: 'live'; delayMs: number };
+
+export interface OverlayOptions {
+  source: OverlaySource;
+  look: 'broadcast' | 'app';
+  /** For the app look: the design and corners of the app. */
+  design: 'glass' | 'classic';
+  radius?: number;
+  accent: string;
+  lang: 'en' | 'de';
+  /** Everything larger or smaller, for canvases other than 1080p. */
+  scale: number;
+  /** Highlighted drivers (TLAs). */
+  favorites: string[];
+  /** Leaderboard: how many cars, and the gap to the car ahead or to the leader. */
+  rows: number;
+  gap: 'interval' | 'leader';
+  tyres: boolean;
+  /** Session bar: track and air temperature. */
+  weather: boolean;
+  /** Messages: race control, team radio, and how long each stays. */
+  rc: boolean;
+  radio: boolean;
+  secs: number;
+  /** Track map: driver codes next to the dots. */
+  labels: boolean;
+  /** Full screen: which widgets, where. */
+  layout: Partial<Record<Widget, Position>>;
+}
+
+export const DEFAULT_LAYOUT: Partial<Record<Widget, Position>> = {
+  leaderboard: 'tl',
+  session: 'tc',
+  messages: 'bc',
+  map: 'br',
+};
+
+export const DEFAULT_OVERLAY: OverlayOptions = {
+  source: { kind: 'live', delayMs: 0 },
+  look: 'broadcast',
+  design: 'glass',
+  accent: '#e10600',
+  lang: 'en',
+  scale: 1,
+  favorites: [],
+  rows: 22,
+  gap: 'interval',
+  tyres: true,
+  weather: false,
+  rc: true,
+  radio: true,
+  secs: 10,
+  labels: true,
+  layout: DEFAULT_LAYOUT,
+};
+
+/** The options each widget reads; the rest stays out of its URL. */
+const WIDGET_KEYS: Record<Widget, (keyof OverlayOptions)[]> = {
+  leaderboard: ['rows', 'gap', 'tyres', 'favorites'],
+  session: ['weather'],
+  messages: ['rc', 'radio', 'secs'],
+  map: ['labels', 'favorites'],
+};
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const num = (v: string | null, lo: number, hi: number, fallback: number) => {
+  const n = v === null || v.trim() === '' ? NaN : Number(v);
+  return Number.isFinite(n) ? clamp(n, lo, hi) : fallback;
+};
+const flag = (v: string | null, fallback: boolean) => (v === null ? fallback : v !== '0' && v !== 'false');
+const oneOf = <T extends string>(v: string | null, list: readonly T[], fallback: T): T =>
+  list.includes(v as T) ? (v as T) : fallback;
+
+export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
+  const p = typeof search === 'string' ? new URLSearchParams(search) : search;
+  const d = DEFAULT_OVERLAY;
+  const key = p.get('key');
+  const replay = p.get('replay');
+  const source: OverlaySource =
+    key && /^[A-Za-z0-9_-]{16,64}$/.test(key)
+      ? { kind: 'follow', key }
+      : replay
+        ? { kind: 'replay', id: replay, lap: p.has('lap') ? num(p.get('lap'), 1, 200, 1) : undefined }
+        : { kind: 'live', delayMs: num(p.get('delay'), 0, 4 * 3600, 0) * 1000 };
+  const accent = p.get('accent');
+  const radius = p.get('radius');
+  const layout: OverlayOptions['layout'] = {};
+  for (const part of (p.get('w') ?? '').split(',')) {
+    const [w, pos] = part.split(':');
+    if (WIDGETS.includes(w as Widget) && POSITIONS.includes(pos as Position))
+      layout[w as Widget] = pos as Position;
+  }
+  return {
+    source,
+    look: oneOf(p.get('look'), ['broadcast', 'app'] as const, d.look),
+    design: oneOf(p.get('design'), ['glass', 'classic'] as const, d.design),
+    radius: radius === null ? undefined : num(radius, 0, 28, 24),
+    accent: accent && /^[0-9a-f]{6}$/i.test(accent) ? `#${accent.toLowerCase()}` : d.accent,
+    lang: oneOf(p.get('lang'), ['en', 'de'] as const, d.lang),
+    scale: num(p.get('scale'), 0.5, 3, d.scale),
+    favorites: (p.get('fav') ?? '')
+      .split(',')
+      .map((f) => f.trim().toUpperCase())
+      .filter((f) => /^[A-Z]{3}$/.test(f)),
+    rows: Math.round(num(p.get('rows'), 1, 22, d.rows)),
+    gap: oneOf(p.get('gap'), ['interval', 'leader'] as const, d.gap),
+    tyres: flag(p.get('tyres'), d.tyres),
+    weather: flag(p.get('weather'), d.weather),
+    rc: flag(p.get('rc'), d.rc),
+    radio: flag(p.get('radio'), d.radio),
+    secs: Math.round(num(p.get('secs'), 3, 60, d.secs)),
+    labels: flag(p.get('labels'), d.labels),
+    layout: p.has('w') ? layout : d.layout,
+  };
+}
+
+/**
+ * The query string of an overlay: the source, the look, and the options of `widget` (all widgets'
+ * for the full-screen overlay), leaving out what is at its default.
+ */
+export function overlayQuery(o: OverlayOptions, widget?: Widget): string {
+  const d = DEFAULT_OVERLAY;
+  const p = new URLSearchParams();
+  if (o.source.kind === 'follow') p.set('key', o.source.key);
+  else if (o.source.kind === 'replay') {
+    p.set('replay', o.source.id);
+    if (o.source.lap) p.set('lap', String(o.source.lap));
+  } else if (o.source.delayMs) p.set('delay', String(Math.round(o.source.delayMs / 1000)));
+  if (o.look !== d.look) p.set('look', o.look);
+  if (o.look === 'app') {
+    if (o.design !== d.design) p.set('design', o.design);
+    if (o.radius !== undefined) p.set('radius', String(o.radius));
+  }
+  if (o.accent !== d.accent) p.set('accent', o.accent.replace('#', ''));
+  if (o.lang !== d.lang) p.set('lang', o.lang);
+  if (o.scale !== d.scale) p.set('scale', String(o.scale));
+  const keys = new Set(widget ? WIDGET_KEYS[widget] : WIDGETS.flatMap((w) => WIDGET_KEYS[w]));
+  if (keys.has('favorites') && o.favorites.length) p.set('fav', o.favorites.join(','));
+  if (keys.has('rows') && o.rows !== d.rows) p.set('rows', String(o.rows));
+  if (keys.has('gap') && o.gap !== d.gap) p.set('gap', o.gap);
+  for (const k of ['tyres', 'weather', 'rc', 'radio', 'labels'] as const)
+    if (keys.has(k) && o[k] !== d[k]) p.set(k, o[k] ? '1' : '0');
+  if (keys.has('secs') && o.secs !== d.secs) p.set('secs', String(o.secs));
+  if (!widget)
+    p.set(
+      'w',
+      WIDGETS.filter((w) => o.layout[w])
+        .map((w) => `${w}:${o.layout[w]}`)
+        .join(','),
+    );
+  // ":" and "," need no escaping in a query, and the URL stays readable.
+  return p.toString().replace(/%3A/g, ':').replace(/%2C/g, ',');
+}
+
+/** The path of an overlay: one widget, or the full screen. */
+export function overlayPath(o: OverlayOptions, widget?: Widget): string {
+  const q = overlayQuery(o, widget);
+  return `/overlay${widget ? `/${widget}` : ''}${q ? `?${q}` : ''}`;
+}

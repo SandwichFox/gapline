@@ -47,6 +47,7 @@ A self-hosted Formula 1 dashboard: live timing and race control during sessions,
 
 - Drag-and-drop panel layout with Race, Quali, Strategy, Minimal and Practice presets, your own named layouts, and full screen.
 - Pop any panel out into its own window or an always-on-top picture-in-picture window next to your stream.
+- **Stream overlay for OBS:** a leaderboard, a session bar with laps and flags, race control messages with team radio subtitles, and the track map, as see-through browser sources that follow what your dashboard plays.
 - Command palette (`Ctrl/⌘ K`) and keyboard shortcuts (`?`).
 - **Install as an app and get push notifications** for red flags, safety cars, penalties, pit stops and undercut chances, filtered to your favourite drivers and delayed by your broadcast delay so they don't spoil the TV picture (needs HTTPS).
 - Broadcast sync: align the live data with your TV using the session clock, the race start or a line crossing, and save presets per stream.
@@ -157,6 +158,18 @@ The server writes down what is said on team radio and translates it into German,
 - `RADIO_ASR_MODEL=onnx-community/whisper-small.en` recognises more (names, numbers, penalties) but takes about 9 seconds for 10 seconds of radio, about 1.6 GB of memory and a 0.6 GB download.
 
 The Docker image includes the speech packages for amd64 and arm64 (about 65 MB); build with `--build-arg WITH_RADIO=false` for an image without them. Running from source, install them with `npm --prefix apps/server/radio-ml ci`; without them, team radio stays audio only.
+
+### Stream overlay (OBS)
+
+Timing graphics for your stream: open **Settings → Stream overlay** (or `/stream`) for the overlay builder.
+
+1. In OBS, add a **Browser Source** to your scene.
+2. Copy a widget's URL from the builder into it, and set the width and height the builder shows. Each widget can be its own source, placed and scaled freely, or all of them can share one full-screen source.
+3. That's it: the page is see-through, no custom CSS is needed.
+
+The widgets are a leaderboard (positions, gap to the car ahead or the leader, tyres, pit stops; overtakes slide into place), a session bar (the lap or the session clock, safety cars and flags), race control messages with team radio as subtitles (transcribed, and translated in German if you like), and the track map. They come in a TV-graphics look or in your app design, in English or German, at any size.
+
+The overlays follow your dashboard: they show the live timing with your TV delay, or the replay you're watching, pausing, seeking and changing speed along with it. Keep the dashboard open in a tab while streaming. The overlay URLs carry a key that ties them to your browser; if one gets into the wrong hands, make a new key in the builder. For a fixed session, an overlay URL can name one instead (`?replay=<session>&lap=<n>`, or `?delay=<seconds>` for live timing).
 
 ### Behind a proxy
 

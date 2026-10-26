@@ -8,6 +8,9 @@ import type { FeedEvent } from './types';
 
 export const MAX_DELAY_MS = 4 * 3600 * 1000;
 
+/** The key that ties overlays to the dashboard they follow (see the server's ws/channels). */
+export const OverlayChannel = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);
+
 export const ClientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('join-live'), delayMs: z.number().min(0).max(MAX_DELAY_MS).optional() }),
   z.object({
@@ -23,6 +26,10 @@ export const ClientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('speed'), speed: z.number().min(0.25).max(64) }),
   z.object({ type: z.literal('delay'), delayMs: z.number().min(0).max(MAX_DELAY_MS) }),
   z.object({ type: z.literal('focus'), drivers: z.array(z.string().max(4)).max(30) }),
+  /** A dashboard: overlays following this channel show what it plays. */
+  z.object({ type: z.literal('publish'), channel: OverlayChannel }),
+  /** An overlay: show what the dashboard publishing on this channel plays. */
+  z.object({ type: z.literal('follow'), channel: OverlayChannel }),
 ]);
 export type ClientMessage = z.infer<typeof ClientMessage>;
 

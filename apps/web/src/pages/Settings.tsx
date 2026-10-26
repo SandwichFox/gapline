@@ -1,7 +1,8 @@
 import { extractToken, SCHEDULE_KINDS, tokenStatus, type AlertKind } from '@f1dash/core';
-import { Bookmark, CheckCircle2, CircleAlert, CircleDashed, Copy, Trash2 } from 'lucide-react';
+import { Bookmark, CheckCircle2, CircleAlert, CircleDashed, Clapperboard, Copy, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, useServerStatus } from '../lib/api';
 import { formatDate } from '../lib/format';
@@ -320,6 +321,17 @@ export function Settings() {
               : ''}
           </span>
         </Field>
+      </Section>
+
+      <Section title={t('stream.title')} id="stream">
+        <p className="text-sm text-ink-2">{t('stream.subtitle')}</p>
+        <Link
+          to="/stream"
+          className="inline-flex w-fit items-center gap-1.5 rounded-full bg-ink-1 px-3 py-1.5 text-sm font-medium text-page"
+        >
+          <Clapperboard size={14} />
+          {t('stream.open')}
+        </Link>
       </Section>
 
       <Sources />
