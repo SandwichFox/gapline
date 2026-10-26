@@ -98,6 +98,9 @@
       "tl": "Oben links",
       "tc": "Oben Mitte",
       "tr": "Oben rechts",
+      "ml": "Mitte links",
+      "mc": "Mitte",
+      "mr": "Mitte rechts",
       "bl": "Unten links",
       "bc": "Unten Mitte",
       "br": "Unten rechts"
@@ -111,7 +114,9 @@
     "keyText": "Overlay-URLs enthalten einen Schlüssel, der sie an diesen Browser bindet. Ist eine in falsche Hände geraten, erzeuge einen neuen Schlüssel; die alten URLs folgen dann nicht mehr.",
     "newKey": "Neuer Schlüssel",
     "messagesHint": "Meldungen erscheinen nur, solange es eine gibt; dazwischen bleibt die Vorschau leer.",
-    "open": "Overlay-Baukasten öffnen"
+    "open": "Overlay-Baukasten öffnen",
+    "edge": "Abstand zum Rand",
+    "widgetSize": "Größe: {{widget}}"
   },
   "overlay": {
     "leader": "Führend",

@@ -59,11 +59,15 @@ test('the overlay follows the dashboard: its replay, pauses and jumps', async ({
   await expect.poll(() => lapOf(overlay, 'ov-progress')).toBe(await lapOf(page, 'lap-counter'));
 
   await page.getByTestId('play-toggle').click();
-  await page.getByRole('button', { name: 'Next lap' }).click();
-  await page.getByRole('button', { name: 'Next lap' }).click();
-  await expect.poll(() => lapOf(page, 'lap-counter')).toBeGreaterThanOrEqual(6);
-  const lap = await lapOf(page, 'lap-counter');
-  await expect.poll(() => lapOf(overlay, 'ov-progress')).toBe(lap);
+  // One lap at a time: each jump starts from where the last one landed.
+  for (const next of [6, 7]) {
+    await page.getByRole('button', { name: 'Next lap' }).click();
+    await expect(page.getByTestId('replay-lap')).toContainText(new RegExp(`\\b${next}\\b`));
+  }
+  // The overlay reads the same lap counter as the dashboard's header.
+  await expect
+    .poll(async () => (await lapOf(overlay, 'ov-progress')) - (await lapOf(page, 'lap-counter')))
+    .toBe(0);
   // Paused with the dashboard.
   const clock = await overlay.getByTestId('ov-progress').textContent();
   await overlay.waitForTimeout(2500);
@@ -97,6 +101,24 @@ test('the full-screen overlay puts the widgets where they were placed', async ({
   await expect(page.getByTestId('ov-map')).toHaveCount(0);
 });
 
+test('nine spots, a size for each widget, and the distance from the edge', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const board = page.getByTestId('ov-leaderboard');
+  await page.goto('/overlay?replay=demo-race&lap=8&w=leaderboard:ml,map:mc');
+  await expect(board.getByTestId('ov-row')).toHaveCount(10);
+  const plain = (await board.boundingBox())!;
+
+  await page.goto('/overlay?replay=demo-race&lap=8&w=leaderboard:ml:1.25,map:mc&edge=16');
+  await expect(page.getByTestId('ov-slot-ml').getByTestId('ov-row')).toHaveCount(10);
+  const big = (await board.boundingBox())!;
+  expect(big.x).toBeCloseTo(16, 0);
+  expect(Math.abs(big.y + big.height / 2 - 540)).toBeLessThan(2);
+  expect(big.width / plain.width).toBeCloseTo(1.25, 2);
+  const map = (await page.getByTestId('ov-slot-mc').getByTestId('ov-map').boundingBox())!;
+  expect(Math.abs(map.x + map.width / 2 - 960)).toBeLessThan(2);
+  expect(Math.abs(map.y + map.height / 2 - 540)).toBeLessThan(2);
+});
+
 test('the builder hands out the overlay URLs with their options', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/stream');
@@ -108,12 +130,20 @@ test('the builder hands out the overlay URLs with their options', async ({ page,
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await url.inputValue());
   await expect(card.getByRole('button', { name: 'Copied' })).toBeVisible();
 
-  // The full-screen overlay without the map, and a preview of every overlay.
+  // The full-screen overlay: the map off, the leaderboard on the middle left and larger, closer to the edge.
   const full = page.getByTestId('overlay-card-full');
-  await full.getByTestId('layout-map').selectOption('');
-  await expect(full.getByTestId('overlay-url')).toHaveValue(/&w=leaderboard:tl,session:tc,messages:bc$/);
+  await full.getByTestId('layout-map').getByRole('button', { name: 'Off' }).click();
+  await full.getByTestId('layout-leaderboard').getByRole('radio', { name: 'Middle left' }).click();
+  await full.getByRole('slider', { name: 'Leaderboard size' }).fill('125');
+  await full.getByRole('slider', { name: 'Distance from the edge' }).fill('16');
+  await expect(full.getByTestId('overlay-url')).toHaveValue(
+    /&w=leaderboard:ml:1.25,session:tc,messages:bc&edge=16$/,
+  );
   await expect(page.getByTestId('overlay-preview')).toHaveCount(5);
   // Kept for next time.
   await page.reload();
   await expect(card.getByTestId('overlay-url')).toHaveValue(/&rows=10$/);
+  await expect(
+    full.getByTestId('layout-leaderboard').getByRole('radio', { name: 'Middle left' }),
+  ).toBeChecked();
 });

@@ -4,8 +4,8 @@
 export const WIDGETS = ['leaderboard', 'session', 'messages', 'map'] as const;
 export type Widget = (typeof WIDGETS)[number];
 
-/** Where a widget sits on the full-screen overlay. */
-export const POSITIONS = ['tl', 'tc', 'tr', 'bl', 'bc', 'br'] as const;
+/** Where a widget sits on the full-screen overlay: a 3×3 grid, top to bottom, left to right. */
+export const POSITIONS = ['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'] as const;
 export type Position = (typeof POSITIONS)[number];
 
 export type OverlaySource =
@@ -39,9 +39,14 @@ export interface OverlayOptions {
   secs: number;
   /** Track map: driver codes next to the dots. */
   labels: boolean;
-  /** Full screen: which widgets, where. */
+  /** Full screen: which widgets, where, how large (1 = as the rest), and how far from the edge (px at 1080p). */
   layout: Partial<Record<Widget, Position>>;
+  sizes: Partial<Record<Widget, number>>;
+  edge: number;
 }
+
+export const SIZE = { min: 0.5, max: 2 };
+export const EDGE = { min: 0, max: 120, default: 32 };
 
 export const DEFAULT_LAYOUT: Partial<Record<Widget, Position>> = {
   leaderboard: 'tl',
@@ -67,6 +72,8 @@ export const DEFAULT_OVERLAY: OverlayOptions = {
   secs: 10,
   labels: true,
   layout: DEFAULT_LAYOUT,
+  sizes: {},
+  edge: EDGE.default,
 };
 
 /** The options each widget reads; the rest stays out of its URL. */
@@ -100,10 +107,14 @@ export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
   const accent = p.get('accent');
   const radius = p.get('radius');
   const layout: OverlayOptions['layout'] = {};
+  const sizes: OverlayOptions['sizes'] = {};
+  // widget:spot or widget:spot:size, e.g. leaderboard:ml:1.25
   for (const part of (p.get('w') ?? '').split(',')) {
-    const [w, pos] = part.split(':');
-    if (WIDGETS.includes(w as Widget) && POSITIONS.includes(pos as Position))
-      layout[w as Widget] = pos as Position;
+    const [w, pos, size] = part.split(':');
+    if (!WIDGETS.includes(w as Widget) || !POSITIONS.includes(pos as Position)) continue;
+    layout[w as Widget] = pos as Position;
+    const k = Math.round(num(size ?? null, SIZE.min, SIZE.max, 1) * 100) / 100;
+    if (k !== 1) sizes[w as Widget] = k;
   }
   return {
     source,
@@ -126,6 +137,8 @@ export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
     secs: Math.round(num(p.get('secs'), 3, 60, d.secs)),
     labels: flag(p.get('labels'), d.labels),
     layout: p.has('w') ? layout : d.layout,
+    sizes,
+    edge: Math.round(num(p.get('edge'), EDGE.min, EDGE.max, d.edge)),
   };
 }
 
@@ -156,13 +169,18 @@ export function overlayQuery(o: OverlayOptions, widget?: Widget): string {
   for (const k of ['tyres', 'weather', 'rc', 'radio', 'labels'] as const)
     if (keys.has(k) && o[k] !== d[k]) p.set(k, o[k] ? '1' : '0');
   if (keys.has('secs') && o.secs !== d.secs) p.set('secs', String(o.secs));
-  if (!widget)
+  if (!widget) {
     p.set(
       'w',
       WIDGETS.filter((w) => o.layout[w])
-        .map((w) => `${w}:${o.layout[w]}`)
+        .map((w) => {
+          const size = o.sizes[w];
+          return `${w}:${o.layout[w]}${size && size !== 1 ? `:${size}` : ''}`;
+        })
         .join(','),
     );
+    if (o.edge !== d.edge) p.set('edge', String(o.edge));
+  }
   // ":" and "," need no escaping in a query, and the URL stays readable.
   return p.toString().replace(/%3A/g, ':').replace(/%2C/g, ',');
 }

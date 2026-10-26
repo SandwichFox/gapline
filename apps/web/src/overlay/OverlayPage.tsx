@@ -2,7 +2,7 @@
 // (/overlay?w=…), on a transparent page for an OBS browser source. It follows the dashboard of the
 // browser whose overlay key it carries, or plays a session of its own.
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { replayActions } from '../components/ReplayControls';
 import { applyLanguage } from '../i18n';
@@ -36,13 +36,21 @@ export function OverlayPage() {
     );
   }
   return (
-    <div className="ov-screen" data-testid="overlay">
+    <div
+      className="ov-screen"
+      data-testid="overlay"
+      // The distance from the edge grows with ?scale= like the rest.
+      style={{ '--ov-edge': `${o.edge / 16}rem` } as CSSProperties}
+    >
       {POSITIONS.map((pos) => {
         const here = WIDGETS.filter((w): w is Widget => o.layout[w] === pos);
         return here.length ? (
           <div key={pos} className={`ov-slot ov-${pos}`} data-testid={`ov-slot-${pos}`}>
+            {/* zoom, unlike a transform, takes up the new size: stacked widgets don't overlap. */}
             {here.map((w) => (
-              <OverlayWidget key={w} widget={w} o={o} />
+              <div key={w} data-testid={`ov-size-${w}`} style={o.sizes[w] ? { zoom: o.sizes[w] } : undefined}>
+                <OverlayWidget widget={w} o={o} />
+              </div>
             ))}
           </div>
         ) : null;
