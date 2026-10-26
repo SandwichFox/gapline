@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { applyLanguage } from '../i18n';
+import { usePushPrefsSync } from '../lib/push';
 import { useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
 import { useToast } from '../lib/toast';
@@ -23,6 +24,7 @@ export function AppShell() {
   }, [theme]);
 
   useEffect(() => applyLanguage(language), [language]);
+  usePushPrefsSync();
 
   const links = [
     { to: '/', label: t('nav.live'), icon: <Radio size={15} />, end: true },

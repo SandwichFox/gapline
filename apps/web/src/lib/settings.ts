@@ -1,5 +1,6 @@
 // User preferences, persisted per browser.
 
+import type { AlertKind } from '@f1dash/core';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -34,6 +35,11 @@ export interface Settings {
   rcChime: boolean;
   liveDelayMs: number;
   delayPresets: DelayPreset[];
+  /** This device receives push notifications. */
+  pushEnabled: boolean;
+  pushKinds: AlertKind[];
+  /** Car-specific notifications only for favourite drivers (all drivers when there are none). */
+  pushFavoritesOnly: boolean;
   set(patch: Partial<Omit<Settings, 'set' | 'toggleFavorite' | 'toggleColumn'>>): void;
   toggleFavorite(tla: string): void;
   toggleColumn(id: ColumnId): void;
@@ -67,6 +73,9 @@ export const useSettings = create<Settings>()(
       rcChime: false,
       liveDelayMs: 0,
       delayPresets: [],
+      pushEnabled: false,
+      pushKinds: ['red', 'sc', 'vsc', 'start', 'chequered', 'penalty', 'undercut'],
+      pushFavoritesOnly: true,
       set: (patch) => set(patch),
       toggleFavorite: (tla) => {
         const favs = get().favorites;

@@ -625,5 +625,39 @@
     "danger": "in Gefahr",
     "needs": "braucht {{s}}",
     "note": "Positionen nach den laufenden Runden; der Rest jeder schnellen Runde im Tempo der besten Runde des Fahrers. „Zum Cut-off“: Vorsprung auf den ersten Ausscheidenden oder die noch fehlende Zeit."
+  },
+  "push": {
+    "title": "Benachrichtigungen",
+    "needsHttps": "Benachrichtigungen und die Installation als App brauchen HTTPS (oder localhost). Öffne das Dashboard über HTTPS, um sie einzuschalten.",
+    "homeScreen": "Auf iPhone und iPad: Teilen → Zum Home-Bildschirm, dann F1 Dash vom Home-Bildschirm öffnen und dort die Benachrichtigungen einschalten.",
+    "denied": "Benachrichtigungen sind für diese Seite blockiert. Erlaube sie in den Website-Einstellungen des Browsers.",
+    "failed": "Das hat nicht geklappt: {{error}}",
+    "enable": "Einschalten",
+    "disable": "Ausschalten",
+    "test": "Test senden",
+    "testSent": "Test-Benachrichtigung gesendet.",
+    "on": "Auf diesem Gerät während Live-Sessions an.",
+    "off": "Auf diesem Gerät aus.",
+    "group": {
+      "session": "Session",
+      "stewards": "Rennkommissare",
+      "cars": "Autos"
+    },
+    "kind": {
+      "start": "Session-Start",
+      "red": "Rote Flagge",
+      "sc": "Safety-Car",
+      "vsc": "Virtuelles Safety-Car",
+      "green": "Grüne Flagge nach Neutralisation",
+      "chequered": "Zielflagge",
+      "penalty": "Strafen",
+      "investigation": "Untersuchungen",
+      "pit": "Boxenstopps",
+      "retired": "Ausfälle",
+      "undercut": "Undercut möglich"
+    },
+    "favoritesOnly": "Auto-Meldungen nur für meine Lieblingsfahrer ({{drivers}})",
+    "favoritesNone": "Auto-Meldungen nur für meine Lieblingsfahrer (keine gewählt: alle Fahrer)",
+    "delay": "Kommt mit deiner Broadcast-Verzögerung ({{s}} s), damit nichts vor dem TV-Bild verraten wird."
   }
 }
