@@ -37,10 +37,12 @@ export interface PrepareStatus {
   partial?: boolean;
 }
 
+export const SCHEDULE_KINDS = ['practice', 'qualifying', 'sprint-qualifying', 'sprint', 'race'] as const;
+
 export interface ScheduleSession {
   /** Name as on the official timetable ("Practice 1", "Sprint Qualifying", "Race", …). */
   name: string;
-  kind: 'practice' | 'qualifying' | 'sprint-qualifying' | 'sprint' | 'race';
+  kind: (typeof SCHEDULE_KINDS)[number];
   start: string;
 }
 

@@ -5,7 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import type { LiveSource } from '../live/live-service';
 import type { Jolpica } from '../sources/jolpica';
 import type { OpenMeteo } from '../sources/openmeteo';
-import { scheduleRound } from './info';
+import { scheduleRound } from '../sources/schedule';
 
 const DAY = 86_400_000;
 

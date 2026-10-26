@@ -747,7 +747,17 @@
     },
     "favoritesOnly": "Auto-Meldungen nur für meine Lieblingsfahrer ({{drivers}})",
     "favoritesNone": "Auto-Meldungen nur für meine Lieblingsfahrer (keine gewählt: alle Fahrer)",
-    "delay": "Kommt mit deiner Broadcast-Verzögerung ({{s}} s), damit nichts vor dem TV-Bild verraten wird."
+    "delay": "Kommt mit deiner Broadcast-Verzögerung ({{s}} s), damit nichts vor dem TV-Bild verraten wird.",
+    "reminders": "Erinnerung vor Sessionbeginn",
+    "reminderLead": "Vorlauf",
+    "minutes": "{{n}} Minuten",
+    "sessionKind": {
+      "practice": "Training",
+      "qualifying": "Qualifying",
+      "sprint-qualifying": "Sprint-Qualifying",
+      "sprint": "Sprint",
+      "race": "Rennen"
+    }
   },
   "grid": {
     "onlyRace": "Die Startaufstellung gibt es in Rennen und Sprints.",

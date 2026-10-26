@@ -747,7 +747,17 @@
     },
     "favoritesOnly": "Car notifications only for my favourites ({{drivers}})",
     "favoritesNone": "Car notifications only for my favourites (none set: all drivers)",
-    "delay": "Sent with your broadcast delay ({{s}} s), so they don’t spoil the TV picture."
+    "delay": "Sent with your broadcast delay ({{s}} s), so they don’t spoil the TV picture.",
+    "reminders": "Reminders before sessions start",
+    "reminderLead": "Ahead by",
+    "minutes": "{{n}} minutes",
+    "sessionKind": {
+      "practice": "Practice",
+      "qualifying": "Qualifying",
+      "sprint-qualifying": "Sprint qualifying",
+      "sprint": "Sprint",
+      "race": "Race"
+    }
   },
   "grid": {
     "onlyRace": "The starting grid is shown in races and sprints.",

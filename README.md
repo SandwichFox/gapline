@@ -100,6 +100,7 @@ All settings are environment variables (see `.env.example`).
 | `LIVE_SOURCE`    | `f1`              | `f1`, `off`, or `simulate:<session id>`                                      |
 | `SIMULATE_SPEED` | `1`               | Playback speed for `simulate:`                                               |
 | `PUSH_SUBJECT`   | project URL       | Contact (`mailto:` or `https:`) sent to push services                        |
+| `REMINDERS`      | on                | `off` turns off the reminders before sessions start                          |
 | `OPEN_METEO_URL` | Open-Meteo        | Forecast API for session weather (free, no key; another Open-Meteo instance) |
 | `LOG_LEVEL`      | `info`            |                                                                              |
 

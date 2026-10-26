@@ -1,54 +1,14 @@
 // Season information from Jolpica: calendar, standings and results.
 
-import type {
-  ResultRow,
-  ResultsResponse,
-  ScheduleResponse,
-  ScheduleRound,
-  ScheduleSession,
-  StandingsResponse,
-} from '@f1dash/core';
+import type { ResultRow, ResultsResponse, ScheduleResponse, StandingsResponse } from '@f1dash/core';
 import type { FastifyInstance } from 'fastify';
-import {
-  teamColourOf,
-  tla,
-  type Jolpica,
-  type JolpicaRace,
-  type JolpicaResult,
-  type JolpicaSession,
-} from '../sources/jolpica';
+import { teamColourOf, tla, type Jolpica, type JolpicaResult } from '../sources/jolpica';
+import { scheduleRound } from '../sources/schedule';
 
-const at = (s?: JolpicaSession) => (s ? `${s.date}T${s.time ?? '12:00:00Z'}` : undefined);
 const colour = (constructorId: string) => {
   const c = teamColourOf(constructorId);
   return c ? `#${c}` : undefined;
 };
-
-export function scheduleRound(r: JolpicaRace): ScheduleRound {
-  const sessions: ScheduleSession[] = [];
-  const add = (name: string, kind: ScheduleSession['kind'], s?: JolpicaSession) => {
-    const start = at(s);
-    if (start) sessions.push({ name, kind, start });
-  };
-  add('Practice 1', 'practice', r.FirstPractice);
-  add('Practice 2', 'practice', r.SecondPractice);
-  add('Practice 3', 'practice', r.ThirdPractice);
-  add('Sprint Qualifying', 'sprint-qualifying', r.SprintQualifying ?? r.SprintShootout);
-  add('Sprint', 'sprint', r.Sprint);
-  add('Qualifying', 'qualifying', r.Qualifying);
-  add('Race', 'race', { date: r.date, time: r.time });
-  sessions.sort((a, b) => a.start.localeCompare(b.start));
-  return {
-    round: Number(r.round),
-    name: r.raceName,
-    circuit: r.Circuit.circuitName,
-    locality: r.Circuit.Location.locality,
-    country: r.Circuit.Location.country,
-    lat: Number(r.Circuit.Location.lat) || undefined,
-    lon: Number(r.Circuit.Location.long) || undefined,
-    sessions,
-  };
-}
 
 function resultRow(r: JolpicaResult): ResultRow {
   return {
