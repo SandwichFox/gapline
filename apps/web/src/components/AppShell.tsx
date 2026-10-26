@@ -16,10 +16,12 @@ import { useFullscreen } from '../lib/fullscreen';
 import { usePushPrefsSync } from '../lib/push';
 import { useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
-import { useAppearance } from '../lib/use-appearance';
+import { useAppearance, useLensOn } from '../lib/use-appearance';
 import { useToast } from '../lib/toast';
 import { GlobalShortcuts } from './GlobalShortcuts';
 import { TokenBanner } from './TokenBanner';
+import { useLens } from '../lib/lens';
+import { SegIndicator } from './SegIndicator';
 
 export function AppShell() {
   const { t } = useTranslation();
@@ -37,6 +39,7 @@ export function AppShell() {
   }, [theme]);
 
   const { appearance, teamColors } = useAppearance();
+  const navLens = useLens<HTMLElement>(useLensOn(), 12);
   useEffect(
     () => applyAppearance(document.documentElement, appearance, teamColors),
     [appearance, teamColors],
@@ -66,7 +69,8 @@ export function AppShell() {
       ) : null}
       <nav
         hidden={fullscreen}
-        className="app-nav glass sticky top-0 z-30 flex h-11 items-center gap-1 border-b border-line bg-page/95 px-3 backdrop-blur"
+        ref={navLens}
+        className="app-nav glass lens sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-line bg-page/95 px-3 backdrop-blur lg:px-4"
       >
         <NavLink
           to="/"
@@ -74,9 +78,10 @@ export function AppShell() {
           aria-label="F1 Dash"
         >
           <img src="/favicon.svg" alt="" className="size-5" />
-          <span className="max-[379px]:hidden">F1 Dash</span>
+          <span className="max-sm:hidden">F1 Dash</span>
         </NavLink>
-        <div className="scroll-thin flex min-w-0 items-center gap-0.5 overflow-x-auto">
+        <div className="seg scroll-thin flex min-w-0 items-center gap-0.5 overflow-x-auto p-1">
+          <SegIndicator />
           {links.map((l) => (
             <NavLink
               key={l.to}
@@ -85,7 +90,7 @@ export function AppShell() {
               aria-label={l.label}
               title={l.label}
               className={({ isActive }) =>
-                `flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-sm lg:px-2.5 ${
+                `flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-2 text-sm lg:px-3 ${
                   isActive ? 'bg-surface-2 font-medium text-ink-1' : 'text-ink-2 hover:text-ink-1'
                 }`
               }

@@ -19,7 +19,7 @@ export function Replays() {
   const years = Array.from({ length: thisYear - FIRST_YEAR + 1 }, (_, i) => thisYear - i);
 
   return (
-    <div className="mx-auto max-w-7xl p-4">
+    <div className="mx-auto max-w-7xl p-4 md:p-6">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-semibold">{t('replays.title')}</h1>
         <label className="ml-auto flex items-center gap-2 text-sm text-ink-2">
@@ -73,7 +73,7 @@ export function Replays() {
 function MeetingCard({ meeting }: { meeting: CatalogMeeting }) {
   const { t } = useTranslation();
   return (
-    <article className="glass rounded-panel border border-line bg-surface-1 p-3">
+    <article className="glass rounded-panel border border-line bg-surface-1 p-4">
       <header className="mb-2">
         <div className="text-[0.6875rem] font-medium tracking-wide text-ink-3 uppercase">
           {meeting.round ? t('replays.round', { round: meeting.round }) : t('replays.testing')}

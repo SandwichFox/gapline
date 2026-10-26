@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { Appearance } from './appearance';
+import { supportsRefraction, type Appearance } from './appearance';
 import { useSettings } from './settings';
 import { useSession } from './store';
 
@@ -13,6 +13,7 @@ export function useAppearance(): { appearance: Appearance; teamColors: string[] 
       backdrop: s.backdrop,
       glass: s.glass,
       reduceTransparency: s.reduceTransparency,
+      refraction: s.refraction,
       density: s.density,
       textScale: s.textScale,
       radius: s.radius,
@@ -29,4 +30,10 @@ export function useAppearance(): { appearance: Appearance; teamColors: string[] 
     });
   }, [drivers, favorites]);
   return { appearance, teamColors };
+}
+
+/** Whether glass elements bend what is behind them (glass design, option on, Chromium). */
+export function useLensOn(): boolean {
+  const on = useSettings((s) => s.design === 'glass' && s.refraction && !s.reduceTransparency);
+  return on && supportsRefraction();
 }

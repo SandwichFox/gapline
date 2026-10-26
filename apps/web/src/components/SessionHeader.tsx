@@ -34,7 +34,7 @@ export function SessionHeader({ right }: { right?: ReactNode }) {
   return (
     <header
       data-testid="session-header"
-      className="flex flex-wrap items-center gap-x-5 gap-y-2 glass relative z-20 rounded-panel border border-line bg-surface-1 px-3 py-2.5 md:px-4"
+      className="flex flex-wrap items-center gap-x-5 gap-y-2 glass relative z-20 rounded-panel border border-line bg-surface-1 px-4 py-3 md:px-5"
     >
       <div className="min-w-0 max-md:w-full">
         <div className="flex items-center gap-2">

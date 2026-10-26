@@ -13,6 +13,7 @@ import { connection } from '../lib/connection';
 import { usePlaybackNow } from '../lib/hooks';
 import { copyShareLink } from '../lib/share';
 import { playbackNow, useSession } from '../lib/store';
+import { SegIndicator } from './SegIndicator';
 
 export const SPEEDS = [0.5, 1, 2, 4, 8, 16] as const;
 
@@ -117,7 +118,7 @@ export function ReplayControls() {
   return (
     <div
       data-testid="replay-controls"
-      className="glass flex flex-col gap-1.5 rounded-panel border border-line bg-surface-1 px-3 py-2"
+      className="glass flex flex-col gap-2 rounded-panel border border-line bg-surface-1 px-4 py-3"
     >
       <div className="flex flex-wrap items-center gap-1">
         <IconButton label={t('replay.prevLap')} onClick={() => replayActions.seekLap(-1)}>
@@ -156,17 +157,18 @@ export function ReplayControls() {
           ))}
         </select>
         <div
-          className="ml-2 hidden items-center rounded-md bg-surface-2 p-0.5 sm:flex"
+          className="seg ml-2 hidden items-center rounded-md bg-surface-2 p-1 sm:flex"
           role="group"
           aria-label={t('replay.speed')}
         >
+          <SegIndicator />
           {SPEEDS.map((s) => (
             <button
               key={s}
               type="button"
               aria-pressed={clock.speed === s}
               onClick={() => connection.send({ type: 'speed', speed: s })}
-              className={`rounded px-1.5 py-0.5 text-xs tabular ${clock.speed === s ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`}
+              className={`rounded px-2.5 py-1 text-xs tabular ${clock.speed === s ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`}
             >
               {s}×
             </button>

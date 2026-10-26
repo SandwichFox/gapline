@@ -890,6 +890,7 @@
     "corners": "Corners",
     "designDefault": "design default",
     "panelGap": "Panel spacing",
-    "reset": "Reset appearance"
+    "reset": "Reset appearance",
+    "refraction": "Lens effect: the background bends at the edges of bars and controls"
   }
 }

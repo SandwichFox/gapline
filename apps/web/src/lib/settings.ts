@@ -103,7 +103,13 @@ export const useSettings = create<Settings>()(
     }),
     {
       name: 'f1dash.settings',
-      version: 1,
+      version: 2,
+      migrate: (persisted, version) => {
+        const p = (persisted ?? {}) as Partial<Settings>;
+        // The roomier layout doubled the default space between panels.
+        if (version < 2 && p.panelGap === 8) p.panelGap = 16;
+        return p as Settings;
+      },
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<Settings>;
         return { ...current, ...p, columns: { ...DEFAULT_COLUMNS, ...p.columns } };

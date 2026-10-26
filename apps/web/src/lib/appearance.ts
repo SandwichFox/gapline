@@ -15,6 +15,8 @@ export interface Appearance {
   glass: number;
   /** Nearly opaque panels without blur (also when the system asks for less transparency). */
   reduceTransparency: boolean;
+  /** The background bends at the edges of glass controls, like a lens (Chromium browsers). */
+  refraction: boolean;
   density: Density;
   /** Text size in percent. */
   textScale: number;
@@ -30,9 +32,10 @@ export const DEFAULT_APPEARANCE: Appearance = {
   backdrop: 'aurora',
   glass: 60,
   reduceTransparency: false,
+  refraction: true,
   density: 'normal',
   textScale: 100,
-  panelGap: 8,
+  panelGap: 16,
 };
 
 export const ACCENTS: { id: string; color: string }[] = [
@@ -48,10 +51,11 @@ export const ACCENTS: { id: string; color: string }[] = [
 
 export const TEXT_SCALE = { min: 90, max: 125 };
 export const RADIUS = { min: 0, max: 28 };
-export const PANEL_GAP = { min: 4, max: 16 };
+export const PANEL_GAP = { min: 4, max: 24 };
 
 const SPACING: Record<Density, number> = { compact: 0.875, normal: 1, comfortable: 1.125 };
-const DESIGN_RADIUS: Record<Design, number> = { glass: 18, classic: 8 };
+/** Panel corner radius of each design, in px. */
+export const DESIGN_RADIUS: Record<Design, number> = { glass: 24, classic: 8 };
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const isHex = (c: string) => /^#[0-9a-f]{6}$/i.test(c);
 
@@ -66,7 +70,7 @@ export function backdropColors(a: Appearance, teamColors: string[]): [string, st
 /** Grid row height in px, so panels keep their content as text and spacing grow. */
 export function rowHeight(a: Appearance): number {
   return Math.round(
-    30 * (clamp(a.textScale, TEXT_SCALE.min, TEXT_SCALE.max) / 100) * (0.5 + SPACING[a.density] / 2),
+    34 * (clamp(a.textScale, TEXT_SCALE.min, TEXT_SCALE.max) / 100) * (0.5 + SPACING[a.density] / 2),
   );
 }
 
@@ -76,9 +80,10 @@ export function appearanceVars(a: Appearance, teamColors: string[] = []): Record
   const [bg1, bg2, bg3] = backdropColors(a, teamColors);
   return {
     '--accent': isHex(a.accent) ? a.accent : DEFAULT_APPEARANCE.accent,
-    // Stronger glass: more blur and less tint; reduced: almost solid and sharp.
-    '--glass-blur': `${a.reduceTransparency ? 0 : Math.round(10 + 30 * strength)}px`,
-    '--glass-alpha': (a.reduceTransparency ? 0.94 : 0.8 - 0.4 * strength).toFixed(2),
+    // Liquid glass is clear rather than frosted: stronger means less tint and a little more blur;
+    // reduced is almost solid and sharp.
+    '--glass-blur': `${a.reduceTransparency ? 0 : Math.round(6 + 18 * strength)}px`,
+    '--glass-alpha': (a.reduceTransparency ? 0.94 : 0.72 - 0.4 * strength).toFixed(2),
     '--panel-radius': `${clamp(a.radius ?? DESIGN_RADIUS[a.design], RADIUS.min, RADIUS.max)}px`,
     '--spacing': `${0.25 * SPACING[a.density]}rem`,
     '--bg-1': bg1,
@@ -87,9 +92,21 @@ export function appearanceVars(a: Appearance, teamColors: string[] = []): Record
   };
 }
 
+/**
+ * Whether the browser applies SVG filters behind elements (backdrop-filter: url()), which the
+ * lens effect needs: Chromium does; Safari and Firefox keep the blur.
+ */
+export function supportsRefraction(): boolean {
+  const ua = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData;
+  return Boolean(ua?.brands.some((b) => /Chromium/i.test(b.brand)));
+}
+
 /** Writes the appearance onto a document's root element. */
 export function applyAppearance(root: HTMLElement, a: Appearance, teamColors: string[] = []): void {
   root.dataset.design = a.design;
+  const lens = a.design === 'glass' && a.refraction && !a.reduceTransparency && supportsRefraction();
+  if (lens) root.dataset.refraction = '';
+  else delete root.dataset.refraction;
   root.dataset.backdrop = a.backdrop;
   if (a.reduceTransparency) root.dataset.reduceTransparency = '';
   else delete root.dataset.reduceTransparency;

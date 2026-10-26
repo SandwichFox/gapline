@@ -19,7 +19,7 @@ export function Schedule() {
   const currentRound = next?.r.round;
 
   return (
-    <div className="mx-auto max-w-5xl p-4">
+    <div className="mx-auto max-w-6xl p-4 md:p-6">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-semibold">{t('schedule.title')}</h1>
         <YearSelect year={year} onChange={(y) => setParams({ year: String(y) })} from={1950} />
@@ -36,7 +36,7 @@ export function Schedule() {
           return (
             <li
               key={r.round}
-              className={`glass rounded-panel border bg-surface-1 p-3 ${r.round === currentRound ? 'border-accent' : 'border-line'} ${past ? 'opacity-80' : ''}`}
+              className={`glass rounded-panel border bg-surface-1 p-4 ${r.round === currentRound ? 'border-accent' : 'border-line'} ${past ? 'opacity-80' : ''}`}
             >
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="text-xs font-semibold text-ink-3 tabular">

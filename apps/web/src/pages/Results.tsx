@@ -18,7 +18,7 @@ export function Results() {
   const rows = data?.[active] ?? [];
 
   return (
-    <div className="mx-auto max-w-5xl p-4">
+    <div className="mx-auto max-w-6xl p-4 md:p-6">
       {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
       {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
       {data ? (
