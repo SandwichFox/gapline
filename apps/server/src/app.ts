@@ -16,8 +16,10 @@ import { Catalog } from './sources/catalog';
 import { F1Archive } from './sources/f1-archive';
 import { Jolpica } from './sources/jolpica';
 import { OpenF1 } from './sources/openf1';
+import { ReminderScheduler } from './push/reminders';
 import { PushService, webPushSender, type PushSender } from './push/service';
 import { loadVapidKeys, SubscriptionStore } from './push/subscriptions';
+import { upcomingSessions } from './sources/schedule';
 import { Preparer } from './sources/prepare';
 import { ReplayService } from './timeline/replays';
 import { SessionStore } from './timeline/store';
@@ -67,6 +69,11 @@ export async function buildApp(
   );
   if (live) push.attach(live);
   server.addHook('onClose', async () => push.stop());
+  if (config.reminders) {
+    const reminders = new ReminderScheduler(pushStore, push, () => upcomingSessions(jolpica), log);
+    reminders.start();
+    server.addHook('onClose', async () => reminders.stop());
+  }
 
   await server.register(fastifyWebsocket, { options: { maxPayload: 64 * 1024, perMessageDeflate: true } });
   registerWs(server, { live, replays, log });

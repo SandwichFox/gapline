@@ -26,6 +26,7 @@ const child = spawn(process.execPath, [path.join(server, 'index.js')], {
     LIVE_SOURCE: 'simulate:demo-race',
     SIMULATE_SPEED: '10',
     LOG_LEVEL: 'warn',
+    REMINDERS: 'off',
     ADMIN_TOKEN: 'e2e-admin',
     F1TV_TOKEN: '',
   },

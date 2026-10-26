@@ -64,3 +64,33 @@ export function testText(lang: Lang): { title: string; body: string } {
     ? { title: 'F1 Dash', body: 'Benachrichtigungen funktionieren.' }
     : { title: 'F1 Dash', body: 'Notifications are working.' };
 }
+
+const SESSION_DE: Record<string, string> = {
+  'Practice 1': '1. Training',
+  'Practice 2': '2. Training',
+  'Practice 3': '3. Training',
+  'Sprint Qualifying': 'Sprint-Qualifying',
+  Sprint: 'Sprint',
+  Qualifying: 'Qualifying',
+  Race: 'Rennen',
+};
+
+/** "Qualifying in 15 min": a reminder before a session starts. */
+export function reminderText(
+  meeting: string,
+  session: string,
+  leadMin: number,
+  lang: Lang,
+): { title: string; body: string } {
+  if (lang === 'de') {
+    const name = SESSION_DE[session] ?? session;
+    return {
+      title: `${name} in ${leadMin} Min.`,
+      body: `${meeting}: ${name} beginnt in ${leadMin} Minuten.`,
+    };
+  }
+  return {
+    title: `${session} in ${leadMin} min`,
+    body: `${meeting}: ${session} starts in ${leadMin} minutes.`,
+  };
+}

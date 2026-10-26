@@ -18,6 +18,8 @@ export interface Config {
   logLevel: string;
   /** Contact for push services (VAPID subject): a mailto: or https: URL. */
   pushSubject: string;
+  /** Reminders before sessions start, for devices that asked for them. */
+  reminders: boolean;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -36,6 +38,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     liveTransport: transport as LiveTransport,
     liveSource: env.LIVE_SOURCE ?? 'f1',
     pushSubject: env.PUSH_SUBJECT || 'https://github.com/sandwichfox/f1-dash',
+    reminders: env.REMINDERS !== 'off',
     simulateSpeed: Number(env.SIMULATE_SPEED ?? 1),
     logLevel: env.LOG_LEVEL ?? 'info',
   };
