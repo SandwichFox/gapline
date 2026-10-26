@@ -1,0 +1,330 @@
+// Shapes of the F1 live timing topics, as delivered by the SignalR feed after merging.
+// Fields are optional because the feed only ever guarantees partial objects.
+
+export type Flagged<T> = T & { _kf?: boolean };
+
+export interface SessionInfo {
+  Meeting?: {
+    Key?: number;
+    Name?: string;
+    OfficialName?: string;
+    Location?: string;
+    Number?: number;
+    Country?: { Key?: number; Code?: string; Name?: string };
+    Circuit?: { Key?: number; ShortName?: string };
+  };
+  SessionStatus?: string;
+  ArchiveStatus?: { Status?: string };
+  Key?: number;
+  Type?: string;
+  Name?: string;
+  Number?: number;
+  StartDate?: string;
+  EndDate?: string;
+  GmtOffset?: string;
+  Path?: string;
+}
+
+export interface TimedValue {
+  Value?: string;
+  Status?: number;
+  OverallFastest?: boolean;
+  PersonalFastest?: boolean;
+}
+
+export interface Segment {
+  Status?: number;
+}
+
+export interface TimingSector extends TimedValue {
+  PreviousValue?: string;
+  Stopped?: boolean;
+  Segments?: Segment[];
+}
+
+export interface TimingDataLine {
+  RacingNumber?: string;
+  Line?: number;
+  Position?: string;
+  ShowPosition?: boolean;
+  GapToLeader?: string;
+  IntervalToPositionAhead?: { Value?: string; Catching?: boolean };
+  TimeDiffToFastest?: string;
+  TimeDiffToPositionAhead?: string;
+  NumberOfLaps?: number;
+  NumberOfPitStops?: number;
+  InPit?: boolean;
+  PitOut?: boolean;
+  Retired?: boolean;
+  Stopped?: boolean;
+  Status?: number;
+  KnockedOut?: boolean;
+  Cutoff?: boolean;
+  Sectors?: TimingSector[];
+  Speeds?: { I1?: TimedValue; I2?: TimedValue; FL?: TimedValue; ST?: TimedValue };
+  BestLapTime?: { Value?: string; Lap?: number };
+  BestLapTimes?: { Value?: string; Lap?: number }[];
+  LastLapTime?: TimedValue;
+  Stats?: { TimeDiffToFastest?: string; TimeDifftoPositionAhead?: string }[];
+}
+
+export interface TimingData {
+  Lines?: Record<string, TimingDataLine>;
+  SessionPart?: number;
+  CutOffTime?: string;
+  CutOffPercentage?: string;
+  NoEntries?: number[];
+  Withheld?: boolean;
+}
+
+export interface Stint {
+  LapTime?: string;
+  LapNumber?: number;
+  LapFlags?: number;
+  Compound?: string;
+  New?: string;
+  TyresNotChanged?: string;
+  TotalLaps?: number;
+  StartLaps?: number;
+}
+
+export interface TimingAppData {
+  Lines?: Record<string, { RacingNumber?: string; Line?: number; GridPos?: string; Stints?: Stint[] }>;
+}
+
+export interface TimingStats {
+  Withheld?: boolean;
+  SessionType?: string;
+  Lines?: Record<
+    string,
+    {
+      Line?: number;
+      RacingNumber?: string;
+      PersonalBestLapTime?: { Lap?: number; Position?: number; Value?: string };
+      BestSectors?: { Position?: number; Value?: string }[];
+      BestSpeeds?: Record<string, { Position?: number; Value?: string }>;
+    }
+  >;
+}
+
+export interface Driver {
+  RacingNumber?: string;
+  BroadcastName?: string;
+  FullName?: string;
+  Tla?: string;
+  Line?: number;
+  TeamName?: string;
+  TeamColour?: string;
+  FirstName?: string;
+  LastName?: string;
+  Reference?: string;
+  HeadshotUrl?: string;
+  CountryCode?: string;
+}
+
+export type DriverList = Record<string, Driver>;
+
+export interface RaceControlMessage {
+  Utc?: string;
+  Lap?: number;
+  Category?: string;
+  SubCategory?: string;
+  Message?: string;
+  Flag?: string;
+  Scope?: string;
+  Sector?: number;
+  RacingNumber?: string;
+  Status?: string;
+  Mode?: string;
+}
+
+export interface RaceControlMessages {
+  Messages?: RaceControlMessage[];
+}
+
+export interface TrackStatus {
+  Status?: string;
+  Message?: string;
+}
+
+export interface SessionStatus {
+  Status?: string;
+  Started?: string;
+}
+
+export interface LapCount {
+  CurrentLap?: number;
+  TotalLaps?: number;
+}
+
+export interface ExtrapolatedClock {
+  Utc?: string;
+  Remaining?: string;
+  Extrapolating?: boolean;
+}
+
+export interface WeatherData {
+  AirTemp?: string;
+  Humidity?: string;
+  Pressure?: string;
+  Rainfall?: string;
+  TrackTemp?: string;
+  WindDirection?: string;
+  WindSpeed?: string;
+}
+
+export interface TeamRadioCapture {
+  Utc?: string;
+  RacingNumber?: string;
+  Path?: string;
+}
+
+export interface TeamRadio {
+  Captures?: TeamRadioCapture[];
+}
+
+export interface TyreStintSeries {
+  Stints?: Record<string, Stint[]>;
+}
+
+export interface CurrentTyres {
+  Tyres?: Record<string, { Compound?: string; New?: boolean }>;
+}
+
+export interface PitLaneTimeCollection {
+  PitTimes?: Record<string, { RacingNumber?: string; Duration?: string; Lap?: string }>;
+}
+
+export interface PitStopSeries {
+  PitTimes?: Record<
+    string,
+    {
+      Timestamp?: string;
+      PitStop?: { RacingNumber?: string; PitStopTime?: string; PitLaneTime?: string; Lap?: string };
+    }[]
+  >;
+}
+
+export interface ChampionshipPrediction {
+  Drivers?: Record<
+    string,
+    {
+      RacingNumber?: string;
+      CurrentPosition?: number;
+      PredictedPosition?: number;
+      CurrentPoints?: number;
+      PredictedPoints?: number;
+    }
+  >;
+  Teams?: Record<
+    string,
+    {
+      TeamName?: string;
+      CurrentPosition?: number;
+      PredictedPosition?: number;
+      CurrentPoints?: number;
+      PredictedPoints?: number;
+    }
+  >;
+}
+
+export interface SessionData {
+  Series?: { Utc?: string; Lap?: number; QualifyingPart?: number }[];
+  StatusSeries?: { Utc?: string; TrackStatus?: string; SessionStatus?: string }[];
+}
+
+export interface LapSeries {
+  [racingNumber: string]: { RacingNumber?: string; LapPosition?: string[] };
+}
+
+export interface TopThree {
+  Withheld?: boolean;
+  Lines?: {
+    Position?: string;
+    RacingNumber?: string;
+    Tla?: string;
+    LapTime?: string;
+    DiffToAhead?: string;
+  }[];
+}
+
+export interface Heartbeat {
+  Utc?: string;
+}
+
+export interface TlaRcm {
+  Timestamp?: string;
+  Message?: string;
+}
+
+/** All merged topics. Telemetry (car data, positions) lives outside this, see telemetry.ts. */
+export interface Topics {
+  Heartbeat: Heartbeat;
+  SessionInfo: SessionInfo;
+  SessionStatus: SessionStatus;
+  SessionData: SessionData;
+  TrackStatus: TrackStatus;
+  LapCount: LapCount;
+  ExtrapolatedClock: ExtrapolatedClock;
+  TimingData: TimingData;
+  TimingAppData: TimingAppData;
+  TimingStats: TimingStats;
+  DriverList: DriverList;
+  RaceControlMessages: RaceControlMessages;
+  WeatherData: WeatherData;
+  TeamRadio: TeamRadio;
+  TyreStintSeries: TyreStintSeries;
+  CurrentTyres: CurrentTyres;
+  PitLaneTimeCollection: PitLaneTimeCollection;
+  PitStopSeries: PitStopSeries;
+  ChampionshipPrediction: ChampionshipPrediction;
+  LapSeries: LapSeries;
+  TopThree: TopThree;
+  TlaRcm: TlaRcm;
+}
+
+export type TopicName = keyof Topics;
+
+export const TOPIC_NAMES: readonly TopicName[] = [
+  'Heartbeat',
+  'SessionInfo',
+  'SessionStatus',
+  'SessionData',
+  'TrackStatus',
+  'LapCount',
+  'ExtrapolatedClock',
+  'TimingData',
+  'TimingAppData',
+  'TimingStats',
+  'DriverList',
+  'RaceControlMessages',
+  'WeatherData',
+  'TeamRadio',
+  'TyreStintSeries',
+  'CurrentTyres',
+  'PitLaneTimeCollection',
+  'PitStopSeries',
+  'ChampionshipPrediction',
+  'LapSeries',
+  'TopThree',
+  'TlaRcm',
+];
+
+/** Topics we subscribe to on the live feed (`.z` topics are compressed telemetry). */
+export const LIVE_SUBSCRIBE_TOPICS: readonly string[] = [...TOPIC_NAMES, 'CarData.z', 'Position.z'];
+
+/** Compact telemetry topics used internally (see telemetry.ts). */
+export type TelemetryTopic = 'TelemetryCar' | 'TelemetryPos';
+
+/** One entry of a session timeline. `t` is UTC epoch ms on F1's clock. */
+export interface FeedEvent {
+  t: number;
+  topic: TopicName | TelemetryTopic;
+  data: unknown;
+  /** When true the data is a complete topic state that replaces (not merges into) the current one. */
+  full?: boolean;
+}
+
+export function isTopicName(name: string): name is TopicName {
+  return (TOPIC_NAMES as readonly string[]).includes(name);
+}

@@ -1,0 +1,108 @@
+// Shapes of the REST API shared by server and web.
+
+import type { CatalogEntry } from './session';
+
+export interface CatalogMeeting {
+  key: string;
+  year: number;
+  round?: number;
+  name: string;
+  officialName?: string;
+  country?: string;
+  countryCode?: string;
+  location?: string;
+  circuit?: string;
+  start?: string;
+  sessions: CatalogEntry[];
+}
+
+export type SourceState = 'ok' | 'locked' | 'error' | 'unavailable';
+
+export interface CatalogResponse {
+  year: number;
+  meetings: CatalogMeeting[];
+  sources: { openf1: SourceState; jolpica: SourceState; archive: SourceState };
+}
+
+export interface PrepareStatus {
+  id: string;
+  state: 'ready' | 'preparing' | 'missing' | 'error';
+  step?: string;
+  done?: number;
+  total?: number;
+  error?: string;
+  code?: string;
+  /** Only a partial recording is stored; a full download may be possible. */
+  partial?: boolean;
+}
+
+export interface ScheduleSession {
+  /** Name as on the official timetable ("Practice 1", "Sprint Qualifying", "Race", …). */
+  name: string;
+  kind: 'practice' | 'qualifying' | 'sprint-qualifying' | 'sprint' | 'race';
+  start: string;
+}
+
+export interface ScheduleRound {
+  round: number;
+  name: string;
+  circuit: string;
+  locality: string;
+  country: string;
+  sessions: ScheduleSession[];
+}
+
+export interface ScheduleResponse {
+  year: number;
+  rounds: ScheduleRound[];
+}
+
+export interface StandingRow {
+  position?: number;
+  positionText: string;
+  points: number;
+  wins: number;
+  name: string;
+  code?: string;
+  number?: string;
+  team?: string;
+  nationality?: string;
+  color?: string;
+}
+
+export interface StandingsResponse {
+  year: number;
+  round?: number;
+  drivers: StandingRow[];
+  constructors: StandingRow[];
+}
+
+export interface ResultRow {
+  position: string;
+  number: string;
+  code: string;
+  name: string;
+  team: string;
+  color?: string;
+  grid?: number;
+  laps?: number;
+  time?: string;
+  status: string;
+  points?: number;
+  fastestLap?: string;
+  fastestLapRank?: number;
+  q1?: string;
+  q2?: string;
+  q3?: string;
+}
+
+export interface ResultsResponse {
+  year: number;
+  round: number;
+  name: string;
+  circuit: string;
+  date: string;
+  race: ResultRow[];
+  sprint: ResultRow[];
+  qualifying: ResultRow[];
+}

@@ -1,0 +1,98 @@
+// Compact telemetry representation. The feed's CarData/Position payloads are verbose and arrive at
+// several Hz for every car, so they are converted into per-driver sample tuples on ingest and kept
+// out of the topic state.
+
+import { parseUtc } from './time';
+
+/** [t, rpm, speed km/h, gear, throttle %, brake, drs] */
+export type CarSample = [number, number, number, number, number, number, number];
+/** [t, x, y, z] in the track's coordinate system (1/10 m). */
+export type PosSample = [number, number, number, number];
+
+export type CarBatch = Record<string, CarSample[]>;
+export type PosBatch = Record<string, PosSample[]>;
+
+export const CAR = { t: 0, rpm: 1, speed: 2, gear: 3, throttle: 4, brake: 5, drs: 6 } as const;
+
+/** DRS channel: 8 = eligible (within 1 s at detection), 10/12/14 = flap open. */
+export function drsState(value: number | undefined): 'off' | 'eligible' | 'open' {
+  if (value === undefined) return 'off';
+  if (value >= 10) return 'open';
+  if (value === 8) return 'eligible';
+  return 'off';
+}
+
+interface RawCarData {
+  Entries?: { Utc?: string; Cars?: Record<string, { Channels?: Record<string, number> }> }[];
+}
+
+interface RawPosition {
+  Position?: {
+    Timestamp?: string;
+    Entries?: Record<string, { Status?: string; X?: number; Y?: number; Z?: number }>;
+  }[];
+}
+
+/** Decoded `CarData.z` payload → per-driver samples. */
+export function carDataToBatch(raw: unknown): CarBatch {
+  const out: CarBatch = {};
+  for (const entry of (raw as RawCarData)?.Entries ?? []) {
+    const t = parseUtc(entry.Utc);
+    if (t === undefined || !entry.Cars) continue;
+    for (const [drv, car] of Object.entries(entry.Cars)) {
+      const c = car.Channels ?? {};
+      (out[drv] ??= []).push([
+        t,
+        c['0'] ?? 0,
+        c['2'] ?? 0,
+        c['3'] ?? 0,
+        c['4'] ?? 0,
+        c['5'] ?? 0,
+        c['45'] ?? 0,
+      ]);
+    }
+  }
+  return out;
+}
+
+/** Decoded `Position.z` payload → per-driver samples. */
+export function positionToBatch(raw: unknown): PosBatch {
+  const out: PosBatch = {};
+  for (const frame of (raw as RawPosition)?.Position ?? []) {
+    const t = parseUtc(frame.Timestamp);
+    if (t === undefined || !frame.Entries) continue;
+    for (const [drv, p] of Object.entries(frame.Entries)) {
+      if (p.X === undefined || p.Y === undefined) continue;
+      (out[drv] ??= []).push([t, p.X, p.Y, p.Z ?? 0]);
+    }
+  }
+  return out;
+}
+
+/** Index of the first sample with time > t (samples sorted by time). */
+export function upperBound<T extends readonly number[]>(samples: readonly T[], t: number): number {
+  let lo = 0;
+  let hi = samples.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if ((samples[mid]![0] as number) <= t) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/** Linear interpolation of a position at time t; holds the nearest sample outside the range. */
+export function interpolatePos(
+  samples: readonly PosSample[],
+  t: number,
+): { x: number; y: number } | undefined {
+  if (samples.length === 0) return undefined;
+  const i = upperBound(samples, t);
+  const b = samples[i];
+  const a = samples[i - 1];
+  if (!a) return { x: b![1], y: b![2] };
+  if (!b) return { x: a[1], y: a[2] };
+  const span = b[0] - a[0];
+  const f = span > 0 ? (t - a[0]) / span : 0;
+  return { x: a[1] + (b[1] - a[1]) * f, y: a[2] + (b[2] - a[2]) * f };
+}

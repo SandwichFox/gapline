@@ -1,0 +1,151 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useParams, useSearchParams } from 'react-router';
+import { Dashboard } from '../components/Dashboard';
+import { ReplayControls, replayActions } from '../components/ReplayControls';
+import { prepareReplay, useReplayStatus } from '../lib/api';
+import { connection } from '../lib/connection';
+import { useShareParams } from '../lib/share';
+import { useSession } from '../lib/store';
+
+export function Replay() {
+  const { t } = useTranslation();
+  const { id = '' } = useParams();
+  const [params] = useSearchParams();
+  const queryClient = useQueryClient();
+  const [requested, setRequested] = useState(false);
+  const status = useReplayStatus(id);
+  const state = status.data?.state;
+  const error = useSession((s) => s.error);
+  const markers = useSession((s) => s.markers);
+  const appliedLap = useRef(false);
+  useShareParams();
+
+  // Download/convert sessions that are not stored yet.
+  useEffect(() => {
+    if (state === 'missing' && !requested) {
+      setRequested(true);
+      void prepareReplay(id).then(() => queryClient.invalidateQueries({ queryKey: ['replay', id] }));
+    }
+  }, [state, requested, id, queryClient]);
+
+  useEffect(() => {
+    if (state !== 'ready') return;
+    const tParam = Number(params.get('t'));
+    const speed = Number(params.get('speed'));
+    // A fresh join, also after a full download replaced a partial recording.
+    connection.close();
+    connection.open({
+      type: 'join-replay',
+      sessionId: id,
+      ...(Number.isFinite(tParam) && tParam > 0 ? { t: tParam } : {}),
+      ...(speed > 0 ? { speed } : {}),
+    });
+    // Only on entering the page / becoming ready; URL edits while playing should not reload.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, id]);
+
+  // ?lap=N needs the lap markers from the server first.
+  useEffect(() => {
+    const lap = Number(params.get('lap'));
+    if (!markers || appliedLap.current || !(lap > 0)) return;
+    appliedLap.current = true;
+    replayActions.seekToLap(lap);
+  }, [markers, params]);
+
+  useEffect(() => () => connection.close(), []);
+
+  if (status.isLoading || (state === 'missing' && !status.data))
+    return <Notice>{t('common.loading')}</Notice>;
+
+  if (state === 'error') {
+    return (
+      <Notice>
+        <p className="mb-3">
+          {status.data?.code === 'openf1-locked'
+            ? t('replay.openf1Locked')
+            : t('replay.prepareFailed', { error: status.data?.error })}
+        </p>
+        <button
+          type="button"
+          className="rounded-md bg-ink-1 px-3 py-1.5 text-sm text-page"
+          onClick={() =>
+            void prepareReplay(id).then(() => queryClient.invalidateQueries({ queryKey: ['replay', id] }))
+          }
+        >
+          {t('common.retry')}
+        </button>
+      </Notice>
+    );
+  }
+
+  if (state === 'missing' || state === 'preparing') {
+    const d = status.data;
+    const pct = d?.total ? Math.round(((d.done ?? 0) / d.total) * 100) : undefined;
+    return (
+      <Notice>
+        <p className="mb-2 font-medium">{t('replay.preparing')}</p>
+        <p className="mb-3 text-sm text-ink-3">
+          {d?.step ? t(`replay.step.${d.step}`, { defaultValue: d.step }) : ''}
+          {d?.total ? ` ${d.done ?? 0}/${d.total}` : ''}
+        </p>
+        <div
+          className="h-1.5 w-64 overflow-hidden rounded-full bg-surface-3"
+          role="progressbar"
+          aria-valuenow={pct}
+        >
+          <div className="h-full bg-ink-1 transition-all" style={{ width: `${pct ?? 5}%` }} />
+        </div>
+      </Notice>
+    );
+  }
+
+  if (error?.code === 'not-found') {
+    return (
+      <Notice>
+        {t('replay.notFound')}{' '}
+        <Link className="underline" to="/replays">
+          {t('nav.replays')}
+        </Link>
+      </Notice>
+    );
+  }
+
+  return (
+    <Dashboard
+      footer={
+        <>
+          <ReplayControls />
+          {status.data?.partial ? (
+            <div
+              role="status"
+              className="flex items-center gap-3 rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-sm text-ink-2"
+            >
+              {t('replay.partial')}
+              <button
+                type="button"
+                className="rounded bg-ink-1 px-2 py-0.5 text-xs text-page"
+                onClick={() =>
+                  void prepareReplay(id).then(() =>
+                    queryClient.invalidateQueries({ queryKey: ['replay', id] }),
+                  )
+                }
+              >
+                {t('replay.downloadFull')}
+              </button>
+            </div>
+          ) : null}
+        </>
+      }
+    />
+  );
+}
+
+function Notice({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-[50vh] flex-col items-center justify-center p-6 text-center text-ink-2">
+      {children}
+    </div>
+  );
+}

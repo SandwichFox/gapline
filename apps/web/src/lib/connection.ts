@@ -1,0 +1,74 @@
+// The WebSocket to the server. One connection per tab; it rejoins its session after reconnects.
+
+import type { ClientMessage, ServerMessage } from '@f1dash/core';
+import { playbackNow, useSession } from './store';
+
+type Join = Extract<ClientMessage, { type: 'join-live' } | { type: 'join-replay' }>;
+
+class Connection {
+  private ws?: WebSocket;
+  private join?: Join;
+  private retry = 500;
+  private timer?: ReturnType<typeof setTimeout>;
+
+  /** Joins a session; reconnects keep this session (replays resume where they were). */
+  open(join: Join): void {
+    const same = JSON.stringify(join) === JSON.stringify(this.join);
+    this.join = join;
+    if (!same) useSession.getState().reset();
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      if (!same) this.ws.send(JSON.stringify(join));
+      return;
+    }
+    if (!this.ws || this.ws.readyState === WebSocket.CLOSED) this.connect();
+  }
+
+  close(): void {
+    this.join = undefined;
+    clearTimeout(this.timer);
+    const ws = this.ws;
+    this.ws = undefined;
+    ws?.close();
+    useSession.getState().setConnection('idle');
+  }
+
+  send(msg: ClientMessage): void {
+    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(msg));
+  }
+
+  private connect(): void {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(`${proto}://${location.host}/ws`);
+    this.ws = ws;
+    useSession.getState().setConnection('connecting');
+    ws.onopen = () => {
+      this.retry = 500;
+      useSession.getState().setConnection('open');
+      if (this.join) ws.send(JSON.stringify(this.resumeJoin(this.join)));
+    };
+    ws.onmessage = (e) => {
+      try {
+        useSession.getState().handle(JSON.parse(e.data as string) as ServerMessage);
+      } catch (err) {
+        console.error('bad server message', err);
+      }
+    };
+    ws.onclose = () => {
+      if (this.ws !== ws) return;
+      useSession.getState().setConnection('closed');
+      if (!this.join) return;
+      this.timer = setTimeout(() => this.connect(), this.retry);
+      this.retry = Math.min(this.retry * 2, 15_000);
+    };
+  }
+
+  /** After a reconnect, live keeps its current delay and a replay its position and speed. */
+  private resumeJoin(join: Join): Join {
+    const s = useSession.getState();
+    if (join.type === 'join-live') return s.mode === 'live' ? { ...join, delayMs: s.clock.delayMs } : join;
+    if (s.mode !== 'replay' || !s.clock.t) return join;
+    return { ...join, t: playbackNow(), speed: s.clock.speed, paused: !s.clock.playing };
+  }
+}
+
+export const connection = new Connection();

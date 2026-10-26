@@ -1,0 +1,62 @@
+import type { ReactNode } from 'react';
+
+export function Panel({
+  title,
+  actions,
+  children,
+  className = '',
+  bodyClassName = '',
+  testId,
+}: {
+  title: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  bodyClassName?: string;
+  testId?: string;
+}) {
+  return (
+    <section
+      data-testid={testId}
+      className={`flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface-1 ${className}`}
+    >
+      <header className="flex h-9 shrink-0 items-center gap-2 border-b border-line px-3">
+        <h2 className="truncate text-xs font-semibold tracking-wide text-ink-2 uppercase">{title}</h2>
+        <div className="ml-auto flex items-center gap-1">{actions}</div>
+      </header>
+      <div className={`scroll-thin min-h-0 flex-1 overflow-auto ${bodyClassName}`}>{children}</div>
+    </section>
+  );
+}
+
+export function Empty({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-full min-h-16 items-center justify-center p-4 text-sm text-ink-3">{children}</div>
+  );
+}
+
+export function Chip({
+  active,
+  onClick,
+  children,
+  title,
+}: {
+  active?: boolean;
+  onClick?: () => void;
+  children: ReactNode;
+  title?: string;
+}) {
+  return (
+    <button
+      type="button"
+      title={title}
+      onClick={onClick}
+      aria-pressed={active}
+      className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
+        active ? 'bg-ink-1 text-page' : 'text-ink-2 hover:bg-surface-2'
+      }`}
+    >
+      {children}
+    </button>
+  );
+}

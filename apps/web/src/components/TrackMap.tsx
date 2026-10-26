@@ -1,0 +1,176 @@
+import {
+  interpolatePos,
+  selectDriverRows,
+  selectYellowSectors,
+  teamColor,
+  trackStatusKey,
+} from '@f1dash/core';
+import { useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { buildGeometry, pathOf, sectorPaths, useCircuit } from '../lib/circuit';
+import { playbackNow, useSession } from '../lib/store';
+import { useUi } from '../lib/ui';
+import { Empty } from './Panel';
+
+const STATUS_STROKE: Record<string, string> = {
+  sc: 'var(--s-serious)',
+  vsc: 'var(--s-serious)',
+  'vsc-ending': 'var(--s-serious)',
+  red: 'var(--s-critical)',
+};
+
+export function TrackMap() {
+  const { t } = useTranslation();
+  const state = useSession((s) => s.state);
+  const capabilities = useSession((s) => s.capabilities);
+  const info = state.topics.SessionInfo;
+  const year = info?.StartDate ? Number(info.StartDate.slice(0, 4)) : undefined;
+  const circuit = useCircuit(info?.Meeting?.Circuit?.Key, year);
+  const geometry = useMemo(() => (circuit.data ? buildGeometry(circuit.data) : undefined), [circuit.data]);
+  const sectors = useMemo(() => (geometry ? sectorPaths(geometry) : []), [geometry]);
+  const yellow = useMemo(() => selectYellowSectors(state), [state]);
+  const rows = useMemo(() => selectDriverRows(state), [state]);
+  const selected = useUi((s) => s.selected);
+  const select = useUi((s) => s.select);
+  const status = trackStatusKey(state.topics.TrackStatus?.Status);
+  const dots = useRef(new Map<string, SVGGElement>());
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  // Move car dots on every animation frame, interpolating just behind the newest samples.
+  useEffect(() => {
+    if (!geometry) return;
+    // Use the window the map lives in, so a popped-out map keeps animating.
+    const win = svgRef.current?.ownerDocument.defaultView ?? window;
+    let raf = 0;
+    let lag: number | undefined;
+    const frame = () => {
+      raf = win.requestAnimationFrame(frame);
+      const { telemetry, clock } = useSession.getState();
+      const now = playbackNow(clock);
+      let newest = -Infinity;
+      for (const samples of telemetry.pos.values())
+        newest = Math.max(newest, samples[samples.length - 1]?.[0] ?? -Infinity);
+      if (!Number.isFinite(newest)) return;
+      const observed = Math.max(0, now - newest);
+      lag = lag === undefined ? observed : lag + (observed - lag) * 0.05;
+      const renderT = now - lag - 300 * Math.max(1, clock.speed);
+      for (const [num, el] of dots.current) {
+        const p = interpolatePos(telemetry.pos.get(num) ?? [], renderT);
+        if (!p) {
+          el.style.display = 'none';
+          continue;
+        }
+        const [x, y] = geometry.project(p.x, p.y);
+        el.style.display = '';
+        el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      }
+    };
+    raf = win.requestAnimationFrame(frame);
+    return () => win.cancelAnimationFrame(raf);
+  }, [geometry]);
+
+  if (!info?.Meeting?.Circuit?.Key) return <Empty>{t('map.unavailable')}</Empty>;
+  if (circuit.isLoading) return <Empty>{t('common.loading')}</Empty>;
+  if (!geometry) return <Empty>{t('map.unavailable')}</Empty>;
+
+  const s = geometry.size;
+  const trackColor = (status && STATUS_STROKE[status]) || 'var(--ink-3)';
+
+  return (
+    <div className="relative h-full min-h-[280px]" data-testid="track-map">
+      <svg
+        viewBox={geometry.viewBox}
+        className="absolute inset-0 size-full"
+        role="img"
+        aria-label={t('panels.map')}
+      >
+        <path
+          d={pathOf(geometry.track, true)}
+          fill="none"
+          stroke="var(--surface-3)"
+          strokeWidth={s * 0.022}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        <path
+          d={pathOf(geometry.track, true)}
+          fill="none"
+          stroke={trackColor}
+          strokeWidth={s * 0.009}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        {sectors
+          .filter((sec) => yellow.has(sec.number))
+          .map((sec) => (
+            <path
+              key={sec.number}
+              d={pathOf(sec.points)}
+              fill="none"
+              stroke="var(--s-warning)"
+              strokeWidth={s * (yellow.get(sec.number) === 'double' ? 0.016 : 0.012)}
+              strokeLinecap="round"
+            >
+              <title>{t('map.yellowSector', { n: sec.number })}</title>
+            </path>
+          ))}
+        {geometry.corners.map((c) => (
+          <text
+            key={c.label}
+            x={c.x}
+            y={c.y}
+            fontSize={s * 0.026}
+            fill="var(--ink-3)"
+            textAnchor="middle"
+            dominantBaseline="central"
+          >
+            {c.label}
+          </text>
+        ))}
+        {rows
+          .filter((r) => !r.retired)
+          .map((r) => {
+            const isSel = selected === r.num;
+            const radius = s * (isSel ? 0.016 : 0.012);
+            return (
+              <g
+                key={r.num}
+                ref={(el) => {
+                  if (el) dots.current.set(r.num, el);
+                  else dots.current.delete(r.num);
+                }}
+                style={{ display: 'none', cursor: 'pointer' }}
+                opacity={r.inPit ? 0.5 : selected && !isSel ? 0.75 : 1}
+                onClick={() => select(isSel ? undefined : r.num)}
+              >
+                <circle r={radius * 2} fill="transparent" />
+                <circle
+                  r={radius}
+                  fill={teamColor(r.color.slice(1))}
+                  stroke="var(--surface-1)"
+                  strokeWidth={s * 0.004}
+                />
+                <text
+                  x={radius * 1.4}
+                  y={-radius * 1.2}
+                  fontSize={s * (isSel ? 0.032 : 0.026)}
+                  fontWeight={700}
+                  fill="var(--ink-1)"
+                  stroke="var(--surface-1)"
+                  strokeWidth={s * 0.006}
+                  paintOrder="stroke"
+                >
+                  {r.tla}
+                </text>
+              </g>
+            );
+          })}
+      </svg>
+      {capabilities && !capabilities.positions ? (
+        <p className="absolute inset-x-2 bottom-2 rounded bg-surface-2/90 px-2 py-1 text-xs text-ink-2">
+          {t('map.noPositions')}
+        </p>
+      ) : null}
+    </div>
+  );
+}
