@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { toggleFullscreen } from '../lib/fullscreen';
 import { PRESET_IDS, useLayout } from '../lib/layout';
 import { BroadcastSync } from './BroadcastSync';
 import { CommandPalette } from './CommandPalette';
@@ -30,8 +31,18 @@ export function GlobalShortcuts() {
         setHelp(true);
         return;
       }
+      if (e.key === 'f') {
+        toggleFullscreen();
+        return;
+      }
+      // 1–5: built-in presets, 6–9: the first four saved layouts.
       const n = Number(e.key);
-      if (n >= 1 && n <= PRESET_IDS.length) useLayout.getState().applyPreset(PRESET_IDS[n - 1]!);
+      const layout = useLayout.getState();
+      if (n >= 1 && n <= PRESET_IDS.length) layout.applyPreset(PRESET_IDS[n - 1]!);
+      else if (n > PRESET_IDS.length && n <= 9) {
+        const saved = layout.userPresets[n - PRESET_IDS.length - 1];
+        if (saved) layout.applyUserPreset(saved.id);
+      }
     };
     const onSync = () => setSync(true);
     window.addEventListener('keydown', onKey);

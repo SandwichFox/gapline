@@ -42,6 +42,8 @@ export interface TracePoint {
   drs: number;
   x?: number;
   y?: number;
+  /** Height in the track's coordinate system (1/10 m). */
+  z?: number;
 }
 
 export interface LapTrace {
@@ -97,6 +99,7 @@ export function lapTrace(
       drs: s[CAR.drs],
       x: p?.x,
       y: p?.y,
+      z: p?.z,
     });
     prev = s;
   }
@@ -130,6 +133,7 @@ function sampleAt(trace: LapTrace, frac: number): TracePoint {
     drs: near.drs,
     x: a.x !== undefined && b.x !== undefined ? lerp(a.x, b.x) : undefined,
     y: a.y !== undefined && b.y !== undefined ? lerp(a.y, b.y) : undefined,
+    z: a.z !== undefined && b.z !== undefined ? lerp(a.z, b.z) : undefined,
   };
 }
 
@@ -217,4 +221,83 @@ export function compareLaps(a: LapTrace, b: LapTrace, stepM = 5, segmentM = 25):
       .slice(0, 3)
       .map(({ faster: _, ...z }) => z);
   return { lengthM, points, segments, zonesA: top('a'), zonesB: top('b') };
+}
+
+export interface MultiComparison {
+  lengthM: number;
+  /** The common distance grid (m). */
+  d: number[];
+  laps: {
+    points: TracePoint[];
+    /** Time behind the reference lap at each distance (ms); negative means ahead. */
+    deltaMs: number[];
+  }[];
+}
+
+/** Any number of laps on a common distance grid, with each lap's time against the reference lap. */
+export function compareLapsN(traces: LapTrace[], ref = 0, stepM = 5): MultiComparison {
+  const lengthM = traces.reduce((sum, tr) => sum + tr.lengthM, 0) / Math.max(1, traces.length);
+  const d: number[] = [];
+  for (let x = 0; x < lengthM + stepM / 2; x += stepM) d.push(Math.min(x, lengthM));
+  const sampled = traces.map((tr) => d.map((x) => sampleAt(tr, lengthM ? x / lengthM : 0)));
+  const base = sampled[ref] ?? sampled[0] ?? [];
+  return {
+    lengthM,
+    d,
+    laps: sampled.map((points) => ({ points, deltaMs: points.map((p, i) => p.t - base[i]!.t) })),
+  };
+}
+
+const G = 9.81;
+const MAX_G = 6;
+const clampG = (v: number) => Math.max(-MAX_G, Math.min(MAX_G, v));
+
+/**
+ * Longitudinal and lateral acceleration in g along evenly spaced points (`stepM` apart). Braking is
+ * negative. Lateral g comes from the speed and the curvature of the driven line (unsigned), so it
+ * needs positions. Positions come at about 4 Hz, one every 20 m or so at speed, so the curvature is
+ * taken from the change in heading over some 40 m and smoothed; on real laps that gives peaks of
+ * 4–5 g instead of spikes at every sample.
+ */
+export function accelerations(
+  points: readonly TracePoint[],
+  stepM: number,
+): { gLong: number[]; gLat?: number[] } {
+  const n = points.length;
+  const k = (m: number) => Math.max(1, Math.round(m / stepM));
+  const at = (i: number) => points[Math.max(0, Math.min(n - 1, i))]!;
+  const v = (i: number) => at(i).speed / 3.6;
+  const kl = k(15);
+  const gLong = points.map((_, i) => {
+    const lo = Math.max(0, i - kl);
+    const hi = Math.min(n - 1, i + kl);
+    if (hi === lo) return 0;
+    return clampG((v(i) * (v(hi) - v(lo))) / ((hi - lo) * stepM) / G);
+  });
+  if (!points.every((p) => p.x !== undefined && p.y !== undefined)) return { gLong };
+  const kh = k(30);
+  const kc = k(20);
+  const ks = k(20);
+  const heading = points.map((_, i) => {
+    const a = at(i - kh);
+    const b = at(i + kh);
+    return Math.atan2(b.y! - a.y!, b.x! - a.x!);
+  });
+  const raw = points.map((_, i) => {
+    const hi = Math.min(n - 1, i + kc);
+    const lo = Math.max(0, i - kc);
+    let turn = heading[hi]! - heading[lo]!;
+    while (turn > Math.PI) turn -= 2 * Math.PI;
+    while (turn < -Math.PI) turn += 2 * Math.PI;
+    const curvature = hi > lo ? Math.abs(turn) / ((hi - lo) * stepM) : 0;
+    return (v(i) ** 2 * curvature) / G;
+  });
+  const gLat = raw.map((_, i) => {
+    const from = Math.max(0, i - ks);
+    const to = Math.min(n - 1, i + ks);
+    let sum = 0;
+    for (let j = from; j <= to; j++) sum += raw[j]!;
+    return clampG(sum / (to - from + 1));
+  });
+  return { gLong, gLat };
 }

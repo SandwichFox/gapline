@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { selectDriverRows, selectRaceControl, selectRemaining, selectStints } from './selectors';
-import { applyEvents, createState } from './state';
+import {
+  selectDriverRows,
+  selectRaceControl,
+  selectRemaining,
+  selectSessionEnd,
+  selectStints,
+  startingGrid,
+} from './selectors';
+import { applyEvents, createState, type LapRecord } from './state';
 import type { FeedEvent } from './types';
 
 const t = Date.UTC(2026, 9, 25, 20, 0, 0);
@@ -119,5 +126,83 @@ describe('selectYellowSectors', () => {
       { t, topic: 'RaceControlMessages', data: { Messages: { '3': { Flag: 'CLEAR', Scope: 'Track' } } } },
     ]);
     expect(selectYellowSectors(cleared).size).toBe(0);
+  });
+});
+
+describe('selectSessionEnd', () => {
+  const ev = (dt: number, topic: FeedEvent['topic'], data: unknown): FeedEvent => ({
+    t: t + dt,
+    topic,
+    data,
+  });
+  const info = (type: string) =>
+    ev(0, 'SessionInfo', {
+      Type: type,
+      Name: type,
+      EndDate: '2026-10-25T16:00:00',
+      GmtOffset: '-05:00:00',
+    });
+
+  it('uses the timetable before the start and the clock once it runs', () => {
+    const before = applyEvents(createState(), [
+      info('Practice'),
+      ev(0, 'ExtrapolatedClock', {
+        Utc: '2026-10-25T20:00:00Z',
+        Remaining: '01:00:00',
+        Extrapolating: false,
+      }),
+    ]);
+    expect(selectSessionEnd(before, t)).toEqual({ t: Date.UTC(2026, 9, 25, 21), kind: 'scheduled' });
+    const running = applyEvents(before, [
+      ev(60_000, 'SessionStatus', { Status: 'Started' }),
+      ev(60_000, 'ExtrapolatedClock', { Utc: '2026-10-25T20:01:00Z', Extrapolating: true }),
+    ]);
+    expect(selectSessionEnd(running, t + 120_000)).toEqual({ t: t + 60_000 + 3600_000, kind: 'clock' });
+    // Stopped under a red flag, the end moves later with every minute.
+    const red = applyEvents(running, [
+      ev(600_000, 'ExtrapolatedClock', {
+        Utc: '2026-10-25T20:10:00Z',
+        Remaining: '00:51:00',
+        Extrapolating: false,
+      }),
+    ]);
+    expect(selectSessionEnd(red, t + 900_000)!.t).toBe(t + 900_000 + 51 * 60_000);
+    const over = applyEvents(running, [ev(4000_000, 'SessionStatus', { Status: 'Finished' })]);
+    expect(selectSessionEnd(over, t + 4000_000)).toBeUndefined();
+  });
+
+  it('expects a race to reach its distance at the leader’s pace', () => {
+    let s = applyEvents(createState(), [
+      info('Race'),
+      ev(0, 'SessionStatus', { Status: 'Started' }),
+      ev(0, 'ExtrapolatedClock', { Utc: '2026-10-25T20:00:00Z', Remaining: '02:00:00', Extrapolating: true }),
+      ev(0, 'LapCount', { CurrentLap: 7, TotalLaps: 10 }),
+      ev(0, 'TimingData', { Lines: { '44': { Position: '1' } } }),
+    ]);
+    const laps: LapRecord[] = Array.from({ length: 6 }, (_, i) => ({
+      lap: i + 1,
+      t: t + (i + 1) * 90_000,
+      time: i === 0 ? 95_000 : 90_000,
+      sectors: [],
+    }));
+    s = { ...s, derived: { ...s.derived, laps: { '44': laps } } };
+    expect(selectSessionEnd(s, t + 600_000)).toEqual({ t: t + 6 * 90_000 + 4 * 90_000, kind: 'laps' });
+  });
+});
+
+describe('startingGrid', () => {
+  it('orders grid slots and keeps pit lane starters apart', () => {
+    const s = applyEvents(createState(), [
+      ...events,
+      {
+        t,
+        topic: 'TimingAppData',
+        data: { Lines: { '63': { GridPos: '1' }, '1': { GridPos: '0' } } },
+      },
+    ]);
+    const grid = startingGrid(selectDriverRows(s))!;
+    expect(grid.slots.map((r) => r.tla)).toEqual(['RUS']);
+    expect(grid.pitLane.map((r) => r.tla)).toEqual(['NOR']);
+    expect(startingGrid([])).toBeUndefined();
   });
 });

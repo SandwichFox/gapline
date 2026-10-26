@@ -2,7 +2,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { ALERT_KINDS, MAX_DELAY_MS, type AlertKind } from '@f1dash/core';
+import { ALERT_KINDS, MAX_DELAY_MS, SCHEDULE_KINDS, type AlertKind } from '@f1dash/core';
 import webpush from 'web-push';
 import { z } from 'zod';
 
@@ -15,6 +15,13 @@ export const PushPrefs = z.object({
   lang: z.enum(['en', 'de']),
   /** Broadcast delay: notifications wait this long so they don't spoil the TV picture (ms). */
   delayMs: z.number().int().min(0).max(MAX_DELAY_MS),
+  /** A notification this many minutes before sessions of these kinds start. */
+  reminders: z
+    .object({
+      kinds: z.array(z.enum(SCHEDULE_KINDS)).max(SCHEDULE_KINDS.length),
+      leadMin: z.number().int().min(1).max(180),
+    })
+    .optional(),
 });
 export type PushPrefs = z.infer<typeof PushPrefs>;
 

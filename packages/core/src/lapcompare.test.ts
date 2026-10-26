@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareLaps, lapTrace, lapWindow } from './lapcompare';
+import { accelerations, compareLaps, compareLapsN, lapTrace, lapWindow, type TracePoint } from './lapcompare';
 import { applyEvents, createState } from './state';
 import type { CarSample, PosSample } from './telemetry';
 import type { FeedEvent } from './types';
@@ -76,5 +76,53 @@ describe('lap comparison', () => {
     });
     expect(lapWindow(state, '1', 1)).toEqual({ lap: 1, start: T0, end: T0 + 100_500 });
     expect(lapWindow(state, '1', 3)).toBeUndefined();
+  });
+});
+
+describe('several laps and g-forces', () => {
+  it('compares three laps against the first, like the pairwise comparison', () => {
+    const laps = [drive(() => 200), drive((d) => (d < 2500 ? 180 : 200)), drive(() => 190)].map((x) =>
+      lapTrace({ start: T0, end: T0 + 100_000 }, x.car, x.pos)!,
+    );
+    // Same length for all, so the grids agree.
+    for (const l of laps) l.lengthM = 5000;
+    const multi = compareLapsN(laps);
+    const pair = compareLaps(laps[0]!, laps[1]!);
+    expect(multi.d).toEqual(pair.points.map((p) => p.d));
+    expect(multi.laps[1]!.deltaMs).toEqual(pair.points.map((p) => p.deltaMs));
+    expect(multi.laps[0]!.deltaMs.every((x) => x === 0)).toBe(true);
+    // 5 km at 190 instead of 200 km/h: about 4.7 s behind at the line.
+    expect(multi.laps[2]!.deltaMs.at(-1)! / 1000).toBeCloseTo(4.74, 1);
+  });
+
+  const point = (d: number, speed: number, x?: number, y?: number): TracePoint => ({
+    t: 0,
+    d,
+    speed,
+    throttle: 100,
+    brake: 0,
+    gear: 7,
+    rpm: 11000,
+    drs: 0,
+    x,
+    y,
+  });
+
+  it('finds the lateral g of a circle from speed and curvature', () => {
+    // 100 m radius at 36 km/h: v²/r = 1 m/s², about 0.1 g.
+    const pts = Array.from({ length: 100 }, (_, i) => {
+      const a = (i * 5) / 100;
+      return point(i * 5, 36, Math.cos(a) * 1000, Math.sin(a) * 1000);
+    });
+    const { gLat } = accelerations(pts, 5);
+    expect(gLat![50]).toBeCloseTo(1 / 9.81, 2);
+  });
+
+  it('finds the longitudinal g of a steady acceleration, and none without positions', () => {
+    // 1 g from 10 m/s: v² = 100 + 2·9.81·s.
+    const pts = Array.from({ length: 100 }, (_, i) => point(i * 5, Math.sqrt(100 + 2 * 9.81 * i * 5) * 3.6));
+    const { gLong, gLat } = accelerations(pts, 5);
+    expect(gLong[50]).toBeCloseTo(1, 1);
+    expect(gLat).toBeUndefined();
   });
 });

@@ -10,7 +10,9 @@
     "replays": "Replays",
     "schedule": "Schedule",
     "standings": "Standings",
-    "settings": "Settings"
+    "settings": "Settings",
+    "analysis": "Analysis",
+    "season": "Season"
   },
   "connection": {
     "idle": "Idle",
@@ -32,7 +34,13 @@
     "remaining": "Remaining",
     "status": "Status",
     "trackAir": "Track / Air",
-    "delay": "Delay {{s}} s"
+    "delay": "Delay {{s}} s",
+    "endsAt": "Ends",
+    "endsAtTitle": {
+      "clock": "When the session clock runs out",
+      "scheduled": "Scheduled end",
+      "laps": "Estimate: the race distance at the leader’s current pace"
+    }
   },
   "sessionStatus": {
     "Inactive": "Not started",
@@ -68,7 +76,9 @@
     "stopBoard": "Cheap stop",
     "lapCompare": "Lap comparison",
     "longRuns": "Long runs",
-    "qualiProjection": "Qualifying cut-off"
+    "qualiProjection": "Qualifying cut-off",
+    "driver": "Driver",
+    "grid": "Starting grid"
   },
   "tyre": {
     "soft": "Soft",
@@ -105,7 +115,40 @@
     "drsRange": "Within one second: DRS range",
     "theoBest": "Theo",
     "theoBestTitle": "Theoretical best: sum of the best sectors",
-    "theoGain": "{{s}} s faster than the best lap"
+    "theoGain": "{{s}} s faster than the best lap",
+    "views": "Views",
+    "view": {
+      "lap": "Lap",
+      "sector": "Sectors",
+      "tire": "Tyres",
+      "car": "Car",
+      "grid": "Grid",
+      "quali": "Quali"
+    },
+    "stintN": "Stint {{n}}",
+    "pittedOn": "pitted on lap {{lap}}",
+    "newShort": "new",
+    "tyreAge": "Age",
+    "tyreAgeTitle": "Laps on this set, including laps before this stint",
+    "stint": "Stint",
+    "stintLaps": "Laps",
+    "stintStart": "From",
+    "stintBest": "Stint best",
+    "stintBestTitle": "Fastest lap of this stint, without in- and out-laps",
+    "lastPit": "Pit lap",
+    "lastPitTitle": "Lap of the latest pit stop",
+    "speed": "Speed",
+    "gear": "Gear",
+    "rpm": "RPM",
+    "throttle": "Throttle",
+    "brake": "Brake",
+    "brakeOn": "Braking",
+    "brakeOff": "Not braking",
+    "grid": "Grid",
+    "toCutoff": "Cut-off",
+    "toCutoffTitle": "Best time in this part against the last car through: inside (−) or short (+)",
+    "carHintLive": "Live car data needs an F1 TV token (Settings).",
+    "carHintReplay": "This recording has no car data."
   },
   "rc": {
     "filter": {
@@ -114,13 +157,14 @@
       "sc": "SC / VSC",
       "stewards": "Stewards",
       "limits": "Track limits",
-      "drs": "DRS"
+      "drs": "DRS/Overtake"
     },
     "blue": "Blue flags",
     "blueTitle": "Show blue flags",
     "search": "Search",
     "empty": "No messages",
-    "lap": "Lap {{lap}}"
+    "lap": "Lap {{lap}}",
+    "translateTitle": "Show race control messages in German"
   },
   "weather": {
     "empty": "No weather data",
@@ -132,14 +176,34 @@
     "humidity": "Humidity",
     "pressure": "Pressure",
     "wind": "Wind",
-    "windFrom": "Wind from {{deg}}°"
+    "windFrom": "Wind from {{deg}}°",
+    "conditionLabel": "Sky",
+    "condition": {
+      "clear": "Clear",
+      "mainlyClear": "Mostly clear",
+      "partlyCloudy": "Partly cloudy",
+      "cloudy": "Cloudy",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "showers": "Showers",
+      "snow": "Snow",
+      "thunderstorm": "Thunderstorm"
+    },
+    "rainChance": "{{p}} % rain",
+    "windKmh": "wind {{v}} km/h",
+    "forecastFor": "Forecast for {{session}}:",
+    "attribution": "Weather: Open-Meteo"
   },
   "radio": {
     "all": "All",
     "selected": "Selected driver",
     "empty": "No team radio yet",
     "play": "Play",
-    "pause": "Pause"
+    "pause": "Pause",
+    "transcribing": "Transcribing…",
+    "auto": "Text recognised automatically; it can contain mistakes.",
+    "translateTitle": "Show team radio in German (original in the tooltip)"
   },
   "tyres": {
     "empty": "No stint data yet",
@@ -156,8 +220,9 @@
     "round": "Round {{round}}",
     "testing": "Testing",
     "recorded": "Recorded live by this server",
-    "downloaded": "Downloaded",
-    "notYet": "Not available yet"
+    "notYet": "Not available yet",
+    "download": "Stored on this server – save the session as a file (gzip NDJSON)",
+    "downloadShort": "Download"
   },
   "fidelity": {
     "full": "Full",
@@ -197,7 +262,15 @@
   "map": {
     "unavailable": "No track map for this session",
     "noPositions": "Live car positions need an F1 TV token. Replays include them.",
-    "yellowSector": "Yellow flag in marshal sector {{n}}"
+    "yellowSector": "Yellow flag in marshal sector {{n}}",
+    "startFinish": "Start/finish line",
+    "mini": {
+      "purple": "fastest",
+      "green": "personal best",
+      "yellow": "slower"
+    },
+    "miniApprox": "approx.",
+    "miniApproxTitle": "The circuit data has no exact mini-sector positions; they are spread along the track."
   },
   "charts": {
     "laps": "Lap times",
@@ -224,7 +297,14 @@
     "stop": "Stop",
     "tyres": "Tyres",
     "time": "Time",
-    "inLane": "in lane"
+    "inLane": "in lane",
+    "laneAvg": "Lane Ø",
+    "stopAvg": "Stop Ø",
+    "byTeam": "By team",
+    "team": "Team",
+    "stops": "Stops",
+    "best": "Best",
+    "avgTitle": "Average without repairs and penalties served at the stop"
   },
   "championship": {
     "unavailable": "Championship prediction is not available for this session.",
@@ -236,7 +316,8 @@
     "grid": "Grid",
     "compare": "Compare with",
     "noCompare": "Nobody",
-    "stints": "Stints"
+    "stints": "Stints",
+    "pick": "Choose a driver"
   },
   "wheel": {
     "waiting": "Waiting for gaps between cars…",
@@ -351,7 +432,16 @@
     "done": "Done",
     "customize": "Customise",
     "custom": "Custom",
-    "panels": "Panels"
+    "panels": "Panels",
+    "mine": "My layouts",
+    "noMine": "No saved layouts yet. Arrange the panels, then save the layout under a name.",
+    "saveAs": "Save",
+    "saveAsName": "Name for the current layout",
+    "mineFull": "At most {{n}} layouts",
+    "rename": "Rename",
+    "overwrite": "Replace with the current layout",
+    "delete": "Delete",
+    "fullscreen": "Fullscreen"
   },
   "palette": {
     "title": "Command palette",
@@ -395,7 +485,9 @@
     "seek60": "Back / forward 1 minute",
     "lap": "Previous / next lap",
     "speed": "Slower / faster",
-    "replayNote": "Playback shortcuts work in replays."
+    "replayNote": "Playback shortcuts work in replays.",
+    "userPresets": "Your first four saved layouts",
+    "fullscreen": "Fullscreen on/off"
   },
   "share": {
     "copied": "Link copied",
@@ -442,7 +534,8 @@
       "Sprint": "Sprint",
       "Qualifying": "Qualifying",
       "Race": "Race"
-    }
+    },
+    "forecast": "Forecast"
   },
   "standings": {
     "title": "Standings",
@@ -591,7 +684,8 @@
     "topSpeed": "Top speed",
     "gains": "{{tla}} gains most",
     "note": "Distance from the speed trace; both laps are scaled to the same length. The map shows who was faster through each 25 m.",
-    "fromDrawer": "Compare their fastest lap"
+    "fromDrawer": "Compare their fastest lap",
+    "rpm": "RPM"
   },
   "longRuns": {
     "none": "No long runs yet: they show up after five steady laps on one set of tyres.",
@@ -659,6 +753,107 @@
     },
     "favoritesOnly": "Car notifications only for my favourites ({{drivers}})",
     "favoritesNone": "Car notifications only for my favourites (none set: all drivers)",
-    "delay": "Sent with your broadcast delay ({{s}} s), so they don’t spoil the TV picture."
+    "delay": "Sent with your broadcast delay ({{s}} s), so they don’t spoil the TV picture.",
+    "reminders": "Reminders before sessions start",
+    "reminderLead": "Ahead by",
+    "minutes": "{{n}} minutes",
+    "sessionKind": {
+      "practice": "Practice",
+      "qualifying": "Qualifying",
+      "sprint-qualifying": "Sprint qualifying",
+      "sprint": "Sprint",
+      "race": "Race"
+    }
+  },
+  "grid": {
+    "onlyRace": "The starting grid is shown in races and sprints.",
+    "empty": "No grid positions yet.",
+    "pitLane": "Pit lane start",
+    "pit": "PL"
+  },
+  "analysis": {
+    "title": "Analysis",
+    "laps": "Lap times",
+    "telemetry": "Telemetry",
+    "session": "Session",
+    "pick": "Choose a session",
+    "notStored": "{{name}} is not on this server yet. Download it to analyse it (this can take a few minutes).",
+    "download": "Download session",
+    "noLaps": "No timed laps in this session.",
+    "top5": "Top 5",
+    "all": "All",
+    "includePit": "Pit laps",
+    "includeNeutral": "SC/VSC laps",
+    "cutoff": "Cut-off",
+    "cutoffOff": "off",
+    "seconds": "Seconds",
+    "evolution": "Lap time evolution",
+    "consistency": "Consistency",
+    "consistencyNote": "Box: middle half of the laps, line: median, whiskers: the rest within 1.5 boxes, dots: outliers.",
+    "fastest": "Fastest laps",
+    "time": "Time",
+    "gap": "Gap",
+    "noneSelected": "Choose drivers above.",
+    "noTelemetry": "This session has no car data, so laps can only be compared by time.",
+    "driverN": "Driver {{n}}",
+    "lapOf": "Lap of {{tla}}",
+    "reference": "reference",
+    "remove": "Remove",
+    "addLap": "Add a lap",
+    "channel": {
+      "delta": "Time to the reference (s)",
+      "speed": "Speed (km/h)",
+      "throttle": "Throttle (%)",
+      "brake": "Brake",
+      "gear": "Gear",
+      "rpm": "RPM",
+      "gLong": "Longitudinal g (braking negative)",
+      "gLat": "Lateral g",
+      "elevation": "Elevation"
+    }
+  },
+  "season": {
+    "title": "Season",
+    "view": {
+      "gp": "Grands Prix",
+      "matrix": "Results",
+      "distribution": "Distribution"
+    },
+    "round": "Round",
+    "gp": "Grand Prix",
+    "pole": "Pole",
+    "sprintPole": "Sprint pole",
+    "sprintWinner": "Sprint winner",
+    "first": "1st",
+    "second": "2nd",
+    "third": "3rd",
+    "matrixNote": "Grand Prix results; gold, silver, bronze for the podium, green for points, red for retirements and disqualifications.",
+    "withSprints": "Include sprints",
+    "analysis": "Championship analysis",
+    "evolution": "Position after each round",
+    "share": "Share of the points",
+    "stats": "Statistics",
+    "stat": {
+      "points": "Pts",
+      "wins": "Wins",
+      "podiums": "Pod.",
+      "poles": "Poles",
+      "pointsFinishes": "In pts",
+      "dnfs": "DNF",
+      "fastestLaps": "FL",
+      "sprintWins": "Spr. W",
+      "avgFinish": "Ø pos"
+    },
+    "statTitle": {
+      "points": "Points (Grands Prix and sprints)",
+      "wins": "Grand Prix wins",
+      "podiums": "Grand Prix podiums",
+      "poles": "Pole positions",
+      "pointsFinishes": "Grand Prix finishes in the points",
+      "dnfs": "Retirements",
+      "fastestLaps": "Fastest laps",
+      "sprintWins": "Sprint wins",
+      "avgFinish": "Average classified Grand Prix finish"
+    }
   }
 }

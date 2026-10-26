@@ -16,8 +16,14 @@ import { Catalog } from './sources/catalog';
 import { F1Archive } from './sources/f1-archive';
 import { Jolpica } from './sources/jolpica';
 import { OpenF1 } from './sources/openf1';
+import { ReminderScheduler } from './push/reminders';
 import { PushService, webPushSender, type PushSender } from './push/service';
 import { loadVapidKeys, SubscriptionStore } from './push/subscriptions';
+import { RadioClips } from './radio/clips';
+import { RadioEngine, radioPackagesInstalled } from './radio/engine';
+import { RadioService } from './radio/service';
+import { TranscriptStore } from './radio/transcripts';
+import { upcomingSessions } from './sources/schedule';
 import { Preparer } from './sources/prepare';
 import { ReplayService } from './timeline/replays';
 import { SessionStore } from './timeline/store';
@@ -67,6 +73,43 @@ export async function buildApp(
   );
   if (live) push.attach(live);
   server.addHook('onClose', async () => push.stop());
+  if (config.reminders) {
+    const reminders = new ReminderScheduler(pushStore, push, () => upcomingSessions(jolpica), log);
+    reminders.start();
+    server.addHook('onClose', async () => reminders.stop());
+  }
+
+  // Team radio as text.
+  const clips = new RadioClips(config.dataDir, () => tokens.get());
+  const rc = config.radio;
+  const installed = rc.mode !== 'off' && radioPackagesInstalled(rc.mlDir);
+  if (rc.mode !== 'off' && !installed)
+    log.info({ dir: rc.mlDir }, 'speech packages not installed; team radio stays without transcripts');
+  const engine = installed
+    ? new RadioEngine({
+        mlDir: rc.mlDir,
+        modelsDir: path.join(config.dataDir, 'models'),
+        asrModel: rc.asrModel,
+        translate: rc.translate,
+        threads: rc.threads,
+        fast: rc.fast,
+        log,
+      })
+    : undefined;
+  const radio = new RadioService({
+    mode: rc.mode,
+    clips,
+    store: new TranscriptStore(clips.dir),
+    engine,
+    translate: rc.translate,
+    model: rc.asrModel,
+    log,
+  });
+  if (live) radio.attach(live);
+  server.addHook('onClose', async () => {
+    radio.stop();
+    await engine?.stop();
+  });
 
   await server.register(fastifyWebsocket, { options: { maxPayload: 64 * 1024, perMessageDeflate: true } });
   registerWs(server, { live, replays, log });
@@ -81,6 +124,8 @@ export async function buildApp(
     jolpica,
     cache,
     archive,
+    clips,
+    radio,
   });
 
   registerPush(server, { publicKey: vapid.publicKey, store: pushStore, service: push });

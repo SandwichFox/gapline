@@ -3,6 +3,8 @@ import type { TokenStore } from '../auth/f1tv-token';
 import type { DiskCache } from '../cache/disk-cache';
 import type { Config } from '../config';
 import type { LiveSource } from '../live/live-service';
+import type { RadioClips } from '../radio/clips';
+import type { RadioService } from '../radio/service';
 import type { Catalog } from '../sources/catalog';
 import type { F1Archive } from '../sources/f1-archive';
 import type { Jolpica } from '../sources/jolpica';
@@ -10,12 +12,17 @@ import type { Preparer } from '../sources/prepare';
 import type { ReplayService } from '../timeline/replays';
 import type { SessionStore } from '../timeline/store';
 import { getCircuit } from '../sources/multiviewer';
+import { OpenMeteo } from '../sources/openmeteo';
 import { registerAdmin } from './admin';
+import { registerAnalysis } from './analysis';
+import { registerDownload } from './download';
 import { registerInfo } from './info';
 import { registerMeetings } from './meetings';
 import { registerRadio } from './radio';
+import { registerSeason } from './season';
 import { SESSION_ID } from './session-id';
 import { registerTelemetry } from './telemetry';
+import { registerWeather } from './weather';
 
 export interface ApiDeps {
   config: Config;
@@ -28,6 +35,8 @@ export interface ApiDeps {
   jolpica: Jolpica;
   cache: DiskCache;
   archive: F1Archive;
+  clips: RadioClips;
+  radio: RadioService;
 }
 
 function yearParam(v: string | undefined): number {
@@ -40,11 +49,15 @@ function yearParam(v: string | undefined): number {
 export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<void> {
   const { live, tokens, catalog, preparer, replays } = deps;
 
-  registerRadio(app, deps.config.dataDir, () => tokens.get());
+  registerRadio(app, deps.clips, deps.radio);
   registerInfo(app, deps.jolpica);
   registerAdmin(app, deps);
   registerTelemetry(app, deps);
   registerMeetings(app, { ...deps, log: app.log });
+  registerDownload(app, deps);
+  registerAnalysis(app, deps);
+  registerSeason(app, deps.jolpica);
+  registerWeather(app, { jolpica: deps.jolpica, openMeteo: new OpenMeteo(deps.cache), live });
 
   app.get('/api/health', async () => ({ ok: true }));
 
