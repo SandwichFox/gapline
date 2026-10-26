@@ -1,15 +1,24 @@
 // The WebSocket to the server. One connection per tab; it rejoins its session after reconnects.
+// A dashboard publishes what it plays under this browser's overlay key; a stream overlay follows it.
 
 import type { ClientMessage, ServerMessage } from '@f1dash/core';
+import { overlayKey } from './settings';
 import { playbackNow, useSession } from './store';
 
-type Join = Extract<ClientMessage, { type: 'join-live' } | { type: 'join-replay' }>;
+type Join = Extract<ClientMessage, { type: 'join-live' } | { type: 'join-replay' } | { type: 'follow' }>;
 
 class Connection {
   private ws?: WebSocket;
   private join?: Join;
   private retry = 500;
   private timer?: ReturnType<typeof setTimeout>;
+  /** Whether overlays may follow this tab; never an overlay's own (preview) connection. */
+  private publishing = true;
+
+  /** Overlays don't publish, so a preview on the same site can't take over the dashboard's channel. */
+  setPublishing(on: boolean): void {
+    this.publishing = on;
+  }
 
   /** Joins a session; reconnects keep this session (replays resume where they were). */
   open(join: Join): void {
@@ -17,7 +26,7 @@ class Connection {
     this.join = join;
     if (!same) useSession.getState().reset();
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      if (!same) this.ws.send(JSON.stringify(join));
+      if (!same) this.sendJoin(this.ws, join);
       return;
     }
     if (!this.ws || this.ws.readyState === WebSocket.CLOSED) this.connect();
@@ -44,7 +53,7 @@ class Connection {
     ws.onopen = () => {
       this.retry = 500;
       useSession.getState().setConnection('open');
-      if (this.join) ws.send(JSON.stringify(this.resumeJoin(this.join)));
+      if (this.join) this.sendJoin(ws, this.resumeJoin(this.join));
     };
     ws.onmessage = (e) => {
       try {
@@ -62,9 +71,17 @@ class Connection {
     };
   }
 
+  private sendJoin(ws: WebSocket, join: Join): void {
+    ws.send(JSON.stringify(join));
+    // Overlays following this browser show what its dashboard plays.
+    if (this.publishing && join.type !== 'follow')
+      ws.send(JSON.stringify({ type: 'publish', channel: overlayKey() }));
+  }
+
   /** After a reconnect, live keeps its current delay and a replay its position and speed. */
   private resumeJoin(join: Join): Join {
     const s = useSession.getState();
+    if (join.type === 'follow') return join;
     if (join.type === 'join-live') return s.mode === 'live' ? { ...join, delayMs: s.clock.delayMs } : join;
     if (s.mode !== 'replay' || !s.clock.t) return join;
     return { ...join, t: playbackNow(), speed: s.clock.speed, paused: !s.clock.playing };

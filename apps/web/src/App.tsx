@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { AppShell } from './components/AppShell';
+import { OverlayPage } from './overlay/OverlayPage';
 import { Analysis } from './pages/analysis/Analysis';
 import { Live } from './pages/Live';
 import { Replay } from './pages/Replay';
@@ -10,6 +11,7 @@ import { Schedule } from './pages/Schedule';
 import { Season } from './pages/Season';
 import { Settings } from './pages/Settings';
 import { Standings } from './pages/Standings';
+import { Stream } from './pages/Stream';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 1 } } });
 
@@ -28,8 +30,12 @@ const router = createBrowserRouter([
       { path: 'analysis/telemetry', element: <Analysis tab="telemetry" /> },
       { path: 'results/:year/:round', element: <Results /> },
       { path: 'settings', element: <Settings /> },
+      { path: 'stream', element: <Stream /> },
     ],
   },
+  // Stream overlays: transparent pages without the app around them.
+  { path: 'overlay', element: <OverlayPage /> },
+  { path: 'overlay/:widget', element: <OverlayPage /> },
 ]);
 
 export function App() {
