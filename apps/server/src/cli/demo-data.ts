@@ -25,3 +25,41 @@ export function rng(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** Circuit key of the demo track; real circuit keys are far below it. */
+export const DEMO_CIRCUIT_KEY = 990;
+
+const OVAL = { a: 10_000, b: 6_000, points: 400 };
+
+/**
+ * Where a car is after `frac` of a lap of the demo track, an oval of about 5.2 km in the feed's
+ * units (1/10 m), starting at the line on the bottom straight and running anticlockwise.
+ */
+export function demoTrackPoint(frac: number): { x: number; y: number } {
+  const theta = -Math.PI / 2 + ((frac % 1) + 1) * 2 * Math.PI;
+  return { x: Math.round(OVAL.a * Math.cos(theta)), y: Math.round(OVAL.b * Math.sin(theta)) };
+}
+
+/** The demo track in MultiViewer's format: outline, corners, marshal sectors and mini-sectors. */
+export function demoCircuit() {
+  const n = OVAL.points;
+  const outline = Array.from({ length: n + 1 }, (_, i) => demoTrackPoint(i / n));
+  const point = (frac: number, number: number) => {
+    const p = demoTrackPoint(frac);
+    // Outward from the oval's centre, for corner labels.
+    const angle = (Math.atan2(p.y / OVAL.b, p.x / OVAL.a) * 180) / Math.PI;
+    return { number, angle, length: Math.round(frac * 51_800), trackPosition: p };
+  };
+  return {
+    circuitKey: DEMO_CIRCUIT_KEY,
+    circuitName: 'Demo Circuit',
+    x: outline.map((p) => p.x),
+    y: outline.map((p) => p.y),
+    rotation: 0,
+    corners: [0.2, 0.32, 0.68, 0.8].map((f, i) => point(f, i + 1)),
+    marshalSectors: Array.from({ length: 10 }, (_, i) => point(i / 10, i + 1)),
+    marshalLights: [],
+    // Seven mini-sectors per sector, as in the demo timing.
+    miniSectorsIndexes: Array.from({ length: 21 }, (_, j) => Math.round((n * (j + 1)) / 21)),
+  };
+}

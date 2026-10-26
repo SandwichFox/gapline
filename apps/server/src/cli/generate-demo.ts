@@ -2,9 +2,15 @@
 // demos without network access and for end-to-end tests. Nothing in it is real data.
 //   pnpm --filter @f1dash/server demo [dataDir]
 
-import { formatLapTime, type CarSample, type FeedEvent, type SessionMeta } from '@f1dash/core';
+import {
+  formatLapTime,
+  type CarSample,
+  type FeedEvent,
+  type PosSample,
+  type SessionMeta,
+} from '@f1dash/core';
 import { SessionStore, writeEvents } from '../timeline/store';
-import { DEMO_MEETING_KEY, DRIVERS, rng } from './demo-data';
+import { DEMO_CIRCUIT_KEY, DEMO_MEETING_KEY, DRIVERS, demoTrackPoint, rng } from './demo-data';
 import { generatePractice, generateQualifying } from './demo-sessions';
 
 export const DEMO_ID = 'demo-race';
@@ -39,6 +45,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
     sessionName: 'Race',
     sessionType: 'Race',
     kind: 'race',
+    circuitKey: DEMO_CIRCUIT_KEY,
     circuitName: 'Demo Circuit',
     country: 'Demoland',
     location: 'Testville',
@@ -94,7 +101,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
         Name: meta.meetingName,
         Location: 'Testville',
         Country: { Code: 'DEM', Name: 'Demoland' },
-        Circuit: { ShortName: 'Demo Circuit' },
+        Circuit: { Key: DEMO_CIRCUIT_KEY, ShortName: 'Demo Circuit' },
       },
       ArchiveStatus: { Status: 'Complete' },
       Type: 'Race',
@@ -368,6 +375,22 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
       batch[d.num] = samples;
     }
     at(w + 2000, 'TelemetryCar', batch);
+  }
+
+  // Car positions at 2 Hz in 2-second batches, along the demo track by each lap's progress.
+  for (let w = start; w < finish; w += 2000) {
+    const batch: Record<string, PosSample[]> = {};
+    for (const d of DRIVERS) {
+      const laps = cross[d.num]!;
+      batch[d.num] = [250, 750, 1250, 1750].map((dt) => {
+        const t = w + dt;
+        const lap = laps.findLastIndex((x) => x <= t);
+        const frac = lap < 0 || lap >= LAPS ? 0 : (t - laps[lap]!) / (laps[lap + 1]! - laps[lap]!);
+        const p = demoTrackPoint(frac);
+        return [t, p.x, p.y, 0];
+      });
+    }
+    at(w + 2000, 'TelemetryPos', batch);
   }
 
   events.sort((a, b) => a.t - b.t);

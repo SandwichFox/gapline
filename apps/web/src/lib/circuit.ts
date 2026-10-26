@@ -1,6 +1,7 @@
 // Track geometry: MultiViewer outlines share the coordinate system of car positions (y up),
 // so both go through the same transform: flip y for the screen, then rotate.
 
+import { cumulativeDistance } from '@f1dash/core';
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
 
@@ -21,6 +22,8 @@ export interface Circuit {
   corners: CircuitPoint[];
   marshalSectors: CircuitPoint[];
   pitLoss?: { normal?: string; sc?: string; vsc?: string };
+  /** Outline index each timing mini-sector ends at (MultiViewer; the outline starts at the line). */
+  miniSectorsIndexes?: number[];
 }
 
 export function useCircuit(key: number | undefined, year: number | undefined) {
@@ -42,6 +45,10 @@ export interface Geometry {
   size: number;
   /** Track point index where each marshal sector starts, in sector order. */
   sectorStarts: { number: number; index: number }[];
+  /** Distance along the outline at each track point. */
+  distance: number[];
+  /** Start/finish line: a short mark across the track at the outline's first point. */
+  startFinish: [[number, number], [number, number]];
   corners: { label: string; x: number; y: number }[];
 }
 
@@ -90,12 +97,26 @@ export function buildGeometry(c: Circuit): Geometry {
     return { label: `${corner.number}${corner.letter ?? ''}`, x, y };
   });
 
+  // The first marshal sector starts at the line (length 0), which is where outlines begin.
+  const line = c.marshalSectors.find((m) => m.length === 0);
+  const at = line ? nearest(line.trackPosition.x, line.trackPosition.y) : 0;
+  const a = track[(at - 1 + track.length) % track.length]!;
+  const b = track[(at + 1) % track.length]!;
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const [nx, ny] = [(-(b[1] - a[1]) / len) * size * 0.025, ((b[0] - a[0]) / len) * size * 0.025];
+  const p = track[at]!;
+
   return {
     project,
     track,
     viewBox: `${minX - pad} ${minY - pad} ${maxX - minX + 2 * pad} ${maxY - minY + 2 * pad}`,
     size,
     sectorStarts,
+    distance: cumulativeDistance(c.x, c.y),
+    startFinish: [
+      [p[0] - nx, p[1] - ny],
+      [p[0] + nx, p[1] + ny],
+    ],
     corners,
   };
 }

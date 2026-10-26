@@ -257,7 +257,15 @@
   "map": {
     "unavailable": "Keine Streckenkarte für diese Session",
     "noPositions": "Live-Fahrzeugpositionen brauchen ein F1-TV-Token. In Wiederholungen sind sie enthalten.",
-    "yellowSector": "Gelbe Flagge im Streckenabschnitt {{n}}"
+    "yellowSector": "Gelbe Flagge im Streckenabschnitt {{n}}",
+    "startFinish": "Start-/Ziellinie",
+    "mini": {
+      "purple": "schnellste",
+      "green": "persönliche Bestzeit",
+      "yellow": "langsamer"
+    },
+    "miniApprox": "ungefähr",
+    "miniApproxTitle": "Für diese Strecke gibt es keine genauen Positionen der Mini-Sektoren; sie sind über die Strecke verteilt."
   },
   "charts": {
     "laps": "Rundenzeiten",

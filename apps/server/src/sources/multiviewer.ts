@@ -3,6 +3,7 @@
 // typical pit lane time loss.
 
 import type { DiskCache } from '../cache/disk-cache';
+import { DEMO_CIRCUIT_KEY, demoCircuit } from '../cli/demo-data';
 
 export const MULTIVIEWER = 'https://api.multiviewer.app/api/v1/circuits';
 
@@ -24,9 +25,12 @@ export interface Circuit {
   marshalSectors: CircuitPoint[];
   marshalLights?: CircuitPoint[];
   pitLoss?: { normal?: string; sc?: string; vsc?: string };
+  /** Outline index each timing mini-sector ends at, the outline starting at the line. */
+  miniSectorsIndexes?: number[];
 }
 
 export async function getCircuit(cache: DiskCache, key: number, year: number): Promise<Circuit | undefined> {
+  if (key === DEMO_CIRCUIT_KEY) return demoCircuit();
   // Layouts rarely change; fall back to the previous year's layout when this year's is missing.
   for (const y of [year, year - 1, year - 2]) {
     try {
@@ -42,6 +46,7 @@ export async function getCircuit(cache: DiskCache, key: number, year: number): P
           marshalSectors: c.marshalSectors ?? [],
           marshalLights: c.marshalLights ?? [],
           pitLoss: c.pitLoss,
+          miniSectorsIndexes: c.miniSectorsIndexes,
         };
       }
     } catch {

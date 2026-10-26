@@ -16,3 +16,4 @@ export * from './pitstats';
 export * from './tower';
 export * from './rctranslate';
 export * from './weather';
+export * from './minisectors';

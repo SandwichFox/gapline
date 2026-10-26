@@ -3,7 +3,7 @@
 // is real data.
 
 import { formatLapTime, type FeedEvent, type SessionMeta } from '@f1dash/core';
-import { DEMO_MEETING_KEY, DRIVERS, rng } from './demo-data';
+import { DEMO_CIRCUIT_KEY, DEMO_MEETING_KEY, DRIVERS, rng } from './demo-data';
 
 export const DEMO_PRACTICE_ID = 'demo-practice';
 export const DEMO_QUALI_ID = 'demo-quali';
@@ -50,7 +50,7 @@ function timedSession(opts: {
         Name: meta.meetingName,
         Location: 'Testville',
         Country: { Code: 'DEM', Name: 'Demoland' },
-        Circuit: { ShortName: 'Demo Circuit' },
+        Circuit: { Key: DEMO_CIRCUIT_KEY, ShortName: 'Demo Circuit' },
       },
       ArchiveStatus: { Status: 'Complete' },
       Type: type,
@@ -287,6 +287,7 @@ const meta = (id: string, sessionName: string, kind: SessionMeta['kind'], start:
   sessionName,
   sessionType: kind === 'practice' ? 'Practice' : 'Qualifying',
   kind,
+  circuitKey: DEMO_CIRCUIT_KEY,
   circuitName: 'Demo Circuit',
   country: 'Demoland',
   location: 'Testville',
