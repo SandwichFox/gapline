@@ -17,3 +17,4 @@ export * from './tower';
 export * from './rctranslate';
 export * from './weather';
 export * from './minisectors';
+export * from './lapanalysis';

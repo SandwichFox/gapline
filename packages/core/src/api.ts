@@ -1,6 +1,7 @@
 // Shapes of the REST API shared by server and web.
 
-import type { CatalogEntry } from './session';
+import type { CatalogEntry, SessionMeta } from './session';
+import type { LapRecord } from './state';
 import type { ForecastHour } from './weather';
 
 export interface CatalogMeeting {
@@ -129,4 +130,23 @@ export interface MeetingLongRuns {
   /** Practice sessions of the meeting that are not stored yet. */
   missing: { id: string; name: string }[];
   byCompound: Record<string, { degMs: number; paceMs: number; runs: number; laps: number }>;
+}
+
+export interface AnalysisDriver {
+  num: string;
+  tla: string;
+  name: string;
+  team: string;
+  color: string;
+  /** Final (or current) position. */
+  position?: number;
+}
+
+/** Every lap of a session, for the lap time and telemetry analysis. */
+export interface SessionLaps {
+  meta: SessionMeta;
+  drivers: AnalysisDriver[];
+  laps: Record<string, LapRecord[]>;
+  /** Car data is stored, so laps can be compared by telemetry. */
+  telemetry: boolean;
 }

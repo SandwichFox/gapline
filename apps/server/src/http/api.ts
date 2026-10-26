@@ -12,6 +12,7 @@ import type { SessionStore } from '../timeline/store';
 import { getCircuit } from '../sources/multiviewer';
 import { OpenMeteo } from '../sources/openmeteo';
 import { registerAdmin } from './admin';
+import { registerAnalysis } from './analysis';
 import { registerDownload } from './download';
 import { registerInfo } from './info';
 import { registerMeetings } from './meetings';
@@ -49,6 +50,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerTelemetry(app, deps);
   registerMeetings(app, { ...deps, log: app.log });
   registerDownload(app, deps);
+  registerAnalysis(app, deps);
   registerWeather(app, { jolpica: deps.jolpica, openMeteo: new OpenMeteo(deps.cache), live });
 
   app.get('/api/health', async () => ({ ok: true }));

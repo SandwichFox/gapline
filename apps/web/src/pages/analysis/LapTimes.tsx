@@ -1,0 +1,200 @@
+import { boxStats, fastestLaps, filterLaps, formatLapTime, type SessionLaps } from '@f1dash/core';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { BoxPlot, type BoxRow } from '../../components/BoxPlot';
+import { LineChart, type Series } from '../../components/LineChart';
+import { Chip } from '../../components/Panel';
+import { dashedAmong } from '../../lib/focus';
+
+const CUTOFFS = [0, 1.05, 1.07, 1.1];
+
+/** Lap time evolution, consistency and the fastest laps of a session. */
+export function LapTimes({ data }: { data: SessionLaps }) {
+  const { t } = useTranslation();
+  const drivers = useMemo(
+    () => data.drivers.filter((d) => (data.laps[d.num] ?? []).some((l) => l.time !== undefined)),
+    [data],
+  );
+  const [picked, setPicked] = useState<string[]>(() => drivers.slice(0, 5).map((d) => d.num));
+  const [includePit, setIncludePit] = useState(false);
+  const [includeNeutral, setIncludeNeutral] = useState(false);
+  const [cutoff, setCutoff] = useState(1.07);
+  const [clock, setClock] = useState(true);
+
+  // The cut-off is measured from the session's fastest lap.
+  const sessionBest = useMemo(
+    () =>
+      Math.min(
+        ...drivers.flatMap((d) =>
+          filterLaps(data.laps[d.num] ?? [], { includeNeutralised: true }).map((l) => l.time),
+        ),
+      ),
+    [data, drivers],
+  );
+  const filtered = useMemo(
+    () =>
+      new Map(
+        drivers.map((d) => [
+          d.num,
+          filterLaps(data.laps[d.num] ?? [], {
+            includePit,
+            includeNeutralised: includeNeutral,
+            cutoffRatio: cutoff || undefined,
+            referenceMs: sessionBest,
+          }),
+        ]),
+      ),
+    [data, drivers, includePit, includeNeutral, cutoff, sessionBest],
+  );
+  const shown = drivers.filter((d) => picked.includes(d.num));
+  // Look-alike colours (team-mates, similar liveries) are told apart by dashes.
+  const dashed = dashedAmong(shown.map((d) => ({ id: d.num, color: d.color })));
+  const fmt = (ms: number, digits = 3) => (clock ? formatLapTime(ms, digits) : (ms / 1000).toFixed(digits));
+
+  const series: Series[] = shown.map((d) => ({
+    id: d.num,
+    label: d.tla,
+    color: d.color,
+    dashed: dashed.has(d.num),
+    points: (filtered.get(d.num) ?? []).map((l) => ({ x: l.lap, y: l.time / 1000 })),
+  }));
+  const boxes: BoxRow[] = shown
+    .map((d) => {
+      const stats = boxStats((filtered.get(d.num) ?? []).map((l) => l.time / 1000));
+      return stats ? { id: d.num, label: d.tla, color: d.color, stats } : undefined;
+    })
+    .filter((b): b is BoxRow => Boolean(b))
+    .sort((a, b) => a.stats.median - b.stats.median);
+  const fastest = fastestLaps(data.laps, 30);
+  const byNum = new Map(drivers.map((d) => [d.num, d]));
+  const toggle = (num: string) =>
+    setPicked(picked.includes(num) ? picked.filter((n) => n !== num) : [...picked, num]);
+
+  if (!drivers.length) return <p className="mt-4 text-ink-3">{t('analysis.noLaps')}</p>;
+  return (
+    <div className="mt-4 flex flex-col gap-4" data-testid="lap-analysis">
+      <div className="flex flex-wrap items-center gap-1">
+        {drivers.map((d) => (
+          <button
+            key={d.num}
+            type="button"
+            aria-pressed={picked.includes(d.num)}
+            onClick={() => toggle(d.num)}
+            className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold ${
+              picked.includes(d.num) ? 'bg-surface-3 text-ink-1' : 'text-ink-3 hover:bg-surface-2'
+            }`}
+          >
+            <span className="h-3 w-1 rounded-sm" style={{ background: d.color }} />
+            {d.tla}
+          </button>
+        ))}
+        <span className="ml-2 flex gap-1">
+          <Chip onClick={() => setPicked(drivers.slice(0, 5).map((d) => d.num))}>{t('analysis.top5')}</Chip>
+          <Chip onClick={() => setPicked(drivers.map((d) => d.num))}>{t('analysis.all')}</Chip>
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
+        <label className="flex items-center gap-1.5">
+          <input type="checkbox" checked={includePit} onChange={() => setIncludePit(!includePit)} />
+          {t('analysis.includePit')}
+        </label>
+        <label className="flex items-center gap-1.5">
+          <input
+            type="checkbox"
+            checked={includeNeutral}
+            onChange={() => setIncludeNeutral(!includeNeutral)}
+          />
+          {t('analysis.includeNeutral')}
+        </label>
+        <label className="flex items-center gap-1.5">
+          {t('analysis.cutoff')}
+          <select
+            value={cutoff}
+            onChange={(e) => setCutoff(Number(e.target.value))}
+            className="rounded-md border border-line bg-surface-2 px-1.5 py-0.5"
+          >
+            {CUTOFFS.map((c) => (
+              <option key={c} value={c}>
+                {c ? `${Math.round(c * 100)} %` : t('analysis.cutoffOff')}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-1.5">
+          <input type="checkbox" checked={!clock} onChange={() => setClock(!clock)} />
+          {t('analysis.seconds')}
+        </label>
+      </div>
+
+      <Card title={t('analysis.evolution')}>
+        {series.some((s) => s.points.length) ? (
+          <LineChart
+            series={series}
+            height={300}
+            yFormat={(v) => fmt(v * 1000, 1)}
+            xTitle={t('charts.lap')}
+            integerY={false}
+            ariaLabel={t('analysis.evolution')}
+            testId="lap-evolution"
+          />
+        ) : (
+          <p className="text-sm text-ink-3">{t('analysis.noneSelected')}</p>
+        )}
+      </Card>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card title={t('analysis.consistency')} note={t('analysis.consistencyNote')}>
+          {boxes.length ? (
+            <BoxPlot rows={boxes} format={(v) => fmt(v * 1000, 1)} ariaLabel={t('analysis.consistency')} />
+          ) : (
+            <p className="text-sm text-ink-3">{t('analysis.noneSelected')}</p>
+          )}
+        </Card>
+        <Card title={t('analysis.fastest')}>
+          <table className="w-full text-sm tabular" data-testid="fastest-laps">
+            <thead className="text-[10px] tracking-wide text-ink-3 uppercase">
+              <tr>
+                <th className="py-1 text-right font-semibold">{t('tower.pos')}</th>
+                <th className="px-2 text-left font-semibold">{t('tower.driver')}</th>
+                <th className="text-right font-semibold">{t('charts.lap')}</th>
+                <th className="px-2 text-right font-semibold">{t('analysis.time')}</th>
+                <th className="text-right font-semibold">{t('analysis.gap')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {fastest.map((f, i) => {
+                const d = byNum.get(f.num);
+                return (
+                  <tr key={f.num} className="border-t border-line/50">
+                    <td className="py-1 text-right font-semibold">{i + 1}</td>
+                    <td className="px-2">
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        <span className="h-3.5 w-1 rounded-sm" style={{ background: d?.color }} />
+                        {d?.tla ?? f.num}
+                      </span>
+                    </td>
+                    <td className="text-right text-ink-2">{f.lap}</td>
+                    <td className={`px-2 text-right ${i === 0 ? 'text-t-purple' : ''}`}>{fmt(f.ms)}</td>
+                    <td className="text-right text-ink-2">
+                      {i === 0 ? '' : `+${((f.ms - fastest[0]!.ms) / 1000).toFixed(3)}`}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export function Card({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <section className="rounded-lg border border-line bg-surface-1 p-3">
+      <h2 className="mb-2 text-xs font-semibold tracking-wide text-ink-2 uppercase">{title}</h2>
+      {children}
+      {note ? <p className="mt-1 text-[11px] text-ink-3">{note}</p> : null}
+    </section>
+  );
+}

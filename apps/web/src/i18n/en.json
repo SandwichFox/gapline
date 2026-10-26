@@ -10,7 +10,8 @@
     "replays": "Replays",
     "schedule": "Schedule",
     "standings": "Standings",
-    "settings": "Settings"
+    "settings": "Settings",
+    "analysis": "Analysis"
   },
   "connection": {
     "idle": "Idle",
@@ -679,7 +680,8 @@
     "topSpeed": "Top speed",
     "gains": "{{tla}} gains most",
     "note": "Distance from the speed trace; both laps are scaled to the same length. The map shows who was faster through each 25 m.",
-    "fromDrawer": "Compare their fastest lap"
+    "fromDrawer": "Compare their fastest lap",
+    "rpm": "RPM"
   },
   "longRuns": {
     "none": "No long runs yet: they show up after five steady laps on one set of tyres.",
@@ -764,5 +766,46 @@
     "empty": "No grid positions yet.",
     "pitLane": "Pit lane start",
     "pit": "PL"
+  },
+  "analysis": {
+    "title": "Analysis",
+    "laps": "Lap times",
+    "telemetry": "Telemetry",
+    "session": "Session",
+    "pick": "Choose a session",
+    "notStored": "{{name}} is not on this server yet. Download it to analyse it (this can take a few minutes).",
+    "download": "Download session",
+    "noLaps": "No timed laps in this session.",
+    "top5": "Top 5",
+    "all": "All",
+    "includePit": "Pit laps",
+    "includeNeutral": "SC/VSC laps",
+    "cutoff": "Cut-off",
+    "cutoffOff": "off",
+    "seconds": "Seconds",
+    "evolution": "Lap time evolution",
+    "consistency": "Consistency",
+    "consistencyNote": "Box: middle half of the laps, line: median, whiskers: the rest within 1.5 boxes, dots: outliers.",
+    "fastest": "Fastest laps",
+    "time": "Time",
+    "gap": "Gap",
+    "noneSelected": "Choose drivers above.",
+    "noTelemetry": "This session has no car data, so laps can only be compared by time.",
+    "driverN": "Driver {{n}}",
+    "lapOf": "Lap of {{tla}}",
+    "reference": "reference",
+    "remove": "Remove",
+    "addLap": "Add a lap",
+    "channel": {
+      "delta": "Time to the reference (s)",
+      "speed": "Speed (km/h)",
+      "throttle": "Throttle (%)",
+      "brake": "Brake",
+      "gear": "Gear",
+      "rpm": "RPM",
+      "gLong": "Longitudinal g (braking negative)",
+      "gLat": "Lateral g",
+      "elevation": "Elevation"
+    }
   }
 }
