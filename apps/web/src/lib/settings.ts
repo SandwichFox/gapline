@@ -4,7 +4,16 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 export type ColumnId =
-  'gap' | 'lastLap' | 'bestLap' | 'sectors' | 'miniSectors' | 'tyre' | 'pits' | 'gained' | 'speedTrap';
+  | 'gap'
+  | 'lastLap'
+  | 'bestLap'
+  | 'sectors'
+  | 'miniSectors'
+  | 'theoBest'
+  | 'tyre'
+  | 'pits'
+  | 'gained'
+  | 'speedTrap';
 
 export interface DelayPreset {
   name: string;
@@ -40,6 +49,7 @@ export const DEFAULT_COLUMNS: Record<ColumnId, boolean> = {
   pits: true,
   gained: true,
   speedTrap: false,
+  theoBest: false,
 };
 
 export const useSettings = create<Settings>()(

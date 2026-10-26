@@ -106,3 +106,13 @@ export interface ResultsResponse {
   sprint: ResultRow[];
   qualifying: ResultRow[];
 }
+
+/** Long runs from the practice sessions of one meeting, for race strategy defaults. */
+export interface MeetingLongRuns {
+  meetingKey: number;
+  /** Practice sessions that are stored and were analysed. */
+  sessions: { id: string; name: string; runs: number }[];
+  /** Practice sessions of the meeting that are not stored yet. */
+  missing: { id: string; name: string }[];
+  byCompound: Record<string, { degMs: number; paceMs: number; runs: number; laps: number }>;
+}

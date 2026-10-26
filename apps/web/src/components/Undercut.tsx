@@ -14,6 +14,7 @@ import {
 } from '@f1dash/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { prepareReplay, useMeetingLongRuns } from '../lib/api';
 import { useStrategy } from '../lib/strategy';
 import { useSession } from '../lib/store';
 import { Empty } from './Panel';
@@ -36,6 +37,15 @@ export function Undercut() {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
   const { rows, gaps, driver, pitLoss, penaltyMs, lapsLeft } = useStrategy();
+  const session = useSession((s) => s.session);
+  const [loadingPractice, setLoadingPractice] = useState(false);
+  const practice = useMeetingLongRuns(
+    session?.kind === 'race' || session?.kind === 'sprint' ? session.meetingKey : undefined,
+    session?.year,
+    loadingPractice,
+  );
+  const practiceDeg = (compound?: string) =>
+    compound ? practice.data?.byCompound[compound]?.degMs : undefined;
   const [rivalNum, setRivalNum] = useState<string>();
   const [compound, setCompound] = useState<string>();
   const [overrides, setOverrides] = useState<Partial<Record<Field, number>>>({});
@@ -73,11 +83,25 @@ export function Undercut() {
       myPenalty: 0,
       rivalPenalty: 0,
     };
-    const value = (f: Field) => overrides[f] ?? auto[f] ?? defaults[f];
-    const source = (f: Field): 'manual' | 'measured' | 'default' =>
-      overrides[f] !== undefined ? 'manual' : auto[f] !== undefined ? 'measured' : 'default';
+    // Until a stint has enough clean laps, degradation comes from this weekend's practice long runs.
+    const fromPractice: Partial<Record<Field, number>> = {
+      myDeg: practiceDeg(driver.tyre.compound),
+      rivalDeg: practiceDeg(rival.tyre.compound),
+      freshDeg: practiceDeg(next),
+    };
+    const value = (f: Field) => overrides[f] ?? auto[f] ?? fromPractice[f] ?? defaults[f];
+    const source = (f: Field): 'manual' | 'measured' | 'practice' | 'default' =>
+      overrides[f] !== undefined
+        ? 'manual'
+        : auto[f] !== undefined
+          ? 'measured'
+          : fromPractice[f] !== undefined
+            ? 'practice'
+            : 'default';
     return { value, source };
-  }, [driver, rival, state, next, overrides, penaltyMs]);
+    // practiceDeg reads practice.data, which is the dependency that changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [driver, rival, state, next, overrides, penaltyMs, practice.data]);
 
   if (!driver || !rival || !model) return <Empty>{t('undercut.waiting')}</Empty>;
 
@@ -268,6 +292,32 @@ export function Undercut() {
         <p className="mt-1 text-[11px] text-ink-3">
           {t('undercut.model', { loss: (pitLoss.ms / 1000).toFixed(1) })}
         </p>
+        {practice.data ? (
+          <p className="mt-1 text-[11px] text-ink-3" data-testid="practice-source">
+            {practice.data.sessions.length
+              ? t('undercut.practiceFrom', { sessions: practice.data.sessions.map((s) => s.name).join(', ') })
+              : t('undercut.practiceNone')}
+            {practice.data.missing.length ? (
+              <button
+                type="button"
+                disabled={loadingPractice}
+                onClick={() => {
+                  setLoadingPractice(true);
+                  // The download runs on the server; the long runs are polled until it is done.
+                  for (const s of practice.data!.missing) void prepareReplay(s.id).catch(() => {});
+                  setTimeout(() => setLoadingPractice(false), 120_000);
+                }}
+                className="ml-1 underline underline-offset-2 disabled:no-underline disabled:opacity-60"
+              >
+                {loadingPractice
+                  ? t('undercut.practiceLoading')
+                  : t('undercut.practiceLoad', {
+                      sessions: practice.data.missing.map((s) => s.name).join(', '),
+                    })}
+              </button>
+            ) : null}
+          </p>
+        ) : null}
       </details>
     </div>
   );

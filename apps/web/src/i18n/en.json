@@ -66,7 +66,9 @@
     "battles": "Battles",
     "h2h": "Head to head",
     "stopBoard": "Cheap stop",
-    "lapCompare": "Lap comparison"
+    "lapCompare": "Lap comparison",
+    "longRuns": "Long runs",
+    "qualiProjection": "Qualifying cut-off"
   },
   "tyre": {
     "soft": "Soft",
@@ -100,7 +102,10 @@
     "favorite": "Add to favourites",
     "unfavorite": "Remove from favourites",
     "leader": "Leader",
-    "drsRange": "Within one second: DRS range"
+    "drsRange": "Within one second: DRS range",
+    "theoBest": "Theo",
+    "theoBestTitle": "Theoretical best: sum of the best sectors",
+    "theoGain": "{{s}} s faster than the best lap"
   },
   "rc": {
     "filter": {
@@ -289,7 +294,8 @@
     "source": {
       "manual": "manual",
       "measured": "measured",
-      "default": "default"
+      "default": "default",
+      "practice": "practice"
     },
     "model": "Each car runs its current pace plus degradation until it stops; the stop costs {{loss}} s plus warm-up, then fresh tyres are faster by the fresh tyre gain. Margin = who is ahead once both have stopped. An estimate, not a prediction.",
     "verdict": {
@@ -305,7 +311,11 @@
     "windowNowBest": "Pitting at the end of this lap is best",
     "windowNoStop": "no further stop: {{s}} s",
     "windowNone": "No further stop needed:",
-    "windowNoneBy": "running to the end is {{s}} s faster than the best stop (lap {{lap}})"
+    "windowNoneBy": "running to the end is {{s}} s faster than the best stop (lap {{lap}})",
+    "practiceFrom": "Degradation until enough race laps: long runs from {{sessions}}.",
+    "practiceNone": "No practice of this weekend is stored for degradation defaults.",
+    "practiceLoad": "Load {{sessions}}",
+    "practiceLoading": "Loading practice…"
   },
   "battles": {
     "none": "No close battles right now",
@@ -335,7 +345,8 @@
       "race": "Race",
       "quali": "Quali",
       "strategy": "Strategy",
-      "minimal": "Minimal"
+      "minimal": "Minimal",
+      "practice": "Practice"
     },
     "done": "Done",
     "customize": "Customise",
@@ -479,7 +490,8 @@
       "tyre": "Tyre",
       "pits": "Pit stops",
       "gained": "Positions gained",
-      "speedTrap": "Speed trap"
+      "speedTrap": "Speed trap",
+      "theoBest": "Theoretical best"
     },
     "chime": "Chime on new messages",
     "favorites": "Favourite drivers",
@@ -579,5 +591,39 @@
     "gains": "{{tla}} gains most",
     "note": "Distance from the speed trace; both laps are scaled to the same length. The map shows who was faster through each 25 m.",
     "fromDrawer": "Compare their fastest lap"
+  },
+  "longRuns": {
+    "none": "No long runs yet: they show up after five steady laps on one set of tyres.",
+    "all": "All",
+    "sort": "Sort",
+    "by": {
+      "pace": "Pace",
+      "deg": "Degradation",
+      "laps": "Laps"
+    },
+    "driver": "Driver",
+    "tyre": "Tyre",
+    "laps": "Laps",
+    "pace": "Median",
+    "gap": "Gap",
+    "deg": "Deg (s/lap)",
+    "chart": "Lap times over the run",
+    "lapOfRun": "lap of the run",
+    "note": "Steady laps only: out-laps, in-laps, yellow flags, traffic and cool-down laps are left out. Degradation includes the fuel burned, so it can be negative."
+  },
+  "quali": {
+    "none": "Shown during qualifying.",
+    "advance": "{{n}} go through",
+    "cutoff": "Cut-off",
+    "final": "Final part: no cut-off",
+    "pos": "Pos",
+    "driver": "Driver",
+    "best": "Best",
+    "onLap": "On lap",
+    "theo": "Theo",
+    "toCutoff": "To cut-off",
+    "danger": "in danger",
+    "needs": "needs {{s}}",
+    "note": "Positions after the laps in progress, with the rest of each push lap at the pace of the driver’s best lap. “To cut-off”: margin over the first car out, or the time still needed."
   }
 }
