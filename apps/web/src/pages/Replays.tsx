@@ -2,6 +2,8 @@ import type { CatalogEntry, CatalogMeeting, Fidelity } from '@f1dash/core';
 import { Database, Download, Radio } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
+import { PillSelect } from '../components/PillSelect';
+import { TopBar } from '../components/TopBar';
 import { replayDownloadUrl, useCatalog } from '../lib/api';
 import { formatDate } from '../lib/format';
 
@@ -20,14 +22,13 @@ export function Replays() {
 
   return (
     <div className="mx-auto max-w-7xl p-4 md:p-6">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{t('replays.title')}</h1>
+      <TopBar title={t('replays.title')} className="mb-4">
         <label className="ml-auto flex items-center gap-2 text-sm text-ink-2">
           {t('replays.season')}
-          <select
+          <PillSelect
             value={year}
             onChange={(e) => setParams({ year: e.target.value })}
-            className="rounded-md border border-line bg-surface-2 px-2 py-1 text-ink-1"
+            selectClassName="text-sm"
             data-testid="season-select"
           >
             {years.map((y) => (
@@ -35,9 +36,9 @@ export function Replays() {
                 {y}
               </option>
             ))}
-          </select>
+          </PillSelect>
         </label>
-      </div>
+      </TopBar>
 
       {data?.sources.openf1 === 'locked' ? (
         <p

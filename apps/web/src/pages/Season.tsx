@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { Card } from '../components/Card';
 import { Chip } from '../components/Panel';
+import { TopBar } from '../components/TopBar';
 import { useSeason } from '../lib/api';
 import { formatDate } from '../lib/format';
 import { YearSelect } from './Schedule';
@@ -27,8 +28,7 @@ export function Season() {
   const set = (patch: Record<string, string>) => setParams({ ...Object.fromEntries(params), ...patch });
   return (
     <div className="mx-auto max-w-7xl p-4 md:p-6" data-testid="season">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{t('season.title')}</h1>
+      <TopBar title={t('season.title')} className="mb-4">
         <div className="flex gap-1">
           {(['gp', 'matrix', 'distribution'] as const).map((v) => (
             <Chip key={v} active={view === v} onClick={() => set({ view: v })}>
@@ -37,7 +37,7 @@ export function Season() {
           ))}
         </div>
         <YearSelect year={year} onChange={(y) => set({ year: String(y) })} from={1950} />
-      </div>
+      </TopBar>
       {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
       {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
       {data ? (

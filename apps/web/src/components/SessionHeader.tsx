@@ -13,10 +13,15 @@ import { formatTemp, formatTimeOfDay } from '../lib/format';
 import { usePlaybackNow } from '../lib/hooks';
 import { useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
+import { BarDivider, TopBar } from './TopBar';
 import { TrackStatusPill } from './TrackStatusPill';
 import { WeatherIcon } from './WeatherIcon';
 
-export function SessionHeader({ right }: { right?: ReactNode }) {
+/**
+ * The session in the bar at the top: what it is, its numbers and the dashboard's tools on one line
+ * where there is room, and below them what `below` brings (the replay player).
+ */
+export function SessionHeader({ right, below }: { right?: ReactNode; below?: ReactNode }) {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
   const mode = useSession((s) => s.mode);
@@ -32,11 +37,9 @@ export function SessionHeader({ right }: { right?: ReactNode }) {
   const condition = weather?.rainfall ? 'rain' : weatherCondition(sky?.code);
 
   return (
-    <header
-      data-testid="session-header"
-      className="flex flex-wrap items-center gap-x-5 gap-y-2 glass relative z-20 rounded-panel border border-line bg-surface-1 px-4 py-3 md:px-5"
-    >
-      <div className="min-w-0 max-md:w-full">
+    <TopBar testId="session-header">
+      <BarDivider />
+      <div className="min-w-0 max-md:flex-1">
         <div className="flex items-center gap-2">
           {mode === 'live' ? (
             <span className="inline-flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-white uppercase">
@@ -55,8 +58,10 @@ export function SessionHeader({ right }: { right?: ReactNode }) {
         </p>
       </div>
 
-      {/* On a phone the values share one row that scrolls sideways; wider, they flow in the header. */}
-      <div className="scroll-thin flex w-full items-center gap-x-4 overflow-x-auto md:contents">
+      {/* The numbers fill the rest of the line, scrolling sideways when they don't fit; on narrower
+          screens they get a line of their own. */}
+      <BarDivider from="lg" />
+      <div className="bar-scroll scroll-thin flex items-center gap-x-5 overflow-x-auto max-lg:order-1 max-lg:w-full lg:min-w-0 lg:flex-1">
         <TrackStatusPill code={h.trackStatus} />
 
         <Stat label={h.qualiPart ? t('header.part') : t('header.lap')}>
@@ -108,10 +113,12 @@ export function SessionHeader({ right }: { right?: ReactNode }) {
         ) : null}
       </div>
 
-      <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 max-md:border-t max-md:border-line max-md:pt-2 md:ml-auto md:w-auto">
+      <BarDivider className="md:ml-auto" />
+      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 max-md:order-1 max-md:w-full max-md:border-t max-md:border-line max-md:pt-2.5">
         {right}
       </div>
-    </header>
+      <div className="order-2 w-full empty:hidden">{below}</div>
+    </TopBar>
   );
 }
 

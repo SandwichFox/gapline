@@ -27,6 +27,7 @@ import { DEFAULT_COLUMNS, useSettings, type ColumnId, type Settings as SettingsS
 import { useToast } from '../lib/toast';
 import { bookmarklet, useTokenHandoff } from '../lib/token-handoff';
 import { SegIndicator } from '../components/SegIndicator';
+import { TopBar } from '../components/TopBar';
 
 export function Settings() {
   const { t } = useTranslation();
@@ -57,7 +58,7 @@ export function Settings() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-5 p-4 md:p-6" data-testid="settings">
-      <h1 className="text-xl font-semibold">{t('settings.title')}</h1>
+      <TopBar title={t('settings.title')} />
 
       <Section title={t('settings.appearance')} id="appearance">
         <Field label={t('appearance.design')}>

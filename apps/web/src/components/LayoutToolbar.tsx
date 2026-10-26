@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useFullscreen } from '../lib/fullscreen';
 import { MAX_USER_PRESETS, PANEL_IDS, PRESET_IDS, useLayout, type PresetId } from '../lib/layout';
 import { PANELS } from '../panels/registry';
+import { PillSelect } from './PillSelect';
 import { SegIndicator } from './SegIndicator';
 
 export function LayoutToolbar() {
@@ -14,9 +15,10 @@ export function LayoutToolbar() {
   const shown = new Set(placements.map((p) => p.i));
   return (
     <div className="relative flex flex-wrap items-center gap-1" data-testid="layout-toolbar">
-      <LayoutGrid size={14} className="text-ink-3" aria-hidden />
-      {/* Five buttons don't fit on a phone, where the panels are stacked anyway: a menu there. */}
-      <select
+      {/* Five buttons only fit next to the session's numbers on wide screens: a menu elsewhere. */}
+      <PillSelect
+        className="2xl:hidden"
+        icon={<LayoutGrid size={14} aria-hidden />}
         value={preset}
         onChange={(e) => {
           const v = e.target.value;
@@ -25,7 +27,6 @@ export function LayoutToolbar() {
         }}
         aria-label={t('layout.presets')}
         data-testid="preset-select"
-        className="rounded-md border border-line bg-surface-2 px-1.5 py-1 text-xs min-[900px]:hidden"
       >
         {preset === 'custom' ? (
           <option value="custom" disabled>
@@ -46,9 +47,10 @@ export function LayoutToolbar() {
             ))}
           </optgroup>
         ) : null}
-      </select>
+      </PillSelect>
+      <LayoutGrid size={14} className="hidden text-ink-3 2xl:block" aria-hidden />
       <div
-        className="seg hidden rounded-md bg-surface-2 p-1 min-[900px]:flex"
+        className="seg hidden rounded-md bg-surface-2 p-1 2xl:flex"
         role="group"
         aria-label={t('layout.presets')}
       >
@@ -71,10 +73,14 @@ export function LayoutToolbar() {
         type="button"
         onClick={() => setEditing(!editing)}
         aria-pressed={editing}
+        title={editing ? t('layout.done') : t('layout.customize')}
         className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs whitespace-nowrap ${editing ? 'bg-ink-1 text-page' : 'text-ink-2 hover:bg-surface-2'}`}
       >
         {editing ? <Check size={13} /> : <Pencil size={13} />}
-        {editing ? t('layout.done') : t('layout.customize')}
+        {/* Only the icon where the bar is short of room, until editing has to be ended. */}
+        <span className={editing ? '' : 'max-xl:sr-only'}>
+          {editing ? t('layout.done') : t('layout.customize')}
+        </span>
       </button>
       {editing ? (
         <details data-testid="panel-picker">
