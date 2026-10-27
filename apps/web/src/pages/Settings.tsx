@@ -62,7 +62,8 @@ export function Settings() {
   );
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-5 p-4 md:p-6" data-testid="settings">
+    // A form: formula1.com's margins, at a width that keeps the fields together.
+    <div className="page flex flex-col gap-5" style={{ maxWidth: '64rem' }} data-testid="settings">
       <TopBar title={t('settings.title')} />
 
       <Section title={t('settings.appearance')} id="appearance">

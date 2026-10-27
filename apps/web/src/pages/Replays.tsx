@@ -23,7 +23,7 @@ export function Replays() {
   const years = Array.from({ length: thisYear - FIRST_YEAR + 1 }, (_, i) => thisYear - i);
 
   return (
-    <div className="mx-auto max-w-7xl p-4 md:p-6">
+    <div className="page">
       <TopBar title={t('replays.title')} className="mb-4">
         <label className="ml-auto flex items-center gap-2 text-sm text-ink-2">
           {t('replays.season')}

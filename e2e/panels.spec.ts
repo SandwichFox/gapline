@@ -84,9 +84,10 @@ test('layouts can be saved under a name, and the dashboard goes fullscreen', asy
 
   await page.keyboard.press('f');
   await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
-  await expect(page.locator('nav')).toBeHidden();
+  const nav = page.getByRole('navigation', { name: 'Pages' });
+  await expect(nav).toBeHidden();
   await page.keyboard.press('f');
-  await expect(page.locator('nav')).toBeVisible();
+  await expect(nav).toBeVisible();
 });
 
 test('the track map marks the line and the selected driver’s mini-sectors', async ({ page }) => {

@@ -1,11 +1,7 @@
-// The one bar at the top of every page: the logo with the connection state, then what the page is
-// about (its title, or the session) and its controls. The pages themselves are in the tab bar at
-// the bottom (AppShell).
+// What a page is about, under the site header: its title as a big heading with its controls, as
+// formula1.com's pages have them; or (`bar`) the live session's strip across the page.
 
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
-import { useSession } from '../lib/store';
 
 export function TopBar({
   title,
@@ -13,30 +9,40 @@ export function TopBar({
   children,
   className = '',
   testId,
+  bar = false,
 }: {
-  /** The page's heading; the session header brings its own. */
+  /** The page's heading; the session strip brings its own. */
   title?: ReactNode;
   subtitle?: ReactNode;
   children?: ReactNode;
   className?: string;
   testId?: string;
+  /** A strip across the page under the site header (the session's). */
+  bar?: boolean;
 }) {
+  const content = (
+    <>
+      {title !== undefined ? (
+        <div className="min-w-0">
+          <h1 className="text-3xl leading-none md:text-[2.5rem]">{title}</h1>
+          {subtitle ? <p className="mt-2 text-sm text-ink-2">{subtitle}</p> : null}
+        </div>
+      ) : null}
+      {children}
+    </>
+  );
+  if (bar)
+    return (
+      <header data-testid={testId ?? 'top-bar'} className={`session-bar z-20 ${className}`}>
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 px-3 py-3 md:px-5">{content}</div>
+      </header>
+    );
   return (
     <header
       data-testid={testId ?? 'top-bar'}
-      className={`top-bar relative z-20 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 border border-line bg-surface-1 py-2.5 pr-4 pl-2.5 ${className}`}
+      className={`flex flex-wrap items-end gap-x-6 gap-y-3 pb-2 ${className}`}
     >
-      <Brand />
-      {title !== undefined ? (
-        <>
-          <BarDivider />
-          <div className="min-w-0">
-            <h1 className="truncate text-xl leading-tight font-bold">{title}</h1>
-            {subtitle ? <p className="truncate text-xs text-ink-2">{subtitle}</p> : null}
-          </div>
-        </>
-      ) : null}
-      {children}
+      {content}
     </header>
   );
 }
@@ -48,28 +54,5 @@ export function BarDivider({ from = 'md', className = '' }: { from?: 'md' | 'lg'
       aria-hidden
       className={`bar-divider hidden w-px self-stretch bg-line ${from === 'md' ? 'md:block' : 'lg:block'} ${className}`}
     />
-  );
-}
-
-function Brand() {
-  const { t } = useTranslation();
-  const connection = useSession((s) => s.connection);
-  const label = `F1 Dash · ${t(`connection.${connection}`)}`;
-  return (
-    <Link
-      to="/home"
-      title={label}
-      aria-label={label}
-      className="brand flex h-10 shrink-0 items-center gap-2 rounded-full px-3"
-    >
-      <img src="/favicon.svg" alt="" className="size-5" />
-      <span
-        data-testid="connection"
-        data-state={connection}
-        className={`size-2 rounded-full ${
-          connection === 'open' ? 'bg-s-good' : connection === 'connecting' ? 'bg-s-warning' : 'bg-ink-3'
-        }`}
-      />
-    </Link>
   );
 }

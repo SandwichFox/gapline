@@ -121,7 +121,11 @@ test('the app opens on the start page when nothing is on', async ({ page }) => {
   // The last race's podium with its replay, the championship, and the stored sessions.
   const last = page.getByTestId('last-race');
   await expect(last).toContainText('Lastweek Grand Prix');
-  await expect(last.getByRole('listitem')).toHaveText([/Max Verstappen/, /Charles Leclerc/, /Lando Norris/]);
+  await expect(last.locator('tbody').getByRole('row')).toHaveText([
+    /Max Verstappen/,
+    /Charles Leclerc/,
+    /Lando Norris/,
+  ]);
   await expect(last.getByRole('link', { name: 'Watch replay' })).toHaveAttribute('href', '/replays/9005');
   // The season as on formula1.com: the top three as cards in their team's colours, drivers or teams.
   const seasonBox = page.getByTestId('championship');

@@ -20,8 +20,9 @@ export function Dashboard({
   body?: ReactNode;
 }) {
   usePlayerFocus();
+  // The session's strip runs across the page under the site header; the panels below it.
   return (
-    <div className="flex flex-col gap-3 p-3 md:gap-4 md:p-5">
+    <>
       <SessionHeader
         below={player}
         right={
@@ -31,9 +32,11 @@ export function Dashboard({
           </>
         }
       />
-      {footer}
-      {body ?? <DashboardGrid />}
-      <DriverDrawer />
-    </div>
+      <div className="flex flex-col gap-3 p-3 md:gap-4 md:p-5">
+        {footer}
+        {body ?? <DashboardGrid />}
+        <DriverDrawer />
+      </div>
+    </>
   );
 }

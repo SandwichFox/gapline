@@ -34,10 +34,11 @@ test('pages fit the width of a phone', async ({ page }) => {
   }
 });
 
-test('the tab bar fits a phone, and the logo shares a line with the title', async ({ page }) => {
+test('the tab bar fits a phone, and the site header stays one slim line', async ({ page }) => {
   await page.goto('/replays/demo-race?lap=3');
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   const tabs = page.getByRole('navigation', { name: 'Pages' });
+  const header = page.getByTestId('site-header');
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 700 });
     const box = (await tabs.boundingBox())!;
@@ -45,13 +46,11 @@ test('the tab bar fits a phone, and the logo shares a line with the title', asyn
     expect(box.x + box.width, `${width}`).toBeLessThanOrEqual(width);
     for (const name of ['Home', 'Live', 'Replays', 'Schedule', 'Standings', 'Season', 'Analysis', 'Settings'])
       await expect(tabs.getByRole('link', { name })).toBeInViewport();
+    // The mark at the top, the pages only at the bottom.
+    await expect(header.getByRole('link', { name: /^F1 Dash/ })).toBeInViewport();
+    await expect(header.getByRole('navigation')).toBeHidden();
+    expect((await header.boundingBox())!.height, `${width}`).toBeLessThanOrEqual(64);
   }
-  const bar = page.getByTestId('session-header');
-  const [logo, title] = await Promise.all([
-    bar.getByRole('link', { name: /^F1 Dash/ }).boundingBox(),
-    bar.getByRole('heading', { level: 1 }).boundingBox(),
-  ]);
-  expect(Math.abs(logo!.y + logo!.height / 2 - (title!.y + title!.height / 2))).toBeLessThan(16);
 });
 
 test('layout presets are a menu on a phone', async ({ page }) => {

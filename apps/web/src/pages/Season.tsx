@@ -27,7 +27,7 @@ export function Season() {
   const { data, isLoading, error } = useSeason(year);
   const set = (patch: Record<string, string>) => setParams({ ...Object.fromEntries(params), ...patch });
   return (
-    <div className="mx-auto max-w-7xl p-4 md:p-6" data-testid="season">
+    <div className="page" data-testid="season">
       <TopBar title={t('season.title')} className="mb-4">
         <div className="flex gap-1">
           {(['gp', 'matrix', 'distribution'] as const).map((v) => (

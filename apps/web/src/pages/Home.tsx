@@ -1,13 +1,12 @@
 // The start page: the next session with a countdown, the last race, the championship and the
 // sessions stored on this server. The app opens here unless something is live (see App.tsx).
 
-import type { ResultRow, ScheduleRound, ScheduleSession } from '@f1dash/core';
+import type { ScheduleRound, ScheduleSession } from '@f1dash/core';
 import { Bell, BellRing, CalendarDays, Gamepad2, Play, Radio } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PodiumCards } from '../components/PodiumCards';
-import { TopBar } from '../components/TopBar';
 import { ForecastLine } from '../components/WeatherIcon';
 import {
   useCatalog,
@@ -38,41 +37,41 @@ export function Home() {
   const live = status?.onAir && !(next && Date.parse(next.session.start) <= now) ? status.liveSession : null;
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-4 p-4 md:p-6" data-testid="home">
-      <TopBar title={t('home.title')} subtitle={t('home.season', { year })} />
-      {status?.game?.receiving ? (
-        <OnNow
-          icon={<Gamepad2 size={18} />}
-          text={t('home.gameOn')}
-          action={t('home.watchGame')}
-          source="game"
-          testId="home-game"
-        />
-      ) : null}
-      {live ? (
-        <OnNow
-          icon={<Radio size={18} />}
-          text={`${t('schedule.now')}: ${live.meetingName} – ${t(`schedule.session.${live.sessionName}`, { defaultValue: live.sessionName })}`}
-          action={t('schedule.watchLive')}
-          source="f1"
-          testId="home-live"
-        />
-      ) : null}
-      {next ? (
-        <Hero year={thisYear ? year : year + 1} round={next.round} session={next.session} now={now} />
-      ) : schedule.data && !following.isFetching ? (
-        <section className="rounded-panel border border-line bg-surface-1 p-5 md:p-6">
-          <h2 className="text-xl font-semibold">{t('home.seasonOver', { year })}</h2>
-          <p className="mt-1 text-sm text-ink-2">{t('home.seasonOverHint')}</p>
-        </section>
-      ) : null}
-      {schedule.error ? (
-        <p className="text-s-critical">{t('common.error', { message: schedule.error.message })}</p>
-      ) : null}
-      <div className="grid gap-4 md:grid-cols-2">
-        <LastRace year={year} round={lastRace(rounds, now)} loading={schedule.isPending} />
-        <Sessions year={year} />
+    // As formula1.com's home page: what is on or next first, then sections under big headings.
+    <div className="page flex flex-col gap-12" data-testid="home">
+      <div className="flex flex-col gap-4">
+        {status?.game?.receiving ? (
+          <OnNow
+            icon={<Gamepad2 size={18} />}
+            text={t('home.gameOn')}
+            action={t('home.watchGame')}
+            source="game"
+            testId="home-game"
+          />
+        ) : null}
+        {live ? (
+          <OnNow
+            icon={<Radio size={18} />}
+            text={`${t('schedule.now')}: ${live.meetingName} – ${t(`schedule.session.${live.sessionName}`, { defaultValue: live.sessionName })}`}
+            action={t('schedule.watchLive')}
+            source="f1"
+            testId="home-live"
+          />
+        ) : null}
+        {next ? (
+          <Hero year={thisYear ? year : year + 1} round={next.round} session={next.session} now={now} />
+        ) : schedule.data && !following.isFetching ? (
+          <section className="rounded-panel border border-line bg-surface-1 p-5 md:p-6">
+            <h2 className="text-xl font-semibold">{t('home.seasonOver', { year })}</h2>
+            <p className="mt-1 text-sm text-ink-2">{t('home.seasonOverHint')}</p>
+          </section>
+        ) : null}
+        {schedule.error ? (
+          <p className="text-s-critical">{t('common.error', { message: schedule.error.message })}</p>
+        ) : null}
       </div>
+      <Sessions year={year} />
+      <LastRace year={year} round={lastRace(rounds, now)} loading={schedule.isPending} />
       <Season year={year} />
     </div>
   );
@@ -225,43 +224,60 @@ function LastRace({ year, round, loading }: { year: number; round?: ScheduleRoun
     ?.sessions.find((s) => s.kind === 'race' && s.replayable);
   const race = round?.sessions.find((s) => s.kind === 'race');
   return (
-    <Box title={t('home.lastRace')} testId="last-race">
+    <Section
+      title={t('home.lastRace')}
+      note={
+        round ? `${round.name} · ${formatDate(race?.start, { day: '2-digit', month: 'short' })}` : undefined
+      }
+      more={
+        round ? <MoreLink to={`/results/${year}/${round.round}`}>{t('schedule.results')}</MoreLink> : null
+      }
+      testId="last-race"
+    >
       {round ? (
         <>
-          <p className="mb-3 text-sm text-ink-2">
-            {round.name} · {formatDate(race?.start, { day: '2-digit', month: 'short' })}
-          </p>
-          <Podium rows={results.data?.race.slice(0, 3) ?? []} />
-          <div className="mt-3 flex flex-wrap gap-2">
-            {replay ? (
+          <div className="overflow-x-auto rounded-panel border border-line bg-surface-1 px-2">
+            <table className="f1-table w-full text-sm tabular">
+              <thead>
+                <tr>
+                  <th className="w-12 px-3 text-left">{t('tower.pos')}</th>
+                  <th className="px-3 text-left">{t('tower.driver')}</th>
+                  <th className="px-3 text-left max-sm:hidden">{t('pits.team')}</th>
+                  <th className="px-3 text-right">{t('results.time')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(results.data?.race.slice(0, 3) ?? []).map((r) => (
+                  <tr key={r.code}>
+                    <td className="px-3">{r.position}</td>
+                    <td className="px-3">
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="size-2.5 shrink-0 rounded-full"
+                          style={{ background: r.color ?? 'var(--ink-3)' }}
+                        />
+                        <span className="font-semibold">{r.name}</span>
+                      </span>
+                    </td>
+                    <td className="px-3 text-ink-2 max-sm:hidden">{r.team}</td>
+                    <td className="px-3 text-right">{r.time ?? r.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {replay ? (
+            <div className="mt-4">
               <Button to={`/replays/${replay.id}`} primary>
                 <Play size={14} /> {t('home.watchReplay')}
               </Button>
-            ) : null}
-            <Button to={`/results/${year}/${round.round}`}>{t('schedule.results')}</Button>
-          </div>
+            </div>
+          ) : null}
         </>
       ) : loading ? null : (
         <p className="text-sm text-ink-3">{t('home.noRace')}</p>
       )}
-    </Box>
-  );
-}
-
-function Podium({ rows }: { rows: ResultRow[] }) {
-  return (
-    <ol className="flex flex-col gap-2">
-      {rows.map((r) => (
-        <li key={r.code} className="flex items-center gap-2.5 text-sm">
-          <span className="w-5 text-center font-semibold tabular">{r.position}</span>
-          <span className="h-5 w-1 shrink-0 rounded-full" style={{ background: r.color ?? 'var(--ink-3)' }} />
-          <span className="min-w-0 flex-1 truncate">
-            <span className="font-medium">{r.name}</span> <span className="text-ink-3">{r.team}</span>
-          </span>
-          <span className="shrink-0 text-xs text-ink-2 tabular">{r.time ?? r.status}</span>
-        </li>
-      ))}
-    </ol>
+    </Section>
   );
 }
 
@@ -275,12 +291,10 @@ function Season({ year }: { year: number }) {
   const [of, setOf] = useState<'drivers' | 'teams'>('drivers');
   const rows = (of === 'drivers' ? data?.drivers : data?.constructors) ?? [];
   return (
-    <section className="mt-4 flex flex-col gap-4" data-testid="championship">
+    <section className="flex flex-col gap-4" data-testid="championship">
       <div className="racing-line" aria-hidden />
       <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
-        <h2 className="font-display text-3xl leading-none font-black uppercase md:text-4xl">
-          {t('home.seasonHeading', { year })}
-        </h2>
+        <h2 className="section-title">{t('home.seasonHeading', { year })}</h2>
         <div className="seg flex" role="tablist">
           {(['drivers', 'teams'] as const).map((k) => (
             <button
@@ -360,25 +374,29 @@ function Sessions({ year }: { year: number }) {
     .sort((a, b) => Date.parse(b.start ?? '') - Date.parse(a.start ?? ''))
     .slice(0, 5);
   return (
-    <Box title={t('home.sessions')} testId="recent-sessions">
+    <Section
+      title={t('home.sessions')}
+      more={<MoreLink to="/replays">{t('home.allReplays')}</MoreLink>}
+      testId="recent-sessions"
+    >
       {items.length ? (
-        <ul className="flex flex-col">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 xl:grid-cols-5">
           {items.map((s) => (
             <li key={s.id}>
-              <Link
-                to={`/replays/${s.id}`}
-                className="-mx-2 flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-surface-2"
-              >
-                <span className="grid size-7 shrink-0 place-items-center rounded-md bg-surface-3 text-ink-2">
-                  {s.game ? <Gamepad2 size={14} /> : <Play size={13} />}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm">{s.meetingName}</span>
-                  <span className="block truncate text-xs text-ink-3">
-                    {t(`schedule.session.${s.sessionName}`, { defaultValue: s.sessionName })}
+              <Link to={`/replays/${s.id}`} className="group block">
+                <span className="thumb relative block aspect-video overflow-hidden rounded-panel">
+                  <span className="absolute top-2.5 left-2.5 rounded-sm bg-accent px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wide text-white uppercase">
+                    {s.game ? 'F1 25' : t('header.replay')}
+                  </span>
+                  <span className="absolute bottom-2.5 left-2.5 grid size-8 place-items-center rounded-full border-2 border-white text-white">
+                    {s.game ? <Gamepad2 size={14} /> : <Play size={13} />}
                   </span>
                 </span>
-                <span className="text-xs text-ink-3 tabular">
+                <span className="mt-2.5 block font-semibold leading-snug group-hover:underline">
+                  {s.meetingName}
+                </span>
+                <span className="mt-0.5 block text-xs text-ink-3">
+                  {t(`schedule.session.${s.sessionName}`, { defaultValue: s.sessionName })} ·{' '}
                   {formatDate(s.start, { day: '2-digit', month: 'short' })}
                 </span>
               </Link>
@@ -388,32 +406,42 @@ function Sessions({ year }: { year: number }) {
       ) : catalog.data && !games.isPending ? (
         <p className="text-sm text-ink-3">{t('home.noSessions')}</p>
       ) : null}
-      <div className="mt-3">
-        <Button to="/replays">{t('home.allReplays')}</Button>
-      </div>
-    </Box>
+    </Section>
   );
 }
 
-function Box({
+/** A section of the page under a big heading, as formula1.com's, with a link to more at its end. */
+function Section({
   title,
   note,
+  more,
   testId,
   children,
 }: {
   title: string;
   note?: string;
+  more?: ReactNode;
   testId: string;
   children: ReactNode;
 }) {
   return (
-    <section className="min-w-0 rounded-panel border border-line bg-surface-1 p-4" data-testid={testId}>
-      <div className="mb-3 flex items-baseline gap-2">
-        <h2 className="panel-title">{title}</h2>
-        {note ? <span className="ml-auto text-xs text-ink-3">{note}</span> : null}
+    <section className="min-w-0" data-testid={testId}>
+      <div className="mb-5 flex flex-wrap items-end gap-x-4 gap-y-1">
+        <h2 className="section-title">{title}</h2>
+        {note ? <span className="text-sm text-ink-2">{note}</span> : null}
+        {more ? <span className="ml-auto">{more}</span> : null}
       </div>
       {children}
     </section>
+  );
+}
+
+/** "View all", as formula1.com's sections end their heading. */
+function MoreLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link to={to} className="text-sm font-bold whitespace-nowrap hover:underline">
+      {children}
+    </Link>
   );
 }
 
