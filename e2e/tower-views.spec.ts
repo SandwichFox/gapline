@@ -50,3 +50,26 @@ test('the quali view marks the cars knocked out', async ({ page }) => {
   await expect(headers(page)).toHaveText(['Pos', 'Driver', 'Q1', 'Q2', 'Q3', 'Cut-off', 'Laps']);
   await expect(page.getByTestId('tower-row').getByText('KO', { exact: true })).toHaveCount(3);
 });
+
+test('the column labels stay in their columns, in German and in a wider font', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('f1dash.settings', JSON.stringify({ state: { language: 'de' }, version: 3 })),
+  );
+  await page.goto('/replays/demo-race?lap=15');
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  const heads = page.getByTestId('panel-timing').getByRole('columnheader');
+  await expect(heads.nth(2)).toHaveText('Intervall');
+  // With the app's fonts they fit, uncut.
+  const cut = () =>
+    heads.evaluateAll((els) =>
+      els.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
+    );
+  expect(await cut()).toEqual([]);
+  // A much wider font (F1's own, where installed) is cut off in its column instead of running on.
+  await page.addStyleTag({ content: '[role=columnheader] { letter-spacing: 0.35em }' });
+  expect((await cut()).length).toBeGreaterThan(0);
+  const spill = await heads.evaluateAll((els) =>
+    els.filter((e) => getComputedStyle(e).overflow !== 'hidden').map((e) => e.textContent),
+  );
+  expect(spill).toEqual([]);
+});

@@ -89,12 +89,16 @@ async function season(page: Page) {
   await page.route('**/api/game/sessions', (r) => r.fulfill({ json: [] }));
 }
 
-/** The server's status, with nothing on (the demo session is simulated as live otherwise). */
+/**
+ * The server's status with nothing on: the demo session is simulated as live, and game.spec may be
+ * playing an F1 25 race into the same server meanwhile.
+ */
 async function nothingOn(page: Page) {
   await page.route('**/api/status', async (route) => {
     const res = await route.fetch();
-    const status = { ...(await res.json()), onAir: false };
-    await route.fulfill({ response: res, json: status });
+    const status = await res.json();
+    const game = status.game && { ...status.game, receiving: false };
+    await route.fulfill({ response: res, json: { ...status, onAir: false, game } });
   });
 }
 
