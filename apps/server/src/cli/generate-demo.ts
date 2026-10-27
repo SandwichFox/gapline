@@ -140,7 +140,8 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
         Country: { Code: 'DEM', Name: 'Demoland' },
         Circuit: { Key: DEMO_CIRCUIT_KEY, ShortName: 'Demo Circuit' },
       },
-      ArchiveStatus: { Status: 'Complete' },
+      // As F1's feed: the archive is generated while the session runs, complete once it is over.
+      ArchiveStatus: { Status: 'Generating' },
       Type: 'Race',
       Name: 'Race',
       StartDate: new Date(start + 3600_000).toISOString().slice(0, 19),
@@ -419,6 +420,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
     Extrapolating: false,
   });
   at(finish + 300_000, 'SessionStatus', { Status: 'Finalised' });
+  at(finish + 300_000, 'SessionInfo', { ArchiveStatus: { Status: 'Complete' } });
 
   // Car telemetry at 2 Hz in 2-second batches.
   for (let w = start; w < finish; w += 2000) {
