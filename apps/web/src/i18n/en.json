@@ -39,7 +39,12 @@
     "noSessions": "Nothing stored yet. Replays you open and races from F1 25 show up here.",
     "allReplays": "All replays",
     "gameOn": "F1 25 is sending",
-    "watchGame": "Watch"
+    "watchGame": "Watch",
+    "pts": "PTS",
+    "seasonHeading": "{{year}} season",
+    "drivers": "Drivers",
+    "teams": "Teams",
+    "fullStandings": "View full standings"
   },
   "connection": {
     "idle": "Idle",

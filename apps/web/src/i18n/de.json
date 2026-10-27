@@ -39,7 +39,12 @@
     "noSessions": "Noch nichts gespeichert. Wiederholungen, die du öffnest, und Rennen aus F1 25 erscheinen hier.",
     "allReplays": "Alle Wiederholungen",
     "gameOn": "F1 25 sendet",
-    "watchGame": "Ansehen"
+    "watchGame": "Ansehen",
+    "pts": "PKT",
+    "seasonHeading": "Saison {{year}}",
+    "drivers": "Fahrer",
+    "teams": "Teams",
+    "fullStandings": "Ganze Wertung"
   },
   "connection": {
     "idle": "Inaktiv",

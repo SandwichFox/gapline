@@ -1,0 +1,55 @@
+// The top three of a championship as formula1.com shows them: a card each in the team's colour,
+// the position large, the name, the team and the points; the leader in the middle on wide screens.
+
+import type { StandingRow } from '@f1dash/core';
+import type { CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
+
+const ORDER = ['sm:order-2', 'sm:order-1', 'sm:order-3'];
+
+export function PodiumCards({ rows, testId }: { rows: StandingRow[]; testId?: string }) {
+  const { t, i18n } = useTranslation();
+  const german = i18n.language.startsWith('de');
+  const english = new Intl.PluralRules('en', { type: 'ordinal' });
+  const suffix = { one: 'st', two: 'nd', few: 'rd', other: 'th', zero: 'th', many: 'th' } as const;
+  return (
+    <ol className="grid gap-3 sm:grid-cols-3" data-testid={testId}>
+      {rows.slice(0, 3).map((r, i) => {
+        const pos = r.position ?? i + 1;
+        const [first, ...rest] = r.name.split(' ');
+        return (
+          <li
+            key={r.name}
+            className={`podium-card relative flex min-h-36 flex-col overflow-hidden rounded-panel p-4 ${ORDER[i]}`}
+            style={{ '--team': r.color ?? 'var(--accent)' } as CSSProperties}
+          >
+            {r.number ? (
+              <span
+                aria-hidden
+                className="absolute -right-2 -bottom-6 font-display text-[6.5rem] leading-none font-black text-white/10"
+              >
+                {r.number}
+              </span>
+            ) : null}
+            <span className="font-display text-3xl leading-none font-black">
+              {pos}
+              <sup className="ml-0.5 align-super text-sm font-bold">
+                {german ? '.' : suffix[english.select(pos)]}
+              </sup>
+            </span>
+            <span className="mt-2 leading-tight">
+              {rest.length ? <span className="block text-sm">{first}</span> : null}
+              <span className="block font-display text-xl font-extrabold uppercase">
+                {rest.length ? rest.join(' ') : first}
+              </span>
+            </span>
+            {r.team ? <span className="text-xs text-white/75">{r.team}</span> : null}
+            <span className="mt-auto pt-3 font-display text-lg font-bold">
+              {r.points} <span className="text-xs font-semibold">{t('home.pts')}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

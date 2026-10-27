@@ -30,8 +30,8 @@
   color-scheme: dark;
   --page: #15151e;
   --surface-1: #1f1f27;
-  --surface-2: #26262b;
-  --surface-3: #303037;
+  --surface-2: #2c2c34;
+  --surface-3: #38383f;
   --ink-1: #ffffff;
   --ink-2: #cdcdcd;
   --ink-3: #aaaaad;
@@ -281,24 +281,16 @@ h1,
 .panel-title {
   font-family: var(--font-display);
 }
-/* Panel and section titles: bold, after a small slanted red stripe, as on formula1.com. */
+/* Page, panel and section titles in capitals, heavy, as formula1.com's ("MUST WATCH"). */
+h1,
 .panel-title {
-  font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: normal;
-  text-transform: none;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
   color: var(--ink-1);
 }
-.panel-title::before {
-  content: '';
-  display: inline-block;
-  width: 0.25rem;
-  height: 0.8em;
-  margin-right: 0.5rem;
-  border-radius: 1px;
-  background: var(--accent);
-  transform: skewX(-18deg);
-  vertical-align: -0.05em;
+.panel-title {
+  font-size: 0.9375rem;
 }
 
 /* Speed lines: slanted stripes in F1 red, fading out towards the middle of a hero. */
@@ -308,16 +300,71 @@ h1,
   -webkit-mask-image: linear-gradient(to left, #000, transparent);
   mask-image: linear-gradient(to left, #000, transparent);
 }
+/* The racing line: a red bar cut at a slant, between the sections of a page. */
+.racing-line {
+  height: 0.5rem;
+  background: var(--accent);
+  clip-path: polygon(0.75rem 0, 100% 0, calc(100% - 0.75rem) 100%, 0 100%);
+}
 
-/* The bar at the top of every page, and the pages in a tab bar docked at the bottom, like the F1
-   app's. */
+/* Panels are flat, as formula1.com's cards: no outline, only their colour (High Contrast OLED
+   Mode keeps its lines, its panels are as black as the page). */
+:root:not([data-palette='oled']) .rounded-panel.border-line.bg-surface-1 {
+  border-color: transparent;
+}
+
+/*
+ * The bar at the top of every page, like formula1.com's header: carbon with faint diagonal
+ * stripes, dark on light pages too. The pages are in a tab bar docked at the bottom, like the F1
+ * app's, dark the same way.
+ */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) :is(.top-bar, .tab-bar) {
+    color-scheme: dark;
+    --page: #15151e;
+    --surface-1: #15151e;
+    --surface-2: #2c2c34;
+    --surface-3: #38383f;
+    --ink-1: #ffffff;
+    --ink-2: #cdcdcd;
+    --ink-3: #aaaaad;
+    --border: #303037;
+  }
+}
+:root[data-theme='light'] :is(.top-bar, .tab-bar) {
+  color-scheme: dark;
+  --page: #15151e;
+  --surface-1: #15151e;
+  --surface-2: #2c2c34;
+  --surface-3: #38383f;
+  --ink-1: #ffffff;
+  --ink-2: #cdcdcd;
+  --ink-3: #aaaaad;
+  --border: #303037;
+}
 .top-bar {
   border-radius: var(--panel-radius, 8px);
+  color: var(--ink-1);
+}
+.top-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 45%;
+  z-index: -1;
+  border-radius: inherit;
+  background: repeating-linear-gradient(120deg, transparent 0 2.5rem, rgb(255 255 255 / 0.035) 2.5rem 4.5rem);
+  -webkit-mask-image: linear-gradient(to left, #000 40%, transparent);
+  mask-image: linear-gradient(to left, #000 40%, transparent);
+  pointer-events: none;
+}
+.top-bar h1 {
+  font-size: 1.375rem;
 }
 .tab-bar {
+  color: var(--ink-1);
   box-shadow: 0 -8px 24px -16px rgb(0 0 0 / 0.5);
 }
-/* The tab of the page shown: its label in F1 red, under a red line. */
+/* The tab of the page shown: bold, its icon in F1 red, under a red line. */
 .tab-bar a[aria-current='page'] {
   color: var(--ink-1);
 }
@@ -332,11 +379,15 @@ h1,
   border-radius: 0 0 2px 2px;
   background: var(--accent);
 }
-.brand {
-  background: var(--surface-2);
-}
 .bar-divider {
   margin-block: 0.375rem;
+}
+/* Menus: outlined capsules, as formula1.com's season picker ("2026 ▾"). */
+.pill-select {
+  border-width: 2px;
+  border-color: var(--ink-1);
+  background-color: transparent;
+  font-weight: 700;
 }
 .pill-select option,
 .pill-select optgroup {
@@ -359,15 +410,76 @@ h1,
   --pin-bg: var(--row-bg);
 }
 
-/* Segmented groups (`seg`) and chips: capsules, as formula1.com's filters; the active item is
-   filled. */
+/* Segmented groups (`seg`) are tabs, as formula1.com's: plain labels, the chosen one bold under a
+   red line. */
 .seg {
   position: relative;
-  border-radius: 999px;
+  gap: 0.75rem;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
 }
-.seg > *,
+.seg > * {
+  padding-inline: 0.125rem;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-2);
+  box-shadow: inset 0 -2px 0 transparent;
+}
+.seg > :hover {
+  background: transparent;
+  color: var(--ink-1);
+}
+.seg > :is([aria-current='page'], [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
+  background: transparent;
+  color: var(--ink-1);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+/* Tables as formula1.com's results: capital grey labels over a line, roomy rows between thin
+   lines. */
+.f1-table thead th {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--axis);
+  color: var(--ink-3);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.f1-table tbody tr {
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
+}
+.f1-table tbody tr:last-child {
+  border-bottom: 0;
+}
+.f1-table tbody td {
+  padding-block: 0.75rem;
+}
+
+/* The top three of a championship, as on formula1.com: cards in the team's colour, darkened for
+   white type, with wide diagonal stripes. */
+.podium-card {
+  background:
+    repeating-linear-gradient(120deg, transparent 0 2rem, rgb(255 255 255 / 0.06) 2rem 3.5rem),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--team) 80%, #000) 0%,
+      color-mix(in srgb, var(--team) 45%, #000) 100%
+    );
+  color: #fff;
+}
+
+/* Chips are formula1.com's filters: grey capsules; the chosen one white. */
 .chip {
   border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-1);
+}
+.chip[aria-pressed='true'] {
+  background: var(--ink-1);
+  color: var(--page);
 }
 
 /* Stream overlays (OBS browser sources): a transparent page, the widgets on dark broadcast panels
