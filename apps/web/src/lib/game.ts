@@ -18,6 +18,10 @@ export interface GameStatus {
   session?: { id: string; name: string };
   /** The server's IPv4 addresses on the network. */
   addresses?: string[];
+  /** Game PCs can send over the web connection with the relay script (needs ADMIN_TOKEN). */
+  relay?: 'on' | 'off';
+  /** Relays connected now. */
+  relays?: number;
   error?: string;
 }
 
