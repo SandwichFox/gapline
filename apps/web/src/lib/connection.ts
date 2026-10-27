@@ -5,7 +5,10 @@ import type { ClientMessage, ServerMessage } from '@f1dash/core';
 import { overlayKey } from './settings';
 import { playbackNow, useSession } from './store';
 
-type Join = Extract<ClientMessage, { type: 'join-live' } | { type: 'join-replay' } | { type: 'follow' }>;
+type Join = Extract<
+  ClientMessage,
+  { type: 'join-live' } | { type: 'join-game' } | { type: 'join-replay' } | { type: 'follow' }
+>;
 
 class Connection {
   private ws?: WebSocket;
@@ -82,7 +85,8 @@ class Connection {
   private resumeJoin(join: Join): Join {
     const s = useSession.getState();
     if (join.type === 'follow') return join;
-    if (join.type === 'join-live') return s.mode === 'live' ? { ...join, delayMs: s.clock.delayMs } : join;
+    if (join.type === 'join-live' || join.type === 'join-game')
+      return s.mode === 'live' ? { ...join, delayMs: s.clock.delayMs } : join;
     if (s.mode !== 'replay' || !s.clock.t) return join;
     return { ...join, t: playbackNow(), speed: s.clock.speed, paused: !s.clock.playing };
   }

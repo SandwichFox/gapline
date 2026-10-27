@@ -24,6 +24,7 @@ export const PANEL_IDS = [
   'qualiProjection',
   'driver',
   'grid',
+  'carStatus',
 ] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
 
@@ -35,8 +36,8 @@ export interface PanelPlacement {
   h: number;
 }
 
-export type PresetId = 'race' | 'quali' | 'strategy' | 'minimal' | 'practice';
-export const PRESET_IDS: PresetId[] = ['race', 'quali', 'strategy', 'minimal', 'practice'];
+export type PresetId = 'race' | 'quali' | 'strategy' | 'minimal' | 'practice' | 'game';
+export const PRESET_IDS: PresetId[] = ['race', 'quali', 'strategy', 'minimal', 'practice', 'game'];
 
 const p = (i: PanelId, x: number, y: number, w: number, h: number): PanelPlacement => ({ i, x, y, w, h });
 
@@ -91,6 +92,17 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
     p('tyres', 5, 28, 7, 14),
     p('charts', 0, 42, 6, 11),
     p('raceControl', 6, 42, 6, 11),
+  ],
+  // F1 25 sessions: the player's car next to the timing.
+  game: [
+    p('timing', 0, 0, 7, 22),
+    p('map', 7, 0, 5, 11),
+    p('carStatus', 7, 11, 5, 17),
+    p('telemetry', 0, 22, 4, 11),
+    p('raceControl', 4, 22, 3, 11),
+    p('battles', 7, 28, 5, 6),
+    p('tyres', 0, 33, 7, 12),
+    p('charts', 7, 34, 5, 11),
   ],
   minimal: [
     p('timing', 0, 0, 8, 22),

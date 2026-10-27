@@ -1,6 +1,8 @@
 // Starts the built server for end-to-end tests: generates the synthetic demo session into a fresh
-// data directory and simulates it as the live session.
+// data directory and simulates it as the live session. Game telemetry listens on a free UDP port,
+// where game.spec.ts plays a made-up F1 25 race.
 import { spawn, spawnSync } from 'node:child_process';
+import dgram from 'node:dgram';
 import { rmSync } from 'node:fs';
 import path from 'node:path';
 
@@ -14,6 +16,11 @@ const gen = spawnSync(process.execPath, [path.join(server, 'cli', 'generate-demo
   stdio: 'inherit',
 });
 if (gen.status !== 0) process.exit(gen.status ?? 1);
+
+const udp = dgram.createSocket('udp4');
+await new Promise((resolve) => udp.bind(0, '127.0.0.1', resolve));
+const gamePort = String(udp.address().port);
+await new Promise((resolve) => udp.close(resolve));
 
 const child = spawn(process.execPath, [path.join(server, 'index.js')], {
   stdio: 'inherit',
@@ -29,6 +36,8 @@ const child = spawn(process.execPath, [path.join(server, 'index.js')], {
     REMINDERS: 'off',
     RADIO_TRANSCRIBE: 'off',
     ADMIN_TOKEN: 'e2e-admin',
+    GAME_UDP_HOST: '127.0.0.1',
+    GAME_UDP_PORT: gamePort,
     F1TV_TOKEN: '',
   },
 });

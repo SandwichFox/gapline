@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events';
 import type { ClientMessage, FeedEvent, ServerMessage } from '@f1dash/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WebSocket } from 'ws';
+import type { LiveSource } from '../live/live-service';
 import type { Logger } from '../log';
 import type { ReplayService } from '../timeline/replays';
 import { Timeline } from '../timeline/timeline';
@@ -48,10 +49,16 @@ describe('an overlay following a dashboard', () => {
   const sockets: FakeSocket[] = [];
   const replays = { load: vi.fn(async () => timeline()) } as unknown as ReplayService;
   const log = { error() {}, warn() {}, info() {} } as unknown as Logger;
+  /** The game's session, as the game source has it. */
+  const game = Object.assign(new EventEmitter(), {
+    timeline: Object.assign(timeline(), { meta: { id: 'game-0000000000000001' } }),
+    status: { connected: true, authenticated: true, topics: [] },
+    now: () => T0 + 200_000,
+  }) as unknown as LiveSource;
   const open = () => {
     const socket = new FakeSocket();
     sockets.push(socket);
-    handleSocket(socket as unknown as WebSocket, { replays, log, channels });
+    handleSocket(socket as unknown as WebSocket, { replays, game, log, channels });
     return socket;
   };
 
@@ -109,6 +116,19 @@ describe('an overlay following a dashboard', () => {
     expect(overlay.hellos()).toBe(2);
     expect(overlay.clock()).toMatchObject({ t: T0 + 300_000, playing: false });
     expect(vi.mocked(replays.load).mock.calls.at(-1)).toEqual(['quali']);
+  });
+
+  it('follows a dashboard watching the game', async () => {
+    const dashboard = open();
+    dashboard.say({ type: 'join-game' });
+    dashboard.say({ type: 'publish', channel: KEY });
+    await vi.advanceTimersByTimeAsync(200);
+    const overlay = open();
+    overlay.say({ type: 'follow', channel: KEY });
+    await vi.advanceTimersByTimeAsync(200);
+    const hello = overlay.sent.find((m) => m.type === 'hello');
+    expect(hello).toMatchObject({ mode: 'live', session: { id: 'game-0000000000000001' } });
+    expect(overlay.clock().t).toBe(T0 + 200_000);
   });
 
   it('keeps playing where the dashboard was when the dashboard closes', async () => {

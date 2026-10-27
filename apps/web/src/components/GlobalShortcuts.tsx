@@ -35,7 +35,7 @@ export function GlobalShortcuts() {
         toggleFullscreen();
         return;
       }
-      // 1–5: built-in presets, 6–9: the first four saved layouts.
+      // 1–6: built-in presets, 7–9: the first three saved layouts.
       const n = Number(e.key);
       const layout = useLayout.getState();
       if (n >= 1 && n <= PRESET_IDS.length) layout.applyPreset(PRESET_IDS[n - 1]!);

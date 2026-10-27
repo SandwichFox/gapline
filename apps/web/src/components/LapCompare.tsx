@@ -14,7 +14,7 @@ import { ArrowLeftRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLapTelemetry } from '../lib/api';
-import { buildGeometry, useCircuit } from '../lib/circuit';
+import { buildGeometry, useSessionCircuit } from '../lib/circuit';
 import { similarColor } from '../lib/focus';
 import { useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
@@ -82,9 +82,7 @@ function LapCompareView({ initialA, initialB }: { initialA?: string; initialB?: 
   const ta = useLapTelemetry(sessionKey, aNum, aLap);
   const tb = useLapTelemetry(sessionKey, bNum, bLap);
 
-  const info = state.topics.SessionInfo;
-  const year = info?.StartDate ? Number(info.StartDate.slice(0, 4)) : undefined;
-  const circuit = useCircuit(info?.Meeting?.Circuit?.Key, year);
+  const circuit = useSessionCircuit(state.topics.SessionInfo, state.topics.GameTrack);
 
   const cmp = useMemo(() => {
     if (!ta.data || !tb.data) return undefined;
@@ -237,8 +235,10 @@ function Charts({
   };
   const at = hoverD !== undefined ? cmp.points.find((p) => p.d === hoverD) : undefined;
   const corners = circuit?.corners ?? [];
-  const cornerAt = (x?: number, y?: number) => {
-    if (x === undefined || y === undefined || !corners.length) return undefined;
+  const cornerAt = (px?: number, py?: number) => {
+    if (px === undefined || py === undefined || !corners.length) return undefined;
+    // Game positions are in the game's frame; the corners in the circuit's.
+    const [x, y] = circuit?.toCircuit ? circuit.toCircuit(px, py) : [px, py];
     let best = corners[0]!;
     for (const c of corners)
       if (

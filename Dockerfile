@@ -43,7 +43,7 @@ COPY --from=radio /radio-ml/node_modules ./radio-ml/node_modules
 COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/
 RUN mkdir -p /data && chown node:node /data
 VOLUME ["/data"]
-EXPOSE 3000
+EXPOSE 3000 20777/udp
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
   CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 # The entrypoint fixes the data directory's owner, then runs the server as `node`.

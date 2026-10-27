@@ -4,9 +4,11 @@ import { loadConfig } from './config';
 const config = loadConfig();
 const app = await buildApp(config);
 app.live?.start();
+app.game?.start();
 
 const shutdown = async () => {
   await app.live?.stop();
+  await app.game?.stop();
   await app.server.close();
   process.exit(0);
 };

@@ -13,6 +13,8 @@ export const OverlayChannel = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);
 
 export const ClientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('join-live'), delayMs: z.number().min(0).max(MAX_DELAY_MS).optional() }),
+  /** The session the F1 25 game sends to this server (see the server's game/). */
+  z.object({ type: z.literal('join-game'), delayMs: z.number().min(0).max(MAX_DELAY_MS).optional() }),
   z.object({
     type: z.literal('join-replay'),
     sessionId: z.string().min(1).max(64),

@@ -1,0 +1,99 @@
+import dgram from 'node:dgram';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { selectHeader } from '@f1dash/core';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { silentLogger } from '../log';
+import { ReplayService } from '../timeline/replays';
+import { SessionStore } from '../timeline/store';
+import type { Timeline } from '../timeline/timeline';
+import { encodePacket } from './encode';
+import { GameSource } from './game-source';
+import { GameSim } from './sim';
+import { TrackStore } from './track';
+
+const T0 = Date.UTC(2026, 9, 26, 18);
+
+describe('the game source', () => {
+  let dir: string;
+  let store: SessionStore;
+  let source: GameSource;
+
+  beforeEach(async () => {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-game-'));
+    store = new SessionStore(dir);
+    source = new GameSource(
+      { host: '127.0.0.1', port: 0 },
+      store,
+      new TrackStore(path.join(dir, 'game', 'tracks')),
+      silentLogger,
+    );
+  });
+
+  afterEach(async () => {
+    await source.stop();
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+
+  /** Feeds a whole simulated race straight in, with the flushes the timer would do. */
+  function play(sim: GameSim, from = T0) {
+    let ms = 0;
+    for (; !sim.done; ms += 50) {
+      for (const p of sim.tick(ms, 50)) source.receive(p, from + ms);
+      if (ms % 250 === 0) (source as unknown as { tick(t: number): void }).tick(from + ms);
+    }
+    (source as unknown as { tick(t: number): void }).tick(from + ms + 1000);
+  }
+
+  it('turns the race into a timeline and records it as a replay', async () => {
+    const timelines: Timeline[] = [];
+    source.on('timeline', (tl: Timeline) => timelines.push(tl));
+    play(new GameSim({ laps: 3, lapMs: 10_000 }));
+    expect(timelines).toHaveLength(1);
+    expect(source.timeline?.meta?.id).toBe('game-5eedf12500000001');
+    expect(selectHeader(source.timeline!.head)).toMatchObject({ meeting: 'Dutch Grand Prix', totalLaps: 3 });
+    await source.stop();
+
+    const stored = await store.readMeta('game-5eedf12500000001');
+    expect(stored?.sources.recording).toMatchObject({ complete: true, telemetry: true });
+    const replay = await new ReplayService(store, silentLogger).load('game-5eedf12500000001');
+    expect(replay.events.length).toBe(source.timeline!.events.length);
+    expect(replay.head.topics.GameTrack?.Coverage).toBe(1);
+    // The learned outline is kept for the next session at the track.
+    expect(await fs.readdir(path.join(dir, 'game', 'tracks'))).toEqual(['26-4000.json']);
+  });
+
+  it('starts a new session when the game does', () => {
+    play(new GameSim({ laps: 1, lapMs: 5_000, uid: 1n }));
+    const first = source.timeline;
+    play(new GameSim({ laps: 1, lapMs: 5_000, uid: 2n }), T0 + 60_000);
+    expect(first?.meta?.id).toBe('game-0000000000000001');
+    expect(source.timeline?.meta?.id).toBe('game-0000000000000002');
+  });
+
+  it('notices packets of another game year', () => {
+    const p = encodePacket('event', { eventStringCode: 'SSTA', eventDetails: new Uint8Array(12) } as never, {
+      sessionUID: 1n,
+    });
+    new DataView(p.buffer, p.byteOffset).setUint16(0, 2024, true);
+    source.receive(p);
+    expect(source.game).toMatchObject({ receiving: true, wrongFormat: 2024 });
+    expect(source.timeline).toBeUndefined();
+  });
+
+  it('listens on UDP', async () => {
+    source.start();
+    await new Promise((r) => setTimeout(r, 50));
+    const socket = dgram.createSocket('udp4');
+    const sim = new GameSim({ laps: 2, lapMs: 5_000 });
+    const timeline = new Promise<Timeline>((r) => source.once('timeline', r));
+    for (let ms = 0; ms < 500; ms += 50)
+      for (const p of sim.tick(ms, 50)) socket.send(p, source.port, '127.0.0.1');
+    const tl = await timeline;
+    socket.close();
+    expect(tl.meta?.sessionName).toBe('Race');
+    expect(source.game).toMatchObject({ listening: true, receiving: true, port: source.port });
+    expect(source.status.connected).toBe(true);
+  });
+});

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { usePlayerFocus } from '../lib/game';
 import { DashboardGrid } from './DashboardGrid';
 import { DriverDrawer } from './DriverDrawer';
 import { LayoutToolbar } from './LayoutToolbar';
@@ -9,12 +10,16 @@ export function Dashboard({
   headerRight,
   player,
   footer,
+  body,
 }: {
   headerRight?: ReactNode;
   /** The replay player, as the bar's second line. */
   player?: ReactNode;
   footer?: ReactNode;
+  /** Shown instead of the panels (e.g. while waiting for the game). */
+  body?: ReactNode;
 }) {
+  usePlayerFocus();
   return (
     <div className="flex flex-col gap-3 p-3 md:gap-4 md:p-5">
       <SessionHeader
@@ -27,7 +32,7 @@ export function Dashboard({
         }
       />
       {footer}
-      <DashboardGrid />
+      {body ?? <DashboardGrid />}
       <DriverDrawer />
     </div>
   );

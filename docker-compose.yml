@@ -7,6 +7,8 @@ services:
     ports:
       # Change the left side to use another port on the host.
       - '3000:3000'
+      # Telemetry from the F1 25 game (Settings → Telemetry Settings → UDP Port).
+      - '20777:20777/udp'
     env_file:
       - path: .env
         required: false
