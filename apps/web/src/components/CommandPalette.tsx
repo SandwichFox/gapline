@@ -12,6 +12,7 @@ import { useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
 import { PANELS } from '../panels/registry';
 import { replayActions, SPEEDS } from './ReplayControls';
+import { baseTheme } from '../lib/themes';
 
 export function CommandPalette({
   open,
@@ -194,7 +195,9 @@ export function CommandPalette({
           </Command.Item>
           <Command.Item
             value="theme dark light"
-            onSelect={run(() => settings.set({ theme: settings.theme === 'dark' ? 'light' : 'dark' }))}
+            onSelect={run(() =>
+              settings.set({ theme: baseTheme(settings.theme) === 'dark' ? 'light' : 'dark' }),
+            )}
           >
             {t('palette.theme')}
           </Command.Item>

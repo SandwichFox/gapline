@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { supportsRefraction, type Appearance } from './appearance';
 import { useSettings } from './settings';
+import { PALETTES, type PaletteId } from './themes';
 import { useSession } from './store';
 
 /** The appearance settings, and the team colours of the favourite drivers in this session. */
@@ -18,6 +19,7 @@ export function useAppearance(): { appearance: Appearance; teamColors: string[] 
       textScale: s.textScale,
       radius: s.radius,
       panelGap: s.panelGap,
+      palette: s.theme in PALETTES ? (s.theme as PaletteId) : undefined,
     })),
   );
   const favorites = useSettings((s) => s.favorites);
@@ -34,6 +36,9 @@ export function useAppearance(): { appearance: Appearance; teamColors: string[] 
 
 /** Whether glass elements bend what is behind them (glass design, option on, Chromium). */
 export function useLensOn(): boolean {
-  const on = useSettings((s) => s.design === 'glass' && s.refraction && !s.reduceTransparency);
+  const on = useSettings(
+    (s) =>
+      s.design === 'glass' && s.refraction && !s.reduceTransparency && !PALETTES[s.theme as PaletteId]?.solid,
+  );
   return on && supportsRefraction();
 }

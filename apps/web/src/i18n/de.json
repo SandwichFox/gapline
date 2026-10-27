@@ -643,6 +643,14 @@
     "dark": "Dunkel",
     "light": "Hell",
     "system": "System",
+    "palette": {
+      "midnight": "Mitternacht",
+      "carbon": "Carbon",
+      "nightrace": "Nachtrennen",
+      "paddock": "Fahrerlager",
+      "green": "Racing Green",
+      "oled": "OLED-Modus mit hohem Kontrast"
+    },
     "language": "Sprache",
     "auto": "Browser",
     "unitsTime": "Einheiten und Zeit",

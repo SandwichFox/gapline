@@ -54,6 +54,37 @@ test('switches between the glass and the classic design, and applies the options
   await expect(root).toHaveAttribute('data-design', 'classic');
 });
 
+test('colour themes recolour the page, on dark or light', async ({ page }) => {
+  await page.goto('/settings');
+  const root = page.locator('html');
+  const picker = page.getByTestId('theme-picker');
+  const pageColour = () => root.evaluate((el) => getComputedStyle(el).getPropertyValue('--page').trim());
+
+  await picker.getByRole('radio', { name: 'Midnight' }).click();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(root).toHaveAttribute('data-palette', 'midnight');
+  expect(await pageColour()).toBe('#040916');
+
+  await picker.getByRole('radio', { name: 'Paddock' }).click();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  expect(await pageColour()).toBe('#efe8dc');
+
+  // OLED: true black and solid panels, whatever the glass settings.
+  await picker.getByRole('radio', { name: 'High Contrast OLED Mode' }).click();
+  expect(await pageColour()).toBe('#000');
+  await expect(root).toHaveAttribute('data-reduce-transparency', '');
+  await expect(page.locator('#appearance')).toHaveCSS('backdrop-filter', 'none');
+
+  // Back to plain dark: no colour theme left on the page; kept across reloads.
+  await picker.getByRole('radio', { name: 'Dark', exact: true }).click();
+  await expect(root).not.toHaveAttribute('data-palette');
+  await expect(root).not.toHaveAttribute('data-reduce-transparency');
+  await picker.getByRole('radio', { name: 'Night race' }).click();
+  await page.reload();
+  await expect(root).toHaveAttribute('data-palette', 'nightrace');
+  await expect(picker.getByRole('radio', { name: 'Night race' })).toHaveAttribute('aria-checked', 'true');
+});
+
 test('the dashboard grid grows with the text size', async ({ page }) => {
   await page.goto('/');
   const timing = page.getByTestId('panel-timing');

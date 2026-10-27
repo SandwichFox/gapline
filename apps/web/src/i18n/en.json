@@ -643,6 +643,14 @@
     "dark": "Dark",
     "light": "Light",
     "system": "System",
+    "palette": {
+      "midnight": "Midnight",
+      "carbon": "Carbon",
+      "nightrace": "Night race",
+      "paddock": "Paddock",
+      "green": "Racing green",
+      "oled": "High Contrast OLED Mode"
+    },
     "language": "Language",
     "auto": "Browser",
     "unitsTime": "Units and time",
