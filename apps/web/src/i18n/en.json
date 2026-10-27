@@ -980,6 +980,7 @@
     "sourceGame": "F1 25",
     "badgeTitle": "From the F1 25 game's telemetry",
     "paused": "No data from the game right now (paused or closed). Showing {{name}}.",
+    "otherGame": "Another F1 25 game is sending to this server too. It's ignored until this one stops sending.",
     "learningTrack": "Learning the track from the cars…",
     "setup": {
       "title": "Waiting for F1 25",

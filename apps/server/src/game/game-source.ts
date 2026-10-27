@@ -24,6 +24,11 @@ import type { TrackStore } from './track';
 const FLUSH_MS = 250;
 /** Without packets for this long the game counts as gone (paused menus still send). */
 const QUIET_MS = 5_000;
+/**
+ * One game at a time: while the game followed sends, another game's packets (another session) are
+ * ignored; it takes over once the first has been quiet this long (a new session, a restart).
+ */
+const HOLD_MS = 3_000;
 
 export interface GameSourceOptions {
   host: string;
@@ -42,6 +47,8 @@ export interface GameStatus {
   packetsPerSecond: number;
   /** Packets of another game year or UDP format arrive: the game's setting needs to be 2025. */
   wrongFormat?: number;
+  /** Another game sends too; it is ignored while the one followed sends. */
+  otherGame: boolean;
   session?: { id: string; name: string };
   /** This machine's IPv4 addresses on the network, for the game's UDP settings. */
   addresses: string[];
@@ -77,6 +84,9 @@ export class GameSource extends EventEmitter implements LiveSource {
   private listening = false;
   private lastPacketAt?: number;
   private wrongFormat?: number;
+  /** The last packet of the session followed, and of another game that was ignored. */
+  private sessionAt = 0;
+  private otherAt?: number;
   private count = 0;
   private rate = 0;
   private rateAt = 0;
@@ -110,6 +120,7 @@ export class GameSource extends EventEmitter implements LiveSource {
       lastPacketAt: this.lastPacketAt,
       packetsPerSecond: this.rate,
       wrongFormat: this.wrongFormat,
+      otherGame: this.otherAt !== undefined && Date.now() - this.otherAt < QUIET_MS,
       session: meta ? { id: meta.id, name: `${meta.meetingName} · ${meta.sessionName}` } : undefined,
       addresses: lanAddresses(),
       relays: this.relays,
@@ -170,7 +181,14 @@ export class GameSource extends EventEmitter implements LiveSource {
     }
     this.wrongFormat = undefined;
     const header = p.data.header;
-    if (this.session?.id !== sessionIdOf(header)) this.rotate(header);
+    if (this.session?.id !== sessionIdOf(header)) {
+      if (this.session && t - this.sessionAt < HOLD_MS) {
+        this.otherAt = t;
+        return;
+      }
+      this.rotate(header);
+    }
+    this.sessionAt = t;
     this.session!.handle(p, t);
   }
 
