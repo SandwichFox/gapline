@@ -3,16 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useSettings } from '../lib/settings';
 import { PALETTES, THEME_IDS, type ThemeId } from '../lib/themes';
 
-const DARK = '#05060a';
-const LIGHT = '#e8ebf2';
-
-/** What a theme's card shows: its page, two background colours, and its panels. */
-function look(theme: ThemeId): { page: string; a: string; b: string; base: 'dark' | 'light' } {
-  if (theme === 'dark' || theme === 'system')
-    return { page: DARK, a: 'var(--accent)', b: '#1d4ed8', base: 'dark' };
-  if (theme === 'light') return { page: LIGHT, a: 'var(--accent)', b: '#1d4ed8', base: 'light' };
-  const p = PALETTES[theme];
-  return { page: p.swatch[0], a: p.swatch[1], b: p.swatch[2], base: p.base };
+/** What a theme's card shows: its page, panels and text (dark and light are the F1 design's own). */
+function look(theme: ThemeId): { page: string; panel: string; ink: string } {
+  if (theme === 'dark' || theme === 'system') return { page: '#15151e', panel: '#1f1f27', ink: '#cdcdcd' };
+  if (theme === 'light') return { page: '#f7f4f1', panel: '#ffffff', ink: '#47464c' };
+  const [page, panel, ink] = PALETTES[theme].swatch;
+  return { page, panel, ink };
 }
 
 /** A small picture of the dashboard in a theme: the bar, the timing and the map. */
@@ -28,30 +24,27 @@ function Preview({ theme }: { theme: ThemeId }) {
         </span>
       </span>
     );
-  const { page, a, b, base } = look(theme);
-  const solid = theme === 'oled';
-  const panel: CSSProperties = solid
-    ? { background: '#000', border: '1px solid rgb(255 255 255 / 0.55)' }
-    : { background: base === 'dark' ? 'rgb(255 255 255 / 0.09)' : 'rgb(255 255 255 / 0.72)' };
-  const ink = base === 'dark' ? 'rgb(255 255 255 / 0.75)' : 'rgb(0 0 0 / 0.55)';
+  const { page, panel: background, ink } = look(theme);
+  const panel: CSSProperties =
+    theme === 'oled' ? { background, border: '1px solid rgb(255 255 255 / 0.55)' } : { background };
   return (
     <span className="relative block h-16 overflow-hidden rounded-md" style={{ background: page }}>
-      {solid ? null : (
-        <span
-          className="absolute inset-0"
-          style={{
-            background: `radial-gradient(circle at 15% 10%, ${a}, transparent 62%), radial-gradient(circle at 90% 95%, ${b}, transparent 58%)`,
-            opacity: base === 'dark' ? 0.75 : 0.5,
-          }}
-        />
-      )}
-      <span className="absolute top-1.5 right-1.5 left-1.5 h-2 rounded-sm" style={panel} />
+      <span
+        className="absolute top-1.5 right-1.5 left-1.5 flex h-2 items-center rounded-sm px-1"
+        style={panel}
+      >
+        <span className="h-1 w-1.5 -skew-x-12 rounded-[1px] bg-accent" />
+      </span>
       <span
         className="absolute top-5 bottom-1.5 left-1.5 flex w-[56%] flex-col gap-1 rounded-sm p-1"
         style={panel}
       >
         {[0.9, 0.7, 0.8].map((w, i) => (
-          <span key={i} className="h-0.5 rounded-full" style={{ width: `${w * 100}%`, background: ink }} />
+          <span
+            key={i}
+            className="h-0.5 rounded-full"
+            style={{ width: `${w * 100}%`, background: ink, opacity: 0.8 }}
+          />
         ))}
       </span>
       <span className="absolute top-5 right-1.5 bottom-1.5 w-[32%] rounded-sm" style={panel} />

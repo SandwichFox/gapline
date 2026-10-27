@@ -6,7 +6,6 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../components/Card';
 import { PillSelect } from '../components/PillSelect';
-import { SegIndicator } from '../components/SegIndicator';
 import { TopBar } from '../components/TopBar';
 import { ACCENTS } from '../lib/appearance';
 import { newOverlayKey, overlayKey, useSettings } from '../lib/settings';
@@ -44,9 +43,7 @@ export function Stream() {
     ...saved,
     source: { kind: 'follow', key },
     favorites: saved.favorites.length ? settings.favorites : [],
-    ...(saved.look === 'app'
-      ? { accent: settings.accent, design: settings.design, radius: settings.radius }
-      : {}),
+    ...(saved.look === 'app' ? { accent: settings.accent, radius: settings.radius } : {}),
   };
   const update = (patch: Partial<OverlayOptions>) =>
     settings.set({
@@ -342,7 +339,7 @@ function WidgetCard({
   };
   return (
     <section
-      className="glass flex flex-col gap-3 rounded-panel border border-line bg-surface-1 p-4"
+      className="flex flex-col gap-3 rounded-panel border border-line bg-surface-1 p-4"
       data-testid={testId ?? `overlay-card-${widget}`}
     >
       <div>
@@ -476,7 +473,6 @@ function Seg<T extends string>({
       className="seg inline-flex max-w-full flex-wrap gap-0.5 rounded-md bg-surface-2 p-1"
       role="radiogroup"
     >
-      <SegIndicator />
       {options.map(([v, label]) => (
         <button
           key={v}

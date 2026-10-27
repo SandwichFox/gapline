@@ -91,7 +91,4 @@ test('the timing tower keeps the drivers in view when scrolled sideways', async 
     return el.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2));
   });
   expect(onTop).toBe(true);
-  // On glass nothing is painted over what passes under the driver: it is cut off at the edge.
-  const gap = page.getByTestId('tower-row').first().getByRole('cell').nth(2);
-  await expect(gap).toHaveCSS('clip-path', /^inset\(0px 0px 0px [1-9]/);
 });

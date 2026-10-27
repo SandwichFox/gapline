@@ -12,7 +12,6 @@ import { FidelityBadge } from '../Replays';
 import { YearSelect } from '../Schedule';
 import { LapTimes } from './LapTimes';
 import { TelemetryAnalysis } from './TelemetryAnalysis';
-import { SegIndicator } from '../../components/SegIndicator';
 import { PillSelect } from '../../components/PillSelect';
 import { TopBar } from '../../components/TopBar';
 
@@ -41,7 +40,6 @@ export function Analysis({ tab }: { tab: 'laps' | 'telemetry' }) {
     <div className="mx-auto max-w-7xl p-4 md:p-6" data-testid="analysis">
       <TopBar title={t('analysis.title')} className="mb-4">
         <nav className="seg flex rounded-md bg-surface-2 p-1 text-sm">
-          <SegIndicator />
           {tabs.map((x) => (
             <NavLink
               key={x.to}
@@ -136,7 +134,7 @@ function Download({ id, entry }: { id: string; entry?: CatalogEntry }) {
   const { t } = useTranslation();
   const [started, setStarted] = useState(false);
   return (
-    <div className="glass mt-4 rounded-panel border border-line bg-surface-1 p-4 text-sm">
+    <div className="mt-4 rounded-panel border border-line bg-surface-1 p-4 text-sm">
       <p className="mb-3 text-ink-2">
         {t('analysis.notStored', { name: entry ? `${entry.meetingName} · ${entry.sessionName}` : id })}
       </p>

@@ -6,10 +6,11 @@ test('the pages are in a tab bar at the bottom, the session in one bar at the to
   await page.goto('/replays/demo-race?lap=5');
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   const tabs = page.getByRole('navigation', { name: 'Pages' });
+  // Docked along the bottom edge across the whole width, like the F1 app's.
   const dock = (await tabs.boundingBox())!;
-  const below = page.viewportSize()!.height - (dock.y + dock.height);
-  expect(below).toBeGreaterThan(8);
-  expect(below).toBeLessThan(30);
+  const view = page.viewportSize()!;
+  expect(Math.abs(view.height - (dock.y + dock.height))).toBeLessThan(1);
+  expect(dock.width).toBe(view.width);
 
   // One bar: the logo with the connection, the session, its tools and the player.
   const bar = page.getByTestId('session-header');

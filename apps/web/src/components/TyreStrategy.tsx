@@ -19,8 +19,8 @@ export function TyreStrategy() {
   const selected = useUi((s) => s.selected);
   const rows = useMemo(() => selectDriverRows(state), [state]);
   const stints = useMemo(() => selectStints(state), [state]);
-  // The tooltip goes to the end of its document's body (the panel's own window when popped out):
-  // inside a glass panel, `fixed` would be relative to the panel.
+  // The tooltip goes to the end of its document's body (the panel's own window when popped out),
+  // clear of the panel's overflow.
   const [hover, setHover] = useState<{
     num: string;
     stint: StintView;
@@ -115,7 +115,7 @@ export function TyreStrategy() {
         ? createPortal(
             <div
               role="tooltip"
-              className="pointer-events-none fixed z-50 glass-menu rounded-menu border border-line bg-surface-2 px-2 py-1 text-xs shadow-lg"
+              className="pointer-events-none fixed z-50 rounded-menu border border-line bg-surface-2 px-2 py-1 text-xs shadow-lg"
               style={{ left: hover.x + 12, top: hover.y + 12 }}
             >
               <div className="font-semibold">

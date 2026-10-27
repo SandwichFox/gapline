@@ -974,9 +974,6 @@
     }
   },
   "appearance": {
-    "design": "Design",
-    "glass": "Glas",
-    "classic": "Klassisch (alt)",
     "accent": "Akzentfarbe",
     "custom": "Eigene",
     "accents": {
@@ -989,26 +986,15 @@
       "violet": "Violett",
       "silver": "Silber"
     },
-    "backdrop": "Hintergrund",
-    "aurora": "Polarlicht",
-    "gradient": "Verlauf",
-    "team": "Teamfarben",
-    "teamHint": "Die Teamfarben deiner Lieblingsfahrer (unten) in der aktuellen Session; bis dahin die Akzentfarbe.",
-    "glassStrength": "Glas",
-    "frosted": "Milchig",
-    "balanced": "Ausgewogen",
-    "clear": "Klar",
-    "reduceTransparency": "Transparenz reduzieren (keine Unschärfe, fast deckende Panels)",
     "density": "Dichte",
     "compact": "Kompakt",
     "normal": "Normal",
     "comfortable": "Großzügig",
     "textSize": "Textgröße",
     "corners": "Ecken",
-    "designDefault": "wie im Design",
+    "designDefault": "Standard",
     "panelGap": "Abstand der Panels",
-    "reset": "Darstellung zurücksetzen",
-    "refraction": "Linseneffekt: der Hintergrund bricht sich an den Rändern von Leisten und Bedienelementen"
+    "reset": "Darstellung zurücksetzen"
   },
   "game": {
     "you": "Du",

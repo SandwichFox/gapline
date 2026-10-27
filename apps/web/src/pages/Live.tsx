@@ -4,7 +4,6 @@ import { Timer } from 'lucide-react';
 import { Dashboard } from '../components/Dashboard';
 import { GameSetup } from '../components/GameSetup';
 import { openBroadcastSync } from '../components/GlobalShortcuts';
-import { SegIndicator } from '../components/SegIndicator';
 import { useServerStatus } from '../lib/api';
 import { connection } from '../lib/connection';
 import { chooseLiveSource, useGameStatus } from '../lib/game';
@@ -92,7 +91,6 @@ function SourceSwitch({ source }: { source: 'f1' | 'game' }) {
       role="radiogroup"
       aria-label={t('game.source')}
     >
-      <SegIndicator />
       {(
         [
           ['f1', t('game.sourceF1')],

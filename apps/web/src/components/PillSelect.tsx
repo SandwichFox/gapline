@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import type { ReactNode, SelectHTMLAttributes } from 'react';
 
-/** A menu as a capsule, as the bars at the top have them; on glass a small glass pill. */
+/** A menu as a capsule, as the bars at the top have them. */
 export function PillSelect({
   icon,
   className = '',

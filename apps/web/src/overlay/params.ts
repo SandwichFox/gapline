@@ -18,8 +18,7 @@ export type OverlaySource =
 export interface OverlayOptions {
   source: OverlaySource;
   look: 'broadcast' | 'app';
-  /** For the app look: the design and corners of the app. */
-  design: 'glass' | 'classic';
+  /** For the app look: the corners of the app's panels. */
   radius?: number;
   accent: string;
   lang: 'en' | 'de';
@@ -58,7 +57,6 @@ export const DEFAULT_LAYOUT: Partial<Record<Widget, Position>> = {
 export const DEFAULT_OVERLAY: OverlayOptions = {
   source: { kind: 'live', delayMs: 0 },
   look: 'broadcast',
-  design: 'glass',
   accent: '#e10600',
   lang: 'en',
   scale: 1,
@@ -119,8 +117,7 @@ export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
   return {
     source,
     look: oneOf(p.get('look'), ['broadcast', 'app'] as const, d.look),
-    design: oneOf(p.get('design'), ['glass', 'classic'] as const, d.design),
-    radius: radius === null ? undefined : num(radius, 0, 28, 24),
+    radius: radius === null ? undefined : num(radius, 0, 28, 8),
     accent: accent && /^[0-9a-f]{6}$/i.test(accent) ? `#${accent.toLowerCase()}` : d.accent,
     lang: oneOf(p.get('lang'), ['en', 'de'] as const, d.lang),
     scale: num(p.get('scale'), 0.5, 3, d.scale),
@@ -155,10 +152,7 @@ export function overlayQuery(o: OverlayOptions, widget?: Widget): string {
     if (o.source.lap) p.set('lap', String(o.source.lap));
   } else if (o.source.delayMs) p.set('delay', String(Math.round(o.source.delayMs / 1000)));
   if (o.look !== d.look) p.set('look', o.look);
-  if (o.look === 'app') {
-    if (o.design !== d.design) p.set('design', o.design);
-    if (o.radius !== undefined) p.set('radius', String(o.radius));
-  }
+  if (o.look === 'app' && o.radius !== undefined) p.set('radius', String(o.radius));
   if (o.accent !== d.accent) p.set('accent', o.accent.replace('#', ''));
   if (o.lang !== d.lang) p.set('lang', o.lang);
   if (o.scale !== d.scale) p.set('scale', String(o.scale));

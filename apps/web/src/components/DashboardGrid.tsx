@@ -18,7 +18,7 @@ export function DashboardGrid() {
   const { t } = useTranslation();
   const { placements, editing, setPlacements } = useLayout();
   // Rows grow with text size and density, so panels keep showing what they did.
-  const row = rowHeight(useAppearance().appearance);
+  const row = rowHeight(useAppearance());
   const gap = useSettings((s) => s.panelGap);
   const windows = usePopouts((s) => s.windows);
   const { width, containerRef, mounted } = useContainerWidth({ measureBeforeMount: true });

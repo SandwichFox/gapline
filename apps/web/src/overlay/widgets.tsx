@@ -44,10 +44,10 @@ export function OverlayWidget({ widget, o }: { widget: Widget; o: OverlayOptions
   }
 }
 
-/** A panel: dark broadcast glass, or the app's own panels. */
+/** A panel: dark broadcast panels, or the app's own. */
 function panel(o: OverlayOptions, extra: string): string {
   return o.look === 'app'
-    ? `ov-panel glass rounded-panel border border-line bg-surface-1 ${extra}`
+    ? `ov-panel rounded-panel border border-line bg-surface-1 ${extra}`
     : `ov-panel ${extra}`;
 }
 

@@ -2,7 +2,7 @@
 // sessions stored on this server. The app opens here unless something is live (see App.tsx).
 
 import type { ResultRow, ScheduleRound, ScheduleSession, StandingRow } from '@f1dash/core';
-import { Bell, BellRing, CalendarDays, Gamepad2, Play, Radio, Trophy } from 'lucide-react';
+import { Bell, BellRing, CalendarDays, Gamepad2, Play, Radio } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -60,7 +60,7 @@ export function Home() {
       {next ? (
         <Hero year={thisYear ? year : year + 1} round={next.round} session={next.session} now={now} />
       ) : schedule.data && !following.isFetching ? (
-        <section className="glass rounded-panel border border-line bg-surface-1 p-5 md:p-6">
+        <section className="rounded-panel border border-line bg-surface-1 p-5 md:p-6">
           <h2 className="text-xl font-semibold">{t('home.seasonOver', { year })}</h2>
           <p className="mt-1 text-sm text-ink-2">{t('home.seasonOverHint')}</p>
         </section>
@@ -93,7 +93,7 @@ function OnNow({
 }) {
   return (
     <section
-      className="glass flex flex-wrap items-center gap-3 rounded-panel border border-accent bg-surface-1 px-4 py-3"
+      className="flex flex-wrap items-center gap-3 rounded-panel border border-accent bg-surface-1 px-4 py-3"
       data-testid={testId}
     >
       <span className="text-accent">{icon}</span>
@@ -126,20 +126,18 @@ function Hero({
   const name = (s: ScheduleSession) => t(`schedule.session.${s.name}`, { defaultValue: s.name });
   return (
     <section
-      className="glass relative overflow-hidden rounded-panel border border-line bg-surface-1 p-5 md:p-6"
+      className="relative overflow-hidden rounded-panel border border-line bg-surface-1 p-5 md:p-6"
       data-testid="next-session"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-25"
-        style={{ background: 'radial-gradient(circle at 100% 0%, var(--accent), transparent 55%)' }}
-      />
+      <div aria-hidden className="speed-lines pointer-events-none absolute inset-y-0 right-0 w-1/2" />
       <div className="relative flex flex-col gap-5 md:flex-row md:items-end">
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-medium tracking-wide text-ink-3 uppercase">
+          <div className="font-wide text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">
             {running ? t('schedule.now') : t('schedule.next')} · {t('replays.round', { round: round.round })}
           </div>
-          <h2 className="mt-1 text-2xl font-semibold md:text-3xl">{round.name}</h2>
+          <h2 className="mt-1.5 font-display text-3xl leading-none font-extrabold md:text-4xl">
+            {round.name}
+          </h2>
           <p className="mt-1 text-ink-2">
             {name(session)} ·{' '}
             {formatDate(start, {
@@ -208,7 +206,7 @@ function Countdown({ to, now }: { to: number; now: number }) {
     <div className="grid grid-cols-4 gap-2 md:flex" role="timer" data-testid="countdown">
       {parts.map(([n, unit]) => (
         <div key={unit} className="rounded-lg border border-line bg-surface-2 py-2 text-center md:w-16">
-          <div className="text-2xl font-semibold tabular">{String(n).padStart(2, '0')}</div>
+          <div className="font-display text-2xl font-bold tabular">{String(n).padStart(2, '0')}</div>
           <div className="text-[0.6875rem] tracking-wide text-ink-3 uppercase">{unit}</div>
         </div>
       ))}
@@ -226,7 +224,7 @@ function LastRace({ year, round, loading }: { year: number; round?: ScheduleRoun
     ?.sessions.find((s) => s.kind === 'race' && s.replayable);
   const race = round?.sessions.find((s) => s.kind === 'race');
   return (
-    <Box title={t('home.lastRace')} icon={<Trophy size={14} />} testId="last-race">
+    <Box title={t('home.lastRace')} testId="last-race">
       {round ? (
         <>
           <p className="mb-3 text-sm text-ink-2">
@@ -275,7 +273,6 @@ function Championship({ year }: { year: number }) {
   return (
     <Box
       title={t('home.championship')}
-      icon={<Trophy size={14} />}
       note={data?.round ? t('standings.afterRound', { round: data.round }) : undefined}
       testId="championship"
     >
@@ -335,7 +332,7 @@ function Sessions({ year }: { year: number }) {
     .sort((a, b) => Date.parse(b.start ?? '') - Date.parse(a.start ?? ''))
     .slice(0, 5);
   return (
-    <Box title={t('home.sessions')} icon={<Play size={14} />} testId="recent-sessions">
+    <Box title={t('home.sessions')} testId="recent-sessions">
       {items.length ? (
         <ul className="flex flex-col">
           {items.map((s) => (
@@ -372,26 +369,21 @@ function Sessions({ year }: { year: number }) {
 
 function Box({
   title,
-  icon,
   note,
   testId,
   children,
 }: {
   title: string;
-  icon: ReactNode;
   note?: string;
   testId: string;
   children: ReactNode;
 }) {
   return (
-    <section className="glass min-w-0 rounded-panel border border-line bg-surface-1 p-4" data-testid={testId}>
-      <h2 className="mb-3 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-ink-2 uppercase">
-        {icon}
-        {title}
-        {note ? (
-          <span className="ml-auto font-normal tracking-normal text-ink-3 normal-case">{note}</span>
-        ) : null}
-      </h2>
+    <section className="min-w-0 rounded-panel border border-line bg-surface-1 p-4" data-testid={testId}>
+      <div className="mb-3 flex items-baseline gap-2">
+        <h2 className="panel-title">{title}</h2>
+        {note ? <span className="ml-auto text-xs text-ink-3">{note}</span> : null}
+      </div>
       {children}
     </section>
   );

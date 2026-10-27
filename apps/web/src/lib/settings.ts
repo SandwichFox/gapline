@@ -117,11 +117,14 @@ export const useSettings = create<Settings>()(
     }),
     {
       name: 'f1dash.settings',
-      version: 2,
+      version: 3,
       migrate: (persisted, version) => {
-        const p = (persisted ?? {}) as Partial<Settings>;
+        const p = (persisted ?? {}) as Partial<Settings> & Record<string, unknown>;
         // The roomier layout doubled the default space between panels.
         if (version < 2 && p.panelGap === 8) p.panelGap = 16;
+        // The Glass and Classic designs and their options gave way to the one F1 design.
+        if (version < 3)
+          for (const k of ['design', 'backdrop', 'glass', 'reduceTransparency', 'refraction']) delete p[k];
         return p as Settings;
       },
       merge: (persisted, current) => {

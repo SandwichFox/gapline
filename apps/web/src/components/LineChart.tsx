@@ -244,7 +244,7 @@ export function LineChart({
       {hoverX !== undefined && rows.length && !noTooltip ? (
         <div
           role="tooltip"
-          className="pointer-events-none absolute top-6 z-10 min-w-28 glass-menu rounded-menu border border-line bg-surface-2 px-2 py-1.5 text-xs shadow-lg"
+          className="pointer-events-none absolute top-6 z-10 min-w-28 rounded-menu border border-line bg-surface-2 px-2 py-1.5 text-xs shadow-lg"
           style={sx(hoverX) > w / 2 ? { right: w - sx(hoverX) + 10 } : { left: sx(hoverX) + 10 }}
         >
           <div className="mb-1 text-ink-3">{xTitle ? `${xTitle} ${xFormat(hoverX)}` : xFormat(hoverX)}</div>

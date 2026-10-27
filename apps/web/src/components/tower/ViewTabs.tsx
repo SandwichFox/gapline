@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import type { TowerView } from '../../lib/settings';
-import { SegIndicator } from '../SegIndicator';
 
 /** Tabs above the tower; they stay at the left edge when the tower scrolls sideways. */
 export function ViewTabs({
@@ -17,7 +16,6 @@ export function ViewTabs({
   return (
     <div className="sticky left-0 w-fit px-2 pt-2 pb-1">
       <div role="tablist" aria-label={t('tower.views')} className="seg flex w-fit gap-0.5 rounded-md p-1">
-        <SegIndicator />
         {views.map((v) => (
           <button
             key={v}

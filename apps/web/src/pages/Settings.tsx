@@ -17,17 +17,15 @@ import {
 import {
   ACCENTS,
   DEFAULT_APPEARANCE,
-  DESIGN_RADIUS,
+  DEFAULT_RADIUS,
   PANEL_GAP,
   RADIUS,
-  supportsRefraction,
   TEXT_SCALE,
 } from '../lib/appearance';
 import { PRESET_IDS, useLayout } from '../lib/layout';
 import { DEFAULT_COLUMNS, useSettings, type ColumnId, type Settings as SettingsState } from '../lib/settings';
 import { useToast } from '../lib/toast';
 import { bookmarklet, useTokenHandoff } from '../lib/token-handoff';
-import { SegIndicator } from '../components/SegIndicator';
 import { ThemePicker } from '../components/ThemePicker';
 import { TopBar } from '../components/TopBar';
 import { readAdmin, storeAdmin } from '../lib/admin';
@@ -48,7 +46,6 @@ export function Settings() {
       className="seg inline-flex max-w-full flex-wrap gap-0.5 rounded-md bg-surface-2 p-1"
       role="radiogroup"
     >
-      <SegIndicator />
       {options.map(([value, label]) => (
         <button
           key={String(value)}
@@ -69,12 +66,6 @@ export function Settings() {
       <TopBar title={t('settings.title')} />
 
       <Section title={t('settings.appearance')} id="appearance">
-        <Field label={t('appearance.design')}>
-          {choice('design', [
-            ['glass', t('appearance.glass')],
-            ['classic', t('appearance.classic')],
-          ])}
-        </Field>
         <Field label={t('settings.theme')}>
           <ThemePicker />
         </Field>
@@ -103,53 +94,6 @@ export function Settings() {
             </label>
           </div>
         </Field>
-        {s.design === 'glass' ? (
-          <>
-            <Field label={t('appearance.backdrop')}>
-              {choice('backdrop', [
-                ['aurora', t('appearance.aurora')],
-                ['gradient', t('appearance.gradient')],
-                ['team', t('appearance.team')],
-              ])}
-              {s.backdrop === 'team' ? (
-                <p className="mt-1 text-xs text-ink-3">{t('appearance.teamHint')}</p>
-              ) : null}
-            </Field>
-            <Field label={t('appearance.glassStrength')}>
-              <Slider
-                label={t('appearance.glassStrength')}
-                value={s.glass}
-                min={0}
-                max={100}
-                step={5}
-                disabled={s.reduceTransparency}
-                onChange={(glass) => s.set({ glass })}
-                format={(v) =>
-                  v < 34 ? t('appearance.frosted') : v < 67 ? t('appearance.balanced') : t('appearance.clear')
-                }
-              />
-              <label className="mt-1.5 flex items-center gap-2 text-sm text-ink-2">
-                <input
-                  type="checkbox"
-                  checked={s.reduceTransparency}
-                  onChange={(e) => s.set({ reduceTransparency: e.target.checked })}
-                />
-                {t('appearance.reduceTransparency')}
-              </label>
-              {supportsRefraction() ? (
-                <label className="mt-1 flex items-center gap-2 text-sm text-ink-2">
-                  <input
-                    type="checkbox"
-                    checked={s.refraction}
-                    disabled={s.reduceTransparency}
-                    onChange={(e) => s.set({ refraction: e.target.checked })}
-                  />
-                  {t('appearance.refraction')}
-                </label>
-              ) : null}
-            </Field>
-          </>
-        ) : null}
         <Field label={t('appearance.density')}>
           {choice('density', [
             ['compact', t('appearance.compact')],
@@ -171,7 +115,7 @@ export function Settings() {
         <Field label={t('appearance.corners')}>
           <Slider
             label={t('appearance.corners')}
-            value={s.radius ?? DESIGN_RADIUS[s.design]}
+            value={s.radius ?? DEFAULT_RADIUS}
             min={RADIUS.min}
             max={RADIUS.max}
             step={1}
@@ -193,7 +137,7 @@ export function Settings() {
         <div>
           <button
             type="button"
-            onClick={() => s.set({ ...DEFAULT_APPEARANCE, design: s.design, radius: undefined })}
+            onClick={() => s.set({ ...DEFAULT_APPEARANCE, radius: undefined })}
             className="rounded-md bg-surface-2 px-2.5 py-1 text-sm text-ink-2 hover:text-ink-1"
           >
             {t('appearance.reset')}
@@ -359,8 +303,8 @@ export function Settings() {
 
 function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section id={id} className="glass rounded-panel border border-line bg-surface-1 p-5">
-      <h2 className="mb-3 text-xs font-semibold tracking-wide text-ink-2 uppercase">{title}</h2>
+    <section id={id} className="rounded-panel border border-line bg-surface-1 p-5">
+      <h2 className="panel-title mb-3">{title}</h2>
       <div className="flex flex-col gap-3">{children}</div>
     </section>
   );

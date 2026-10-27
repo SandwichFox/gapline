@@ -51,7 +51,7 @@ export function Results() {
           {rows.length === 0 ? (
             <p className="text-ink-3">{t('results.none')}</p>
           ) : (
-            <div className="glass overflow-x-auto rounded-panel border border-line bg-surface-1">
+            <div className="overflow-x-auto rounded-panel border border-line bg-surface-1">
               <table className="w-full text-sm tabular" data-testid="results">
                 <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
                   <tr>

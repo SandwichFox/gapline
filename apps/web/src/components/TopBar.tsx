@@ -5,9 +5,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useLens } from '../lib/lens';
 import { useSession } from '../lib/store';
-import { useLensOn } from '../lib/use-appearance';
 
 export function TopBar({
   title,
@@ -23,19 +21,17 @@ export function TopBar({
   className?: string;
   testId?: string;
 }) {
-  const lens = useLens<HTMLElement>(useLensOn(), 12);
   return (
     <header
-      ref={lens}
       data-testid={testId ?? 'top-bar'}
-      className={`top-bar glass lens relative z-20 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 border border-line bg-surface-1 py-2.5 pr-4 pl-2.5 ${className}`}
+      className={`top-bar relative z-20 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 border border-line bg-surface-1 py-2.5 pr-4 pl-2.5 ${className}`}
     >
       <Brand />
       {title !== undefined ? (
         <>
           <BarDivider />
           <div className="min-w-0">
-            <h1 className="truncate text-lg leading-tight font-semibold">{title}</h1>
+            <h1 className="truncate text-xl leading-tight font-bold">{title}</h1>
             {subtitle ? <p className="truncate text-xs text-ink-2">{subtitle}</p> : null}
           </div>
         </>

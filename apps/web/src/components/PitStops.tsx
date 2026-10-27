@@ -38,7 +38,7 @@ export function PitStops({ driver }: { driver?: string }) {
         <TeamTable stats={stats.byTeam} rows={rows} />
       ) : (
         <table className="w-full text-[0.8125rem] tabular" data-testid="pit-stops">
-          <thead className="panel-sticky sticky top-0 bg-surface-1 text-[0.625rem] tracking-wide text-ink-3 uppercase">
+          <thead className="sticky top-0 bg-surface-1 text-[0.625rem] tracking-wide text-ink-3 uppercase">
             <tr>
               <th className="px-3 py-1.5 text-left font-semibold">{t('pits.driver')}</th>
               <th className="px-2 text-right font-semibold">{t('pits.lap')}</th>
@@ -129,7 +129,7 @@ function TeamTable({ stats, rows }: { stats: Record<string, PitStat>; rows: Driv
   );
   return (
     <table className="w-full text-[0.8125rem] whitespace-nowrap tabular" data-testid="pit-teams">
-      <thead className="panel-sticky sticky top-0 bg-surface-1 text-[0.625rem] tracking-wide text-ink-3 uppercase">
+      <thead className="sticky top-0 bg-surface-1 text-[0.625rem] tracking-wide text-ink-3 uppercase">
         <tr>
           <th className="px-3 py-1.5 text-left font-semibold">{t('pits.team')}</th>
           <th className="px-2 text-right font-semibold">{t('pits.stops')}</th>

@@ -51,8 +51,8 @@ Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wieder
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/screenshots/light.webp" alt="The dashboard in the Classic design with the light theme"><br>
-      <b>Your look:</b> Glass or Classic design, dark or light, accent colour, density, text size and more.
+      <img src="docs/screenshots/light.webp" alt="The dashboard with the light theme"><br>
+      <b>Your look:</b> the F1 design in dark or light or a colour theme, accent colour, density, text size and more.
     </td>
     <td width="50%" valign="top" align="center">
       <img src="docs/screenshots/phone.webp" alt="The dashboard on a phone" width="230"><br>
@@ -174,7 +174,7 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 - Command palette (`Ctrl/⌘ K`) and [keyboard shortcuts](#keyboard-shortcuts) (`?`).
 - **Install as an app and get push notifications** for red flags, safety cars, penalties, pit stops and undercut chances, filtered to your favourite drivers and delayed by your broadcast delay so they don't spoil the TV picture (needs HTTPS, [see below](#notifications-and-the-app-on-your-phone)).
 - Broadcast sync: align the live data with your TV using the session clock, the race start or a line crossing, and save presets per stream.
-- **Two designs:** Glass, after Apple's Liquid Glass (clear glass panels with light rims over slowly drifting colour, capsule controls with a sliding glass pill, and in Chromium browsers a lens effect at the edges of the bars), and Classic, the original flat look. In both, the pages are in a tab bar at the bottom and everything else in one bar at the top: the session with its numbers and the layout tools, the replay player below them, or a page's title and controls. Dark, light or system, or a colour theme (Midnight, Carbon, Night race, Paddock, Racing green, High Contrast OLED Mode); accent colour; background (aurora, gradient or your favourite drivers' team colours); glass strength, lens effect or reduced transparency; compact or comfortable density; text size; corners; panel spacing.
+- **The F1 design**, after formula1.com: its colours (F1 carbon, its warm white and F1 red) and type, Titillium Web for text and Saira standing in for the Formula1 headline face (used instead where it is installed on your device; it is licensed, so the app doesn't ship it). The pages are in a tab bar docked at the bottom, like the F1 app's, and everything else in one bar at the top: the session with its numbers and the layout tools, the replay player below them, or a page's title and controls. Dark, light or system, or a colour theme (Midnight, Carbon, Night race, Paddock, Racing green, High Contrast OLED Mode); accent colour; compact or comfortable density; text size; corners; panel spacing.
 - English and German; your local time zone or track time; km/h or mph, °C or °F.
 - **Start page:** the next session with a countdown, its weather and a reminder, the last race's podium with its replay, the top of the championship and your latest sessions. The app opens there, or on Live while a session is on or F1 25 is sending (Settings → Open the app on).
 - Schedule with countdown and weather forecast, reminders before sessions start, standings, and results per round.

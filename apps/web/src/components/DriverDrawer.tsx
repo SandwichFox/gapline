@@ -6,7 +6,6 @@ import { useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
 import { DriverDetails } from './driver/DriverDetails';
 import { DriverHeader } from './driver/DriverHeader';
-import { markScrolled } from './Panel';
 
 export function DriverDrawer() {
   const { t } = useTranslation();
@@ -30,7 +29,7 @@ export function DriverDrawer() {
       role="dialog"
       aria-label={row.name}
       data-testid="driver-drawer"
-      className="fixed inset-y-0 right-0 z-40 glass-menu flex w-full max-w-md flex-col border-l border-line bg-surface-1 shadow-2xl"
+      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-md flex-col border-l border-line bg-surface-1 shadow-2xl"
     >
       <DriverHeader row={row}>
         <button
@@ -42,7 +41,7 @@ export function DriverDrawer() {
           <X size={20} />
         </button>
       </DriverHeader>
-      <div className="scroll-thin min-h-0 flex-1 overflow-auto" onScroll={markScrolled}>
+      <div className="scroll-thin min-h-0 flex-1 overflow-auto">
         <DriverDetails row={row} rows={rows} onLapCompare={close} />
       </div>
     </aside>
