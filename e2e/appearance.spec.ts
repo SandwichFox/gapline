@@ -11,6 +11,19 @@ test('switches between the glass and the classic design, and applies the options
   const panel = page.locator('#appearance');
   await expect(panel).toHaveCSS('backdrop-filter', /blur/);
 
+  // Each background looks different: drifting colour fields, or one still sweep of colour.
+  const backdrop = page.locator('.app-backdrop');
+  const field = backdrop.locator('span').first();
+  await expect(root).toHaveAttribute('data-backdrop', 'aurora');
+  await expect(field).toHaveCSS('animation-name', 'drift-a');
+  await page.getByRole('radio', { name: 'Gradient' }).click();
+  await expect(root).toHaveAttribute('data-backdrop', 'gradient');
+  await expect(backdrop).toHaveCSS('background-image', /^linear-gradient/);
+  await expect(field).toBeHidden();
+  await page.getByRole('radio', { name: 'Aurora' }).click();
+  await expect(backdrop).toHaveCSS('background-image', 'none');
+  await expect(field).toHaveCSS('animation-name', 'drift-a');
+
   // Accent, text size, corners and transparency end up as variables on the page.
   await page.getByTestId('accent').getByRole('button', { name: 'Papaya' }).click();
   expect(await root.evaluate((el) => el.style.getPropertyValue('--accent'))).toBe('#ff8000');

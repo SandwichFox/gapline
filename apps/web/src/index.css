@@ -357,6 +357,20 @@ body {
 :root[data-backdrop='aurora'] .app-backdrop span:nth-child(3) {
   animation: drift-c 54s ease-in-out infinite alternate;
 }
+/* `gradient`: one still sweep of colour across the page instead of the drifting fields. */
+:root[data-backdrop='gradient'] .app-backdrop {
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--bg-1) calc(var(--backdrop-strength) * 75%), transparent) 0%,
+      color-mix(in srgb, var(--bg-3) calc(var(--backdrop-strength) * 45%), transparent) 50%,
+      color-mix(in srgb, var(--bg-2) calc(var(--backdrop-strength) * 75%), transparent) 100%
+    ),
+    var(--page);
+}
+:root[data-backdrop='gradient'] .app-backdrop span {
+  display: none;
+}
 @keyframes drift-a {
   to {
     transform: translate(18vmax, 12vmax) scale(1.15);
