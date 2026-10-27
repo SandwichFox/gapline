@@ -16,6 +16,8 @@ export interface SimOptions {
   uid?: bigint;
   /** Which car the player drives. */
   player?: number;
+  /** A closed track to drive (the game's world x and z, metres), from the line; an oval otherwise. */
+  path?: { x: number[]; z: number[] };
 }
 
 const START_MS = 3_000;
@@ -50,6 +52,8 @@ export class GameSim {
   readonly trackId: number;
   readonly uid: bigint;
   readonly player: number;
+  /** Where a car is `frac` of the way round the lap (world x, z). */
+  private readonly at: (frac: number) => [number, number];
   private readonly cars: SimCar[];
   private frame = 0;
   private events: GameEvent[] = [];
@@ -67,6 +71,10 @@ export class GameSim {
     this.trackId = o.trackId ?? 26;
     this.uid = o.uid ?? 0x5eed_f125_0000_0001n;
     this.player = o.player ?? 0;
+    // An oval of about 4 km, 1.4 km by 0.6 km, unless a track is given.
+    this.at = o.path
+      ? along(o.path)
+      : (frac) => [700 * Math.sin(frac * 2 * Math.PI), 300 * Math.cos(frac * 2 * Math.PI)];
     this.cars = DRIVERS.map((d, i) => ({
       dist: -10 * (i + 1),
       // m/ms: the leader laps in lapMs, the rest a little slower (from the demo race's pace).
@@ -325,13 +333,8 @@ export class GameSim {
     const L = this.length;
     return {
       carMotionData: this.cars.map((c) => {
-        // An oval of about 4 km, 1.4 km by 0.6 km.
-        const theta = ((((c.dist % L) + L) % L) / L) * 2 * Math.PI;
-        return {
-          worldPositionX: 700 * Math.sin(theta),
-          worldPositionY: 2,
-          worldPositionZ: 300 * Math.cos(theta),
-        };
+        const [x, z] = this.at((((c.dist % L) + L) % L) / L);
+        return { worldPositionX: x, worldPositionY: 2, worldPositionZ: z };
       }),
     };
   }
@@ -430,4 +433,26 @@ export class GameSim {
       }),
     };
   }
+}
+
+/** Positions round a closed path by distance travelled. */
+function along(path: { x: number[]; z: number[] }): (frac: number) => [number, number] {
+  const n = path.x.length;
+  const cum = [0];
+  for (let i = 1; i <= n; i++)
+    cum.push(cum[i - 1]! + Math.hypot(path.x[i % n]! - path.x[i - 1]!, path.z[i % n]! - path.z[i - 1]!));
+  const total = cum[n]!;
+  return (frac) => {
+    const d = frac * total;
+    let lo = 0;
+    let hi = n - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (cum[mid]! <= d) lo = mid;
+      else hi = mid - 1;
+    }
+    const f = (d - cum[lo]!) / (cum[lo + 1]! - cum[lo]! || 1);
+    const j = (lo + 1) % n;
+    return [path.x[lo]! + (path.x[j]! - path.x[lo]!) * f, path.z[lo]! + (path.z[j]! - path.z[lo]!) * f];
+  };
 }

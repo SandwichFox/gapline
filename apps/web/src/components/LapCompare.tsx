@@ -235,8 +235,10 @@ function Charts({
   };
   const at = hoverD !== undefined ? cmp.points.find((p) => p.d === hoverD) : undefined;
   const corners = circuit?.corners ?? [];
-  const cornerAt = (x?: number, y?: number) => {
-    if (x === undefined || y === undefined || !corners.length) return undefined;
+  const cornerAt = (px?: number, py?: number) => {
+    if (px === undefined || py === undefined || !corners.length) return undefined;
+    // Game positions are in the game's frame; the corners in the circuit's.
+    const [x, y] = circuit?.toCircuit ? circuit.toCircuit(px, py) : [px, py];
     let best = corners[0]!;
     for (const c of corners)
       if (
