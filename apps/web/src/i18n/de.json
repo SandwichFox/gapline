@@ -980,7 +980,7 @@
     "sourceGame": "F1 25",
     "badgeTitle": "Aus der Telemetrie des Spiels F1 25",
     "paused": "Gerade keine Daten vom Spiel (pausiert oder beendet). Angezeigt wird {{name}}.",
-    "learningTrack": "Strecke wird aus den Fahrten gelernt … {{pct}} %",
+    "learningTrack": "Strecke wird aus den Fahrten gelernt …",
     "setup": {
       "title": "Warte auf F1 25",
       "intro": "Richte die Telemetrie des Spiels auf diesen Server und starte eine Session. Das Dashboard öffnet sich von selbst.",
@@ -1071,6 +1071,23 @@
       "fewer": "Weniger zeigen",
       "partial": "unvollständig",
       "partialTitle": "Die Aufzeichnung deckt nicht die ganze Session ab (später eingestiegen oder vorher beendet)"
+    },
+    "relay": {
+      "title": "Server woanders? Über die Web-Verbindung senden",
+      "intro": "Wenn das Spiel diesen Server nicht per UDP erreicht (er läuft im Internet oder in einem Container ohne UDP-Port), nimmt ein kleines Skript auf deinem Spiele-PC die Telemetrie an und schickt sie über dieselbe Verbindung wie diese Seite an F1 Dash.",
+      "off": "Das Relay braucht einen Admin-Token: Setze ADMIN_TOKEN am Server.",
+      "step1": "Lade das Relay-Skript mit deinem Admin-Token herunter (das Skript enthält einen eigenen Schlüssel, nicht den Admin-Token).",
+      "step2": "Auf dem Spiele-PC (Windows) per Rechtsklick auf die Datei: „Mit PowerShell ausführen“. Lass das Fenster beim Spielen offen.",
+      "step3": "In F1 25 als UDP-IP-Adresse 127.0.0.1 und als UDP-Port 20777 eintragen. Das Dashboard öffnet sich, sobald eine Session startet.",
+      "download": "Relay-Skript herunterladen",
+      "downloaded": "Als f1dash-relay.ps1 gespeichert. Behalte es für dich: Mit seinem Schlüssel kann jeder Spieldaten hierher schicken.",
+      "rotate": "Neuer Schlüssel",
+      "rotateTitle": "Vorher heruntergeladene Skripte funktionieren dann nicht mehr",
+      "rotated": "Neuer Schlüssel erstellt. Lade das Skript erneut herunter; ältere Kopien verbinden sich nicht mehr.",
+      "wrongAdmin": "Dieser Admin-Token stimmt nicht.",
+      "connected_one": "Relay verbunden.",
+      "connected_other": "{{count}} Relays verbunden.",
+      "note": "Etwa 2 Mbit/s Upload bei 20 Hz Senderate. Eine Konsole kann stattdessen an den Spiele-PC senden: Starte das Skript mit -Lan und trage im Spiel die Adresse dieses PCs ein."
     }
   }
 }

@@ -89,8 +89,7 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
   }, [geometry]);
 
   // Game sessions: the map appears once the cars have driven most of a lap.
-  if (circuit.game && !geometry)
-    return <Empty>{t('game.learningTrack', { pct: Math.round(circuit.coverage * 100) })}</Empty>;
+  if (circuit.game && !geometry) return <Empty>{t('game.learningTrack')}</Empty>;
   if (!info?.Meeting?.Circuit?.Key && !circuit.game) return <Empty>{t('map.unavailable')}</Empty>;
   if (circuit.isLoading) return <Empty>{t('common.loading')}</Empty>;
   if (!geometry) return <Empty>{t('map.unavailable')}</Empty>;

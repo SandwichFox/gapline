@@ -1,10 +1,11 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import Fastify from 'fastify';
+import Fastify, { type FastifyInstance } from 'fastify';
 import type { SessionMeta } from '@f1dash/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { GameSource } from '../game/game-source';
+import { RelayKey } from '../game/relay';
 import { SessionStore } from '../timeline/store';
 import { registerGame } from './game';
 
@@ -34,7 +35,7 @@ describe('the game API', () => {
 
   it('says when game telemetry is off', async () => {
     const res = await (await server()).inject('/api/game/status');
-    expect(res.json()).toEqual({ enabled: false, port: 20777 });
+    expect(res.json()).toEqual({ enabled: false, port: 20777, relays: 0, relay: 'off' });
   });
 
   it('lists the recorded game sessions, newest first, and only those', async () => {
@@ -72,5 +73,63 @@ describe('the game API', () => {
       { id: 'game-0000000000000002', complete: false, live: true },
       { id: 'game-0000000000000001', meetingName: 'Dutch Grand Prix (F1 25)', complete: true, live: false },
     ]);
+  });
+
+  describe('relay script', () => {
+    const game = { game: { receiving: false } } as unknown as GameSource;
+    async function relayServer(o: { adminToken?: string; fixed?: string } = {}) {
+      const key = await RelayKey.load(dir, o.fixed);
+      const app = Fastify({ trustProxy: true });
+      registerGame(app, { game, store, port: 20777, relayKey: key, adminToken: o.adminToken });
+      await app.ready();
+      return { app, key };
+    }
+    const post = (app: FastifyInstance, url: string, token?: string) =>
+      app.inject({
+        method: 'POST',
+        url,
+        headers: {
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
+          host: 'dash.example.com',
+          'x-forwarded-proto': 'https',
+        },
+      });
+
+    it('is off without ADMIN_TOKEN', async () => {
+      const { app } = await relayServer();
+      expect((await app.inject('/api/game/status')).json()).toMatchObject({ relay: 'off' });
+      expect((await post(app, '/api/game/relay-script', 'x')).statusCode).toBe(404);
+    });
+
+    it('goes to the admin, made for this server and its key', async () => {
+      const { app, key } = await relayServer({ adminToken: 'admin' });
+      expect((await app.inject('/api/game/status')).json()).toMatchObject({ relay: 'on' });
+      expect((await post(app, '/api/game/relay-script')).statusCode).toBe(401);
+      expect((await post(app, '/api/game/relay-script', 'wrong')).statusCode).toBe(401);
+      const res = await post(app, '/api/game/relay-script', 'admin');
+      expect(res.statusCode).toBe(200);
+      expect(res.headers['content-disposition']).toBe('attachment; filename="f1dash-relay.ps1"');
+      expect(res.body).toContain("$Server = 'wss://dash.example.com/ws/game'");
+      expect(res.body).toContain(`$Key = '${key.value}'`);
+    });
+
+    it('gets a new key on request, unless GAME_RELAY_KEY sets it', async () => {
+      const { app, key } = await relayServer({ adminToken: 'admin' });
+      const old = key.value;
+      expect((await post(app, '/api/game/relay-key', 'admin')).statusCode).toBe(200);
+      expect(key.value).not.toBe(old);
+      const fixed = await relayServer({ adminToken: 'admin', fixed: 'env-key' });
+      expect((await post(fixed.app, '/api/game/relay-key', 'admin')).statusCode).toBe(409);
+    });
+
+    it('refuses a host that could break out of the script', async () => {
+      const { app } = await relayServer({ adminToken: 'admin' });
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/game/relay-script',
+        headers: { authorization: 'Bearer admin', host: "evil'host" },
+      });
+      expect(res.statusCode).toBe(400);
+    });
   });
 });
