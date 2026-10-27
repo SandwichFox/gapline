@@ -28,6 +28,7 @@ import { DEFAULT_COLUMNS, useSettings, type ColumnId, type Settings as SettingsS
 import { useToast } from '../lib/toast';
 import { bookmarklet, useTokenHandoff } from '../lib/token-handoff';
 import { SegIndicator } from '../components/SegIndicator';
+import { ThemePicker } from '../components/ThemePicker';
 import { TopBar } from '../components/TopBar';
 import { readAdmin, storeAdmin } from '../lib/admin';
 
@@ -70,11 +71,7 @@ export function Settings() {
           ])}
         </Field>
         <Field label={t('settings.theme')}>
-          {choice('theme', [
-            ['dark', t('settings.dark')],
-            ['light', t('settings.light')],
-            ['system', t('settings.system')],
-          ])}
+          <ThemePicker />
         </Field>
         <Field label={t('appearance.accent')}>
           <div className="flex flex-wrap items-center gap-1.5" data-testid="accent">

@@ -21,6 +21,7 @@ import { GlobalShortcuts } from './GlobalShortcuts';
 import { TokenBanner } from './TokenBanner';
 import { useLens } from '../lib/lens';
 import { SegIndicator } from './SegIndicator';
+import { applyTheme } from '../lib/themes';
 
 export function AppShell() {
   const { t } = useTranslation();
@@ -30,11 +31,7 @@ export function AppShell() {
   // Fullscreen is for watching: the dashboard gets the whole screen.
   const fullscreen = useFullscreen().active;
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'system') root.removeAttribute('data-theme');
-    else root.setAttribute('data-theme', theme);
-  }, [theme]);
+  useEffect(() => applyTheme(document.documentElement, theme), [theme]);
 
   const { appearance, teamColors } = useAppearance();
   const navLens = useLens<HTMLElement>(useLensOn(), 12);

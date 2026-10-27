@@ -4,6 +4,7 @@ import type { AlertKind, ScheduleSession } from '@f1dash/core';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_APPEARANCE, type Appearance } from './appearance';
+import type { ThemeId } from './themes';
 
 export type ColumnId =
   | 'gap'
@@ -26,7 +27,8 @@ export interface DelayPreset {
 }
 
 export interface Settings extends Appearance {
-  theme: 'dark' | 'light' | 'system';
+  /** Dark, light, the system's choice, or a colour theme (themes.ts). */
+  theme: ThemeId;
   language: 'auto' | 'en' | 'de';
   timeZone: 'local' | 'track';
   speedUnit: 'kmh' | 'mph';

@@ -145,6 +145,129 @@
   --backdrop-strength: 0.35;
 }
 
+/*
+ * Colour themes (lib/themes.ts): each sits on dark or light and recolours the page, the panels,
+ * text and lines. The first block of each is for both designs (glass panels are translucent);
+ * the classic design gets solid panels.
+ */
+:root[data-design][data-palette='midnight'] {
+  --page: #040916;
+  --surface-1: rgb(13 21 40 / 0.95);
+  --surface-2: rgb(150 180 255 / 0.07);
+  --surface-3: rgb(150 180 255 / 0.13);
+  --ink-1: #eef3ff;
+  --ink-2: #b4c0da;
+  --ink-3: #7b88a6;
+  --grid: rgb(150 180 255 / 0.08);
+  --axis: rgb(150 180 255 / 0.18);
+  --border: rgb(150 180 255 / 0.12);
+  --glass-tint: 11 19 38;
+}
+:root[data-design='classic'][data-palette='midnight'] {
+  --page: #060c1c;
+  --surface-1: #0d1528;
+  --surface-2: #142038;
+  --surface-3: #1c2a48;
+}
+:root[data-design][data-palette='carbon'] {
+  --page: #080808;
+  --surface-1: rgb(22 22 22 / 0.96);
+  --surface-2: rgb(255 255 255 / 0.06);
+  --surface-3: rgb(255 255 255 / 0.11);
+  --ink-1: #f4f4f4;
+  --ink-2: #bdbdbd;
+  --ink-3: #8a8a8a;
+  --grid: rgb(255 255 255 / 0.07);
+  --axis: rgb(255 255 255 / 0.15);
+  --border: rgb(255 255 255 / 0.1);
+  --glass-tint: 18 18 18;
+  --backdrop-strength: 0.32;
+}
+:root[data-design='classic'][data-palette='carbon'] {
+  --surface-1: #161616;
+  --surface-2: #1f1f1f;
+  --surface-3: #292929;
+}
+:root[data-design][data-palette='nightrace'] {
+  --page: #06020e;
+  --surface-1: rgb(22 11 38 / 0.95);
+  --surface-2: rgb(230 190 255 / 0.07);
+  --surface-3: rgb(230 190 255 / 0.13);
+  --ink-1: #f8f1ff;
+  --ink-2: #cfbfe8;
+  --ink-3: #9686b4;
+  --grid: rgb(230 190 255 / 0.08);
+  --axis: rgb(230 190 255 / 0.18);
+  --border: rgb(230 190 255 / 0.13);
+  --glass-tint: 22 10 38;
+  --backdrop-strength: 0.62;
+}
+:root[data-design='classic'][data-palette='nightrace'] {
+  --page: #0a0416;
+  --surface-1: #160b26;
+  --surface-2: #1f1234;
+  --surface-3: #2a1944;
+}
+:root[data-design][data-palette='paddock'] {
+  --page: #efe8dc;
+  --surface-1: rgb(252 249 243 / 0.96);
+  --surface-2: rgb(70 45 20 / 0.05);
+  --surface-3: rgb(70 45 20 / 0.1);
+  --ink-1: #1d1711;
+  --ink-2: #5a4f44;
+  --ink-3: #6f6458;
+  --grid: rgb(70 45 20 / 0.08);
+  --axis: rgb(70 45 20 / 0.18);
+  --border: rgb(70 45 20 / 0.12);
+  --glass-tint: 255 250 242;
+  --backdrop-strength: 0.42;
+}
+:root[data-design='classic'][data-palette='paddock'] {
+  --surface-1: #fbf8f2;
+  --surface-2: #f1eadf;
+  --surface-3: #e6ddcf;
+}
+:root[data-design][data-palette='green'] {
+  --page: #03100a;
+  --surface-1: rgb(11 30 21 / 0.95);
+  --surface-2: rgb(240 235 210 / 0.06);
+  --surface-3: rgb(240 235 210 / 0.12);
+  --ink-1: #f3efdf;
+  --ink-2: #cbc5a9;
+  --ink-3: #918c74;
+  --grid: rgb(240 235 210 / 0.08);
+  --axis: rgb(240 235 210 / 0.17);
+  --border: rgb(240 235 210 / 0.11);
+  --glass-tint: 9 28 19;
+  --backdrop-strength: 0.55;
+}
+:root[data-design='classic'][data-palette='green'] {
+  --page: #05140d;
+  --surface-1: #0b1e15;
+  --surface-2: #11291d;
+  --surface-3: #183526;
+}
+/* High Contrast OLED Mode: true black (OLED pixels off), white text, clear lines, no colour fields. */
+:root[data-design][data-palette='oled'] {
+  --page: #000;
+  --surface-1: #000;
+  --surface-2: #121212;
+  --surface-3: #242424;
+  --ink-1: #fff;
+  --ink-2: #e6e6e6;
+  --ink-3: #bdbdbd;
+  --grid: #333;
+  --axis: #555;
+  --border: rgb(255 255 255 / 0.4);
+  --glass-tint: 0 0 0;
+  --glass-edge: rgb(255 255 255 / 0.3);
+  --backdrop-strength: 0;
+  --t-purple: #d8b4fe;
+  --t-green: #4ade80;
+  --t-yellow: #fde047;
+  --t-pit: #93c5fd;
+}
+
 @theme inline {
   --color-page: var(--page);
   --color-surface-1: var(--surface-1);
