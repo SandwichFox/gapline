@@ -123,8 +123,16 @@ test('the app opens on the start page when nothing is on', async ({ page }) => {
   await expect(last).toContainText('Lastweek Grand Prix');
   await expect(last.getByRole('listitem')).toHaveText([/Max Verstappen/, /Charles Leclerc/, /Lando Norris/]);
   await expect(last.getByRole('link', { name: 'Watch replay' })).toHaveAttribute('href', '/replays/9005');
-  await expect(page.getByTestId('championship')).toContainText('Max Verstappen');
-  await expect(page.getByTestId('championship')).toContainText('after round 3');
+  // The season as on formula1.com: the top three as cards in their team's colours, drivers or teams.
+  const seasonBox = page.getByTestId('championship');
+  await expect(seasonBox).toContainText('after round 3');
+  await expect(seasonBox.getByRole('listitem')).toHaveText([
+    /1st\s*Max\s*VERSTAPPEN|1st.*Verstappen/i,
+    /2nd/,
+  ]);
+  await expect(seasonBox.getByRole('table')).toContainText('Charles Leclerc');
+  await seasonBox.getByRole('tab', { name: 'Teams' }).click();
+  await expect(seasonBox).toContainText('No standings yet.');
   await expect(page.getByTestId('recent-sessions').getByRole('link', { name: /Practice 1/ })).toHaveAttribute(
     'href',
     '/replays/9001',

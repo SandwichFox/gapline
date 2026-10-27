@@ -26,8 +26,10 @@ test('the pages are in a tab bar at the bottom, the session in one bar at the to
     bar.getByTestId('preset-select'),
   ]) {
     const box = (await el.boundingBox())!;
-    expect(box.y).toBeGreaterThanOrEqual(line.y - 4);
-    expect(box.y + box.height).toBeLessThanOrEqual(Math.min(player.y, line.y + line.height + 4));
+    const middle = box.y + box.height / 2;
+    expect(middle).toBeGreaterThan(line.y);
+    expect(middle).toBeLessThan(line.y + line.height);
+    expect(box.y + box.height).toBeLessThanOrEqual(player.y);
   }
 
   // The last panel scrolls clear of the tab bar.

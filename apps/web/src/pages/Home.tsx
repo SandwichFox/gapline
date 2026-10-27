@@ -1,11 +1,12 @@
 // The start page: the next session with a countdown, the last race, the championship and the
 // sessions stored on this server. The app opens here unless something is live (see App.tsx).
 
-import type { ResultRow, ScheduleRound, ScheduleSession, StandingRow } from '@f1dash/core';
+import type { ResultRow, ScheduleRound, ScheduleSession } from '@f1dash/core';
 import { Bell, BellRing, CalendarDays, Gamepad2, Play, Radio } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { PodiumCards } from '../components/PodiumCards';
 import { TopBar } from '../components/TopBar';
 import { ForecastLine } from '../components/WeatherIcon';
 import {
@@ -68,11 +69,11 @@ export function Home() {
       {schedule.error ? (
         <p className="text-s-critical">{t('common.error', { message: schedule.error.message })}</p>
       ) : null}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         <LastRace year={year} round={lastRace(rounds, now)} loading={schedule.isPending} />
-        <Championship year={year} />
         <Sessions year={year} />
       </div>
+      <Season year={year} />
     </div>
   );
 }
@@ -264,58 +265,85 @@ function Podium({ rows }: { rows: ResultRow[] }) {
   );
 }
 
-/** The top three drivers, and the leading team. */
-function Championship({ year }: { year: number }) {
+/**
+ * The championship as formula1.com's home page has it: under the racing line, the top three as
+ * cards in their team's colours and the first six in a table, drivers or teams.
+ */
+function Season({ year }: { year: number }) {
   const { t } = useTranslation();
   const { data } = useStandings(year);
-  const drivers = data?.drivers.slice(0, 3) ?? [];
-  const team = data?.constructors[0];
+  const [of, setOf] = useState<'drivers' | 'teams'>('drivers');
+  const rows = (of === 'drivers' ? data?.drivers : data?.constructors) ?? [];
   return (
-    <Box
-      title={t('home.championship')}
-      note={data?.round ? t('standings.afterRound', { round: data.round }) : undefined}
-      testId="championship"
-    >
-      {drivers.length ? (
+    <section className="mt-4 flex flex-col gap-4" data-testid="championship">
+      <div className="racing-line" aria-hidden />
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
+        <h2 className="font-display text-3xl leading-none font-black uppercase md:text-4xl">
+          {t('home.seasonHeading', { year })}
+        </h2>
+        <div className="seg flex" role="tablist">
+          {(['drivers', 'teams'] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={of === k}
+              onClick={() => setOf(k)}
+              className="py-1 text-sm"
+            >
+              {t(`home.${k}`)}
+            </button>
+          ))}
+        </div>
+        {data?.round ? (
+          <span className="ml-auto text-xs text-ink-3">
+            {t('standings.afterRound', { round: data.round })}
+          </span>
+        ) : null}
+      </div>
+      {rows.length ? (
         <>
-          <Leaders rows={drivers} />
-          {team ? (
-            <p className="mt-3 border-t border-line pt-2 text-sm text-ink-2">
-              {t('home.constructors')}: <span className="font-semibold text-ink-1">{team.name}</span> ·{' '}
-              <span className="tabular">{t('home.points', { points: team.points })}</span>
-            </p>
-          ) : null}
-          <div className="mt-3">
-            <Button to={`/standings?year=${year}`}>{t('nav.standings')}</Button>
+          <PodiumCards rows={rows} />
+          <div className="overflow-x-auto rounded-panel border border-line bg-surface-1 px-2">
+            <table className="f1-table w-full text-sm tabular">
+              <thead>
+                <tr>
+                  <th className="w-12 px-3 text-left">{t('tower.pos')}</th>
+                  <th className="px-3 text-left">{of === 'drivers' ? t('tower.driver') : t('home.teams')}</th>
+                  {of === 'drivers' ? (
+                    <th className="px-3 text-left max-sm:hidden">{t('pits.team')}</th>
+                  ) : null}
+                  <th className="px-3 text-right">{t('home.pts')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.slice(0, 6).map((r) => (
+                  <tr key={r.name}>
+                    <td className="px-3">{r.positionText}</td>
+                    <td className="px-3">
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="size-2.5 shrink-0 rounded-full"
+                          style={{ background: r.color ?? 'var(--ink-3)' }}
+                        />
+                        <span className="font-semibold">{r.name}</span>
+                      </span>
+                    </td>
+                    {of === 'drivers' ? <td className="px-3 text-ink-2 max-sm:hidden">{r.team}</td> : null}
+                    <td className="px-3 text-right font-semibold">{r.points}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex justify-center">
+            <Button to={`/standings?year=${year}`}>{t('home.fullStandings')}</Button>
           </div>
         </>
       ) : data ? (
         <p className="text-sm text-ink-3">{t('home.noStandings')}</p>
       ) : null}
-    </Box>
-  );
-}
-
-function Leaders({ rows }: { rows: StandingRow[] }) {
-  const max = Math.max(1, ...rows.map((r) => r.points));
-  return (
-    <ol className="flex flex-col gap-2">
-      {rows.map((r) => (
-        <li key={r.name} className="text-sm">
-          <div className="flex items-baseline gap-2">
-            <span className="w-4 text-ink-3 tabular">{r.position}</span>
-            <span className="truncate font-medium">{r.name}</span>
-            <span className="ml-auto font-semibold tabular">{r.points}</span>
-          </div>
-          <div className="mt-1 ml-6 h-1 rounded-full bg-surface-3">
-            <div
-              className="h-1 rounded-full"
-              style={{ width: `${(r.points / max) * 100}%`, background: r.color ?? 'var(--accent)' }}
-            />
-          </div>
-        </li>
-      ))}
-    </ol>
+    </section>
   );
 }
 
@@ -404,7 +432,7 @@ function Button({
     <Link
       to={to}
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${primary ? 'bg-accent text-white' : 'border border-line bg-surface-2 text-ink-1 hover:border-ink-3'}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border-2 px-4 py-1.5 text-sm font-bold ${primary ? 'border-accent bg-accent text-white' : 'border-ink-1 text-ink-1 hover:bg-ink-1 hover:text-page'}`}
     >
       {children}
     </Link>

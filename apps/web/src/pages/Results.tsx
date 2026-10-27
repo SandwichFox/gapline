@@ -51,9 +51,9 @@ export function Results() {
           {rows.length === 0 ? (
             <p className="text-ink-3">{t('results.none')}</p>
           ) : (
-            <div className="overflow-x-auto rounded-panel border border-line bg-surface-1">
-              <table className="w-full text-sm tabular" data-testid="results">
-                <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
+            <div className="overflow-x-auto rounded-panel border border-line bg-surface-1 px-2">
+              <table className="f1-table w-full text-sm tabular" data-testid="results">
+                <thead>
                   <tr>
                     <th className="w-10 px-3 py-2 text-right font-semibold">{t('tower.pos')}</th>
                     <th className="px-2 text-left font-semibold">{t('tower.driver')}</th>
@@ -92,7 +92,7 @@ function Row({ r, quali }: { r: ResultRow; quali: boolean }) {
   const finished = r.status === 'Finished' || /^\+\d+ Laps?$/.test(r.status) || /Lapped/.test(r.status);
   return (
     <tr className="border-t border-line/50">
-      <td className="px-3 py-1.5 text-right font-semibold">{r.position}</td>
+      <td className="px-3 text-right font-semibold">{r.position}</td>
       <td className="px-2">
         <div className="flex items-center gap-2">
           <span className="h-4 w-1 shrink-0 rounded-sm" style={{ background: r.color ?? 'var(--ink-3)' }} />

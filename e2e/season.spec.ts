@@ -50,6 +50,7 @@ test('how often each driver finished where, with and without sprints', async ({ 
 test('the standings show the championship computed round by round', async ({ page }) => {
   await page.goto(`/standings?year=${YEAR}`);
   await expect(page.getByTestId('driver-standings')).toContainText('Max Verstappen');
+  await expect(page.getByTestId('standings-podium').getByRole('listitem').first()).toContainText('66');
   const charts = page.getByTestId('championship-charts');
   await expect(charts.getByTestId('standings-evolution')).toBeVisible();
   await expect(charts.getByTestId('point-share').locator('li').first()).toContainText('VER');

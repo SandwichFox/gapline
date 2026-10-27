@@ -2,6 +2,7 @@ import type { StandingRow } from '@f1dash/core';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { ChampionshipCharts } from '../components/ChampionshipCharts';
+import { PodiumCards } from '../components/PodiumCards';
 import { TopBar } from '../components/TopBar';
 import { useSeason, useStandings } from '../lib/api';
 import { YearSelect } from './Schedule';
@@ -24,8 +25,9 @@ export function Standings() {
       </TopBar>
       {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
       {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
+      {data?.drivers.length ? <PodiumCards rows={data.drivers} testId="standings-podium" /> : null}
       {data ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <Table title={t('standings.drivers')} rows={data.drivers} showTeam testId="driver-standings" />
           {data.constructors.length ? (
             <Table
@@ -55,13 +57,11 @@ function Table({
   const { t } = useTranslation();
   const max = Math.max(1, ...rows.map((r) => r.points));
   return (
-    <section className="rounded-panel border border-line bg-surface-1">
-      <h2 className="border-b border-line px-3 py-2 text-xs font-semibold tracking-wide text-ink-2 uppercase">
-        {title}
-      </h2>
+    <section className="rounded-panel border border-line bg-surface-1 p-4">
+      <h2 className="panel-title">{title}</h2>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm tabular" data-testid={testId}>
-          <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
+        <table className="f1-table w-full text-sm tabular" data-testid={testId}>
+          <thead>
             <tr>
               <th className="w-10 px-3 py-1.5 text-right font-semibold">{t('tower.pos')}</th>
               <th className="px-2 text-left font-semibold">{t('standings.name')}</th>
@@ -72,7 +72,7 @@ function Table({
           <tbody>
             {rows.map((r) => (
               <tr key={`${r.name}-${r.positionText}`} className="border-t border-line/50">
-                <td className="px-3 py-1.5 text-right font-semibold">{r.positionText}</td>
+                <td className="px-3 text-right font-semibold">{r.positionText}</td>
                 <td className="px-2">
                   <div className="flex items-center gap-2">
                     <span
