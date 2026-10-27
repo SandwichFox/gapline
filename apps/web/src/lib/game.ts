@@ -15,6 +15,8 @@ export interface GameStatus {
   packetsPerSecond?: number;
   /** Packets of another game year or UDP format arrive. */
   wrongFormat?: number;
+  /** Another game sends too; the server follows the first one. */
+  otherGame?: boolean;
   session?: { id: string; name: string };
   /** The server's IPv4 addresses on the network. */
   addresses?: string[];

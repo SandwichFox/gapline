@@ -7,6 +7,7 @@ import { openBroadcastSync } from '../components/GlobalShortcuts';
 import { SegIndicator } from '../components/SegIndicator';
 import { useServerStatus } from '../lib/api';
 import { connection } from '../lib/connection';
+import { useGameStatus } from '../lib/game';
 import { PRESET_IDS, useLayout } from '../lib/layout';
 import { useSettings } from '../lib/settings';
 import { useShareParams } from '../lib/share';
@@ -19,6 +20,8 @@ export function Live() {
   // The game is offered when the server listens for it; until the status is in, keep the choice.
   const gameAvailable = status.data ? Boolean(status.data.game) : true;
   const source = useSettings((s) => (s.liveSource === 'game' && gameAvailable ? 'game' : 'f1'));
+  // Polled in game mode, to say when another game is sending too.
+  const gameStatus = useGameStatus(source === 'game').data;
   const liveStatus = useSession((s) => s.liveStatus);
   const error = useSession((s) => s.error);
   const session = useSession((s) => s.session);
@@ -42,6 +45,7 @@ export function Live() {
   if (source === 'game') {
     if (session && liveStatus && !liveStatus.connected)
       banner = t('game.paused', { name: `${session.meetingName} – ${session.sessionName}` });
+    else if (session && gameStatus?.otherGame) banner = t('game.otherGame');
   } else if (error?.code === 'live-disabled') banner = t('live.disabled');
   else if (liveStatus && !liveStatus.connected)
     banner = t('live.connecting', { error: liveStatus.error ?? '' });
