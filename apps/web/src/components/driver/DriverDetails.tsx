@@ -36,7 +36,7 @@ export function DriverDetails({
 
   return (
     <>
-      <dl className="grid grid-cols-4 gap-px bg-line text-sm">
+      <dl className="grid grid-cols-4 text-sm">
         <Stat label={t('drawer.position')}>{row.position ?? '–'}</Stat>
         <Stat label={t('tower.gap')}>
           {row.position === 1 ? t('tower.leader') : (row.gapToLeader ?? row.timeDiffToFastest ?? '–')}
@@ -151,7 +151,7 @@ export function DriverDetails({
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="bg-surface-1 px-3 py-2">
+    <div className="border-line px-3 py-2 not-nth-[4n]:border-r nth-[-n+4]:border-b">
       <dt className="text-[0.625rem] font-medium tracking-wide text-ink-3 uppercase">{label}</dt>
       <dd className="font-semibold tabular">{children}</dd>
     </div>

@@ -114,10 +114,12 @@ export function GapCell({
 
 export function SectorCell({ row, index, minis }: { row: DriverRow; index: number; minis: boolean }) {
   const s = row.sectors[index]!;
+  const dashes = minis && s.segments.length > 0;
+  // As much room above the time as the mini-sectors take below it, so the time is centred.
   return (
-    <div className="flex flex-col items-end leading-none">
+    <div className={`flex flex-col items-end leading-none ${dashes ? 'pt-[7px]' : ''}`}>
       <span className={s.value ? CELL_COLOR[s.color] : 'text-ink-3/60'}>{s.value ?? s.previous ?? '–'}</span>
-      {minis && s.segments.length ? (
+      {dashes ? (
         <span className="mt-1 flex w-full gap-[2px]" aria-hidden>
           {s.segments.map((seg, i) => (
             <span key={i} className="h-[3px] flex-1 rounded-[1px]" style={{ background: SEGMENT_BG[seg] }} />

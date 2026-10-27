@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
 import { LineChart } from './LineChart';
-import { Chip, Empty } from './Panel';
+import { Chip, Empty, markScrolled } from './Panel';
 import { TyreBadge } from './TyreBadge';
 
 type Sort = 'pace' | 'deg' | 'laps';
@@ -70,9 +70,9 @@ export function LongRuns() {
           </Chip>
         ))}
       </div>
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div className="min-h-0 flex-1 overflow-auto" onScroll={markScrolled}>
         <table className="w-full tabular">
-          <thead className="sticky top-0 bg-surface-1 text-[0.625rem] tracking-wide text-ink-3 uppercase">
+          <thead className="panel-sticky sticky top-0 bg-surface-1 text-[0.625rem] tracking-wide text-ink-3 uppercase">
             <tr>
               <th className="py-1 pl-2 text-left font-semibold">{t('longRuns.driver')}</th>
               <th className="text-left font-semibold">{t('longRuns.tyre')}</th>

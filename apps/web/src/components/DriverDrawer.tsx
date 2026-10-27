@@ -6,6 +6,7 @@ import { useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
 import { DriverDetails } from './driver/DriverDetails';
 import { DriverHeader } from './driver/DriverHeader';
+import { markScrolled } from './Panel';
 
 export function DriverDrawer() {
   const { t } = useTranslation();
@@ -41,7 +42,7 @@ export function DriverDrawer() {
           <X size={20} />
         </button>
       </DriverHeader>
-      <div className="scroll-thin min-h-0 flex-1 overflow-auto">
+      <div className="scroll-thin min-h-0 flex-1 overflow-auto" onScroll={markScrolled}>
         <DriverDetails row={row} rows={rows} onLapCompare={close} />
       </div>
     </aside>

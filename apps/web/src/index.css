@@ -533,10 +533,14 @@ body {
 :root[data-design='glass'] [data-scrolled-x] .tower-row {
   --pin-bg: rgb(var(--glass-tint));
 }
-:root[data-design='glass'] .tower-head {
-  background: rgb(var(--glass-tint) / 0.35);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+/* Sticky heads in panels (`panel-sticky`): solid in the classic design; on glass as clear as the
+   panel while nothing is beneath them, and once their box is scrolled (markScrolled) solid, so the
+   rows passing under them don't show through (a blur doesn't reach through the panel's glass). */
+:root[data-design='glass'] .panel-sticky {
+  background: transparent;
+}
+:root[data-design='glass'] [data-scrolled-y] .panel-sticky {
+  background: rgb(var(--glass-tint));
 }
 
 /* The lens (see lib/lens.ts): where the browser can, the edges of glass controls bend what is
