@@ -980,7 +980,7 @@
     "sourceGame": "F1 25",
     "badgeTitle": "From the F1 25 game's telemetry",
     "paused": "No data from the game right now (paused or closed). Showing {{name}}.",
-    "learningTrack": "Learning the track from the cars… {{pct}}%",
+    "learningTrack": "Learning the track from the cars…",
     "setup": {
       "title": "Waiting for F1 25",
       "intro": "Point the game's telemetry at this server, then start a session. The dashboard opens by itself.",
@@ -1071,6 +1071,23 @@
       "fewer": "Show fewer",
       "partial": "partial",
       "partialTitle": "The recording doesn't cover the whole session (joined late or quit early)"
+    },
+    "relay": {
+      "title": "Server somewhere else? Send over the web connection",
+      "intro": "If the game can't reach this server with UDP (it runs on the internet, or in a container without the UDP port), a small script on your gaming PC takes the game's telemetry and sends it to F1 Dash over the same connection as this page.",
+      "off": "The relay needs an admin token: set ADMIN_TOKEN on the server.",
+      "step1": "Download the relay script with your admin token (the script holds a key of its own, not the admin token).",
+      "step2": "On the gaming PC (Windows), right-click the file: \"Run with PowerShell\". Leave the window open while you play.",
+      "step3": "In F1 25, set UDP IP Address 127.0.0.1 and UDP Port 20777. The dashboard opens once a session starts.",
+      "download": "Download relay script",
+      "downloaded": "Saved as f1dash-relay.ps1. Keep it to yourself: its key lets anyone send game data here.",
+      "rotate": "New key",
+      "rotateTitle": "Scripts downloaded before stop working",
+      "rotated": "New key made. Download the script again; older copies no longer connect.",
+      "wrongAdmin": "That admin token is not right.",
+      "connected_one": "Relay connected.",
+      "connected_other": "{{count}} relays connected.",
+      "note": "About 2 Mbit/s upload at a 20 Hz send rate. A console can send to the gaming PC instead: start the script with -Lan and use that PC's address in the game."
     }
   }
 }

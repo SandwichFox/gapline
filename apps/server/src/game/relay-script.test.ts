@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { RELAYED_PACKETS, relayScript } from './relay-script';
+
+describe('the relay script', () => {
+  const script = relayScript({ url: 'wss://dash.example.com/ws/game', key: "k'ey\u2019x" });
+
+  it('is made for the server and its key, quoted for PowerShell', () => {
+    expect(script).toContain("$Server = 'wss://dash.example.com/ws/game'");
+    expect(script).toContain("$Key = 'k''ey\u2019\u2019x'");
+    expect(script).toContain(`$PacketIds = @(${RELAYED_PACKETS.join(', ')})`);
+  });
+
+  it('runs on Windows PowerShell 5.1: ASCII apart from the key, CRLF, no PowerShell 7 syntax', () => {
+    const plain = relayScript({ url: 'ws://192.168.1.10:3000/ws/game', key: 'abc' });
+    expect([...plain].every((c) => c.charCodeAt(0) < 128)).toBe(true);
+    expect(plain).not.toMatch(/[^\r]\n/);
+    // Null-coalescing, ternaries and pipeline chains came with PowerShell 7.
+    expect(plain).not.toMatch(/\?\?|\s\?\s.*\s:\s|&&|\|\|/);
+  });
+
+  it('never spells one variable two ways (PowerShell ignores the case of names)', () => {
+    const spellings = new Map<string, Set<string>>();
+    for (const [, name] of script.matchAll(/\$([A-Za-z_]\w*)/g)) {
+      const key = name!.toLowerCase();
+      spellings.set(key, (spellings.get(key) ?? new Set()).add(name!));
+    }
+    const twice = [...spellings.values()].filter((s) => s.size > 1).map((s) => [...s].join('/'));
+    expect(twice).toEqual([]);
+  });
+
+  it('only sends the packets F1 Dash reads', () => {
+    expect(RELAYED_PACKETS).toEqual([0, 1, 2, 3, 4, 6, 7, 8, 10, 11]);
+  });
+});

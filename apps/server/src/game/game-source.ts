@@ -45,6 +45,8 @@ export interface GameStatus {
   session?: { id: string; name: string };
   /** This machine's IPv4 addresses on the network, for the game's UDP settings. */
   addresses: string[];
+  /** Relays connected: game PCs sending their packets over the web connection (see relay.ts). */
+  relays: number;
   error?: string;
 }
 
@@ -65,6 +67,8 @@ export function lanAddresses(): string[] {
 
 export class GameSource extends EventEmitter implements LiveSource {
   timeline: Timeline | undefined;
+  /** Relays connected (counted by relay.ts). */
+  relays = 0;
   status: LiveStatus = { connected: false, authenticated: false, topics: [] };
   private socket?: dgram.Socket;
   private session?: GameSession;
@@ -108,6 +112,7 @@ export class GameSource extends EventEmitter implements LiveSource {
       wrongFormat: this.wrongFormat,
       session: meta ? { id: meta.id, name: `${meta.meetingName} · ${meta.sessionName}` } : undefined,
       addresses: lanAddresses(),
+      relays: this.relays,
       error: this.error,
     };
   }

@@ -11,6 +11,7 @@ import type { Config } from './config';
 import { registerApi } from './http/api';
 import { registerPush } from './http/push';
 import { GameSource, realCircuit } from './game/game-source';
+import { RelayKey, registerGameRelay } from './game/relay';
 import { TrackStore } from './game/track';
 import { LiveService, type LiveSource } from './live/live-service';
 import { SimulatedLive } from './live/simulated';
@@ -129,10 +130,15 @@ export async function buildApp(
 
   await server.register(fastifyWebsocket, { options: { maxPayload: 64 * 1024, perMessageDeflate: true } });
   registerWs(server, { live, game, replays, log });
+  // Game PCs that can't reach this server with UDP send over a WebSocket; only with ADMIN_TOKEN,
+  // which guards the relay script and its key.
+  const relayKey = game ? await RelayKey.load(config.dataDir, config.game.relayKey) : undefined;
+  if (game && relayKey && config.adminToken) registerGameRelay(server, { game, key: relayKey, log });
   await registerApi(server, {
     config,
     live,
     game,
+    relayKey,
     replays,
     store,
     tokens,
