@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, UIEvent } from 'react';
 
 export function Panel({
   title,
@@ -26,9 +26,19 @@ export function Panel({
         </h2>
         <div className="ml-auto flex items-center gap-1">{actions}</div>
       </header>
-      <div className={`scroll-thin relative min-h-0 flex-1 overflow-auto ${bodyClassName}`}>{children}</div>
+      <div
+        onScroll={markScrolled}
+        className={`scroll-thin relative min-h-0 flex-1 overflow-auto ${bodyClassName}`}
+      >
+        {children}
+      </div>
     </section>
   );
+}
+
+/** Marks a scroll box once it is scrolled down, for the sticky heads in it (`panel-sticky`). */
+export function markScrolled(e: UIEvent<HTMLElement>) {
+  e.currentTarget.toggleAttribute('data-scrolled-y', e.currentTarget.scrollTop > 0);
 }
 
 export function Empty({ children }: { children: ReactNode }) {

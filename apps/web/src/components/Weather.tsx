@@ -32,7 +32,10 @@ export function Weather() {
         ? `${formatNumber(w.windSpeed * 2.23694, 1)} mph`
         : `${formatNumber(w.windSpeed * 3.6, 1)} km/h`;
   return (
-    <div className="grid grid-cols-3 gap-px bg-line text-sm" data-testid="weather">
+    <div
+      className={`grid h-full grid-cols-3 text-sm ${next?.forecast ? 'grid-rows-[1fr_1fr_auto]' : 'grid-rows-2'}`}
+      data-testid="weather"
+    >
       <Tile
         icon={<Thermometer size={14} />}
         label={t('weather.track')}
@@ -84,7 +87,7 @@ export function Weather() {
         }
       />
       {next?.forecast ? (
-        <div className="col-span-3 flex flex-wrap items-center gap-x-2 gap-y-1 bg-surface-1 px-3 py-2 text-xs">
+        <div className="col-span-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line px-3 py-2 text-xs">
           <span className="text-ink-3">
             {t('weather.forecastFor', {
               session: t(`schedule.session.${next.name}`, { defaultValue: next.name }),
@@ -102,7 +105,7 @@ export function Weather() {
 
 function Tile({ icon, label, value }: { icon: ReactNode; label: string; value: ReactNode }) {
   return (
-    <div className="bg-surface-1 px-3 py-2">
+    <div className="flex flex-col justify-center border-line px-3 py-2 not-nth-[3n]:border-r nth-[-n+3]:border-b">
       <div className="flex items-center gap-1 text-[0.625rem] font-medium tracking-wide text-ink-3 uppercase">
         {icon}
         {label}

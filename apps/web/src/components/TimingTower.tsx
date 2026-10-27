@@ -110,7 +110,7 @@ export function TimingTower() {
       role="table"
       aria-label={t('panels.timing')}
     >
-      <div className="tower-head sticky top-0 z-10 bg-surface-1">
+      <div className="panel-sticky sticky top-0 z-10 flow-root bg-surface-1">
         {views.length > 1 ? (
           <ViewTabs views={views} view={view} onChange={(v) => set({ towerView: v })} />
         ) : null}

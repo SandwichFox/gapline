@@ -7,7 +7,7 @@ import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
-import { Empty } from './Panel';
+import { Empty, markScrolled } from './Panel';
 
 const s3 = (ms: number) => (ms / 1000).toFixed(3);
 
@@ -43,9 +43,9 @@ export function QualiProjection() {
           <span className="text-ink-3">{t('quali.final')}</span>
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div className="min-h-0 flex-1 overflow-auto" onScroll={markScrolled}>
         <table className="w-full tabular">
-          <thead className="sticky top-0 bg-surface-1 text-[0.625rem] tracking-wide text-ink-3 uppercase">
+          <thead className="panel-sticky sticky top-0 bg-surface-1 text-[0.625rem] tracking-wide text-ink-3 uppercase">
             <tr>
               <th className="py-1 pl-2 text-left font-semibold">{t('quali.pos')}</th>
               <th className="text-left font-semibold">{t('quali.driver')}</th>
