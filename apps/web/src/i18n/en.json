@@ -13,7 +13,33 @@
     "standings": "Standings",
     "settings": "Settings",
     "analysis": "Analysis",
-    "season": "Season"
+    "season": "Season",
+    "home": "Home"
+  },
+  "home": {
+    "title": "Home",
+    "season": "{{year}} season",
+    "remind": "Remind me",
+    "reminderOn": "Reminder on",
+    "fullSchedule": "Full schedule",
+    "days": "days",
+    "hours": "hrs",
+    "minutes": "min",
+    "seconds": "sec",
+    "seasonOver": "The {{year}} season is over",
+    "seasonOverHint": "Next season's calendar shows up here once it's out.",
+    "lastRace": "Last race",
+    "noRace": "No race yet this season.",
+    "watchReplay": "Watch replay",
+    "championship": "Championship",
+    "constructors": "Constructors",
+    "points": "{{points}} pts",
+    "noStandings": "No standings yet.",
+    "sessions": "Your sessions",
+    "noSessions": "Nothing stored yet. Replays you open and races from F1 25 show up here.",
+    "allReplays": "All replays",
+    "gameOn": "F1 25 is sending",
+    "watchGame": "Watch"
   },
   "connection": {
     "idle": "Idle",
@@ -725,7 +751,10 @@
     "handoffSaved": "Token from formula1.com saved, valid until {{until}}. You can close this tab.",
     "handoffSame": "formula1.com still has the same token (valid until {{until}}). For a new one, log out there and back in, then click the bookmark again.",
     "handoffExpired": "The token on formula1.com has expired too. Log out there and back in, then click the bookmark again.",
-    "handoffInvalid": "formula1.com did not send a usable token."
+    "handoffInvalid": "formula1.com did not send a usable token.",
+    "openOn": "Open the app on",
+    "openSmart": "Smart",
+    "openHint": "Smart opens Live while a session is on or F1 25 is sending, otherwise Home."
   },
   "tokenBanner": {
     "expiring": "Your F1 TV token expires on {{until}}. Renew it to keep live car data and positions.",

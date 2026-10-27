@@ -1,4 +1,4 @@
-import { FORECAST_HORIZON_DAYS, type ScheduleRound, type ScheduleSession } from '@f1dash/core';
+import type { ScheduleRound, ScheduleSession } from '@f1dash/core';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { PillSelect } from '../components/PillSelect';
@@ -7,6 +7,7 @@ import { ForecastLine, WeatherAttribution } from '../components/WeatherIcon';
 import { useRoundWeather, useSchedule } from '../lib/api';
 import { formatDate, locale } from '../lib/format';
 import { useWallNow } from '../lib/hooks';
+import { forecastDue, nextSession, sessionLength, splitDuration } from '../lib/schedule';
 
 export function Schedule() {
   const { t } = useTranslation();
@@ -16,9 +17,8 @@ export function Schedule() {
   const { data, isLoading, error } = useSchedule(year);
   const now = useWallNow(1000);
 
-  const all = (data?.rounds ?? []).flatMap((r) => r.sessions.map((s) => ({ r, s })));
-  const next = all.find(({ s }) => Date.parse(s.start) + sessionLength(s) > now);
-  const currentRound = next?.r.round;
+  const next = nextSession(data?.rounds ?? [], now);
+  const currentRound = next?.round.round;
 
   return (
     <div className="mx-auto max-w-6xl p-4 md:p-6">
@@ -26,7 +26,7 @@ export function Schedule() {
         <YearSelect year={year} onChange={(y) => setParams({ year: String(y) })} from={1950} />
       </TopBar>
 
-      {next ? <NextSession year={year} round={next.r} session={next.s} now={now} /> : null}
+      {next ? <NextSession year={year} round={next.round} session={next.session} now={now} /> : null}
       {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
       {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
 
@@ -72,16 +72,6 @@ export function Schedule() {
     </div>
   );
 }
-
-const sessionLength = (s: ScheduleSession) => (s.kind === 'race' ? 2 * 3600_000 : 3600_000);
-
-/** A weekend has a forecast once one of its sessions is within the forecast horizon. */
-const forecastDue = (r: ScheduleRound, now: number) =>
-  r.lat !== undefined &&
-  r.sessions.some((s) => {
-    const t = Date.parse(s.start);
-    return t + sessionLength(s) > now && t < now + FORECAST_HORIZON_DAYS * 86400_000;
-  });
 
 function RoundSessions({ year, round: r, now }: { year: number; round: ScheduleRound; now: number }) {
   const { t } = useTranslation();
@@ -143,10 +133,7 @@ function NextSession({
   const start = Date.parse(session.start);
   const diff = start - now;
   const running = diff <= 0;
-  const d = Math.floor(diff / 86400_000);
-  const h = Math.floor((diff % 86400_000) / 3600_000);
-  const m = Math.floor((diff % 3600_000) / 60_000);
-  const s = Math.floor((diff % 60_000) / 1000);
+  const { d, h, m, s } = splitDuration(diff);
   const pad = (n: number) => String(n).padStart(2, '0');
   return (
     <section

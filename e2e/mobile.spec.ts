@@ -14,6 +14,7 @@ test('pages fit the width of a phone', async ({ page }) => {
   await page.route('**/api/season/*', (route) => route.fulfill({ json: seasonFixture(2025) }));
   for (const [route, ready] of [
     ['/', () => expect(page.getByTestId('tower-row')).toHaveCount(10)],
+    ['/home', () => expect(page.getByTestId('championship')).toBeVisible()],
     ['/replays/demo-race?lap=12', () => expect(page.getByTestId('replay-lap')).toContainText('12')],
     ['/replays', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
     ['/schedule', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
@@ -42,7 +43,7 @@ test('the tab bar fits a phone, and the logo shares a line with the title', asyn
     const box = (await tabs.boundingBox())!;
     expect(box.x, `${width}`).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width, `${width}`).toBeLessThanOrEqual(width);
-    for (const name of ['Live', 'Replays', 'Schedule', 'Standings', 'Season', 'Analysis', 'Settings'])
+    for (const name of ['Home', 'Live', 'Replays', 'Schedule', 'Standings', 'Season', 'Analysis', 'Settings'])
       await expect(tabs.getByRole('link', { name })).toBeInViewport();
   }
   const bar = page.getByTestId('session-header');

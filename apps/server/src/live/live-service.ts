@@ -30,6 +30,13 @@ export interface LiveSource extends EventEmitter {
   stop(): Promise<void>;
 }
 
+/** A session is on: the source is connected and F1 hasn't archived the session (it's over) yet. */
+export function onAir(live: Pick<LiveSource, 'timeline' | 'status'> | undefined): boolean {
+  const tl = live?.timeline;
+  if (!live?.status.connected || !tl?.meta) return false;
+  return tl.head.topics.SessionInfo?.ArchiveStatus?.Status !== 'Complete';
+}
+
 /** Estimates F1's clock from message timestamps: offset = median(local receive − feed timestamp). */
 export class ClockSkew {
   private samples: number[] = [];

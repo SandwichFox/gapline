@@ -66,10 +66,11 @@ export function prepareReplay(id: string): Promise<PrepareStatus> {
 /** The stored session file (gzip NDJSON), served as a download. */
 export const replayDownloadUrl = (id: string) => `/api/replays/${encodeURIComponent(id)}/download`;
 
-export function useSchedule(year: number) {
+export function useSchedule(year: number, enabled = true) {
   return useQuery({
     queryKey: ['schedule', year],
     queryFn: () => api<ScheduleResponse>(`/api/schedule?year=${year}`),
+    enabled,
   });
 }
 
@@ -112,16 +113,19 @@ export function useStandings(year: number) {
   });
 }
 
-export function useResults(year: number, round: number) {
+export function useResults(year: number, round: number, enabled = true) {
   return useQuery({
     queryKey: ['results', year, round],
     queryFn: () => api<ResultsResponse>(`/api/results/${year}/${round}`),
+    enabled,
   });
 }
 
 export interface ServerStatus {
   live: LiveStatus | null;
   liveSession: SessionMeta | null;
+  /** The live session is on (not over yet). */
+  onAir: boolean;
   token: TokenStatus;
   archive: boolean | null;
   adminEnabled: boolean;

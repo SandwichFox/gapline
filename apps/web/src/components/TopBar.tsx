@@ -61,7 +61,7 @@ function Brand() {
   const label = `F1 Dash · ${t(`connection.${connection}`)}`;
   return (
     <Link
-      to="/"
+      to="/home"
       title={label}
       aria-label={label}
       className="brand flex h-10 shrink-0 items-center gap-2 rounded-full px-3"

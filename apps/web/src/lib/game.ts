@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { isGameSession, type SessionMeta } from '@f1dash/core';
 import { api } from './api';
+import { PRESET_IDS, useLayout } from './layout';
+import { useSettings } from './settings';
 import { useSession } from './store';
 import { useUi } from './ui';
 
@@ -73,4 +75,14 @@ export function usePlayerFocus(): void {
     done.current = session;
     useUi.getState().select(player);
   }, [session, player]);
+}
+
+/** Shows F1's live timing or the game on the live page. Built-in layouts follow: the game layout for the game, Race back. */
+export function chooseLiveSource(next: 'f1' | 'game'): void {
+  if (useSettings.getState().liveSource === next) return;
+  useSettings.getState().set({ liveSource: next });
+  const layout = useLayout.getState();
+  const builtIn = (PRESET_IDS as string[]).includes(layout.preset);
+  if (next === 'game' && builtIn) layout.applyPreset('game');
+  if (next === 'f1' && layout.preset === 'game') layout.applyPreset('race');
 }
