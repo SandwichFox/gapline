@@ -73,19 +73,25 @@ test('the timing tower keeps the drivers in view when scrolled sideways', async 
   await page.goto('/replays/demo-race?lap=12');
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   const driver = page.getByTestId('tower-row').first().getByRole('cell').nth(1);
+  const tabs = page.getByRole('tablist', { name: /views/i });
   const before = (await driver.boundingBox())!;
+  const tabsBefore = (await tabs.boundingBox())!;
   const body = page.getByRole('table', { name: 'Timing' }).locator('xpath=..');
   const scrolled = await body.evaluate((el) => {
     el.scrollLeft = el.scrollWidth;
     return el.scrollLeft;
   });
-  // The tower is wider than the phone, and the driver column stays where it was.
+  // The tower is wider than the phone; the driver column and the views stay where they were.
   expect(scrolled).toBeGreaterThan(100);
   const after = (await driver.boundingBox())!;
   expect(after.x).toBeCloseTo(before.x, 0);
+  await expect.poll(async () => (await tabs.boundingBox())!.x).toBeCloseTo(tabsBefore.x, 0);
   const onTop = await driver.evaluate((el) => {
     const r = el.getBoundingClientRect();
     return el.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2));
   });
   expect(onTop).toBe(true);
+  // On glass nothing is painted over what passes under the driver: it is cut off at the edge.
+  const gap = page.getByTestId('tower-row').first().getByRole('cell').nth(2);
+  await expect(gap).toHaveCSS('clip-path', /^inset\(0px 0px 0px [1-9]/);
 });

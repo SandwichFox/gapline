@@ -530,8 +530,23 @@ body {
 :root[data-design='glass'] .tower-row {
   --pin-bg: transparent;
 }
+/* What scrolls beneath the timing tower's head and pinned columns is cut off at their edge, so
+   they can stay as clear as the panel (TimingTower sets --sx, --pin-end, --x and --clip-y). */
+:root[data-design='glass'] .tower-head {
+  background: transparent;
+}
+:root[data-design='glass'] [data-scrolled-x] .tower-scrolls {
+  clip-path: inset(0 0 0 max(0px, calc(var(--sx) + var(--pin-end) - var(--x))));
+}
+/* A hairline marks that edge while the tower is scrolled sideways. */
 :root[data-design='glass'] [data-scrolled-x] .tower-row {
-  --pin-bg: rgb(var(--glass-tint));
+  background-image: linear-gradient(var(--border), var(--border));
+  background-size: 1px 100%;
+  background-position: calc(var(--sx) + var(--pin-end) - 0.25rem) 0;
+  background-repeat: no-repeat;
+}
+:root[data-design='glass'] .tower-rows {
+  clip-path: inset(var(--clip-y, 0px) 0 0 0);
 }
 /* Sticky heads in panels (`panel-sticky`): solid in the classic design; on glass as clear as the
    panel while nothing is beneath them, and once their box is scrolled (markScrolled) solid, so the
