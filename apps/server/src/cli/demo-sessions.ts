@@ -52,7 +52,7 @@ function timedSession(opts: {
         Country: { Code: 'DEM', Name: 'Demoland' },
         Circuit: { Key: DEMO_CIRCUIT_KEY, ShortName: 'Demo Circuit' },
       },
-      ArchiveStatus: { Status: 'Complete' },
+      ArchiveStatus: { Status: 'Generating' },
       Type: type,
       Name: meta.sessionName,
       StartDate: new Date(start + 3600_000).toISOString().slice(0, 19),
@@ -117,6 +117,7 @@ function timedSession(opts: {
     if (i < parts.length - 1) at(p.end + 60_000, 'SessionStatus', { Status: 'Inactive' });
   });
   at(end + 300_000, 'SessionStatus', { Status: 'Finalised' });
+  at(end + 300_000, 'SessionInfo', { ArchiveStatus: { Status: 'Complete' } });
 
   // Lap timeline per driver: crossing times and what happened on each lap.
   type Crossing = { num: string; t: number; lap: Lap; startT: number; stint: number; compound: string };
