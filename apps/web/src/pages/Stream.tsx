@@ -54,7 +54,7 @@ export function Stream() {
     w === 'full' ? SIZES.full : [Math.round(SIZES[w][0] * o.scale), Math.round(SIZES[w][1] * o.scale)];
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-4 p-4 md:p-6" data-testid="stream">
+    <div className="page flex flex-col gap-4" data-testid="stream">
       <TopBar title={t('stream.title')} subtitle={t('stream.subtitle')} />
 
       <Card title={t('stream.howTitle')}>

@@ -1,10 +1,62 @@
 import { expect, test } from '@playwright/test';
 
-// The pages are in a tab bar at the bottom; everything else is in one bar at the top.
+// As on formula1.com: a site header across the top with the pages (in a tab bar at the bottom on
+// smaller screens), the session in a strip under it, and pages with a big title of their own.
 
-test('the pages are in a tab bar at the bottom, the session in one bar at the top', async ({ page }) => {
+test('the pages are in the site header, the session in a strip under it', async ({ page }) => {
   await page.goto('/replays/demo-race?lap=5');
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  const view = page.viewportSize()!;
+  const header = page.getByTestId('site-header');
+  const nav = header.getByRole('navigation', { name: 'Pages' });
+  // The whole width at the top, the mark leading home, the pages next to it; no tab bar.
+  const top = (await header.boundingBox())!;
+  expect(top.y).toBe(0);
+  expect(top.width).toBe(view.width);
+  await expect(header.getByRole('link', { name: /^F1 Dash/ })).toHaveAttribute('href', '/home');
+  await expect(nav.getByRole('link', { name: 'Replays' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation', { name: 'Pages' })).toHaveCount(1);
+
+  // The session strip, the whole width under it: the session, its tools and the player.
+  const bar = page.getByTestId('session-header');
+  const strip = (await bar.boundingBox())!;
+  expect(strip.y).toBeCloseTo(top.y + top.height, 0);
+  expect(strip.width).toBe(view.width);
+  await expect(bar.getByTestId('layout-toolbar')).toBeVisible();
+  await expect(bar.getByTestId('replay-controls')).toBeVisible();
+  // Wide enough, the title, the numbers and the tools share the first line, the player the second.
+  const player = (await bar.getByTestId('replay-controls').boundingBox())!;
+  const middle = async (el: ReturnType<typeof bar.getByTestId>) => {
+    const box = (await el.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(player.y);
+    return box.y + box.height / 2;
+  };
+  const line = await middle(bar.getByTestId('preset-select'));
+  for (const el of [bar.getByRole('heading', { level: 1 }), bar.getByTestId('session-clock')])
+    expect(Math.abs((await middle(el)) - line)).toBeLessThan(20);
+
+  // Fullscreen is for watching: the site header goes, the strip with the controls stays.
+  await page.getByTestId('fullscreen-toggle').click();
+  await expect(header).toBeHidden();
+  await expect(bar).toBeVisible();
+  await page.getByTestId('fullscreen-toggle').click();
+  await expect(nav).toBeVisible();
+
+  // The pages have their title as a big heading with their controls, under the same header.
+  await nav.getByRole('link', { name: 'Schedule' }).click();
+  await expect(page).toHaveURL(/\/schedule/);
+  await expect(nav.getByRole('link', { name: 'Schedule' })).toHaveAttribute('aria-current', 'page');
+  const head = page.getByTestId('top-bar');
+  await expect(head.getByRole('heading', { level: 1, name: 'Schedule' })).toBeVisible();
+  await expect(head.getByRole('combobox')).toHaveValue(String(new Date().getFullYear()));
+  expect((await head.boundingBox())!.y).toBeGreaterThan(top.height);
+});
+
+test('on a tablet the pages are in a tab bar at the bottom', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto('/replays/demo-race?lap=5');
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  await expect(page.getByTestId('site-header').getByRole('navigation')).toBeHidden();
   const tabs = page.getByRole('navigation', { name: 'Pages' });
   // Docked along the bottom edge across the whole width, like the F1 app's.
   const dock = (await tabs.boundingBox())!;
@@ -12,43 +64,15 @@ test('the pages are in a tab bar at the bottom, the session in one bar at the to
   expect(Math.abs(view.height - (dock.y + dock.height))).toBeLessThan(1);
   expect(dock.width).toBe(view.width);
 
-  // One bar: the logo with the connection, the session, its tools and the player.
-  const bar = page.getByTestId('session-header');
-  await expect(bar.getByRole('link', { name: /^F1 Dash/ })).toBeVisible();
-  await expect(bar.getByTestId('layout-toolbar')).toBeVisible();
-  await expect(bar.getByTestId('replay-controls')).toBeVisible();
-  // Wide enough, the title, the numbers and the tools share the first line, the player the second.
-  const player = (await bar.getByTestId('replay-controls').boundingBox())!;
-  const line = (await bar.getByRole('link', { name: /^F1 Dash/ }).boundingBox())!;
-  for (const el of [
-    bar.getByRole('heading', { level: 1 }),
-    bar.getByTestId('session-clock'),
-    bar.getByTestId('preset-select'),
-  ]) {
-    const box = (await el.boundingBox())!;
-    const middle = box.y + box.height / 2;
-    expect(middle).toBeGreaterThan(line.y);
-    expect(middle).toBeLessThan(line.y + line.height);
-    expect(box.y + box.height).toBeLessThanOrEqual(player.y);
-  }
-
   // The last panel scrolls clear of the tab bar.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const grid = (await page.getByTestId('dashboard-grid').boundingBox())!;
   expect(grid.y + grid.height).toBeLessThanOrEqual(dock.y);
 
-  // Fullscreen is for watching: the tab bar goes, the bar with the controls stays.
+  // Fullscreen hides it too.
   await page.getByTestId('fullscreen-toggle').click();
   await expect(tabs).toBeHidden();
-  await expect(bar).toBeVisible();
   await page.getByTestId('fullscreen-toggle').click();
-  await expect(tabs).toBeVisible();
-
-  // The tabs lead to the pages, which have their title and controls in the same kind of bar.
   await tabs.getByRole('link', { name: 'Schedule' }).click();
   await expect(page).toHaveURL(/\/schedule/);
-  const pageBar = page.getByTestId('top-bar');
-  await expect(pageBar.getByRole('heading', { level: 1, name: 'Schedule' })).toBeVisible();
-  await expect(pageBar.getByRole('link', { name: /^F1 Dash/ })).toBeVisible();
-  await expect(pageBar.getByRole('combobox')).toHaveValue(String(new Date().getFullYear()));
 });

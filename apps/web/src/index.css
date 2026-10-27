@@ -314,15 +314,15 @@ h1,
 }
 
 /*
- * The bar at the top of every page, like formula1.com's header: carbon with faint diagonal
- * stripes, dark on light pages too. The pages are in a tab bar docked at the bottom, like the F1
- * app's, dark the same way.
+ * The bars, as formula1.com's: the site header across the top with the pages, the live session's
+ * strip under it, and on phones the pages in a tab bar docked at the bottom, like the F1 app's.
+ * They are carbon with faint diagonal stripes, dark on light pages too.
  */
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) :is(.top-bar, .tab-bar) {
+  :root:not([data-theme='dark']) :is(.site-header, .session-bar, .tab-bar) {
     color-scheme: dark;
     --page: #15151e;
-    --surface-1: #15151e;
+    --surface-1: #1f1f27;
     --surface-2: #2c2c34;
     --surface-3: #38383f;
     --ink-1: #ffffff;
@@ -331,10 +331,10 @@ h1,
     --border: #303037;
   }
 }
-:root[data-theme='light'] :is(.top-bar, .tab-bar) {
+:root[data-theme='light'] :is(.site-header, .session-bar, .tab-bar) {
   color-scheme: dark;
   --page: #15151e;
-  --surface-1: #15151e;
+  --surface-1: #1f1f27;
   --surface-2: #2c2c34;
   --surface-3: #38383f;
   --ink-1: #ffffff;
@@ -342,29 +342,86 @@ h1,
   --ink-3: #aaaaad;
   --border: #303037;
 }
-.top-bar {
-  border-radius: var(--panel-radius, 8px);
+.site-header,
+.session-bar {
+  position: relative;
+  isolation: isolate;
   color: var(--ink-1);
 }
-.top-bar::before {
+.site-header {
+  background: var(--page);
+  border-bottom: 1px solid var(--border);
+}
+.session-bar {
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+}
+.site-header::before,
+.session-bar::before {
   content: '';
   position: absolute;
-  inset: 0 0 0 45%;
+  inset: 0;
   z-index: -1;
-  border-radius: inherit;
-  background: repeating-linear-gradient(120deg, transparent 0 2.5rem, rgb(255 255 255 / 0.035) 2.5rem 4.5rem);
-  -webkit-mask-image: linear-gradient(to left, #000 40%, transparent);
-  mask-image: linear-gradient(to left, #000 40%, transparent);
+  background: repeating-linear-gradient(120deg, transparent 0 9rem, rgb(255 255 255 / 0.03) 9rem 12rem);
   pointer-events: none;
 }
-.top-bar h1 {
+.session-bar h1 {
   font-size: 1.375rem;
+}
+/* The page shown in the header: bold, over a red line along the header's bottom edge. */
+.site-header nav a[aria-current='page'] {
+  font-weight: 700;
+}
+.site-header nav a[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--accent);
 }
 .tab-bar {
   color: var(--ink-1);
   box-shadow: 0 -8px 24px -16px rgb(0 0 0 / 0.5);
 }
-/* The tab of the page shown: bold, its icon in F1 red, under a red line. */
+
+/* A page's width, as formula1.com's: up to 1600 px with its margins. */
+.page {
+  width: 100%;
+  max-width: 100rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem;
+}
+@media (min-width: 48rem) {
+  .page {
+    padding: 2rem;
+  }
+}
+@media (min-width: 64rem) {
+  .page {
+    padding: 2rem 3rem;
+  }
+}
+/* Section headings on a page, as formula1.com's ("MUST WATCH"). */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+@media (min-width: 48rem) {
+  .section-title {
+    font-size: 2rem;
+  }
+}
+/* A thumbnail without a picture: carbon with diagonal stripes. */
+.thumb {
+  background:
+    repeating-linear-gradient(120deg, transparent 0 1.25rem, rgb(255 255 255 / 0.05) 1.25rem 2rem),
+    linear-gradient(160deg, #2c2c34, #15151e);
+}
+
+/* The tab of the page shown (phones): bold, its icon in F1 red, under a red line. */
 .tab-bar a[aria-current='page'] {
   color: var(--ink-1);
 }

@@ -37,7 +37,7 @@ export function Analysis({ tab }: { tab: 'laps' | 'telemetry' }) {
     { to: 'telemetry', label: t('analysis.telemetry') },
   ];
   return (
-    <div className="mx-auto max-w-7xl p-4 md:p-6" data-testid="analysis">
+    <div className="page" data-testid="analysis">
       <TopBar title={t('analysis.title')} className="mb-4">
         <nav className="seg flex rounded-md bg-surface-2 p-1 text-sm">
           {tabs.map((x) => (

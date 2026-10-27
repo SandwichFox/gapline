@@ -40,8 +40,7 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
   const condition = weather?.rainfall ? 'rain' : weatherCondition(sky?.code);
 
   return (
-    <TopBar testId="session-header">
-      <BarDivider />
+    <TopBar testId="session-header" bar>
       <div className="min-w-0 max-md:flex-1">
         <div className="flex items-center gap-2">
           {mode === 'live' ? (
@@ -54,7 +53,7 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
               {t('header.replay')}
             </span>
           ) : null}
-          <h1 className="truncate text-base font-semibold">{h.meeting ?? t('header.noSession')}</h1>
+          <h1 className="truncate leading-tight">{h.meeting ?? t('header.noSession')}</h1>
           {game ? (
             <span
               data-testid="game-badge"

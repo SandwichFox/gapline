@@ -21,7 +21,7 @@ export function Schedule() {
   const currentRound = next?.round.round;
 
   return (
-    <div className="mx-auto max-w-6xl p-4 md:p-6">
+    <div className="page">
       <TopBar title={t('schedule.title')} className="mb-4">
         <YearSelect year={year} onChange={(y) => setParams({ year: String(y) })} from={1950} />
       </TopBar>

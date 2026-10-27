@@ -19,6 +19,7 @@ import { useSettings } from '../lib/settings';
 import { useAppearance } from '../lib/use-appearance';
 import { useToast } from '../lib/toast';
 import { GlobalShortcuts } from './GlobalShortcuts';
+import { SiteHeader, type PageLink } from './SiteHeader';
 import { TokenBanner } from './TokenBanner';
 import { applyTheme } from '../lib/themes';
 
@@ -38,7 +39,7 @@ export function AppShell() {
   useEffect(() => applyLanguage(language), [language]);
   usePushPrefsSync();
 
-  const links = [
+  const links: PageLink[] = [
     { to: '/home', label: t('nav.home'), icon: <House size={18} /> },
     { to: '/', label: t('nav.live'), icon: <Radio size={18} />, end: true },
     { to: '/replays', label: t('nav.replays'), icon: <History size={18} /> },
@@ -51,16 +52,19 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-full flex-col">
+      {fullscreen ? null : <SiteHeader links={links} />}
       {fullscreen ? null : <TokenBanner />}
       {/* Room below the last panel, so it can scroll clear of the tab bar. */}
-      <main className={`min-h-0 flex-1 ${fullscreen ? '' : 'pb-[calc(5rem+env(safe-area-inset-bottom))]'}`}>
+      <main
+        className={`min-h-0 flex-1 ${fullscreen ? '' : 'pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8'}`}
+      >
         <Outlet />
       </main>
-      {/* The pages, in a tab bar docked at the bottom; the rest of the chrome is in the bar at the top. */}
+      {/* On narrower screens the pages are in a tab bar docked at the bottom, like the F1 app's. */}
       <nav
         hidden={fullscreen}
         aria-label={t('nav.pages')}
-        className="tab-bar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface-1 pb-[env(safe-area-inset-bottom)]"
+        className="tab-bar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface-1 pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <div className="mx-auto flex max-w-4xl">
           {links.map((l) => (

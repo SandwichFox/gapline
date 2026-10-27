@@ -19,7 +19,7 @@ export function Results() {
   const rows = data?.[active] ?? [];
 
   return (
-    <div className="mx-auto max-w-6xl p-4 md:p-6">
+    <div className="page">
       <TopBar
         title={data ? `${data.name} ${data.year}` : isLoading ? t('common.loading') : `${year} · ${round}`}
         subtitle={
