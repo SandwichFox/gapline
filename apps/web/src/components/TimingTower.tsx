@@ -98,16 +98,17 @@ export function TimingTower() {
         ) : null}
         <div
           role="row"
-          className="tower-row grid h-9 grid-rows-[100%] items-center gap-x-2 border-b border-line bg-(--row-bg) px-2 font-wide text-[0.5625rem] font-semibold text-ink-3 uppercase [--row-bg:var(--row-base)]"
+          className="tower-row grid h-9 grid-rows-[100%] items-center gap-x-2 border-b border-line bg-(--row-bg) px-2 text-[0.625rem] font-semibold tracking-wide text-ink-3 uppercase [--row-bg:var(--row-base)]"
           style={{ gridTemplateColumns: template }}
         >
+          {/* A label longer than its column (a translation, a wider font) is cut off in it. */}
           {columns.map((c) => (
             <div
               key={c.id}
               role="columnheader"
               title={c.title}
               onClick={c.onHeaderClick}
-              className={`${alignClass(c.align, c.pin)} ${c.pin ? PINNED : ''} ${c.onHeaderClick ? 'cursor-pointer select-none hover:text-ink-1' : ''}`}
+              className={`min-w-0 truncate ${alignClass(c.align, c.pin)} ${c.pin ? PINNED : ''} ${c.onHeaderClick ? 'cursor-pointer select-none hover:text-ink-1' : ''}`}
               style={c.pin}
             >
               {c.header}
