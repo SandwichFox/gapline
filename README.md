@@ -261,6 +261,12 @@ pnpm build && pnpm e2e   # Playwright end-to-end tests
 
 `pnpm --filter @f1dash/server import-capture <file>` converts a raw capture of the SignalR feed into a stored recording.
 
+## License
+
+F1 Dash's code is released under the [MIT License](LICENSE).
+
+The licence covers this project's own code only. The data it shows (timing, telemetry, radio, circuit outlines, forecasts) comes from the sources listed under Data sources and stays under their terms.
+
 ## Disclaimer
 
-F1 Dash is an unofficial project and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V. Data belongs to its respective owners; this project is for personal, non-commercial use.
+F1 Dash is an unofficial project and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V. The F1 25 game is a trademark of Electronic Arts. Data belongs to its respective owners and is meant for personal, non-commercial use.
