@@ -35,14 +35,8 @@ export function adoptStyles(doc: Document): void {
 export function syncTheme(doc: Document): void {
   const from = document.documentElement;
   const to = doc.documentElement;
-  // Theme, design and the appearance variables (accent, glass, corners, text size).
-  for (const name of [
-    'data-theme',
-    'data-palette',
-    'data-design',
-    'data-backdrop',
-    'data-reduce-transparency',
-  ]) {
+  // Theme and the appearance variables (accent, corners, text size).
+  for (const name of ['data-theme', 'data-palette']) {
     const value = from.getAttribute(name);
     if (value !== null) to.setAttribute(name, value);
     else to.removeAttribute(name);

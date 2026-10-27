@@ -50,7 +50,7 @@ export function CommandPalette({
       onOpenChange={onOpenChange}
       label={t('palette.title')}
       overlayClassName="fixed inset-0 z-50 bg-black/50"
-      contentClassName="fixed top-[12vh] left-1/2 z-50 w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 glass-menu overflow-hidden rounded-dialog border border-line bg-surface-1 text-ink-1 shadow-2xl"
+      contentClassName="fixed top-[12vh] left-1/2 z-50 w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-dialog border border-line bg-surface-1 text-ink-1 shadow-2xl"
     >
       <Command.Input
         value={search}

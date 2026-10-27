@@ -68,19 +68,7 @@ function useOverlayDocument(o: OverlayOptions) {
     root.setAttribute('data-look', o.look);
     // A page that says it is dark gets a dark canvas; an overlay's must stay see-through.
     document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'normal');
-    // Glass at its clearest setting reads well over video; there is nothing behind it to blur.
-    applyAppearance(
-      root,
-      {
-        ...DEFAULT_APPEARANCE,
-        design: o.design,
-        accent: o.accent,
-        radius: o.radius,
-        glass: 0,
-        refraction: false,
-      },
-      [],
-    );
+    applyAppearance(root, { ...DEFAULT_APPEARANCE, accent: o.accent, radius: o.radius });
     root.style.fontSize = `${16 * o.scale}px`;
     applyLanguage(o.lang);
   }, [o]);

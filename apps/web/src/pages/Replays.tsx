@@ -85,10 +85,7 @@ function GameSessions() {
   if (!data?.length) return null;
   const shown = all ? data : data.slice(0, GAME_SHOWN);
   return (
-    <article
-      className="glass mb-4 rounded-panel border border-line bg-surface-1 p-4"
-      data-testid="game-sessions"
-    >
+    <article className="mb-4 rounded-panel border border-line bg-surface-1 p-4" data-testid="game-sessions">
       <header className="mb-2 flex items-center gap-2">
         <Gamepad2 size={16} className="text-ink-2" />
         <h2 className="font-semibold">{t('game.replays.title')}</h2>
@@ -159,7 +156,7 @@ function GameSessionRow({ session: s }: { session: GameSessionEntry }) {
 function MeetingCard({ meeting }: { meeting: CatalogMeeting }) {
   const { t } = useTranslation();
   return (
-    <article className="glass rounded-panel border border-line bg-surface-1 p-4">
+    <article className="rounded-panel border border-line bg-surface-1 p-4">
       <header className="mb-2">
         <div className="text-[0.6875rem] font-medium tracking-wide text-ink-3 uppercase">
           {meeting.round ? t('replays.round', { round: meeting.round }) : t('replays.testing')}

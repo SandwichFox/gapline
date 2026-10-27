@@ -16,12 +16,10 @@ import { applyAppearance } from '../lib/appearance';
 import { useFullscreen } from '../lib/fullscreen';
 import { usePushPrefsSync } from '../lib/push';
 import { useSettings } from '../lib/settings';
-import { useAppearance, useLensOn } from '../lib/use-appearance';
+import { useAppearance } from '../lib/use-appearance';
 import { useToast } from '../lib/toast';
 import { GlobalShortcuts } from './GlobalShortcuts';
 import { TokenBanner } from './TokenBanner';
-import { useLens } from '../lib/lens';
-import { SegIndicator } from './SegIndicator';
 import { applyTheme } from '../lib/themes';
 
 export function AppShell() {
@@ -34,12 +32,8 @@ export function AppShell() {
 
   useEffect(() => applyTheme(document.documentElement, theme), [theme]);
 
-  const { appearance, teamColors } = useAppearance();
-  const navLens = useLens<HTMLElement>(useLensOn(), 12);
-  useEffect(
-    () => applyAppearance(document.documentElement, appearance, teamColors),
-    [appearance, teamColors],
-  );
+  const appearance = useAppearance();
+  useEffect(() => applyAppearance(document.documentElement, appearance), [appearance]);
 
   useEffect(() => applyLanguage(language), [language]);
   usePushPrefsSync();
@@ -57,27 +51,18 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-full flex-col">
-      {appearance.design === 'glass' ? (
-        <div className="app-backdrop" aria-hidden>
-          <span />
-          <span />
-          <span />
-        </div>
-      ) : null}
       {fullscreen ? null : <TokenBanner />}
       {/* Room below the last panel, so it can scroll clear of the tab bar. */}
-      <main className={`min-h-0 flex-1 ${fullscreen ? '' : 'pb-[calc(6rem+env(safe-area-inset-bottom))]'}`}>
+      <main className={`min-h-0 flex-1 ${fullscreen ? '' : 'pb-[calc(5rem+env(safe-area-inset-bottom))]'}`}>
         <Outlet />
       </main>
-      {/* The pages, in a tab bar floating at the bottom; the rest of the chrome is in the bar at the top. */}
+      {/* The pages, in a tab bar docked at the bottom; the rest of the chrome is in the bar at the top. */}
       <nav
         hidden={fullscreen}
-        ref={navLens}
         aria-label={t('nav.pages')}
-        className="tab-bar glass lens fixed bottom-[calc(0.875rem+env(safe-area-inset-bottom))] left-1/2 z-30 max-w-[calc(100vw-1rem)] -translate-x-1/2 border border-line bg-surface-1 p-1.5"
+        className="tab-bar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface-1 pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="seg flex items-center gap-0.5">
-          <SegIndicator />
+        <div className="mx-auto flex max-w-4xl">
           {links.map((l) => (
             <NavLink
               key={l.to}
@@ -86,8 +71,8 @@ export function AppShell() {
               aria-label={l.label}
               title={l.label}
               className={({ isActive }) =>
-                `flex shrink-0 flex-col items-center gap-1 rounded-md px-1.5 py-2 text-[0.6875rem] leading-none min-[360px]:min-w-9 min-[360px]:px-2 sm:px-3.5 ${
-                  isActive ? 'bg-surface-2 font-medium text-ink-1' : 'text-ink-2 hover:text-ink-1'
+                `relative flex min-w-0 flex-1 flex-col items-center gap-1 px-1 pt-3 pb-2.5 text-[0.6875rem] leading-none ${
+                  isActive ? 'font-semibold text-ink-1' : 'text-ink-3 hover:text-ink-1'
                 }`
               }
             >

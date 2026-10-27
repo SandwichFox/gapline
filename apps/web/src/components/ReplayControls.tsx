@@ -14,7 +14,6 @@ import { usePlaybackNow } from '../lib/hooks';
 import { copyShareLink } from '../lib/share';
 import { playbackNow, useSession } from '../lib/store';
 import { PillSelect } from './PillSelect';
-import { SegIndicator } from './SegIndicator';
 
 export const SPEEDS = [0.5, 1, 2, 4, 8, 16] as const;
 
@@ -164,7 +163,6 @@ export function ReplayControls() {
           role="group"
           aria-label={t('replay.speed')}
         >
-          <SegIndicator />
           {SPEEDS.map((s) => (
             <button
               key={s}
