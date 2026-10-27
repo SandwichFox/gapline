@@ -58,6 +58,8 @@ export interface DriverRow {
   gridPos?: number;
   positionsGained?: number;
   qualiTimes: (string | undefined)[];
+  /** Game sessions: the car the player drives. */
+  player?: boolean;
 }
 
 export function teamColor(hex: string | undefined): string {
@@ -120,6 +122,7 @@ export function selectDriverRows(state: F1State): DriverRow[] {
     rows.push({
       num,
       tla: d.Tla ?? num,
+      player: d.IsPlayer || undefined,
       name: d.FullName ?? d.BroadcastName ?? num,
       team: d.TeamName ?? '',
       color: teamColor(d.TeamColour),

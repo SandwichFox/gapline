@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Battles } from '../components/Battles';
+import { CarStatus } from '../components/CarStatus';
 import { ChampionshipPrediction } from '../components/ChampionshipPrediction';
 import { Charts } from '../components/Charts';
 import { DriverPanel } from '../components/DriverPanel';
@@ -76,4 +77,5 @@ export const PANELS: Record<PanelId, PanelDef> = {
   },
   driver: { title: 'panels.driver', render: () => <DriverPanel />, minW: 3, minH: 8 },
   grid: { title: 'panels.grid', render: () => <StartingGrid />, minW: 3, minH: 8 },
+  carStatus: { title: 'panels.carStatus', render: () => <CarStatus />, minW: 3, minH: 8 },
 };

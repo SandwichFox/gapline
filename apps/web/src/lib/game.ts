@@ -1,0 +1,70 @@
+// The F1 25 game mode: is the server hearing the game, its recorded sessions, and the player's car.
+
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
+import { isGameSession, type SessionMeta } from '@f1dash/core';
+import { api } from './api';
+import { useSession } from './store';
+import { useUi } from './ui';
+
+export interface GameStatus {
+  enabled: boolean;
+  port: number;
+  listening?: boolean;
+  receiving?: boolean;
+  packetsPerSecond?: number;
+  /** Packets of another game year or UDP format arrive. */
+  wrongFormat?: number;
+  session?: { id: string; name: string };
+  /** The server's IPv4 addresses on the network. */
+  addresses?: string[];
+  error?: string;
+}
+
+export interface GameSessionEntry extends SessionMeta {
+  complete: boolean;
+  live: boolean;
+  from?: number;
+  to?: number;
+}
+
+export function useGameStatus(poll = false) {
+  return useQuery({
+    queryKey: ['game-status'],
+    queryFn: () => api<GameStatus>('/api/game/status'),
+    refetchInterval: poll ? 2000 : 30_000,
+  });
+}
+
+export function useGameSessions() {
+  return useQuery({
+    queryKey: ['game-sessions'],
+    queryFn: () => api<GameSessionEntry[]>('/api/game/sessions'),
+  });
+}
+
+/** The session is from the F1 25 game (known from the join, before its first data). */
+export function useIsGame(): boolean {
+  return useSession((s) => Boolean(s.state.topics.SessionInfo?.Game) || isGameSession(s.session?.id ?? ''));
+}
+
+/** The racing number of the player's car, in game sessions. */
+export function usePlayer(): string | undefined {
+  return useSession((s) => {
+    const drivers = s.state.topics.DriverList;
+    if (!drivers || !s.state.topics.SessionInfo?.Game) return undefined;
+    return Object.entries(drivers).find(([num, d]) => /^\d+$/.test(num) && d?.IsPlayer)?.[0];
+  });
+}
+
+/** Selects the player's car once per game session, so its panels follow it from the start. */
+export function usePlayerFocus(): void {
+  const session = useSession((s) => s.session?.id);
+  const player = usePlayer();
+  const done = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!session || !player || done.current === session) return;
+    done.current = session;
+    useUi.getState().select(player);
+  }, [session, player]);
+}
