@@ -11,6 +11,7 @@ import {
   type CarSample,
   type FeedEvent,
   type GameCar,
+  type GameCircuitFit,
   type GameTrack,
   type PosSample,
   type SessionMeta,
@@ -27,6 +28,7 @@ import {
   sessionOf,
   trackOf,
 } from './constants';
+import { fitCircuit, MIN_SPAN } from './align';
 import { sessionIdOf, type GameEvent, type Header, type Packet } from './packets';
 import type {
   CarDamageData,
@@ -143,8 +145,21 @@ const newCar = (): Car => ({
   stopGo: 10,
 });
 
+/** A real circuit's outline (MultiViewer), to fit onto the game's coordinates for the map. */
+export interface RealCircuit {
+  key: number;
+  year: number;
+  x: number[];
+  y: number[];
+}
+
+/** How much of the lap the cars must have driven for each try at fitting the real circuit. */
+const FIT_AT = [MIN_SPAN, 0.45, 0.6, 0.8, 1];
+
 export interface GameSessionOptions {
   tracks?: TrackStore;
+  /** The real circuit of a game track, if it has one. */
+  circuit?(trackId: number): Promise<RealCircuit | undefined>;
   /** The session is known (track, type, drivers): its timeline can start. */
   onReady?(meta: SessionMeta): void;
 }
@@ -179,6 +194,11 @@ export class GameSession {
   private zones: number[] = [];
   private learner?: TrackLearner;
   private trackSent = 0;
+  /** The last GameTrack sent (stored or learned). */
+  private track?: GameTrack;
+  private real?: RealCircuit;
+  private fit?: GameCircuitFit;
+  private nextFit = FIT_AT[0]!;
   private readonly last = { timing: 0, status: 0, clock: 0, weather: 0, paused: -1 };
   private readonly collisions = new Map<string, number>();
 
@@ -334,11 +354,19 @@ export class GameSession {
     this.put(t, 'ExtrapolatedClock', this.clock(t));
     this.put(t, 'WeatherData', this.weather());
     this.put(t, 'GameCarStatus', { Cars: this.carStatus() });
-    void this.opts.tracks?.load(s.trackId, s.trackLength).then((stored) => {
-      if (!stored || this.trackSent >= 1) return;
-      this.trackSent = 1;
+    void this.loadTrack(s.trackId, s.trackLength);
+  }
+
+  /** The track as known from earlier sessions, and the real circuit to fit if it isn't fitted yet. */
+  private async loadTrack(trackId: number, length: number): Promise<void> {
+    const stored = await this.opts.tracks?.load(trackId, length);
+    if (stored && !this.track) {
+      this.track = stored;
+      this.trackSent = stored.Coverage ?? 1;
+      this.fit = stored.Circuit;
       this.put(Date.now(), 'GameTrack', stored, true);
-    });
+    }
+    if (!this.fit && this.opts.circuit) this.real = await this.opts.circuit(trackId).catch(() => undefined);
   }
 
   /** Emits a topic: whole the first time, then only what changed. */
@@ -903,24 +931,49 @@ export class GameSession {
     return out;
   }
 
-  /** The learned outline, once most of the lap is known and again when all of it is. */
+  /**
+   * The track for the map: the real circuit fitted onto the game as soon as enough of the lap is
+   * known (again as more is), and the learned outline once most of the lap is known and again
+   * when all of it is.
+   */
   private putTrack(t: number): void {
     const s = this.session;
     const learner = this.learner;
     if (!s || !learner) return;
     const coverage = learner.coverage;
-    const due = (coverage >= 0.95 && this.trackSent < 0.95) || (coverage >= 1 && this.trackSent < 1);
-    if (!due) return;
-    this.trackSent = coverage >= 1 ? 1 : coverage;
-    const track: GameTrack = {
-      TrackId: s.trackId,
-      Length: s.trackLength,
-      ...learner.outline(),
-      Sectors: [s.sector2LapDistanceStart / s.trackLength, s.sector3LapDistanceStart / s.trackLength],
-      Zones: s.marshalZones.slice(0, s.numMarshalZones).map((z) => z.zoneStart),
-      Coverage: round(coverage, 3),
-    };
+    let fitted = false;
+    if (this.real && coverage >= this.nextFit) {
+      this.nextFit = FIT_AT.find((f) => f > coverage) ?? Infinity;
+      const a = fitCircuit(learner.line(), this.real.x, this.real.y);
+      if (a && (!this.fit || a.rms < this.fit.Rms)) {
+        this.fit = {
+          Key: this.real.key,
+          Year: this.real.year,
+          Transform: a.transform.map((v) => round(v, 6)),
+          Offset: round(a.offset, 5),
+          Reverse: a.reverse,
+          Rms: round(a.rms, 1),
+        };
+        fitted = true;
+      }
+    }
+    const learned = (coverage >= 0.95 && this.trackSent < 0.95) || (coverage >= 1 && this.trackSent < 1);
+    if (!learned && !fitted) return;
+    if (learned) this.trackSent = coverage >= 1 ? 1 : coverage;
+    const track: GameTrack =
+      learned || !this.track
+        ? {
+            TrackId: s.trackId,
+            Length: s.trackLength,
+            ...learner.outline(),
+            Sectors: [s.sector2LapDistanceStart / s.trackLength, s.sector3LapDistanceStart / s.trackLength],
+            Zones: s.marshalZones.slice(0, s.numMarshalZones).map((z) => z.zoneStart),
+            Coverage: round(coverage, 3),
+          }
+        : { ...this.track };
+    if (this.fit) track.Circuit = this.fit;
+    this.track = track;
     this.put(t, 'GameTrack', track, true);
-    if (coverage >= 1) void this.opts.tracks?.save(track);
+    if (coverage >= 1 || fitted) void this.opts.tracks?.save(track);
   }
 }

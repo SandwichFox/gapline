@@ -10,11 +10,14 @@ import os from 'node:os';
 import path from 'node:path';
 import type { FeedEvent, LiveStatus, SessionMeta } from '@f1dash/core';
 import { Recorder, type LiveSource } from '../live/live-service';
+import type { DiskCache } from '../cache/disk-cache';
 import type { Logger } from '../log';
+import { getCircuit } from '../sources/multiviewer';
 import type { SessionStore } from '../timeline/store';
 import { Timeline } from '../timeline/timeline';
-import { GameSession } from './mapper';
+import { GameSession, type GameSessionOptions, type RealCircuit } from './mapper';
 import { decodePacket, readHeader, sessionIdOf } from './packets';
+import { TRACKS } from './constants';
 import { PACKET_FORMAT } from './spec';
 import type { TrackStore } from './track';
 
@@ -43,6 +46,14 @@ export interface GameStatus {
   /** This machine's IPv4 addresses on the network, for the game's UDP settings. */
   addresses: string[];
   error?: string;
+}
+
+/** A game track's real circuit from MultiViewer (cached on disk), when it has one. */
+export async function realCircuit(cache: DiskCache, trackId: number): Promise<RealCircuit | undefined> {
+  const f1 = TRACKS[trackId]?.f1;
+  if (!f1) return undefined;
+  const c = await getCircuit(cache, f1.key, f1.year);
+  return c?.x.length ? { key: f1.key, year: f1.year, x: c.x, y: c.y } : undefined;
 }
 
 export function lanAddresses(): string[] {
@@ -74,6 +85,8 @@ export class GameSource extends EventEmitter implements LiveSource {
     private readonly store: SessionStore,
     private readonly tracks: TrackStore,
     private readonly log: Logger,
+    /** The real circuits, for maps fitted onto the game's tracks (none: the learned outlines). */
+    private readonly circuit?: GameSessionOptions['circuit'],
   ) {
     super();
   }
@@ -161,6 +174,7 @@ export class GameSource extends EventEmitter implements LiveSource {
     this.recorder = undefined;
     this.session = new GameSession(header, (ev) => this.append(ev), {
       tracks: this.tracks,
+      circuit: this.circuit,
       onReady: (meta) => this.open(meta),
     });
   }

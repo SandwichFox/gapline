@@ -19,7 +19,7 @@ A self-hosted Formula 1 dashboard: live timing and race control during sessions,
 
 **F1 25 game mode**
 
-- Point the game's UDP telemetry at the server and the dashboard shows the session you drive: timing, gaps, sectors, tyres and pit stops, race control in F1's words (penalties, flags, safety car, incidents), car telemetry and the track map, all from the game.
+- Point the game's UDP telemetry at the server and the dashboard shows the session you drive: timing, gaps, sectors, tyres and pit stops, race control in F1's words (penalties, flags, safety car, incidents), car telemetry and the track map: the real circuit with its corner numbers, fitted onto the game's coordinates.
 - A **car status** panel for your car (or any other): fuel, battery and deploy mode, wear and temperatures of each tyre, brake temperatures, damage and power unit wear.
 - Your car is selected and marked **You** in the timing, the stream overlay and the map.
 - Every game session is recorded and can be replayed, like a real race. F1's live timing stays one switch away.
@@ -194,7 +194,8 @@ The server listens for the telemetry of EA's **F1 25** (UDP, port 20777). On the
 - **Docker:** the port is published as `20777:20777/udp` in `docker-compose.yml`. Inside the container the server only sees its own address, so use the one of the machine Docker runs on.
 - **Firewall:** let UDP port 20777 in on the server (on Windows, allow Node.js on private networks when asked). Keep it to your home network and don't forward it from your router: anything that reaches the port can start a game session on the server. `GAME_TELEMETRY=off` turns the listener off.
 - **Other telemetry apps:** only one program can receive on a port. If you also use SimHub or a wheel's dashboard, let that app forward the telemetry to the server, or give F1 Dash another port with `GAME_UDP_PORT`.
-- **Limits:** the track map is learned from where the cars drive, so it appears once they have driven most of a lap (and at once the next time at that track, in `DATA_DIR/game/tracks`). Online, the car status of other players only shows if their telemetry is public. Push notifications and team radio are for F1's live timing only.
+- **Track map:** the game doesn't send the track's layout, only where the cars are. So the server fits the real circuit (the outline used for F1's own sessions, with corner numbers) onto the game's coordinates once the cars have driven about a third of a lap, and keeps the fit for the next time at that track (`DATA_DIR/game/tracks`). Without the internet, and at tracks with no real counterpart (Hanoi, the short layouts), the map is learned from where the cars drive and appears once they have driven most of a lap.
+- **Limits:** online, the car status of other players only shows if their telemetry is public. Push notifications and team radio are for F1's live timing only.
 - **Something looks wrong?** Run the server with `GAME_CAPTURE=data/capture.bin`, drive the session, and send the file with an issue: `pnpm --filter @f1dash/server game:replay data/capture.bin` plays it back into a server.
 - **Without the game:** `pnpm --filter @f1dash/server game:demo` sends a short made-up race to `127.0.0.1:20777` (options: `host:port`, `--laps`, `--lap-ms`, `--rate`).
 

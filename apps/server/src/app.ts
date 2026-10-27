@@ -10,7 +10,7 @@ import { DiskCache } from './cache/disk-cache';
 import type { Config } from './config';
 import { registerApi } from './http/api';
 import { registerPush } from './http/push';
-import { GameSource } from './game/game-source';
+import { GameSource, realCircuit } from './game/game-source';
 import { TrackStore } from './game/track';
 import { LiveService, type LiveSource } from './live/live-service';
 import { SimulatedLive } from './live/simulated';
@@ -75,6 +75,7 @@ export async function buildApp(
       store,
       new TrackStore(path.join(config.dataDir, 'game', 'tracks')),
       log,
+      (trackId) => realCircuit(cache, trackId),
     );
 
   // Notifications for live sessions.

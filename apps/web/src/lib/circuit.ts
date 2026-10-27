@@ -1,7 +1,7 @@
 // Track geometry: MultiViewer outlines share the coordinate system of car positions (y up),
 // so both go through the same transform: flip y for the screen, then rotate.
 
-import { cumulativeDistance, type GameTrack, type SessionInfo } from '@f1dash/core';
+import { cumulativeDistance, type GameCircuitFit, type GameTrack, type SessionInfo } from '@f1dash/core';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { api } from './api';
@@ -25,6 +25,8 @@ export interface Circuit {
   pitLoss?: { normal?: string; sc?: string; vsc?: string };
   /** Outline index each timing mini-sector ends at (MultiViewer; the outline starts at the line). */
   miniSectorsIndexes?: number[];
+  /** Car positions in another frame (game sessions): where they are on this outline. */
+  toCircuit?: (x: number, y: number) => [number, number];
 }
 
 export function useCircuit(key: number | undefined, year: number | undefined) {
@@ -67,15 +69,76 @@ export function gameCircuit(track: GameTrack | undefined): Circuit | undefined {
   };
 }
 
-/** The session's circuit: F1's outline, or the learned one in game sessions. */
+/**
+ * A game session's track as the real circuit, fitted onto the game by the server: the outline
+ * starting at the game's line and running the game's way (so its distances are the game's lap),
+ * with the real corners, the game's marshal zones as sectors, and game positions mapped onto it.
+ */
+export function fittedCircuit(c: Circuit, fit: GameCircuitFit, zones: readonly number[] = []): Circuit {
+  const n = c.x.length;
+  // Distance round the closed outline, to find the game's line on it.
+  const cum = [0];
+  for (let i = 1; i <= n; i++)
+    cum.push(cum[i - 1]! + Math.hypot(c.x[i % n]! - c.x[i - 1]!, c.y[i % n]! - c.y[i - 1]!));
+  const lineAt = fit.Offset * cum[n]!;
+  let start = 0;
+  for (let i = 0; i < n; i++) if (Math.abs(cum[i]! - lineAt) < Math.abs(cum[start]! - lineAt)) start = i;
+  const order = Array.from({ length: n }, (_, k) => (fit.Reverse ? start - k + n : start + k) % n);
+  const x = order.map((i) => c.x[i]!);
+  const y = order.map((i) => c.y[i]!);
+  const along = cumulativeDistance(x, y);
+  // Round the whole lap, back to the line.
+  const total = cum[n]!;
+  const at = (f: number) => {
+    let i = 0;
+    while (i < n - 1 && along[i + 1]! <= f * total) i++;
+    return i;
+  };
+  const [a, b, cc, d, e, f] = fit.Transform as [number, number, number, number, number, number];
+  return {
+    ...c,
+    x,
+    y,
+    miniSectorsIndexes: undefined,
+    marshalSectors: (zones.length ? zones : [0]).map((z, k) => {
+      const i = at(z);
+      return {
+        number: k + 1,
+        angle: 0,
+        length: Math.round(along[i]!),
+        trackPosition: { x: x[i]!, y: y[i]! },
+      };
+    }),
+    toCircuit: (px, py) => [a * px + b * py + e, cc * px + d * py + f],
+  };
+}
+
+/** The session's circuit: F1's outline, or in game sessions the real one fitted onto the game, else the learned one. */
 export function useSessionCircuit(info: SessionInfo | undefined, track: GameTrack | undefined) {
   const game = Boolean(info?.Game);
+  const fit = game ? track?.Circuit : undefined;
   const year = info?.StartDate ? Number(info.StartDate.slice(0, 4)) : undefined;
-  const real = useCircuit(game ? undefined : info?.Meeting?.Circuit?.Key, year);
-  const learned = useMemo(() => (game ? gameCircuit(track) : undefined), [game, track]);
+  const real = useCircuit(game ? fit?.Key : info?.Meeting?.Circuit?.Key, game ? fit?.Year : year);
+  const zones = track?.Zones;
+  const fitted = useMemo(
+    () => (fit && real.data ? fittedCircuit(real.data, fit, zones) : undefined),
+    [fit, real.data, zones],
+  );
+  // The learned outline once most of the lap is known (before, the server sends it only with a fit).
+  const learned = useMemo(
+    () => (game && (track?.Coverage ?? 0) >= 0.95 ? gameCircuit(track) : undefined),
+    [game, track],
+  );
   return game
-    ? { data: learned, isLoading: false, game, coverage: track?.Coverage ?? 0 }
-    : { data: real.data, isLoading: real.isLoading, game, coverage: 1 };
+    ? {
+        data: fitted ?? learned,
+        // The learned outline stands in while the real one loads.
+        isLoading: Boolean(fit) && real.isLoading && !learned,
+        game,
+        fitted: Boolean(fitted),
+        coverage: track?.Coverage ?? 0,
+      }
+    : { data: real.data, isLoading: real.isLoading, game, fitted: false, coverage: 1 };
 }
 
 export interface Geometry {
@@ -100,12 +163,15 @@ export function buildGeometry(c: Circuit): Geometry {
   const sin = Math.sin(rad);
   const cx = (Math.min(...c.x) + Math.max(...c.x)) / 2;
   const cy = (Math.min(...c.y) + Math.max(...c.y)) / 2;
-  const project = (x: number, y: number): [number, number] => {
+  const draw = (x: number, y: number): [number, number] => {
     const dx = x - cx;
     const dy = -(y - cy);
     return [dx * cos - dy * sin, dx * sin + dy * cos];
   };
-  const track = c.x.map((x, i) => project(x, c.y[i]!));
+  const track = c.x.map((x, i) => draw(x, c.y[i]!));
+  // Car positions, through the game's fit when they are in the game's frame.
+  const toCircuit = c.toCircuit;
+  const project = toCircuit ? (x: number, y: number) => draw(...toCircuit(x, y)) : draw;
   const xs = track.map((p) => p[0]);
   const ys = track.map((p) => p[1]);
   const minX = Math.min(...xs);
@@ -132,7 +198,7 @@ export function buildGeometry(c: Circuit): Geometry {
     // Labels sit off the track along the corner's outward angle (in feed coordinates).
     const a = (corner.angle * Math.PI) / 180;
     const off = size * 0.04;
-    const [x, y] = project(
+    const [x, y] = draw(
       corner.trackPosition.x + Math.cos(a) * off,
       corner.trackPosition.y + Math.sin(a) * off,
     );

@@ -37,6 +37,21 @@ export class TrackLearner {
     return this.filled / this.counts.length;
   }
 
+  /** The bins seen so far: their place in the lap (fraction) and position. */
+  line(): { f: number[]; x: number[]; y: number[] } {
+    const f: number[] = [];
+    const x: number[] = [];
+    const y: number[] = [];
+    for (let b = 0; b < this.counts.length; b++) {
+      const n = this.counts[b]!;
+      if (!n) continue;
+      f.push(Math.min(1, ((b + 0.5) * BIN_M) / this.length));
+      x.push(this.sums[b * 2]! / n);
+      y.push(this.sums[b * 2 + 1]! / n);
+    }
+    return { f, x, y };
+  }
+
   /** The outline from the line round the lap; gaps are bridged straight. */
   outline(): { X: number[]; Y: number[] } {
     const n = this.counts.length;

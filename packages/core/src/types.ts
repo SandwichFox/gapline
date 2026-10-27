@@ -317,6 +317,24 @@ export interface GameTrack {
   Zones?: number[];
   /** Share of the lap the outline covers (0..1). */
   Coverage?: number;
+  /**
+   * The real circuit (MultiViewer's outline, F1's circuit key) fitted onto the game's coordinates;
+   * the learned outline above stays as the fallback.
+   */
+  Circuit?: GameCircuitFit;
+}
+
+export interface GameCircuitFit {
+  Key: number;
+  Year: number;
+  /** Game positions to the circuit's: x' = a·x + b·y + e, y' = c·x + d·y + f, as [a, b, c, d, e, f]. */
+  Transform: number[];
+  /** Where the game's line is on the circuit's outline, as a fraction of its length. */
+  Offset: number;
+  /** The game's lap runs the outline backwards (reverse layouts). */
+  Reverse: boolean;
+  /** How far the cars' line is from the outline after the fit (position units, 1/10 m). */
+  Rms: number;
 }
 
 /** All merged topics. Telemetry (car data, positions) lives outside this, see telemetry.ts. */
