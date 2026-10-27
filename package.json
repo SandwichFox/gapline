@@ -1,6 +1,7 @@
 {
   "name": "f1-dash",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.28.0",
   "engines": {
