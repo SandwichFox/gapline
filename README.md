@@ -55,7 +55,7 @@ Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wieder
       <b>Your look:</b> Glass or Classic design, dark or light, accent colour, density, text size and more.
     </td>
     <td width="50%" valign="top" align="center">
-      <img src="docs/screenshots/phone.webp" alt="The dashboard on a phone" width="260"><br>
+      <img src="docs/screenshots/phone.webp" alt="The dashboard on a phone" width="230"><br>
       <b>On your phone:</b> install it as an app, with push notifications for red flags, safety cars and more.
     </td>
   </tr>
@@ -246,8 +246,6 @@ The overlays follow your dashboard: they show the live timing with your TV delay
 
 ### F1 25 game mode
 
-<img src="docs/screenshots/game-setup.webp" alt="The F1 25 setup card" width="420" align="right">
-
 The server listens for the telemetry of EA's **F1 25** (UDP, port 20777). On the Live page, switch from **F1** to **F1 25** in the top bar; until a session comes in, it shows how to set up the game and whether anything arrives.
 
 1. In the game: **Settings → Telemetry Settings**.
@@ -255,7 +253,7 @@ The server listens for the telemetry of EA's **F1 25** (UDP, port 20777). On the
 3. **UDP IP Address:** `127.0.0.1` if the game runs on the same PC as the server; otherwise the server's address on your network (the setup card lists it). PlayStation and Xbox work the same way, with the server's network address.
 4. Start practice, qualifying or a race. The dashboard opens by itself, with your car selected.
 
-<br clear="right">
+<p align="center"><img src="docs/screenshots/game-setup.webp" alt="The F1 25 setup card: the in-game settings and whether anything arrives" width="480"></p>
 
 - **Docker:** the port is published as `20777:20777/udp` in `docker-compose.yml`. Inside the container the server only sees its own address, so use the one of the machine Docker runs on.
 - **Firewall:** let UDP port 20777 in on the server (on Windows, allow Node.js on private networks when asked). Keep it to your home network and don't forward it from your router: anything that reaches the port can start a game session on the server. `GAME_TELEMETRY=off` turns the listener off.
