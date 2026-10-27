@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
@@ -6,6 +7,29 @@ import { expect, test } from '@playwright/test';
 // game sends it) and the dashboard shows the session the player drives.
 
 const DEMO = path.resolve(import.meta.dirname, '..', 'apps', 'server', 'dist', 'cli', 'game-demo.js');
+
+// The setup card only shows until the first game session, so the relay comes first.
+test.describe.configure({ mode: 'serial' });
+
+test('the relay script for a server the game cannot reach, for the admin', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('source-game').click();
+  const relay = page.getByTestId('game-relay');
+  await relay.locator('summary').click();
+  await expect(relay).toContainText('right-click the file');
+  await relay.getByLabel('Admin token').fill('wrong');
+  await relay.getByTestId('relay-download').click();
+  await expect(relay.getByRole('status')).toHaveText('That admin token is not right.');
+
+  await relay.getByLabel('Admin token').fill('e2e-admin');
+  const download = page.waitForEvent('download');
+  await relay.getByTestId('relay-download').click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('f1dash-relay.ps1');
+  const script = await fs.readFile((await file.path())!, 'utf8');
+  expect(script).toMatch(/\$Server = 'ws:\/\/localhost:\d+\/ws\/game'/);
+  expect(script).toMatch(/\$Key = '[\w-]{24}'/);
+});
 
 test('the game race on the dashboard, in an overlay, and as a replay', async ({ page, browser, request }) => {
   test.setTimeout(150_000);

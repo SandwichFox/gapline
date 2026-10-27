@@ -1,9 +1,11 @@
 // Shown in game mode until the game sends a session: the game's telemetry settings that point it at
-// this server, and whether anything arrives yet.
+// this server, whether anything arrives yet, and the relay for a server the game can't reach.
 
-import { Gamepad2 } from 'lucide-react';
+import { Download, Gamepad2, KeyRound } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useGameStatus } from '../lib/game';
+import { readAdmin, storeAdmin } from '../lib/admin';
+import { useGameStatus, type GameStatus } from '../lib/game';
 
 const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
 
@@ -99,8 +101,125 @@ export function GameSetup() {
           </div>
           <p className="text-sm text-ink-2">{t('game.setup.then')}</p>
           <p className="text-xs text-ink-3">{t('game.setup.note')}</p>
+          <Relay status={status} />
         </>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * For a server the game can't send to (elsewhere on the internet, a container without the UDP
+ * port): a script for the game PC that passes the game's packets on over the web connection.
+ */
+function Relay({ status }: { status?: GameStatus }) {
+  const { t } = useTranslation();
+  const [admin, setAdmin] = useState(() => readAdmin().value);
+  const [message, setMessage] = useState<{ text: string; error?: boolean }>();
+  const [busy, setBusy] = useState(false);
+
+  const post = async (path: string) => {
+    storeAdmin(admin, readAdmin().remember);
+    const res = await fetch(path, { method: 'POST', headers: { authorization: `Bearer ${admin}` } });
+    if (res.status === 401) throw new Error(t('game.relay.wrongAdmin'));
+    if (!res.ok)
+      throw new Error(
+        ((await res.json().catch(() => ({}))) as { error?: string }).error ?? String(res.status),
+      );
+    return res;
+  };
+  const run = async (fn: () => Promise<string>) => {
+    setBusy(true);
+    setMessage(undefined);
+    try {
+      setMessage({ text: await fn() });
+    } catch (err) {
+      setMessage({ text: (err as Error).message, error: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const download = () =>
+    run(async () => {
+      const blob = await (await post('/api/game/relay-script')).blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'f1dash-relay.ps1';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return t('game.relay.downloaded');
+    });
+  const rotate = () =>
+    run(async () => {
+      await post('/api/game/relay-key');
+      return t('game.relay.rotated');
+    });
+
+  return (
+    <details
+      data-testid="game-relay"
+      className="rounded-lg border border-line bg-surface-2/50 px-3 py-2 text-sm"
+      open={Boolean(status?.relays)}
+    >
+      <summary className="cursor-pointer font-semibold">{t('game.relay.title')}</summary>
+      <div className="mt-2 flex flex-col gap-2">
+        <p className="text-ink-2">{t('game.relay.intro')}</p>
+        {status?.relays ? (
+          <p data-testid="relay-connected" className="font-medium text-t-green">
+            {t('game.relay.connected', { count: status.relays })}
+          </p>
+        ) : null}
+        {status?.relay !== 'on' ? (
+          <p className="text-ink-3">{t('game.relay.off')}</p>
+        ) : (
+          <>
+            <ol className="list-decimal space-y-1 pl-5 text-ink-2">
+              <li>{t('game.relay.step1')}</li>
+              <li>{t('game.relay.step2')}</li>
+              <li>{t('game.relay.step3')}</li>
+            </ol>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-1.5">
+                <KeyRound size={14} className="text-ink-3" />
+                <input
+                  type="password"
+                  value={admin}
+                  onChange={(e) => setAdmin(e.target.value)}
+                  placeholder={t('settings.adminToken')}
+                  aria-label={t('settings.adminToken')}
+                  className="w-44 rounded-md border border-line bg-surface-1 px-2 py-1 text-sm"
+                />
+              </label>
+              <button
+                type="button"
+                disabled={!admin || busy}
+                onClick={download}
+                data-testid="relay-download"
+                className="inline-flex items-center gap-1.5 rounded-md bg-ink-1 px-3 py-1 text-sm font-medium text-page disabled:opacity-50"
+              >
+                <Download size={14} />
+                {t('game.relay.download')}
+              </button>
+              <button
+                type="button"
+                disabled={!admin || busy}
+                onClick={rotate}
+                className="rounded-md px-2 py-1 text-xs text-ink-2 hover:bg-surface-2 disabled:opacity-50"
+                title={t('game.relay.rotateTitle')}
+              >
+                {t('game.relay.rotate')}
+              </button>
+            </div>
+            {message ? (
+              <p role="status" className={message.error ? 'text-s-critical' : 'text-ink-2'}>
+                {message.text}
+              </p>
+            ) : null}
+            <p className="text-xs text-ink-3">{t('game.relay.note')}</p>
+          </>
+        )}
+      </div>
+    </details>
   );
 }

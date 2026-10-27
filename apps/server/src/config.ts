@@ -29,6 +29,8 @@ export interface Config {
     port: number;
     /** Writes every packet received to this file, to look into a session later (game:replay). */
     capture?: string;
+    /** The key relays send the game's packets with (generated and kept in DATA_DIR otherwise). */
+    relayKey?: string;
   };
   radio: {
     /** Team radio transcripts: none, for clips someone asks for, or also every live clip. */
@@ -80,6 +82,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       host: env.GAME_UDP_HOST ?? '0.0.0.0',
       port: gamePort,
       capture: env.GAME_CAPTURE || undefined,
+      relayKey: env.GAME_RELAY_KEY || undefined,
     },
     radio: {
       mode: radioMode as RadioMode,

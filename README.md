@@ -120,6 +120,7 @@ All settings are environment variables (see `.env.example`).
 | `GAME_UDP_PORT`    | `20777`                          | UDP port the game sends its telemetry to                                                                                              |
 | `GAME_UDP_HOST`    | `0.0.0.0`                        | Address to listen on (`127.0.0.1`: only the game on the same machine)                                                                 |
 | `GAME_CAPTURE`     | –                                | A file to write every game packet to, to look into a session later (see below)                                                        |
+| `GAME_RELAY_KEY`   | –                                | Key for relays (see below); made and kept in `DATA_DIR` otherwise                                                                     |
 | `SIMULATE_SPEED`   | `1`                              | Playback speed for `simulate:`                                                                                                        |
 | `PUSH_SUBJECT`     | project URL                      | Contact (`mailto:` or `https:`) sent to push services                                                                                 |
 | `REMINDERS`        | on                               | `off` turns off the reminders before sessions start                                                                                   |
@@ -200,6 +201,17 @@ The server listens for the telemetry of EA's **F1 25** (UDP, port 20777). On the
 - **Without the game:** `pnpm --filter @f1dash/server game:demo` sends a short made-up race to `127.0.0.1:20777` (options: `host:port`, `--laps`, `--lap-ms`, `--rate`).
 
 The game's UDP format is documented by EA in the "F1 25 UDP Specification". The F1 25 game is a trademark of Electronic Arts; F1 Dash is not affiliated with it.
+
+#### Server somewhere else: the relay
+
+If the game can't reach the server with UDP (it runs on the internet, or in a container without the UDP port), a small script on the gaming PC takes the game's telemetry and sends it to F1 Dash over the web connection, the same HTTPS/WebSocket connection the dashboard uses. Browsers can't receive UDP themselves, so it takes this helper; Windows has everything it needs.
+
+1. Set `ADMIN_TOKEN` on the server: the script carries a key that lets anyone send game data, so only the admin can download it.
+2. On the Live page, switch to **F1 25**, open **Server somewhere else?** in the setup card, enter the admin token and download `f1dash-relay.ps1`.
+3. On the gaming PC, right-click the file: **Run with PowerShell**, and leave the window open while you play. (From a terminal: `powershell -ExecutionPolicy Bypass -File .\f1dash-relay.ps1`.)
+4. In the game, set UDP IP Address `127.0.0.1` and UDP Port `20777`.
+
+The script only passes on the packets F1 Dash reads, about 2 Mbit/s of upload at a 20 Hz send rate. With `-Lan` it also takes telemetry from a console sending to the gaming PC. **New key** in the setup card (or `GAME_RELAY_KEY`) replaces the key; scripts downloaded before stop working.
 
 ### Behind a proxy
 

@@ -3,6 +3,7 @@ import type { TokenStore } from '../auth/f1tv-token';
 import type { DiskCache } from '../cache/disk-cache';
 import type { Config } from '../config';
 import type { GameSource } from '../game/game-source';
+import type { RelayKey } from '../game/relay';
 import type { LiveSource } from '../live/live-service';
 import type { RadioClips } from '../radio/clips';
 import type { RadioService } from '../radio/service';
@@ -30,6 +31,8 @@ export interface ApiDeps {
   config: Config;
   live?: LiveSource;
   game?: GameSource;
+  /** The key game relays send with (when there is a game source). */
+  relayKey?: RelayKey;
   replays: ReplayService;
   store: SessionStore;
   tokens: TokenStore;
@@ -60,7 +63,13 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerDownload(app, deps);
   registerAnalysis(app, deps);
   registerSeason(app, deps.jolpica);
-  registerGame(app, { game: deps.game, store: deps.store, port: deps.config.game.port });
+  registerGame(app, {
+    game: deps.game,
+    store: deps.store,
+    port: deps.config.game.port,
+    relayKey: deps.relayKey,
+    adminToken: deps.config.adminToken,
+  });
   registerWeather(app, { jolpica: deps.jolpica, openMeteo: new OpenMeteo(deps.cache), live });
 
   app.get('/api/health', async () => ({ ok: true }));

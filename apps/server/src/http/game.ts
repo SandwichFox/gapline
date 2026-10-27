@@ -1,9 +1,14 @@
-// The F1 25 game mode: whether the server hears the game, and the game sessions it recorded.
+// The F1 25 game mode: whether the server hears the game, the game sessions it recorded, and the
+// relay script for game PCs that send over the web connection (for the admin only: its key lets
+// anyone send game data).
 
 import type { FastifyInstance } from 'fastify';
 import { isGameSession, type SessionMeta } from '@f1dash/core';
 import type { GameSource } from '../game/game-source';
+import { RELAY_PATH, type RelayKey } from '../game/relay';
+import { relayScript } from '../game/relay-script';
 import type { SessionStore } from '../timeline/store';
+import { isAdmin } from './admin';
 
 export interface GameSessionEntry extends SessionMeta {
   /** The recording saw the session from its start to its end. */
@@ -14,11 +19,46 @@ export interface GameSessionEntry extends SessionMeta {
   to?: number;
 }
 
+/** A host for the script's URL: a name or address with a port, nothing that could break out of it. */
+const HOST = /^[A-Za-z0-9.-]+(:\d{1,5})?$|^\[[0-9A-Fa-f:.]+\](:\d{1,5})?$/;
+
 export function registerGame(
   app: FastifyInstance,
-  deps: { game?: GameSource; store: SessionStore; port: number },
+  deps: {
+    game?: GameSource;
+    store: SessionStore;
+    port: number;
+    /** Set when relays are on (a game source and ADMIN_TOKEN). */
+    relayKey?: RelayKey;
+    adminToken?: string;
+  },
 ): void {
-  app.get('/api/game/status', async () => deps.game?.game ?? { enabled: false, port: deps.port });
+  const relay = deps.game && deps.relayKey && deps.adminToken ? deps.relayKey : undefined;
+
+  app.get('/api/game/status', async () => ({
+    ...(deps.game?.game ?? { enabled: false, port: deps.port, relays: 0 }),
+    relay: relay ? 'on' : 'off',
+  }));
+
+  app.post('/api/game/relay-script', async (req, reply) => {
+    if (!relay) return reply.code(404).send({ error: 'relay off (set ADMIN_TOKEN)' });
+    if (!isAdmin(req, deps.adminToken)) return reply.code(401).send({ error: 'unauthorised' });
+    if (!HOST.test(req.host)) return reply.code(400).send({ error: 'unexpected host' });
+    const url = `${req.protocol === 'https' ? 'wss' : 'ws'}://${req.host}${RELAY_PATH}`;
+    return reply
+      .header('content-type', 'text/plain; charset=utf-8')
+      .header('content-disposition', 'attachment; filename="f1dash-relay.ps1"')
+      .header('cache-control', 'no-store')
+      .send(relayScript({ url, key: relay.value }));
+  });
+
+  app.post('/api/game/relay-key', async (req, reply) => {
+    if (!relay) return reply.code(404).send({ error: 'relay off (set ADMIN_TOKEN)' });
+    if (!isAdmin(req, deps.adminToken)) return reply.code(401).send({ error: 'unauthorised' });
+    if (relay.fixed) return reply.code(409).send({ error: 'the key is set by GAME_RELAY_KEY' });
+    await relay.rotate();
+    return { ok: true };
+  });
 
   app.get('/api/game/sessions', async (): Promise<GameSessionEntry[]> => {
     const current = deps.game?.game.receiving ? deps.game.timeline?.meta?.id : undefined;
