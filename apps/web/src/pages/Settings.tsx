@@ -2,7 +2,7 @@ import { extractToken, SCHEDULE_KINDS, tokenStatus, type AlertKind } from '@f1da
 import { Bookmark, CheckCircle2, CircleAlert, CircleDashed, Clapperboard, Copy, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, useServerStatus } from '../lib/api';
 import { formatDate } from '../lib/format';
@@ -37,6 +37,11 @@ export function Settings() {
   const s = useSettings();
   const layout = useLayout();
   const [fav, setFav] = useState('');
+  // Links to a section (the start page's reminder button) scroll to it.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [hash]);
 
   const choice = <K extends keyof SettingsState>(key: K, options: [SettingsState[K], string][]) => (
     <div
@@ -200,6 +205,14 @@ export function Settings() {
             ['en', 'English'],
             ['de', 'Deutsch'],
           ])}
+        </Field>
+        <Field label={t('settings.openOn')}>
+          {choice('openOn', [
+            ['smart', t('settings.openSmart')],
+            ['home', t('nav.home')],
+            ['live', t('nav.live')],
+          ])}
+          <p className="mt-1 text-xs text-ink-3">{t('settings.openHint')}</p>
         </Field>
       </Section>
 
@@ -696,7 +709,7 @@ function Notifications() {
   };
 
   return (
-    <Section title={t('push.title')}>
+    <Section title={t('push.title')} id="notifications">
       <div className="flex flex-col gap-2 text-sm" data-testid="notifications">
         {!supported ? (
           <p className="text-ink-2">{t('push.needsHttps')}</p>

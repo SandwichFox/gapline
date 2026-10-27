@@ -47,6 +47,8 @@ export interface Settings extends Appearance {
   liveDelayMs: number;
   /** What the live page shows: F1's live timing, or the F1 25 game sending to this server. */
   liveSource: 'f1' | 'game';
+  /** Where the app opens: Live while something is live (smart), or always Home or Live. */
+  openOn: 'smart' | 'home' | 'live';
   delayPresets: DelayPreset[];
   /** This device receives push notifications. */
   pushEnabled: boolean;
@@ -97,6 +99,7 @@ export const useSettings = create<Settings>()(
       radioTranslate: true,
       liveDelayMs: 0,
       liveSource: 'f1',
+      openOn: 'smart',
       delayPresets: [],
       pushEnabled: false,
       pushKinds: ['red', 'sc', 'vsc', 'start', 'chequered', 'penalty', 'undercut'],

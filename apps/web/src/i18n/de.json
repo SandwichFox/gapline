@@ -13,7 +13,33 @@
     "standings": "Wertung",
     "settings": "Einstellungen",
     "analysis": "Analyse",
-    "season": "Saison"
+    "season": "Saison",
+    "home": "Start"
+  },
+  "home": {
+    "title": "Start",
+    "season": "Saison {{year}}",
+    "remind": "Erinnern",
+    "reminderOn": "Erinnerung an",
+    "fullSchedule": "Ganzer Kalender",
+    "days": "Tage",
+    "hours": "Std",
+    "minutes": "Min",
+    "seconds": "Sek",
+    "seasonOver": "Die Saison {{year}} ist vorbei",
+    "seasonOverHint": "Der Kalender der nächsten Saison erscheint hier, sobald er feststeht.",
+    "lastRace": "Letztes Rennen",
+    "noRace": "Diese Saison noch kein Rennen.",
+    "watchReplay": "Wiederholung ansehen",
+    "championship": "Meisterschaft",
+    "constructors": "Konstrukteure",
+    "points": "{{points}} Pkt.",
+    "noStandings": "Noch keine Wertung.",
+    "sessions": "Deine Sessions",
+    "noSessions": "Noch nichts gespeichert. Wiederholungen, die du öffnest, und Rennen aus F1 25 erscheinen hier.",
+    "allReplays": "Alle Wiederholungen",
+    "gameOn": "F1 25 sendet",
+    "watchGame": "Ansehen"
   },
   "connection": {
     "idle": "Inaktiv",
@@ -725,7 +751,10 @@
     "handoffSaved": "Token von formula1.com gespeichert, gültig bis {{until}}. Du kannst diesen Tab schließen.",
     "handoffSame": "formula1.com hat noch dasselbe Token (gültig bis {{until}}). Für ein neues meldest du dich dort ab und wieder an und klickst dann noch einmal auf das Lesezeichen.",
     "handoffExpired": "Auch das Token auf formula1.com ist abgelaufen. Melde dich dort ab und wieder an und klicke dann noch einmal auf das Lesezeichen.",
-    "handoffInvalid": "Von formula1.com kam kein brauchbares Token."
+    "handoffInvalid": "Von formula1.com kam kein brauchbares Token.",
+    "openOn": "App öffnet mit",
+    "openSmart": "Automatisch",
+    "openHint": "Automatisch öffnet Live, solange eine Session läuft oder F1 25 sendet, sonst Start."
   },
   "tokenBanner": {
     "expiring": "Dein F1-TV-Token läuft am {{until}} ab. Erneuere es, damit Live-Fahrzeugdaten und Positionen weiter funktionieren.",

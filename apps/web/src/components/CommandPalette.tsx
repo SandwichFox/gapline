@@ -231,6 +231,7 @@ export function CommandPalette({
 
         <Command.Group heading={t('palette.go')}>
           {[
+            ['/home', 'nav.home'],
             ['/', 'nav.live'],
             ['/replays', 'nav.replays'],
             ['/schedule', 'nav.schedule'],

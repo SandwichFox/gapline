@@ -7,8 +7,7 @@ import { openBroadcastSync } from '../components/GlobalShortcuts';
 import { SegIndicator } from '../components/SegIndicator';
 import { useServerStatus } from '../lib/api';
 import { connection } from '../lib/connection';
-import { useGameStatus } from '../lib/game';
-import { PRESET_IDS, useLayout } from '../lib/layout';
+import { chooseLiveSource, useGameStatus } from '../lib/game';
 import { useSettings } from '../lib/settings';
 import { useShareParams } from '../lib/share';
 import { useSession } from '../lib/store';
@@ -84,17 +83,9 @@ export function Live() {
   );
 }
 
-/** F1's live timing or the game. Built-in layouts follow: the game layout for the game, Race back. */
+/** F1's live timing or the game. */
 function SourceSwitch({ source }: { source: 'f1' | 'game' }) {
   const { t } = useTranslation();
-  const pick = (next: 'f1' | 'game') => {
-    if (next === source) return;
-    useSettings.getState().set({ liveSource: next });
-    const layout = useLayout.getState();
-    const builtIn = (PRESET_IDS as string[]).includes(layout.preset);
-    if (next === 'game' && builtIn) layout.applyPreset('game');
-    if (next === 'f1' && layout.preset === 'game') layout.applyPreset('race');
-  };
   return (
     <div
       className="seg inline-flex gap-0.5 rounded-full bg-surface-2 p-0.5"
@@ -114,7 +105,7 @@ function SourceSwitch({ source }: { source: 'f1' | 'game' }) {
           role="radio"
           aria-checked={source === value}
           data-testid={`source-${value}`}
-          onClick={() => pick(value)}
+          onClick={() => chooseLiveSource(value)}
           className={`rounded-full px-2.5 py-1 text-xs whitespace-nowrap ${source === value ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`}
         >
           {label}

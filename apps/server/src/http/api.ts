@@ -4,7 +4,7 @@ import type { DiskCache } from '../cache/disk-cache';
 import type { Config } from '../config';
 import type { GameSource } from '../game/game-source';
 import type { RelayKey } from '../game/relay';
-import type { LiveSource } from '../live/live-service';
+import { onAir, type LiveSource } from '../live/live-service';
 import type { RadioClips } from '../radio/clips';
 import type { RadioService } from '../radio/service';
 import type { Catalog } from '../sources/catalog';
@@ -80,6 +80,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
     return {
       live: live ? live.status : null,
       liveSession: live?.timeline?.meta ?? null,
+      onAir: onAir(live),
       token: tokens.status(),
       archive: deps.archive.available ?? null,
       adminEnabled: Boolean(deps.config.adminToken),

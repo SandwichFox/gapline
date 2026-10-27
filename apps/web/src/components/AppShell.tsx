@@ -3,6 +3,7 @@ import {
   ChartSpline,
   Flag,
   History,
+  House,
   Radio,
   Settings as SettingsIcon,
   Trophy,
@@ -44,6 +45,7 @@ export function AppShell() {
   usePushPrefsSync();
 
   const links = [
+    { to: '/home', label: t('nav.home'), icon: <House size={18} /> },
     { to: '/', label: t('nav.live'), icon: <Radio size={18} />, end: true },
     { to: '/replays', label: t('nav.replays'), icon: <History size={18} /> },
     { to: '/schedule', label: t('nav.schedule'), icon: <CalendarDays size={18} /> },
@@ -84,7 +86,7 @@ export function AppShell() {
               aria-label={l.label}
               title={l.label}
               className={({ isActive }) =>
-                `flex min-w-10 shrink-0 flex-col items-center gap-1 rounded-md px-2.5 py-2 text-[0.6875rem] leading-none sm:px-3.5 ${
+                `flex shrink-0 flex-col items-center gap-1 rounded-md px-1.5 py-2 text-[0.6875rem] leading-none min-[360px]:min-w-9 min-[360px]:px-2 sm:px-3.5 ${
                   isActive ? 'bg-surface-2 font-medium text-ink-1' : 'text-ink-2 hover:text-ink-1'
                 }`
               }
