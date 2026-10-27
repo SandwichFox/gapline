@@ -72,6 +72,27 @@ describe('the game source', () => {
     expect(source.timeline?.meta?.id).toBe('game-0000000000000002');
   });
 
+  it('follows one game at a time, and the next once the first goes quiet', () => {
+    const timelines: Timeline[] = [];
+    source.on('timeline', (tl: Timeline) => timelines.push(tl));
+    const mine = new GameSim({ laps: 2, lapMs: 5_000, uid: 1n });
+    const other = new GameSim({ laps: 2, lapMs: 5_000, uid: 2n });
+    const now = Date.now();
+    // Both games send at once, the other one starting a moment later.
+    for (let ms = 0; ms < 4_000; ms += 50) {
+      for (const p of mine.tick(ms, 50)) source.receive(p, now + ms);
+      if (ms >= 500) for (const p of other.tick(ms - 500, 50)) source.receive(p, now + ms);
+    }
+    expect(timelines.map((tl) => tl.meta?.id)).toEqual(['game-0000000000000001']);
+    expect(source.game.otherGame).toBe(true);
+    expect(selectHeader(source.timeline!.head).lap).toBeGreaterThan(0);
+
+    // The first game stops; after a few seconds of quiet the other one is followed.
+    for (let ms = 4_000; ms < 16_000; ms += 50)
+      for (const p of other.tick(ms - 500, 50)) source.receive(p, now + ms);
+    expect(timelines.map((tl) => tl.meta?.id)).toEqual(['game-0000000000000001', 'game-0000000000000002']);
+  });
+
   it('notices packets of another game year', () => {
     const p = encodePacket('event', { eventStringCode: 'SSTA', eventDetails: new Uint8Array(12) } as never, {
       sessionUID: 1n,

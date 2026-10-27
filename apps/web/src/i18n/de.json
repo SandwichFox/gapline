@@ -980,6 +980,7 @@
     "sourceGame": "F1 25",
     "badgeTitle": "Aus der Telemetrie des Spiels F1 25",
     "paused": "Gerade keine Daten vom Spiel (pausiert oder beendet). Angezeigt wird {{name}}.",
+    "otherGame": "Ein weiteres F1-25-Spiel sendet ebenfalls an diesen Server. Es wird ignoriert, bis dieses hier aufhört zu senden.",
     "learningTrack": "Strecke wird aus den Fahrten gelernt …",
     "setup": {
       "title": "Warte auf F1 25",
