@@ -41,6 +41,28 @@ export function extractToken(input: string): string | undefined {
   return /^[\w-]+\.[\w-]+\.[\w-]*$/.test(value) ? value : undefined;
 }
 
+/**
+ * The newest token among several inputs (formula1.com can hold an old and a new login-session
+ * cookie side by side): the one that expires last, valid ones first.
+ */
+export function newestToken(inputs: readonly string[], now = Date.now()): string | undefined {
+  let best: { token: string; valid: boolean; expiresAt: number } | undefined;
+  for (const input of inputs) {
+    const token = extractToken(input);
+    if (!token) continue;
+    const s = tokenStatus(token, undefined, now);
+    if (!s.present || s.error) continue;
+    const candidate = { token, valid: s.valid, expiresAt: s.expiresAt ?? Infinity };
+    if (
+      !best ||
+      (candidate.valid && !best.valid) ||
+      (candidate.valid === best.valid && candidate.expiresAt > best.expiresAt)
+    )
+      best = candidate;
+  }
+  return best?.token;
+}
+
 export function decodeJwt(token: string): JwtPayload | undefined {
   const part = token.split('.')[1];
   if (!part) return undefined;

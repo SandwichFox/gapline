@@ -1,5 +1,14 @@
-import { extractToken, SCHEDULE_KINDS, tokenStatus, type AlertKind } from '@f1dash/core';
-import { Bookmark, CheckCircle2, CircleAlert, CircleDashed, Clapperboard, Copy, Trash2 } from 'lucide-react';
+import { newestToken, SCHEDULE_KINDS, tokenStatus, type AlertKind } from '@f1dash/core';
+import {
+  Bookmark,
+  CheckCircle2,
+  CircleAlert,
+  CircleDashed,
+  Clapperboard,
+  Copy,
+  Download,
+  Trash2,
+} from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
@@ -435,12 +444,15 @@ function TokenSection() {
     }
   };
 
-  const handoff = useTokenHandoff((value) => {
-    const received = tokenStatus(extractToken(value));
-    if (!received.present || received.error) return setMessage(t('settings.handoffInvalid'));
+  const handoff = useTokenHandoff((values) => {
+    const value = newestToken(values);
+    const received = tokenStatus(value);
+    if (!value || received.error) return setMessage(t('settings.handoffInvalid'));
     if (!received.valid) return setMessage(t('settings.handoffExpired'));
     if (status?.valid && received.expiresAt === status.expiresAt)
       return setMessage(t('settings.handoffSame', { until: until(received.expiresAt) }));
+    if (status?.valid && (received.expiresAt ?? Infinity) < (status.expiresAt ?? Infinity))
+      return setMessage(t('settings.handoffOlder', { until: until(status.expiresAt) }));
     setToken(value);
     if (admin) void send('POST', value, t('settings.handoffSaved', { until: until(received.expiresAt) }));
     else
@@ -475,7 +487,12 @@ function TokenSection() {
           {shown}
         </p>
       ) : null}
-      {data?.adminEnabled ? <Bookmarklet /> : null}
+      {data?.adminEnabled ? (
+        <>
+          <ExtensionSetup />
+          <Bookmarklet />
+        </>
+      ) : null}
       <details className="text-sm text-ink-2">
         <summary className="cursor-pointer">{t('settings.tokenHow')}</summary>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
@@ -545,6 +562,52 @@ function TokenSection() {
         <p className="text-sm text-ink-3">{t('settings.tokenEnv')}</p>
       )}
     </Section>
+  );
+}
+
+/** The browser extension, which sends each new token from formula1.com by itself. */
+function ExtensionSetup() {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="flex flex-col gap-1.5 text-sm" data-testid="extension">
+      <div className="font-medium">{t('settings.extensionTitle')}</div>
+      <p className="text-ink-2">{t('settings.extensionAbout')}</p>
+      <ol className="list-decimal space-y-1.5 pl-5 text-ink-2">
+        <li>
+          <a
+            href="/downloads/f1-dash-extension.zip"
+            download
+            className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-0.5 font-medium text-ink-1"
+          >
+            <Download size={13} />
+            {t('settings.extensionDownload')}
+          </a>{' '}
+          {t('settings.extensionUnzip')}
+        </li>
+        <li>{t('settings.extensionChrome')}</li>
+        <li>{t('settings.extensionFirefox')}</li>
+        <li>
+          {t('settings.extensionConnect')}{' '}
+          <span className="inline-flex items-center gap-1.5">
+            <code className="rounded bg-surface-2 px-1.5 py-0.5 text-ink-1">{location.origin}</code>
+            <button
+              type="button"
+              onClick={() =>
+                void navigator.clipboard?.writeText(location.origin).then(
+                  () => setCopied(true),
+                  () => setCopied(false),
+                )
+              }
+              className="inline-flex items-center gap-1 rounded-md bg-surface-2 px-2 py-0.5 text-xs"
+            >
+              <Copy size={12} />
+              {copied ? t('settings.copied') : t('settings.copy')}
+            </button>
+          </span>
+        </li>
+      </ol>
+    </div>
   );
 }
 

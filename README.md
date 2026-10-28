@@ -22,7 +22,7 @@ Selbst gehostetes F1-Dashboard mit Live-Timing, Rennleitung (auch auf Deutsch), 
 
 Start mit `docker compose pull && docker compose up -d` (einmalig vorher `docker login ghcr.io`, siehe [Docker](#docker-recommended)), dann `http://localhost:3000` öffnen. Die Oberfläche gibt es auf Deutsch und Englisch.
 
-Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wiederholungen ab 2018 dazu; das Token gilt etwa vier Tage. Zum Erneuern gibt es in den Einstellungen ein Lesezeichen: auf formula1.com anklicken, fertig.
+Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wiederholungen ab 2018 dazu; das Token gilt etwa vier Tage. Ein neues Token gibt F1 nur bei einer neuen Anmeldung auf formula1.com aus. Die Browser-Erweiterung aus den Einstellungen schickt es dann von selbst ans Dashboard; ohne sie gibt es ein Lesezeichen, das man auf formula1.com anklickt.
 
 </details>
 
@@ -201,11 +201,20 @@ An Access token has been confirmed to unlock live car data, positions, the champ
 3. Copy the value of the `login-session` cookie.
 4. Set it as `F1TV_TOKEN`, or paste it on the Settings page (requires `ADMIN_TOKEN`). You can paste the whole cookie value; the server extracts the token from it.
 
-**Renewing with one click:** with `ADMIN_TOKEN` set, the Settings page offers an “F1 Dash: get token” bookmark.
+F1 only issues a new token when you sign in on formula1.com: browsing there keeps the one you have. To renew, sign out and sign in again, then hand the new token over in one of these ways (both need `ADMIN_TOKEN`).
 
-- Drag it to your bookmarks bar, log in at www.formula1.com and click it there. It opens the dashboard's settings in a new tab and hands over the login cookie with `postMessage`, so the token never appears in a URL or the browser history.
+**Automatically, with the browser extension** (Chrome, Edge, Brave and Firefox on a computer): it watches formula1.com's login cookie and sends each new token to your dashboard, and its icon gets a red “!” when the dashboard's token runs out within a day.
+
+1. Download it on the Settings page (**F1 TV token → Download the extension**) and unzip it.
+2. Chrome, Edge or Brave: open `chrome://extensions` (`edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder. Firefox: open `about:debugging` → **This Firefox** → **Load Temporary Add-on** and choose the zip. Firefox removes temporary add-ons when it restarts; to keep it, sign it as an unlisted add-on on [addons.mozilla.org](https://addons.mozilla.org/developers/) (free) and install the signed file.
+3. Its settings open: enter the dashboard's address and the admin token, then **Connect**.
+
+It never sees your F1 password: you sign in on F1's own page, and it reads only the `login-session` cookie there and sends the token in it to the address you entered, nowhere else. The source is in `apps/extension`.
+
+**With one click, with a bookmark** (any browser, also on a phone): the Settings page offers an “F1 Dash: get token” bookmark.
+
+- Drag it to your bookmarks bar, log in at www.formula1.com and click it there. It opens the dashboard's settings in a new tab and hands over the login cookie with `postMessage`, so the token never appears in a URL or the browser history. If an old login cookie lingers next to the new one, the newer token wins.
 - If you tick “Remember the admin token”, the token is saved without further input. A token saved this way also replaces an older `F1TV_TOKEN` after a restart.
-- If formula1.com still has the same token, log out and back in there first.
 
 Tokens are valid for about four days. The Settings page shows when, and a notice appears two days before. Renew the token before a race weekend; with an expired token the server keeps running without car data and positions. The token is only ever sent to F1, never to browsers.
 
@@ -370,6 +379,7 @@ All settings are environment variables; `.env.example` lists them with comments.
 packages/core   shared: feed types, delta merging, reducer, selectors, strategy maths, protocol
 apps/server     Fastify + WebSocket: SignalR client, recorder, timelines, replay sources, REST API
 apps/web        React + Vite + Tailwind dashboard
+apps/extension  browser extension that sends the F1 TV token from formula1.com to the dashboard
 e2e             Playwright tests against the built app and the demo session
 ```
 

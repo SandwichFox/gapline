@@ -1,0 +1,193 @@
+/* The F1 Dash look: carbon, F1 red, Titillium Web where installed. */
+:root {
+  color-scheme: dark;
+  --page: #15151e;
+  --panel: #1f1f27;
+  --chip: #2c2c34;
+  --line: #38383f;
+  --ink-1: #fff;
+  --ink-2: #cdcdcd;
+  --ink-3: #aaaaad;
+  --accent: #e10600;
+  --good: #28973e;
+  --warn: #f2b705;
+  --bad: #ff2d27;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink-1);
+  font:
+    14px/1.45 'Titillium Web',
+    system-ui,
+    sans-serif;
+}
+body[data-page='popup'] {
+  width: 22rem;
+}
+#app {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1rem;
+}
+body[data-page='options'] #app {
+  max-width: 36rem;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  border-radius: 8px;
+  background: var(--panel);
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.mark {
+  width: 2.25rem;
+  height: 1.125rem;
+  fill: var(--accent);
+}
+h1,
+h2 {
+  margin: 0;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+h1 {
+  font-size: 1.1rem;
+}
+h2 {
+  font-size: 0.95rem;
+}
+p {
+  margin: 0;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.row {
+  display: grid;
+  grid-template-columns: auto 6.5rem 1fr;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.label {
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  align-self: center;
+}
+.dot.good {
+  background: var(--good);
+}
+.dot.warn {
+  background: var(--warn);
+}
+.dot.bad {
+  background: var(--bad);
+}
+.live {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.box {
+  padding: 0.55rem 0.7rem;
+  border-left: 3px solid var(--line);
+  border-radius: 4px;
+  background: var(--chip);
+}
+.box.warn {
+  border-color: var(--warn);
+}
+.box.bad {
+  border-color: var(--bad);
+}
+.box.good {
+  border-color: var(--good);
+}
+.muted {
+  color: var(--ink-3);
+}
+.small {
+  font-size: 0.8rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+button {
+  padding: 0.3rem 0.9rem;
+  border: 2px solid var(--ink-1);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-1);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--ink-1);
+  color: var(--page);
+}
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+a {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+label {
+  margin-top: 0.3rem;
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+input {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--page);
+  color: var(--ink-1);
+  font: inherit;
+}
+input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.setup .actions {
+  margin-top: 0.4rem;
+}

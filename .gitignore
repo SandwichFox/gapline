@@ -10,3 +10,6 @@ test-results/
 .DS_Store
 scratch/
 e2e/.data/
+
+# The browser extension zip, built into the web app for download
+apps/web/public/downloads/

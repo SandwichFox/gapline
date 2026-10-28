@@ -1,0 +1,132 @@
+{
+  "name": {
+    "message": "F1 Dash Token"
+  },
+  "description": {
+    "message": "Schickt dein F1-TV-Token an dein F1 Dash, sobald du dich auf formula1.com anmeldest."
+  },
+  "heading": {
+    "message": "F1-TV-Token"
+  },
+  "dashboard": {
+    "message": "Dashboard"
+  },
+  "token_valid": {
+    "message": "Gültig bis $UNTIL$",
+    "placeholders": {
+      "until": {
+        "content": "$1"
+      }
+    }
+  },
+  "token_valid_open": {
+    "message": "Gültig"
+  },
+  "token_expired": {
+    "message": "Abgelaufen"
+  },
+  "token_none": {
+    "message": "Kein Token"
+  },
+  "signed_in": {
+    "message": "Angemeldet, Token gültig bis $UNTIL$",
+    "placeholders": {
+      "until": {
+        "content": "$1"
+      }
+    }
+  },
+  "signed_in_expired": {
+    "message": "Angemeldet, aber das Token ist abgelaufen"
+  },
+  "signed_out": {
+    "message": "Nicht angemeldet"
+  },
+  "renew": {
+    "message": "Zeit für ein neues Token: Melde dich auf formula1.com ab und wieder an. F1 gibt nur bei einer neuen Anmeldung ein neues Token aus; es kommt von selbst in dein Dashboard."
+  },
+  "open_f1": {
+    "message": "formula1.com öffnen"
+  },
+  "check_now": {
+    "message": "Jetzt prüfen"
+  },
+  "settings": {
+    "message": "Einstellungen"
+  },
+  "open_dashboard": {
+    "message": "Dashboard öffnen"
+  },
+  "checking": {
+    "message": "Prüfe …"
+  },
+  "checked_at": {
+    "message": "Geprüft um $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "sent_at": {
+    "message": "zuletzt gesendet $WHEN$",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "problem_setup": {
+    "message": "Noch nicht eingerichtet: Gib in den Einstellungen die Adresse deines Dashboards und das Admin-Token ein."
+  },
+  "problem_setup_below": {
+    "message": "Noch nicht eingerichtet: Gib unten die Adresse deines Dashboards und das Admin-Token ein."
+  },
+  "problem_unreachable": {
+    "message": "Das Dashboard ist nicht erreichbar. Läuft es, und stimmt die Adresse?"
+  },
+  "problem_adminOff": {
+    "message": "Das Dashboard nimmt keine Tokens an: Starte den Server mit ADMIN_TOKEN."
+  },
+  "problem_adminWrong": {
+    "message": "Das Admin-Token stimmt nicht."
+  },
+  "problem_failed": {
+    "message": "Das Dashboard hat das Token nicht angenommen."
+  },
+  "badge_ok": {
+    "message": "F1 Dash: Das Token ist aktuell"
+  },
+  "badge_renew": {
+    "message": "F1 Dash: Für ein neues Token auf formula1.com neu anmelden"
+  },
+  "setup_heading": {
+    "message": "Dein Dashboard"
+  },
+  "setup_address": {
+    "message": "Adresse"
+  },
+  "setup_admin": {
+    "message": "Admin-Token (ADMIN_TOKEN auf dem Server)"
+  },
+  "setup_connect": {
+    "message": "Verbinden"
+  },
+  "setup_connected": {
+    "message": "Verbunden: Neue Tokens gehen ab jetzt an $ORIGIN$.",
+    "placeholders": {
+      "origin": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_badAddress": {
+    "message": "Das ist keine Webadresse."
+  },
+  "setup_noPermission": {
+    "message": "Ohne Zugriff auf dein Dashboard und formula1.com kann die Erweiterung nicht arbeiten."
+  },
+  "privacy": {
+    "message": "Die Erweiterung liest nur das Cookie login-session von formula1.com und schickt das F1-TV-Token darin an dein Dashboard, sonst nirgendwohin. Dein F1-Passwort läuft nie über sie."
+  }
+}

@@ -1,4 +1,5 @@
-// Admin endpoints, enabled only when ADMIN_TOKEN is set: replacing the F1 TV token at runtime.
+// Admin endpoints, enabled only when ADMIN_TOKEN is set: replacing the F1 TV token at runtime (from
+// the settings, the bookmark or the browser extension).
 
 import { timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
@@ -15,6 +16,13 @@ export function isAdmin(req: FastifyRequest, adminToken: string | undefined): bo
 
 export function registerAdmin(app: FastifyInstance, deps: ApiDeps): void {
   const { config, tokens, live, archive } = deps;
+
+  // Lets the browser extension check its admin token before it saves it.
+  app.get('/api/admin/check', async (req, reply) => {
+    if (!config.adminToken) return reply.code(404).send({ error: 'admin API disabled (set ADMIN_TOKEN)' });
+    if (!isAdmin(req, config.adminToken)) return reply.code(401).send({ error: 'unauthorised' });
+    return { ok: true };
+  });
 
   app.post<{ Body: { token?: string } }>('/api/admin/f1tv-token', async (req, reply) => {
     if (!config.adminToken) return reply.code(404).send({ error: 'admin API disabled (set ADMIN_TOKEN)' });
