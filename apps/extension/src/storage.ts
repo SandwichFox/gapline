@@ -1,0 +1,25 @@
+import { ext } from './browser';
+import type { Settings, State } from './sync';
+
+export async function loadSettings(): Promise<Settings> {
+  const { settings } = await ext.storage.local.get('settings');
+  return (settings as Settings | undefined) ?? {};
+}
+
+export function saveSettings(settings: Settings): Promise<void> {
+  return ext.storage.local.set({ settings });
+}
+
+export async function loadState(): Promise<State | undefined> {
+  const { state } = await ext.storage.local.get('state');
+  return state as State | undefined;
+}
+
+export function saveState(state: State): Promise<void> {
+  return ext.storage.local.set({ state });
+}
+
+/** Asks the background to check now; resolves with the new state. */
+export function checkNow(): Promise<State> {
+  return ext.runtime.sendMessage({ type: 'check' });
+}

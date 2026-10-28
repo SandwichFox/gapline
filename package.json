@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "pnpm --parallel --filter @f1dash/server --filter @f1dash/web dev",
-    "build": "pnpm --filter @f1dash/web build && pnpm --filter @f1dash/server build",
+    "build": "pnpm --filter @f1dash/extension build && pnpm --filter @f1dash/web build && pnpm --filter @f1dash/server build",
     "start": "pnpm --filter @f1dash/server start",
     "test": "vitest run",
     "test:watch": "vitest",

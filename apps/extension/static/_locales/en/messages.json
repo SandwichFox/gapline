@@ -1,0 +1,132 @@
+{
+  "name": {
+    "message": "F1 Dash token"
+  },
+  "description": {
+    "message": "Sends your F1 TV token to your F1 Dash whenever you sign in on formula1.com."
+  },
+  "heading": {
+    "message": "F1 TV token"
+  },
+  "dashboard": {
+    "message": "Dashboard"
+  },
+  "token_valid": {
+    "message": "Valid until $UNTIL$",
+    "placeholders": {
+      "until": {
+        "content": "$1"
+      }
+    }
+  },
+  "token_valid_open": {
+    "message": "Valid"
+  },
+  "token_expired": {
+    "message": "Expired"
+  },
+  "token_none": {
+    "message": "No token"
+  },
+  "signed_in": {
+    "message": "Signed in, token valid until $UNTIL$",
+    "placeholders": {
+      "until": {
+        "content": "$1"
+      }
+    }
+  },
+  "signed_in_expired": {
+    "message": "Signed in, but the token has expired"
+  },
+  "signed_out": {
+    "message": "Not signed in"
+  },
+  "renew": {
+    "message": "Time for a new token: sign out on formula1.com and sign in again. F1 only issues a new token when you sign in; it goes to your dashboard by itself."
+  },
+  "open_f1": {
+    "message": "Open formula1.com"
+  },
+  "check_now": {
+    "message": "Check now"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "open_dashboard": {
+    "message": "Open the dashboard"
+  },
+  "checking": {
+    "message": "Checking…"
+  },
+  "checked_at": {
+    "message": "Checked at $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "sent_at": {
+    "message": "last sent $WHEN$",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "problem_setup": {
+    "message": "Not set up yet: enter your dashboard's address and admin token in the settings."
+  },
+  "problem_setup_below": {
+    "message": "Not set up yet: enter your dashboard's address and admin token below."
+  },
+  "problem_unreachable": {
+    "message": "Can't reach the dashboard. Is it running, and is the address right?"
+  },
+  "problem_adminOff": {
+    "message": "The dashboard doesn't take tokens: start its server with ADMIN_TOKEN set."
+  },
+  "problem_adminWrong": {
+    "message": "The admin token is wrong."
+  },
+  "problem_failed": {
+    "message": "The dashboard didn't take the token."
+  },
+  "badge_ok": {
+    "message": "F1 Dash: the token is up to date"
+  },
+  "badge_renew": {
+    "message": "F1 Dash: sign in on formula1.com again for a new token"
+  },
+  "setup_heading": {
+    "message": "Your dashboard"
+  },
+  "setup_address": {
+    "message": "Address"
+  },
+  "setup_admin": {
+    "message": "Admin token (ADMIN_TOKEN on the server)"
+  },
+  "setup_connect": {
+    "message": "Connect"
+  },
+  "setup_connected": {
+    "message": "Connected: new tokens go to $ORIGIN$ from now on.",
+    "placeholders": {
+      "origin": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_badAddress": {
+    "message": "That's not a web address."
+  },
+  "setup_noPermission": {
+    "message": "Without access to your dashboard and formula1.com the extension can't work."
+  },
+  "privacy": {
+    "message": "The extension reads only formula1.com's login-session cookie and sends the F1 TV token in it to your dashboard, nowhere else. Your F1 password never passes through it."
+  }
+}

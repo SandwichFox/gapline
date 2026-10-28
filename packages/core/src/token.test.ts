@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeJwt, extractToken, tokenStatus } from './token';
+import { decodeJwt, extractToken, newestToken, tokenStatus } from './token';
 
 const payload = { exp: 2_000_000_000, SubscribedProduct: 'F1 TV Access', SubscriptionStatus: 'active' };
 const jwt = `eyJhbGciOiJSUzI1NiJ9.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.c2ln`;
@@ -35,5 +35,18 @@ describe('F1 TV token', () => {
       expect(decodeJwt(`e30.${body}.`)).toMatchObject(claims);
     }
     expect(decodeJwt('e30.%%%.x')).toBeUndefined();
+  });
+
+  it('picks the newest of several login-session cookies', () => {
+    const at = (exp: number) => `e30.${Buffer.from(JSON.stringify({ exp })).toString('base64url')}.c2ln`;
+    const cookie = (t: string) => encodeURIComponent(JSON.stringify({ data: { subscriptionToken: t } }));
+    const now = 1_500_000_000_000;
+    const old = at(1_400_000_000);
+    const fresh = at(1_600_000_000);
+    const fresher = at(1_700_000_000);
+    expect(newestToken([cookie(old), cookie(fresher), cookie(fresh)], now)).toBe(fresher);
+    expect(newestToken(['nonsense', cookie(old)], now)).toBe(old);
+    expect(newestToken([cookie(old), at(1_450_000_000)], now)).toBe(at(1_450_000_000));
+    expect(newestToken([], now)).toBeUndefined();
   });
 });

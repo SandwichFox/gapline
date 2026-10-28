@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# --- build: install the workspace and build web + server ---
+# --- build: install the workspace and build the extension, web + server ---
 # Runs on the build machine's platform: its output is plain JavaScript, the same for every target.
 FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS build
 WORKDIR /app
@@ -8,6 +8,7 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
+COPY apps/extension/package.json apps/extension/
 COPY packages/core/package.json packages/core/
 RUN pnpm install --frozen-lockfile
 COPY . .
