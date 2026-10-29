@@ -88,7 +88,7 @@
     "carN": "Car {{n}}",
     "carNone": "None",
     "lapHint": "A car shows only while it drives a timed lap, and for a moment after the line; the preview stays empty in between.",
-    "carAuto": "Featured: yours, a favourite or the leader",
+    "carAuto": "Automatic: cars on a flying lap, yours and favourites first",
     "title": "Stream overlay",
     "subtitle": "Timing graphics for OBS and other streaming software",
     "howTitle": "How it works",
