@@ -84,7 +84,10 @@
   },
   "stream": {
     "f1tv": "F1 TV 2025",
-    "car": "Car",
+    "lapCars": "Cars",
+    "carN": "Car {{n}}",
+    "carNone": "None",
+    "lapHint": "A car shows only while it drives a timed lap, and for a moment after the line; the preview stays empty in between.",
     "carAuto": "Featured: yours, a favourite or the leader",
     "title": "Stream overlay",
     "subtitle": "Timing graphics for OBS and other streaming software",
@@ -109,7 +112,7 @@
       "map": "Track map"
     },
     "widgetText": {
-      "lap": "A car's lap as it is driven against the session's fastest, with its sector times, like F1 TV's.",
+      "lap": "Up to three cars' laps as they are driven against the session's fastest, with the sector times, like F1 TV's.",
       "leaderboard": "Positions with the gap, tyre and pit stops; overtakes slide into place.",
       "session": "The Grand Prix, the lap or the session clock, and safety cars or flags.",
       "messages": "Race control messages as they come, and team radio as subtitles.",

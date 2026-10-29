@@ -39,8 +39,11 @@ export interface OverlayOptions {
   secs: number;
   /** Track map: driver codes next to the dots. */
   labels: boolean;
-  /** Lap card: the car (TLA); none for the featured one (the player's, the first favourite, the leader). */
-  car: string;
+  /**
+   * Lap card: up to three cars (TLAs), each on a card of its own while it drives a timed lap; none
+   * for the featured one (the player's, the first favourite, the leader).
+   */
+  cars: string[];
   /** Full screen: which widgets, where, how large (1 = as the rest), and how far from the edge (px at 1080p). */
   layout: Partial<Record<Widget, Position>>;
   sizes: Partial<Record<Widget, number>>;
@@ -72,7 +75,7 @@ export const DEFAULT_OVERLAY: OverlayOptions = {
   radio: true,
   secs: 10,
   labels: true,
-  car: '',
+  cars: [],
   layout: DEFAULT_LAYOUT,
   sizes: {},
   edge: EDGE.default,
@@ -84,8 +87,11 @@ const WIDGET_KEYS: Record<Widget, (keyof OverlayOptions)[]> = {
   session: ['weather'],
   messages: ['rc', 'radio', 'secs'],
   map: ['labels', 'favorites'],
-  lap: ['car', 'favorites'],
+  lap: ['cars', 'favorites'],
 };
+
+/** How many cars the lap card follows at most. */
+export const LAP_CARS = 3;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const num = (v: string | null, lo: number, hi: number, fallback: number) => {
@@ -95,6 +101,15 @@ const num = (v: string | null, lo: number, hi: number, fallback: number) => {
 const flag = (v: string | null, fallback: boolean) => (v === null ? fallback : v !== '0' && v !== 'false');
 const oneOf = <T extends string>(v: string | null, list: readonly T[], fallback: T): T =>
   list.includes(v as T) ? (v as T) : fallback;
+/** Driver codes, e.g. `nor,pia`: upper case, each once, the rest dropped. */
+const tlas = (v: string | null) => [
+  ...new Set(
+    (v ?? '')
+      .split(',')
+      .map((f) => f.trim().toUpperCase())
+      .filter((f) => /^[A-Z]{3}$/.test(f)),
+  ),
+];
 
 export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
   const p = typeof search === 'string' ? new URLSearchParams(search) : search;
@@ -126,10 +141,7 @@ export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
     accent: accent && /^[0-9a-f]{6}$/i.test(accent) ? `#${accent.toLowerCase()}` : d.accent,
     lang: oneOf(p.get('lang'), ['en', 'de'] as const, d.lang),
     scale: num(p.get('scale'), 0.5, 3, d.scale),
-    favorites: (p.get('fav') ?? '')
-      .split(',')
-      .map((f) => f.trim().toUpperCase())
-      .filter((f) => /^[A-Z]{3}$/.test(f)),
+    favorites: tlas(p.get('fav')),
     rows: Math.round(num(p.get('rows'), 1, 22, d.rows)),
     gap: oneOf(p.get('gap'), ['interval', 'leader'] as const, d.gap),
     tyres: flag(p.get('tyres'), d.tyres),
@@ -138,7 +150,7 @@ export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
     radio: flag(p.get('radio'), d.radio),
     secs: Math.round(num(p.get('secs'), 3, 60, d.secs)),
     labels: flag(p.get('labels'), d.labels),
-    car: /^[A-Z]{3}$/.test(p.get('car')?.toUpperCase() ?? '') ? p.get('car')!.toUpperCase() : d.car,
+    cars: tlas(p.get('car')).slice(0, LAP_CARS),
     layout: p.has('w') ? layout : d.layout,
     sizes,
     edge: Math.round(num(p.get('edge'), EDGE.min, EDGE.max, d.edge)),
@@ -169,7 +181,7 @@ export function overlayQuery(o: OverlayOptions, widget?: Widget): string {
   for (const k of ['tyres', 'weather', 'rc', 'radio', 'labels'] as const)
     if (keys.has(k) && o[k] !== d[k]) p.set(k, o[k] ? '1' : '0');
   if (keys.has('secs') && o.secs !== d.secs) p.set('secs', String(o.secs));
-  if (keys.has('car') && o.car) p.set('car', o.car);
+  if (keys.has('cars') && o.cars.length) p.set('car', o.cars.join(','));
   if (!widget) {
     p.set(
       'w',

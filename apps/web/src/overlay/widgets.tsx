@@ -2,9 +2,11 @@
 // dashboard's panels, styled for video (see the `ov-` rules in index.css).
 
 import {
+  bestSectors,
   formatClock,
   formatLapTime,
   isRaceLike,
+  kindOfInfo,
   parseLapTime,
   radioNames,
   selectDriverRows,
@@ -16,6 +18,7 @@ import {
   teamColor,
   trackStatusKey,
   translateRc,
+  type CellColor,
   type DriverRow,
   type RcMessage,
   type SessionHeader,
@@ -31,6 +34,7 @@ import { useRadioTranscripts } from '../lib/api';
 import { formatTemp } from '../lib/format';
 import { usePlaybackNow } from '../lib/hooks';
 import { useSession } from '../lib/store';
+import { lapView, sessionEnd, type LapView } from './lap';
 import type { OverlayOptions, Widget } from './params';
 
 export function OverlayWidget({ widget, o }: { widget: Widget; o: OverlayOptions }) {
@@ -44,7 +48,7 @@ export function OverlayWidget({ widget, o }: { widget: Widget; o: OverlayOptions
     case 'map':
       return <MapWidget o={o} />;
     case 'lap':
-      return <LapCard o={o} />;
+      return <LapCards o={o} />;
   }
 }
 
@@ -362,75 +366,106 @@ function MapWidget({ o }: { o: OverlayOptions }) {
   );
 }
 
-/** The car the lap card follows: the one asked for, the player's, the first favourite, the leader. */
-function featured(rows: DriverRow[], o: OverlayOptions): DriverRow | undefined {
-  return (
-    (o.car ? rows.find((r) => r.tla === o.car) : undefined) ??
-    rows.find((r) => r.player) ??
-    rows.find((r) => o.favorites.includes(r.tla)) ??
-    rows[0]
-  );
+/** The cars the lap card follows: those asked for, else the player's, the first favourite, the leader. */
+function lapCars(rows: DriverRow[], o: OverlayOptions): DriverRow[] {
+  if (o.cars.length) return o.cars.flatMap((tla) => rows.filter((r) => r.tla === tla));
+  const one = rows.find((r) => r.player) ?? rows.find((r) => o.favorites.includes(r.tla)) ?? rows[0];
+  return one ? [one] : [];
 }
 
 /**
- * The lap card, as F1 TV's: a car's lap as it is driven, to the tenth, against the session's
- * fastest, and the sectors of this lap in their colours as they are done.
+ * The lap cards, as F1 TV's: a card for each car while it drives a timed lap, its time to the
+ * tenth against the session's fastest and the sectors in their colours as they are done; for a
+ * moment after the line, the lap's time. Side by side at the top or bottom centre, stacked
+ * elsewhere.
  */
-function LapCard({ o }: { o: OverlayOptions }) {
-  const { t } = useTranslation();
+function LapCards({ o }: { o: OverlayOptions }) {
   const state = useSession((s) => s.state);
   const now = usePlaybackNow(100);
   const rows = useMemo(() => selectDriverRows(state), [state]);
-  const r = featured(rows, o);
-  if (!r) return <div className="ov-map-empty" data-testid="ov-lap" />;
+  const session = useMemo(() => {
+    // The time to beat: the session's fastest lap, and who set it.
+    let fastest: { ms: number; row: DriverRow } | undefined;
+    for (const x of rows) {
+      const ms = parseLapTime(x.bestLap.value);
+      if (ms !== undefined && (!fastest || ms < fastest.ms)) fastest = { ms, row: x };
+    }
+    const best = [0, 1, 2].map((i) => {
+      const all = rows.map((r) => bestSectors(state, r.num)[i]).filter((v) => v !== undefined);
+      return all.length ? Math.min(...all) : undefined;
+    });
+    return {
+      fastest,
+      race: isRaceLike(kindOfInfo(state.topics.SessionInfo)),
+      endedAt: sessionEnd(state.derived.sessionStatusLog),
+      best,
+    };
+  }, [state, rows]);
+  const cards = lapCars(rows, o).flatMap((r) => {
+    const laps = state.derived.laps[r.num];
+    const view = lapView(r, state.derived.inProgress[r.num], laps?.[laps.length - 1], { ...session, now });
+    return view ? [{ r, view }] : [];
+  });
   const lastName = (x: DriverRow) => state.topics.DriverList?.[x.num]?.LastName ?? x.tla;
-  const lap = state.derived.inProgress[r.num];
-  // The time to beat: the session's fastest lap, and who set it.
-  let best: { ms: number; row: DriverRow } | undefined;
-  for (const x of rows) {
-    const ms = parseLapTime(x.bestLap.value);
-    if (ms !== undefined && (!best || ms < best.ms)) best = { ms, row: x };
-  }
-  // A lap as it is driven; not one in the pits, nor one far slower than the fastest (a car
-  // idling between its runs): those show the last lap, as the TV does.
-  const elapsed = lap?.startT !== undefined ? Math.max(0, now - lap.startT) : undefined;
-  const running =
-    elapsed !== undefined && !r.inPit && !r.retired && !r.stopped && (!best || elapsed < best.ms * 1.5)
-      ? elapsed
-      : undefined;
   return (
-    <section className={panel(o, 'ov-lap')} data-testid="ov-lap">
+    <div className="ov-laps" data-testid="ov-laps">
+      {cards.map(({ r, view }) => (
+        <LapCard key={r.num} o={o} r={r} view={view} fastest={session.fastest} lastName={lastName} />
+      ))}
+    </div>
+  );
+}
+
+function LapCard({
+  o,
+  r,
+  view,
+  fastest,
+  lastName,
+}: {
+  o: OverlayOptions;
+  r: DriverRow;
+  view: LapView;
+  fastest?: { ms: number; row: DriverRow };
+  lastName: (r: DriverRow) => string;
+}) {
+  const { t } = useTranslation();
+  // The colours the timing gives this car's last lap and sectors, where they are these.
+  const colorOf = (cell: { value?: string; color: CellColor } | undefined, ms: number) =>
+    cell && parseLapTime(cell.value) === ms ? cell.color : 'none';
+  return (
+    <section className={panel(o, 'ov-lap')} data-testid="ov-lap" data-car={r.tla} data-state={view.kind}>
       <header className="ov-lap-head" style={{ '--team': r.color } as CSSProperties}>
         <span className="ov-lap-pos">{r.showPosition && r.position ? r.position : '–'}</span>
         <span className="ov-team" style={{ background: r.color }} />
         <b className="ov-lap-name">{lastName(r)}</b>
       </header>
       <div className="ov-lap-body">
-        <span className="ov-lap-time" data-testid="ov-lap-time">
-          {lap?.pitOut && !r.inPit ? (
-            <span className="ov-lap-note">{t('overlay.outLap')}</span>
-          ) : running !== undefined ? (
-            formatLapTime(Math.floor(running / 100) * 100, 1)
-          ) : (
-            (r.lastLap.value ?? '–')
-          )}
-        </span>
-        {best ? (
+        {view.kind === 'running' ? (
+          <span className="ov-lap-time" data-testid="ov-lap-time">
+            {formatLapTime(Math.floor(view.ms / 100) * 100, 1)}
+          </span>
+        ) : (
+          <span className="ov-lap-time" data-testid="ov-lap-time" data-color={colorOf(r.lastLap, view.ms)}>
+            {formatLapTime(view.ms)}
+          </span>
+        )}
+        {fastest ? (
           <span className="ov-lap-best" title={t('overlay.fastestLap')}>
-            <b>{formatLapTime(best.ms)}</b>
-            <span>{lastName(best.row)}</span>
+            <b>{formatLapTime(fastest.ms)}</b>
+            <span>{lastName(fastest.row)}</span>
           </span>
         ) : null}
       </div>
       <div className="ov-lap-sectors">
         {[0, 1, 2].map((i) => {
-          const ms = lap?.sectors[i];
+          const ms = view.sectors[i];
           return (
             <span
               key={i}
               className="ov-sector"
               data-testid="ov-sector"
-              data-color={ms === undefined ? undefined : (r.sectors[i]?.color ?? 'none')}
+              data-color={ms === undefined ? undefined : colorOf(r.sectors[i], ms)}
             >
               <span>
                 S{i + 1}

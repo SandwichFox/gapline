@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { DEMO_QUALI_FOCUS, VAL_LAST_LAP } from '../apps/server/src/cli/demo-sessions';
 
 // Stream overlays for OBS: transparent pages that follow the streamer's dashboard.
 
@@ -144,7 +145,7 @@ test('the builder hands out the overlay URLs with their options', async ({ page,
   await page.getByRole('radio', { name: 'F1 TV 2025' }).click();
   const lap = page.getByTestId('overlay-card-lap');
   await lap
-    .getByRole('combobox', { name: 'Car' })
+    .getByRole('combobox', { name: 'Car 1' })
     .selectOption({ label: 'Featured: yours, a favourite or the leader' });
   await expect(lap.getByTestId('overlay-url')).toHaveValue(/\/overlay\/lap\?key=[\w-]{24}&look=f1tv$/);
   // Kept for next time.
@@ -188,4 +189,55 @@ test('the lap card runs the lap and fills in the sectors', async ({ page }) => {
   const done = card.locator('[data-testid=ov-sector][data-color]').first();
   await expect(done).toBeVisible({ timeout: 35_000 });
   await expect(done).toContainText(/S\d\s*\d+\.\d{3}/);
+});
+
+test('the lap cards: three cars side by side at the bottom centre', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 500 });
+  // Three cars on track (DUB, in the pits at this point, would be left out).
+  await page.goto('/overlay?replay=demo-race&lap=12&car=BRE,KOV,HAL&w=lap:bc');
+  const cards = page.getByTestId('ov-lap');
+  await expect(cards).toHaveCount(3);
+  expect(await cards.evaluateAll((els) => els.map((e) => e.getAttribute('data-car')))).toEqual([
+    'BRE',
+    'KOV',
+    'HAL',
+  ]);
+  const [a, b, c] = await Promise.all([0, 1, 2].map((i) => cards.nth(i).boundingBox()));
+  expect(a!.y).toBe(b!.y);
+  expect(b!.y).toBe(c!.y);
+  expect(a!.x + a!.width).toBeLessThan(b!.x);
+  expect(b!.x + b!.width).toBeLessThan(c!.x);
+});
+
+test('the lap cards show a car only on a timed lap', async ({ page, browser }) => {
+  // Q1 near its end: VAL on a push lap, BRE just over the line after one, RIV on its in-lap.
+  await page.goto(`/replays/demo-quali?t=${DEMO_QUALI_FOCUS}`);
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  const key = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('f1dash.settings')!).state.overlayKey as string,
+  );
+  const obs = await browser.newContext({ viewport: { width: 500, height: 600 } });
+  const overlay = await obs.newPage();
+  await overlay.goto(`/overlay/lap?key=${key}&car=RIV,VAL,BRE`);
+  const cards = overlay.getByTestId('ov-lap');
+  await expect(cards).toHaveCount(2);
+  const val = overlay.locator('[data-car=VAL]');
+  await expect(val).toHaveAttribute('data-state', 'running');
+  await expect(val.locator('[data-testid=ov-sector][data-color]')).toHaveCount(2);
+  await expect(overlay.locator('[data-car=BRE]')).toHaveAttribute('data-state', 'done');
+  await expect(overlay.locator('[data-car=BRE]').getByTestId('ov-lap-time')).toHaveText('1:28.150');
+
+  // Over the line: the lap's time for a while.
+  const end = VAL_LAST_LAP.start + VAL_LAST_LAP.ms;
+  await page.goto(`/replays/demo-quali?t=${end + 8000}`);
+  await expect(cards).toHaveCount(1);
+  await expect(val).toHaveAttribute('data-state', 'done');
+  await expect(val.getByTestId('ov-lap-time')).toHaveText('1:27.400');
+  await expect(val.locator('[data-testid=ov-sector][data-color]')).toHaveCount(3);
+
+  // The in-lap is no lap time to watch.
+  await page.goto(`/replays/demo-quali?t=${end + 40_000}`);
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  await expect(cards).toHaveCount(0);
+  await obs.close();
 });
