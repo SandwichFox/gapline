@@ -539,9 +539,10 @@ h1,
   color: var(--page);
 }
 
-/* Stream overlays (OBS browser sources): a transparent page, the widgets drawn as the F1 broadcast's
-   graphics (near-black panels, the Formula1 type, flags and labels in colour) or (data-look='app')
-   on the app's own panels. Sizes are in rem, so ?scale= resizes everything. */
+/* Stream overlays (OBS browser sources): a transparent page, the widgets drawn as TV graphics
+   (near-black panels, the Formula1 type, flags and labels in colour), as F1 TV's of 2025 exactly
+   (data-look='f1tv', below) or on the app's own panels (data-look='app'). Sizes are in rem, so
+   ?scale= resizes everything. */
 :root[data-overlay] {
   color-scheme: normal;
   --ov-row: 1.875rem;
@@ -560,7 +561,7 @@ h1,
   color: var(--ink-1);
   font-variant-numeric: tabular-nums;
 }
-:root[data-look='broadcast'] .ov-panel {
+:root[data-overlay]:not([data-look='app']) .ov-panel {
   background: var(--ov-bg);
   border-radius: 0.25rem;
   box-shadow: 0 10px 28px -14px rgb(0 0 0 / 0.8);
@@ -646,7 +647,7 @@ h1,
   padding-inline: 0.75rem;
   white-space: nowrap;
 }
-:root[data-look='broadcast'] .ov-board-head {
+:root[data-overlay]:not([data-look='app']) .ov-board-head {
   background: var(--ov-head);
 }
 .ov-counter {
@@ -720,7 +721,7 @@ h1,
   color: var(--ink-2);
   white-space: nowrap;
 }
-:root[data-look='broadcast'] .ov-gap {
+:root[data-overlay]:not([data-look='app']) .ov-gap {
   color: var(--ink-1);
 }
 .ov-leader {
@@ -769,19 +770,22 @@ h1,
   background: color-mix(in srgb, var(--accent) 24%, transparent);
 }
 /* The broadcast singles a driver out in white. */
-:root[data-look='broadcast'] .ov-fav {
+:root[data-overlay]:not([data-look='app']) .ov-fav {
   background: #fff;
   color: #15151e;
 }
-:root[data-look='broadcast'] .ov-fav :is(.ov-gap, .ov-leader, .ov-tyre-age) {
+:root[data-overlay]:not([data-look='app']) .ov-fav :is(.ov-gap, .ov-leader, .ov-tyre-age) {
   color: #15151e;
 }
-:root[data-look='broadcast'] .ov-fav .ov-tag-pit {
+:root[data-overlay]:not([data-look='app']) .ov-fav .ov-tag-pit {
   background: #15151e;
   color: #fff;
 }
 .ov-dim {
   opacity: 0.5;
+}
+.ov-note {
+  color: var(--ink-2);
 }
 
 /* Flags and the safety car, across the top of the tower and in the session bar. */
@@ -827,7 +831,7 @@ h1,
   min-width: 0;
   line-height: 1.2;
 }
-:root[data-look='broadcast'] .ov-session-title {
+:root[data-overlay]:not([data-look='app']) .ov-session-title {
   background: var(--ov-head);
 }
 .ov-session-title b {
@@ -886,7 +890,7 @@ h1,
 .ov-msg-text {
   padding: 0.5rem 1rem;
 }
-:root[data-look='broadcast'] .ov-msg .ov-msg-text {
+:root[data-overlay]:not([data-look='app']) .ov-msg .ov-msg-text {
   letter-spacing: 0.01em;
   text-transform: uppercase;
 }
@@ -911,6 +915,238 @@ h1,
 }
 .ov-map [data-testid='track-map'] {
   min-height: 0;
+}
+
+/* Lap card: a car's lap as it is driven against the session's fastest; under it the sectors of
+   this lap, in their colours once done. */
+.ov-lap {
+  width: 24rem;
+  overflow: hidden;
+}
+.ov-lap-head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.75rem;
+  padding-right: 1rem;
+  border-bottom: 0.1875rem solid var(--team);
+  background: rgb(0 0 0 / 0.4);
+}
+.ov-lap-pos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: 2.75rem;
+  border-right: 1px solid var(--ov-line);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.ov-lap-head .ov-team {
+  height: 1.25rem;
+}
+.ov-lap-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ov-lap-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem 1rem 0.375rem;
+}
+.ov-lap-time {
+  font-size: 2.625rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.ov-lap-note {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+.ov-lap-best {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+.ov-lap-best b {
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+.ov-lap-best span {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ov-lap-sectors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem 0.5rem;
+}
+.ov-sector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  --sector: rgb(255 255 255 / 0.2);
+}
+.ov-sector small {
+  margin-left: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.ov-sector i {
+  width: 100%;
+  height: 0.25rem;
+  background: var(--sector);
+}
+.ov-sector[data-color] {
+  color: var(--sector);
+}
+.ov-sector[data-color='none'] {
+  --sector: #fff;
+}
+.ov-sector[data-color='yellow'] {
+  --sector: #ffd400;
+}
+.ov-sector[data-color='green'] {
+  --sector: #2fd25c;
+}
+.ov-sector[data-color='purple'] {
+  --sector: #b146ff;
+}
+
+/* F1 TV 2025 as broadcast: a black tower without lines, the mark (where F1 TV has its logo) and
+   the clock or the lap on top, roomy rows, P1's number on a red square, a team-colour mark where
+   F1 TV shows the team's logo, the tyre as a coloured letter, and a tab on the tower's edge for a
+   car in the pits. */
+:root[data-look='f1tv'] {
+  --ov-row: 2.75rem;
+  --ov-bg: rgb(14 14 16 / 0.94);
+  --ov-head: transparent;
+}
+:root[data-look='f1tv'] .ov-panel {
+  border-radius: 0;
+}
+:root[data-look='f1tv'] .ov-single {
+  padding-right: 2.25rem;
+}
+:root[data-look='f1tv'] .ov-board {
+  width: 15.5rem;
+  overflow: visible;
+}
+:root[data-look='f1tv'] .ov-board-head {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.625rem;
+  height: auto;
+  padding: 1.125rem 0.75rem 0.75rem;
+}
+:root[data-look='f1tv'] .ov-board-head .ov-mark {
+  width: 4.75rem;
+  height: 2.375rem;
+}
+:root[data-look='f1tv'] .ov-board-head .ov-mark path {
+  fill: #fff;
+}
+:root[data-look='f1tv'] .ov-counter {
+  gap: 0.625rem;
+}
+:root[data-look='f1tv'] .ov-counter small {
+  color: var(--ink-2);
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+:root[data-look='f1tv'] .ov-counter b {
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+:root[data-look='f1tv'] .ov-row {
+  gap: 0.5rem;
+  padding-inline: 0.25rem 0.5rem;
+  font-size: 1.25rem;
+  box-shadow: none;
+}
+:root[data-look='f1tv'] .ov-pos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-weight: 500;
+}
+:root[data-look='f1tv'] .ov-row[data-pos='1'] .ov-pos {
+  background: var(--accent);
+  color: #fff;
+}
+:root[data-look='f1tv'] .ov-board .ov-team {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 1px;
+  transform: skewX(-18deg);
+}
+:root[data-look='f1tv'] .ov-tla {
+  width: 3.375rem;
+  font-size: 1.375rem;
+  letter-spacing: 0.01em;
+}
+:root[data-look='f1tv'] .ov-gap {
+  font-weight: 400;
+}
+:root[data-look='f1tv'] .ov-tyre-wrap {
+  width: auto;
+}
+:root[data-look='f1tv'] .ov-tyre {
+  width: auto;
+  height: auto;
+  border: 0;
+  color: var(--tyre);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+:root[data-look='f1tv'] .ov-tyre-age {
+  display: none;
+}
+:root[data-look='f1tv'] :is(.ov-leader, .ov-note) {
+  color: var(--ink-1);
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.ov-pit-tab {
+  position: absolute;
+  top: 50%;
+  right: -1.625rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 1px;
+  background: #fff;
+  color: #15151e;
+  font-size: 0.875rem;
+  font-weight: 800;
+  transform: translateY(-50%);
+}
+:root[data-look='f1tv'] .ov-lap-head {
+  background: rgb(0 0 0 / 0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {

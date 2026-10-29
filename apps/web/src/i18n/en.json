@@ -83,6 +83,9 @@
     "Ends": "Ended"
   },
   "stream": {
+    "f1tv": "F1 TV 2025",
+    "car": "Car",
+    "carAuto": "Featured: yours, a favourite or the leader",
     "title": "Stream overlay",
     "subtitle": "Timing graphics for OBS and other streaming software",
     "howTitle": "How it works",
@@ -99,12 +102,14 @@
     "scale": "Size",
     "favorites": "Highlight my favourite drivers ({{list}})",
     "widget": {
+      "lap": "Lap card",
       "leaderboard": "Leaderboard",
       "session": "Session bar",
       "messages": "Messages & team radio",
       "map": "Track map"
     },
     "widgetText": {
+      "lap": "A car's lap as it is driven against the session's fastest, with its sector times, like F1 TV's.",
       "leaderboard": "Positions with the gap, tyre and pit stops; overtakes slide into place.",
       "session": "The Grand Prix, the lap or the session clock, and safety cars or flags.",
       "messages": "Race control messages as they come, and team radio as subtitles.",
@@ -150,6 +155,8 @@
     "widgetSize": "{{widget}} size"
   },
   "overlay": {
+    "noTime": "No Time",
+    "outLap": "Out Lap",
     "fastestLap": "Fastest lap",
     "raceControl": "Race control",
     "leader": "Leader",

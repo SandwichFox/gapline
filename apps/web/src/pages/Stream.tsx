@@ -9,6 +9,7 @@ import { PillSelect } from '../components/PillSelect';
 import { TopBar } from '../components/TopBar';
 import { ACCENTS } from '../lib/appearance';
 import { newOverlayKey, overlayKey, useSettings } from '../lib/settings';
+import { useSession } from '../lib/store';
 import {
   DEFAULT_OVERLAY,
   EDGE,
@@ -29,6 +30,7 @@ const SIZES: Record<Widget | 'full', [number, number]> = {
   session: [980, 80],
   messages: [760, 300],
   map: [432, 320],
+  lap: [400, 170],
   full: [1920, 1080],
 };
 
@@ -50,6 +52,12 @@ export function Stream() {
       overlayPrefs: overlayQuery({ ...saved, ...patch, source: DEFAULT_OVERLAY.source }),
     });
   const url = (widget?: Widget) => `${location.origin}${overlayPath(o, widget)}`;
+  // The lap card's cars: those of the session the dashboard has open.
+  const driverList = useSession((s) => s.state.topics.DriverList);
+  const drivers = Object.values(driverList ?? {})
+    .filter((d) => d?.Tla)
+    .sort((a, b) => (a!.Line ?? 99) - (b!.Line ?? 99))
+    .map((d) => d!.Tla!);
   const size = (w: Widget | 'full'): [number, number] =>
     w === 'full' ? SIZES.full : [Math.round(SIZES[w][0] * o.scale), Math.round(SIZES[w][1] * o.scale)];
 
@@ -73,12 +81,13 @@ export function Stream() {
               value={o.look}
               options={[
                 ['broadcast', t('stream.broadcast')],
+                ['f1tv', t('stream.f1tv')],
                 ['app', t('stream.app')],
               ]}
               onChange={(look) => update({ look })}
             />
           </Row>
-          {o.look === 'broadcast' ? (
+          {o.look !== 'app' ? (
             <Row label={t('appearance.accent')}>
               <div className="flex flex-wrap gap-1.5" data-testid="overlay-accent">
                 {ACCENTS.map((a) => (
@@ -214,6 +223,29 @@ export function Stream() {
           size={size('map')}
         >
           <Check2 label={t('stream.labels')} checked={o.labels} onChange={(labels) => update({ labels })} />
+        </WidgetCard>
+
+        <WidgetCard
+          widget="lap"
+          title={t('stream.widget.lap')}
+          text={t('stream.widgetText.lap')}
+          url={url('lap')}
+          size={size('lap')}
+        >
+          <Row label={t('stream.car')}>
+            <PillSelect
+              value={o.car}
+              onChange={(e) => update({ car: e.target.value })}
+              aria-label={t('stream.car')}
+            >
+              <option value="">{t('stream.carAuto')}</option>
+              {[...new Set([...drivers, ...(o.car ? [o.car] : [])])].map((tla) => (
+                <option key={tla} value={tla}>
+                  {tla}
+                </option>
+              ))}
+            </PillSelect>
+          </Row>
         </WidgetCard>
       </div>
 
