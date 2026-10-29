@@ -575,18 +575,13 @@ function ExtensionSetup() {
       <p className="text-ink-2">{t('settings.extensionAbout')}</p>
       <ol className="list-decimal space-y-1.5 pl-5 text-ink-2">
         <li>
-          <a
-            href="/downloads/f1-dash-extension.zip"
-            download
-            className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-0.5 font-medium text-ink-1"
-          >
-            <Download size={13} />
-            {t('settings.extensionDownload')}
-          </a>{' '}
-          {t('settings.extensionUnzip')}
+          <ExtensionDownload browser="chrome" label={t('settings.extensionForChrome')} />{' '}
+          {t('settings.extensionChrome')}
         </li>
-        <li>{t('settings.extensionChrome')}</li>
-        <li>{t('settings.extensionFirefox')}</li>
+        <li>
+          <ExtensionDownload browser="firefox" label={t('settings.extensionForFirefox')} />{' '}
+          {t('settings.extensionFirefox')}
+        </li>
         <li>
           {t('settings.extensionConnect')}{' '}
           <span className="inline-flex items-center gap-1.5">
@@ -608,6 +603,20 @@ function ExtensionSetup() {
         </li>
       </ol>
     </div>
+  );
+}
+
+/** The extension's zip for a browser family (see apps/extension/build.mjs). */
+function ExtensionDownload({ browser, label }: { browser: 'chrome' | 'firefox'; label: string }) {
+  return (
+    <a
+      href={`/downloads/f1-dash-extension-${browser}.zip`}
+      download
+      className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-0.5 font-medium text-ink-1"
+    >
+      <Download size={13} />
+      {label}
+    </a>
   );
 }
 

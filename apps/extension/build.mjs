@@ -1,24 +1,46 @@
-// Builds the extension into dist/ (load it unpacked from there) and zips it for the dashboard's
-// settings to offer, into the web app's public folder, so build this before the web app.
+// Builds the extension into dist/ (load it unpacked from there in Chrome) and zips it for the
+// dashboard's settings to offer, one zip per browser family, into the web app's public folder, so
+// build this before the web app.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { build } from 'esbuild';
 
 const out = 'dist';
-const zipFile = '../web/public/downloads/f1-dash-extension.zip';
+const downloads = '../web/public/downloads';
+
+const { version } = JSON.parse(await fs.readFile('package.json', 'utf8'));
+const shared = { ...JSON.parse(await fs.readFile('static/manifest.json', 'utf8')), version };
+const manifests = {
+  // Chrome, Edge and Brave run the background as a service worker.
+  chrome: { ...shared, background: { service_worker: 'background.js' } },
+  // Firefox runs it as a background script, and wants an ID and to know what data leaves the
+  // browser: the F1 TV token, to the dashboard the user enters (asked for at install).
+  firefox: {
+    ...shared,
+    background: { scripts: ['background.js'] },
+    browser_specific_settings: {
+      gecko: {
+        id: 'token@f1-dash',
+        strict_min_version: '140.0',
+        data_collection_permissions: { required: ['authenticationInfo'] },
+      },
+      // Where Firefox for Android has that question.
+      gecko_android: { strict_min_version: '142.0' },
+    },
+  },
+};
 
 await fs.rm(out, { recursive: true, force: true });
 await fs.cp('static', out, { recursive: true });
-const { version } = JSON.parse(await fs.readFile('package.json', 'utf8'));
-const manifest = JSON.parse(await fs.readFile('static/manifest.json', 'utf8'));
-await fs.writeFile(path.join(out, 'manifest.json'), JSON.stringify({ ...manifest, version }, null, 2));
+const manifestJson = (m) => JSON.stringify(m, null, 2);
+await fs.writeFile(path.join(out, 'manifest.json'), manifestJson(manifests.chrome));
 await build({
   entryPoints: ['src/background.ts', 'src/page.ts'],
   outdir: out,
   bundle: true,
   format: 'iife',
-  target: ['chrome120', 'firefox128'],
+  target: ['chrome120', 'firefox140'],
   logLevel: 'warning',
 });
 
@@ -29,8 +51,14 @@ const files = (await fs.readdir(out, { recursive: true, withFileTypes: true }))
 const entries = await Promise.all(
   files.map(async (name) => ({ name, data: await fs.readFile(path.join(out, name)) })),
 );
-await fs.mkdir(path.dirname(zipFile), { recursive: true });
-await fs.writeFile(zipFile, zip(entries));
+await fs.rm(downloads, { recursive: true, force: true });
+await fs.mkdir(downloads, { recursive: true });
+for (const [browser, manifest] of Object.entries(manifests)) {
+  const withManifest = entries.map((e) =>
+    e.name === 'manifest.json' ? { ...e, data: Buffer.from(manifestJson(manifest)) } : e,
+  );
+  await fs.writeFile(path.join(downloads, `f1-dash-extension-${browser}.zip`), zip(withManifest));
+}
 
 /** A zip of `entries`, deflated, with a fixed date so the same files give the same bytes. */
 function zip(entries) {
