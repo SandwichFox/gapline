@@ -4,15 +4,19 @@ import '@fontsource/titillium-web/400.css';
 import '@fontsource/titillium-web/600.css';
 import '@fontsource/titillium-web/700.css';
 import '@fontsource-variable/saira/wdth.css';
-import './i18n';
+import { i18nReady } from './i18n';
 import './index.css';
-import { App } from './App';
+import { App, loadOpeningPage } from './App';
 import { registerServiceWorker } from './lib/push';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// Rendered once the page's language and the page itself are in: no text shows untranslated, and
+// the page shows at once.
+const render = () =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+void Promise.all([i18nReady, loadOpeningPage()]).then(render, render);
 
 registerServiceWorker();

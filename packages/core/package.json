@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./token": "./src/token.ts"
+    "./token": "./src/token.ts",
+    "./messages": "./src/messages.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

@@ -202,6 +202,8 @@ test('the lap cards: three cars side by side at the bottom centre', async ({ pag
     'KOV',
     'HAL',
   ]);
+  // Where they settle, once they have slid in.
+  await cards.evaluateAll((els) => Promise.all(els.flatMap((e) => e.getAnimations().map((x) => x.finished))));
   const [a, b, c] = await Promise.all([0, 1, 2].map((i) => cards.nth(i).boundingBox()));
   expect(a!.y).toBe(b!.y);
   expect(b!.y).toBe(c!.y);

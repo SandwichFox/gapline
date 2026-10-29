@@ -62,6 +62,7 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
     const win = svgRef.current?.ownerDocument.defaultView ?? window;
     let raf = 0;
     let lag: number | undefined;
+    const placed = new WeakMap<SVGGElement, string>();
     const frame = () => {
       raf = win.requestAnimationFrame(frame);
       const { telemetry, clock } = useSession.getState();
@@ -75,13 +76,13 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
       const renderT = now - lag - 300 * Math.max(1, clock.speed);
       for (const [num, el] of dots.current) {
         const p = interpolatePos(telemetry.pos.get(num) ?? [], renderT);
-        if (!p) {
-          el.style.display = 'none';
-          continue;
-        }
-        const [x, y] = geometry.project(p.x, p.y);
-        el.style.display = '';
-        el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+        const [x, y] = p ? geometry.project(p.x, p.y) : [];
+        // Only what changed: a paused replay or a car standing still costs nothing.
+        const at = p ? `translate(${x!.toFixed(1)} ${y!.toFixed(1)})` : '';
+        if (at === placed.get(el)) continue;
+        placed.set(el, at);
+        el.style.display = at ? '' : 'none';
+        if (at) el.setAttribute('transform', at);
       }
     };
     raf = win.requestAnimationFrame(frame);
@@ -176,6 +177,13 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
             {c.label}
           </text>
         ))}
+      </svg>
+      {/* The cars on a layer of their own, so that moving them repaints only them, not the track. */}
+      <svg
+        viewBox={geometry.viewBox}
+        className="pointer-events-none absolute inset-0 size-full will-change-transform"
+        aria-hidden
+      >
         {rows
           .filter((r) => !r.retired)
           .map((r) => {
@@ -188,7 +196,7 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
                   if (el) dots.current.set(r.num, el);
                   else dots.current.delete(r.num);
                 }}
-                style={{ display: 'none', cursor: 'pointer' }}
+                style={{ display: 'none', cursor: 'pointer', pointerEvents: 'auto' }}
                 opacity={r.inPit ? 0.5 : selected && !isSel ? 0.75 : 1}
                 onClick={() => select(isSel ? undefined : r.num)}
               >

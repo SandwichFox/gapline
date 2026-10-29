@@ -2,6 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import fastifyCompress from '@fastify/compress';
 import fastifyStatic from '@fastify/static';
 import fastifyWebsocket from '@fastify/websocket';
 import Fastify, { type FastifyInstance } from 'fastify';
@@ -128,6 +129,9 @@ export async function buildApp(
     await engine?.stop();
   });
 
+  // API answers compressed (the WebSocket is, by its own deflate; the app's files are, ahead of
+  // time); audio, archives and the like as they are.
+  await server.register(fastifyCompress, { threshold: 1024, encodings: ['br', 'gzip'] });
   await server.register(fastifyWebsocket, { options: { maxPayload: 64 * 1024, perMessageDeflate: true } });
   registerWs(server, { live, game, replays, log });
   // Game PCs that can't reach this server with UDP send over a WebSocket; only with ADMIN_TOKEN,
@@ -156,9 +160,17 @@ export async function buildApp(
   if (fs.existsSync(path.join(config.webDist, 'index.html'))) {
     await server.register(fastifyStatic, {
       root: config.webDist,
-      // The service worker and the manifest must not be cached, so updates reach installed apps.
+      // The build's Brotli and gzip copies of each file (apps/web/scripts/compress.mjs).
+      preCompressed: true,
       setHeaders: (reply, file) => {
-        if (/(?:^|[\\/])(?:sw\.js|manifest\.webmanifest)$/.test(file))
+        // The build's assets carry their content's hash in their name: a new version is a new
+        // file, so browsers keep them for good and don't ask again.
+        if (/[\\/]assets[\\/]/.test(file))
+          reply.header('cache-control', 'public, max-age=31536000, immutable');
+        // The page that names them, the service worker and the manifest are checked each time, so
+        // updates reach open tabs and installed apps.
+        // (`file` is the copy sent: index.html.br and so on.)
+        else if (/(?:^|[\\/])(?:index\.html|sw\.js|manifest\.webmanifest)(?:\.br|\.gz)?$/.test(file))
           reply.header('cache-control', 'no-cache');
       },
     });
