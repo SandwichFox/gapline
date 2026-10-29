@@ -539,13 +539,15 @@ h1,
   color: var(--page);
 }
 
-/* Stream overlays (OBS browser sources): a transparent page, the widgets on dark broadcast panels
-   or (data-look='app') on the app's own. Sizes are in rem, so ?scale= resizes everything. */
+/* Stream overlays (OBS browser sources): a transparent page, the widgets drawn as the F1 broadcast's
+   graphics (near-black panels, the Formula1 type, flags and labels in colour) or (data-look='app')
+   on the app's own panels. Sizes are in rem, so ?scale= resizes everything. */
 :root[data-overlay] {
   color-scheme: normal;
-  --ov-row: 1.75rem;
-  --ov-bg: rgb(12 12 16 / 0.86);
-  --ov-line: rgb(255 255 255 / 0.09);
+  --ov-row: 1.875rem;
+  --ov-bg: rgb(17 17 24 / 0.9);
+  --ov-head: rgb(8 8 12 / 0.94);
+  --ov-line: rgb(255 255 255 / 0.08);
 }
 :root[data-overlay],
 :root[data-overlay] body,
@@ -560,13 +562,17 @@ h1,
 }
 :root[data-look='broadcast'] .ov-panel {
   background: var(--ov-bg);
-  border-radius: 0.5rem;
-  box-shadow:
-    0 10px 30px -12px rgb(0 0 0 / 0.75),
-    inset 0 1px 0 rgb(255 255 255 / 0.07);
+  border-radius: 0.25rem;
+  box-shadow: 0 10px 28px -14px rgb(0 0 0 / 0.8);
+  font-family: var(--font-display);
 }
 .ov-dim-text {
   color: var(--ink-3);
+}
+.ov-mark {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 1.125rem;
 }
 
 /* One widget per source sits in the top left corner; the full screen places them on a canvas. */
@@ -625,9 +631,10 @@ h1,
   align-items: center;
 }
 
-/* Leaderboard */
+/* Leaderboard: the broadcast's timing tower. The mark and the lap on top, under them the flag
+   when there is one; a row per car: position, team colour, driver, gap. */
 .ov-board {
-  width: 17rem;
+  width: 16rem;
   overflow: hidden;
 }
 .ov-board-head {
@@ -635,13 +642,31 @@ h1,
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 2px solid var(--accent);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  height: 2.75rem;
+  padding-inline: 0.75rem;
   white-space: nowrap;
+}
+:root[data-look='broadcast'] .ov-board-head {
+  background: var(--ov-head);
+}
+.ov-counter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.ov-counter small {
+  color: var(--ink-3);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ov-counter b {
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1;
 }
 .ov-board-rows {
   position: relative;
@@ -658,26 +683,36 @@ h1,
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding-inline: 0.5rem 0.625rem;
-  font-size: 0.875rem;
+  padding-inline: 0 0.75rem;
+  font-size: 0.9375rem;
   box-shadow: inset 0 -1px 0 var(--ov-line);
   transition: transform 0.6s cubic-bezier(0.3, 1.1, 0.4, 1);
 }
 .ov-pos {
-  width: 1.5rem;
+  width: 2rem;
   text-align: center;
-  font-weight: 800;
+  font-weight: 700;
 }
 .ov-team {
   flex-shrink: 0;
-  width: 0.25rem;
-  height: 1.05rem;
-  border-radius: 1px;
+  width: 0.1875rem;
+  height: 1.125rem;
 }
 .ov-tla {
-  width: 2.75rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
+  width: 2.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.ov-fastest {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  background: #a020f0;
+  color: #fff;
 }
 .ov-gap {
   flex: 1;
@@ -685,10 +720,13 @@ h1,
   color: var(--ink-2);
   white-space: nowrap;
 }
+:root[data-look='broadcast'] .ov-gap {
+  color: var(--ink-1);
+}
 .ov-leader {
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-1);
 }
@@ -715,22 +753,59 @@ h1,
 }
 .ov-tag {
   padding: 0.0625rem 0.375rem;
-  border-radius: 0.25rem;
-  background: rgb(255 255 255 / 0.12);
+  border-radius: 0.125rem;
+  background: rgb(255 255 255 / 0.14);
   color: var(--ink-1);
   font-size: 0.6875rem;
   font-weight: 800;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .ov-tag-pit {
-  background: var(--t-pit);
-  color: #0b0b0b;
+  background: #fff;
+  color: #15151e;
 }
 .ov-fav {
   background: color-mix(in srgb, var(--accent) 24%, transparent);
 }
+/* The broadcast singles a driver out in white. */
+:root[data-look='broadcast'] .ov-fav {
+  background: #fff;
+  color: #15151e;
+}
+:root[data-look='broadcast'] .ov-fav :is(.ov-gap, .ov-leader, .ov-tyre-age) {
+  color: #15151e;
+}
+:root[data-look='broadcast'] .ov-fav .ov-tag-pit {
+  background: #15151e;
+  color: #fff;
+}
 .ov-dim {
   opacity: 0.5;
+}
+
+/* Flags and the safety car, across the top of the tower and in the session bar. */
+.ov-status {
+  display: flex;
+  align-items: center;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ov-chequered {
+  gap: 0.75rem;
+  background: #fff;
+  color: #0b0b0b;
+}
+.ov-chequered::before {
+  content: '';
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: repeating-conic-gradient(#0b0b0b 0 25%, #fff 0 50%) 0 0 / 0.625rem 0.625rem;
 }
 
 /* Session bar */
@@ -748,12 +823,12 @@ h1,
   padding-inline: 1rem;
 }
 .ov-session-title {
-  flex-direction: column;
-  align-items: flex-start !important;
-  justify-content: center;
+  gap: 0.75rem;
   min-width: 0;
-  border-left: 0.25rem solid var(--accent);
   line-height: 1.2;
+}
+:root[data-look='broadcast'] .ov-session-title {
+  background: var(--ov-head);
 }
 .ov-session-title b {
   max-width: 22rem;
@@ -766,37 +841,17 @@ h1,
   font-size: 0.75rem;
   color: var(--ink-2);
 }
-.ov-session-progress {
-  border-left: 1px solid var(--ov-line);
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-.ov-session-progress b {
-  font-weight: 800;
-}
-.ov-status {
+.ov-session .ov-status {
+  padding-inline: 1rem;
   font-size: 0.9375rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.ov-chequered {
-  gap: 0.75rem;
-  background: #fff;
-  color: #0b0b0b;
-}
-.ov-chequered::before {
-  content: '';
-  width: 1.5rem;
-  height: 1.5rem;
-  background: repeating-conic-gradient(#0b0b0b 0 25%, #fff 0 50%) 0 0 / 0.75rem 0.75rem;
 }
 .ov-weather {
   border-left: 1px solid var(--ov-line);
   font-size: 0.9375rem;
 }
 
-/* Messages and team radio */
+/* Messages: race control as the broadcast's banner (its label in the flag's colour) and team radio
+   as a caption under the driver's team colour. */
 .ov-messages {
   display: flex;
   flex-direction: column;
@@ -808,26 +863,32 @@ h1,
 .ov-msg,
 .ov-radio {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  align-items: stretch;
   max-width: 100%;
-  padding: 0.5rem 1rem 0.5rem 0.5rem;
+  overflow: hidden;
   font-size: 1rem;
   line-height: 1.3;
   animation: ov-in 0.35s ease-out;
   transition: opacity 0.5s;
 }
-.ov-radio {
-  padding-left: 0.75rem;
-}
-.ov-msg-kind {
+.ov-msg-label {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.375rem;
+  gap: 0.375rem;
+  padding-inline: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ov-msg-text {
+  padding: 0.5rem 1rem;
+}
+:root[data-look='broadcast'] .ov-msg .ov-msg-text {
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 .ov-quote {
   font-style: italic;

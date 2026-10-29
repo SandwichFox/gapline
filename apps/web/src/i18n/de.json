@@ -150,6 +150,8 @@
     "widgetSize": "Größe: {{widget}}"
   },
   "overlay": {
+    "fastestLap": "Schnellste Runde",
+    "raceControl": "Rennleitung",
     "leader": "Führend",
     "pit": "Box",
     "out": "Aus",

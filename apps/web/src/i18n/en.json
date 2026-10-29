@@ -92,7 +92,7 @@
     "follows": "The overlays show what this browser's dashboard plays: the live timing with your TV delay, or the replay you are watching, pausing and seeking with it. Keep the dashboard open in a tab while you stream.",
     "look": "Look",
     "style": "Style",
-    "broadcast": "Broadcast",
+    "broadcast": "TV graphics",
     "app": "Like the app",
     "appNote": "Uses your app design, accent colour and corners from the appearance settings.",
     "language": "Language",
@@ -150,6 +150,8 @@
     "widgetSize": "{{widget}} size"
   },
   "overlay": {
+    "fastestLap": "Fastest lap",
+    "raceControl": "Race control",
     "leader": "Leader",
     "pit": "Pit",
     "out": "Out",
