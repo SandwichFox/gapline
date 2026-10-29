@@ -580,7 +580,8 @@ function ExtensionSetup() {
         </li>
         <li>
           <ExtensionDownload browser="firefox" label={t('settings.extensionForFirefox')} />{' '}
-          {t('settings.extensionFirefox')}
+          {t('settings.extensionFirefox')}{' '}
+          <ExtensionDownload browser="source" label={t('settings.extensionSource')} />
         </li>
         <li>
           {t('settings.extensionConnect')}{' '}
@@ -606,8 +607,8 @@ function ExtensionSetup() {
   );
 }
 
-/** The extension's zip for a browser family (see apps/extension/build.mjs). */
-function ExtensionDownload({ browser, label }: { browser: 'chrome' | 'firefox'; label: string }) {
+/** The extension's zip for a browser family, or its source (see apps/extension/build.mjs). */
+function ExtensionDownload({ browser, label }: { browser: 'chrome' | 'firefox' | 'source'; label: string }) {
   return (
     <a
       href={`/downloads/f1-dash-extension-${browser}.zip`}

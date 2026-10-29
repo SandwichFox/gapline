@@ -8,7 +8,7 @@ import { chromium, expect, test } from '@playwright/test';
 // extension. One at a time, as both change the server's token.
 test.describe.configure({ mode: 'serial' });
 
-const EXTENSION = path.resolve(import.meta.dirname, '../apps/extension/dist');
+const EXTENSION = path.resolve(import.meta.dirname, '../apps/extension/dist/chrome');
 const ADMIN = { authorization: 'Bearer e2e-admin' };
 /** What the tests use of the extension API, inside the extension. */
 type ExtensionApi = { action: { getBadgeText(details: object): Promise<string> } };
@@ -107,6 +107,12 @@ test('the settings offer the browser extension for this dashboard', async ({ pag
       });
     }
   }
+  // And the source with its build steps, which addons.mozilla.org asks for.
+  const href = '/downloads/f1-dash-extension-source.zip';
+  await expect(box.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', href);
+  const source = (await page.request.get(href)).body();
+  expect(unzip(await source, 'README.md')).toContain('pnpm build');
+  expect(unzip(await source, 'apps/extension/build.mjs')).toContain('esbuild');
 });
 
 test('the browser extension sends each new F1 TV token to the dashboard', async ({ request, baseURL }) => {
