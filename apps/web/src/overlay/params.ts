@@ -1,7 +1,7 @@
 // Stream overlays are configured entirely in their URL: OBS's browser source has its own storage,
 // so nothing set in the app reaches it. These read and write those URLs.
 
-export const WIDGETS = ['leaderboard', 'session', 'messages', 'map', 'lap'] as const;
+export const WIDGETS = ['leaderboard', 'session', 'messages', 'map', 'lap', 'battle', 'strategy'] as const;
 export type Widget = (typeof WIDGETS)[number];
 
 /** Where a widget sits on the full-screen overlay: a 3×3 grid, top to bottom, left to right. */
@@ -44,6 +44,11 @@ export interface OverlayOptions {
    * for the featured one (the player's, the first favourite, the leader).
    */
   cars: string[];
+  /**
+   * Battle: two cars (TLAs), or one car's closest fight; none for the highest-placed fight within a
+   * second (the player's and the favourites' first).
+   */
+  pair: string[];
   /** Full screen: which widgets, where, how large (1 = as the rest), and how far from the edge (px at 1080p). */
   layout: Partial<Record<Widget, Position>>;
   sizes: Partial<Record<Widget, number>>;
@@ -76,6 +81,7 @@ export const DEFAULT_OVERLAY: OverlayOptions = {
   secs: 10,
   labels: true,
   cars: [],
+  pair: [],
   layout: DEFAULT_LAYOUT,
   sizes: {},
   edge: EDGE.default,
@@ -88,6 +94,8 @@ const WIDGET_KEYS: Record<Widget, (keyof OverlayOptions)[]> = {
   messages: ['rc', 'radio', 'secs'],
   map: ['labels', 'favorites'],
   lap: ['cars', 'favorites'],
+  battle: ['pair', 'favorites'],
+  strategy: ['rows', 'favorites'],
 };
 
 /** How many cars the lap card follows at most. */
@@ -151,6 +159,7 @@ export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
     secs: Math.round(num(p.get('secs'), 3, 60, d.secs)),
     labels: flag(p.get('labels'), d.labels),
     cars: tlas(p.get('car')).slice(0, LAP_CARS),
+    pair: tlas(p.get('pair')).slice(0, 2),
     layout: p.has('w') ? layout : d.layout,
     sizes,
     edge: Math.round(num(p.get('edge'), EDGE.min, EDGE.max, d.edge)),
@@ -182,6 +191,7 @@ export function overlayQuery(o: OverlayOptions, widget?: Widget): string {
     if (keys.has(k) && o[k] !== d[k]) p.set(k, o[k] ? '1' : '0');
   if (keys.has('secs') && o.secs !== d.secs) p.set('secs', String(o.secs));
   if (keys.has('cars') && o.cars.length) p.set('car', o.cars.join(','));
+  if (keys.has('pair') && o.pair.length) p.set('pair', o.pair.join(','));
   if (!widget) {
     p.set(
       'w',

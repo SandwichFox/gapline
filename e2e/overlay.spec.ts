@@ -140,7 +140,7 @@ test('the builder hands out the overlay URLs with their options', async ({ page,
   await expect(full.getByTestId('overlay-url')).toHaveValue(
     /&w=leaderboard:ml:1.25,session:tc,messages:bc&edge=16$/,
   );
-  await expect(page.getByTestId('overlay-preview')).toHaveCount(6);
+  await expect(page.getByTestId('overlay-preview')).toHaveCount(8);
   // The F1 TV look, and the lap card for a chosen car.
   await page.getByRole('radio', { name: 'F1 TV 2025' }).click();
   const lap = page.getByTestId('overlay-card-lap');
@@ -270,4 +270,56 @@ test('the automatic lap cards follow cars on a timed lap, a favourite first', as
   // BRE just over the line: sixth in Q1, 0.450 off the fastest.
   await expect(overlay.locator('[data-car=BRE]').getByTestId('ov-lap-standing')).toHaveText('P6+0.450');
   await obs.close();
+});
+
+test('the battle: two cars asked for, one car’s closest fight, or by itself the fight within a second', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 700, height: 200 });
+  const battle = page.getByTestId('ov-battle');
+  const cars = async () => [
+    await battle.getByTestId('ov-battle-ahead').getAttribute('data-car'),
+    await battle.getByTestId('ov-battle-behind').getAttribute('data-car'),
+  ];
+  // Lap 5, before the stops: RIV leads, MAR runs tenth half a second behind VAL, and the pack
+  // between them changes places.
+  await page.goto('/overlay/battle?replay=demo-race&lap=5&pair=MAR,RIV');
+  await expect(battle).toContainText('Battle for P1');
+  expect(await cars()).toEqual(['RIV', 'MAR']);
+  // Not next to each other: from their gaps to the leader.
+  await expect(battle.getByTestId('ov-battle-gap')).toHaveText(/^\+\d+\.\d{3}$/);
+
+  await page.goto('/overlay/battle?replay=demo-race&lap=5&pair=MAR');
+  await expect(battle).toContainText('Battle for P9');
+  expect(await cars()).toEqual(['VAL', 'MAR']);
+
+  // By itself: a fight within a second, in green, and which way it goes.
+  await page.goto('/overlay/battle?replay=demo-race&lap=5');
+  await expect(battle.getByTestId('ov-battle-gap')).toHaveText(/^\+0\.\d{3}$/);
+  await expect(battle.getByTestId('ov-battle-gap')).toHaveCSS('color', 'rgb(47, 210, 92)');
+  await expect(battle.getByTestId('ov-battle-trend')).toHaveText(/^(Closing|Pulling away) \d\.\d\d s a lap$/);
+
+  // No fights outside races.
+  await page.goto('/overlay/battle?replay=demo-quali');
+  await expect(page.getByTestId('overlay')).toBeAttached();
+  await page.waitForTimeout(1000);
+  await expect(battle).toHaveCount(0);
+});
+
+test('the tyres: each car’s stints along the race, its set and its stops', async ({ page }) => {
+  await page.setViewportSize({ width: 500, height: 400 });
+  await page.goto('/overlay/strategy?replay=demo-race&lap=14&rows=5');
+  const board = page.getByTestId('ov-strategy');
+  await expect(board.getByTestId('ov-srow')).toHaveCount(5);
+  // KOV stopped on lap 9: mediums, then hards.
+  const kov = board.locator('[data-testid=ov-srow][data-car=KOV]');
+  await expect(kov.getByTestId('ov-stint')).toHaveCount(2);
+  expect(
+    await kov.getByTestId('ov-stint').evaluateAll((els) => els.map((e) => e.getAttribute('data-compound'))),
+  ).toEqual(['MEDIUM', 'HARD']);
+  await expect(kov).toContainText('1 stop');
+  // MAR has not stopped yet.
+  const mar = board.locator('[data-testid=ov-srow][data-car=MAR]');
+  await expect(mar.getByTestId('ov-stint')).toHaveCount(1);
+  await expect(mar).not.toContainText('stop');
 });

@@ -88,4 +88,13 @@ describe('overlay URLs', () => {
     expect(parseOverlay('car=pia').cars).toEqual(['PIA']);
     expect(parseOverlay('car=toolong').cars).toEqual([]);
   });
+
+  it('knows which fight the battle shows and how many cars the tyres list', () => {
+    const o = parseOverlay('pair=nor,pia,ver&rows=10&w=battle:bc,strategy:mr');
+    // Two at most.
+    expect(o.pair).toEqual(['NOR', 'PIA']);
+    expect(overlayPath(o, 'battle')).toBe('/overlay/battle?pair=NOR,PIA');
+    expect(overlayPath(o, 'strategy')).toBe('/overlay/strategy?rows=10');
+    expect(o.layout).toEqual({ battle: 'bc', strategy: 'mr' });
+  });
 });

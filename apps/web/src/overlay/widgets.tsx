@@ -13,6 +13,7 @@ import {
   selectHeader,
   selectRaceControl,
   selectRemaining,
+  selectStints,
   selectTeamRadio,
   selectWeather,
   teamColor,
@@ -32,9 +33,10 @@ import { TrackMap } from '../components/TrackMap';
 import { STATUS_COLOR } from '../components/TrackStatusPill';
 import { compoundColor, compoundLetter } from '../components/TyreBadge';
 import { useRadioTranscripts } from '../lib/api';
-import { formatTemp } from '../lib/format';
+import { formatNumber, formatTemp } from '../lib/format';
 import { usePlaybackNow } from '../lib/hooks';
 import { useSession } from '../lib/store';
+import { pickBattle } from './battle';
 import { autoCars, lapView, sessionEnd, standing, type LapView } from './lap';
 import { LAP_CARS, type OverlayOptions, type Widget } from './params';
 
@@ -50,6 +52,10 @@ export function OverlayWidget({ widget, o }: { widget: Widget; o: OverlayOptions
       return <MapWidget o={o} />;
     case 'lap':
       return <LapCards o={o} />;
+    case 'battle':
+      return <BattleWidget o={o} />;
+    case 'strategy':
+      return <StrategyWidget o={o} />;
   }
 }
 
@@ -130,8 +136,7 @@ function Leaderboard({ o }: { o: OverlayOptions }) {
   const h = useMemo(() => selectHeader(state), [state]);
   const race = isRaceLike(h.kind);
   // In game sessions the player's car stays on the board, in the last row if it is further back.
-  const player = rows.findIndex((r) => r.player);
-  const shown = player >= o.rows ? [...rows.slice(0, o.rows - 1), rows[player]!] : rows.slice(0, o.rows);
+  const shown = topRows(rows, o.rows);
   const fastest = parseLapTime(rows.find((r) => r.position === 1)?.bestLap.value);
   return (
     <section
@@ -514,6 +519,137 @@ function LapCard({
           );
         })}
       </div>
+    </section>
+  );
+}
+
+/** The first rows of the race order; the player's car stays in, in the last row if further back. */
+function topRows(rows: DriverRow[], n: number): DriverRow[] {
+  const player = rows.findIndex((r) => r.player);
+  return player >= n ? [...rows.slice(0, n - 1), rows[player]!] : rows.slice(0, n);
+}
+
+/** A car's tyre: the compound's letter in its colour, and the laps the set has done. */
+function Tyre({ r }: { r: DriverRow }) {
+  return (
+    <span className="ov-tyre-wrap">
+      <span className="ov-tyre" style={{ '--tyre': compoundColor(r.tyre.compound) } as CSSProperties}>
+        {r.tyre.compound ? compoundLetter(r.tyre.compound) : ''}
+      </span>
+      <span className="ov-tyre-age">{r.tyre.age ?? ''}</span>
+    </span>
+  );
+}
+
+/**
+ * The battle, as the TV shows one: the fight for a place, a car either side of the gap between
+ * them, and how much it shrinks or grows a lap. In races, while there is a fight.
+ */
+function BattleWidget({ o }: { o: OverlayOptions }) {
+  const { t } = useTranslation();
+  const state = useSession((s) => s.state);
+  const rows = useMemo(() => selectDriverRows(state), [state]);
+  const race = isRaceLike(kindOfInfo(state.topics.SessionInfo));
+  const b = race ? pickBattle(rows, state.derived.laps, o) : undefined;
+  if (!b) return null;
+  const name = (r: DriverRow) => state.topics.DriverList?.[r.num]?.LastName ?? r.tla;
+  const rate = b.closingMsPerLap;
+  // Under a twentieth of a second a lap, the gap holds.
+  const trend = rate === undefined || Math.abs(rate) < 50 ? undefined : rate > 0 ? 'closing' : 'pulling';
+  const fighter = (r: DriverRow, side: 'ahead' | 'behind') => (
+    <div className={`ov-fighter ov-fighter-${side}`} data-testid={`ov-battle-${side}`} data-car={r.tla}>
+      <span className="ov-fighter-pos">{r.position}</span>
+      <span className="ov-team" style={{ background: r.color }} />
+      <span className="ov-fighter-name">
+        <b>{name(r)}</b>
+        <Tyre r={r} />
+      </span>
+    </div>
+  );
+  return (
+    <section className={panel(o, 'ov-battle')} data-testid="ov-battle">
+      <header className="ov-battle-head">{t('overlay.battleFor', { pos: b.ahead.position })}</header>
+      <div className="ov-battle-body">
+        {fighter(b.ahead, 'ahead')}
+        <div className="ov-battle-gap" data-close={(b.gap && 'ms' in b.gap && b.gap.ms <= 1000) || undefined}>
+          <b data-testid="ov-battle-gap">
+            {b.gap === undefined
+              ? '–'
+              : 'laps' in b.gap
+                ? t('overlay.lapsDown', { count: b.gap.laps })
+                : `+${(b.gap.ms / 1000).toFixed(3)}`}
+          </b>
+          {trend ? (
+            <span data-trend={trend} data-testid="ov-battle-trend">
+              {t(`overlay.${trend}`, { s: formatNumber(Math.abs(rate!) / 1000, 2) })}
+            </span>
+          ) : null}
+        </div>
+        {fighter(b.behind, 'behind')}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The tyres, as the TV's tyre history: a row per car in race order, its stints along the race in
+ * their compounds' colours, the set it is on and how old, and its stops.
+ */
+function StrategyWidget({ o }: { o: OverlayOptions }) {
+  const { t } = useTranslation();
+  const state = useSession((s) => s.state);
+  const rows = useMemo(() => selectDriverRows(state), [state]);
+  const stints = useMemo(() => selectStints(state), [state]);
+  const h = useMemo(() => selectHeader(state), [state]);
+  const shown = topRows(rows, o.rows);
+  // Stints along the race distance; outside races, along the most laps anyone has done.
+  const total =
+    state.topics.LapCount?.TotalLaps ??
+    Math.max(1, ...Object.values(stints).map((s) => s[s.length - 1]?.endLap ?? 0));
+  return (
+    <section
+      className={panel(o, 'ov-board ov-strategy')}
+      data-testid="ov-strategy"
+      style={{ '--ov-rows': shown.length } as CSSProperties}
+    >
+      <header className="ov-board-head">
+        <Mark className="ov-mark" />
+        <span className="ov-strategy-title">{t('overlay.tyres')}</span>
+        {h.session ? <Counter h={h} /> : null}
+      </header>
+      <ol className="ov-board-rows">
+        {shown.map((r, i) => (
+          <li
+            key={r.num}
+            data-testid="ov-srow"
+            data-car={r.tla}
+            className={`ov-row ${o.favorites.includes(r.tla) || r.player ? 'ov-fav' : ''} ${r.retired ? 'ov-dim' : ''}`}
+            style={{ transform: `translateY(calc(var(--ov-row) * ${i}))` }}
+          >
+            <span className="ov-pos">{r.showPosition && r.position ? r.position : '–'}</span>
+            <span className="ov-team" style={{ background: r.color }} />
+            <span className="ov-tla">{r.tla}</span>
+            <span className="ov-stints">
+              {(stints[r.num] ?? []).map((s, k) => (
+                <i
+                  key={k}
+                  data-testid="ov-stint"
+                  data-compound={s.compound}
+                  style={
+                    {
+                      '--tyre': compoundColor(s.compound),
+                      left: `${((s.startLap - 1) / total) * 100}%`,
+                      width: `${(Math.max(s.endLap - s.startLap + 1, 0) / total) * 100}%`,
+                    } as CSSProperties
+                  }
+                />
+              ))}
+            </span>
+            <Tyre r={r} />
+            <span className="ov-stops">{r.pitStops ? t('overlay.stops', { count: r.pitStops }) : ''}</span>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
