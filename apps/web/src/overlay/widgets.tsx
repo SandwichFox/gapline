@@ -18,7 +18,7 @@ import {
   type RcMessage,
   type SessionHeader,
 } from '@f1dash/core';
-import { AlertTriangle, Flag, Info, Radio, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, Flag, Info, Radio, ShieldAlert, Timer } from 'lucide-react';
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FLAG_STYLE, messageKind } from '../components/RaceControl';
@@ -51,25 +51,75 @@ function panel(o: OverlayOptions, extra: string): string {
     : `ov-panel ${extra}`;
 }
 
-/** The lap (races) or the clock (the rest), as the session bar and the leaderboard show it. */
-function Progress({ h }: { h: SessionHeader }) {
+/** The app's mark, where the broadcast has its logo. */
+function Mark() {
+  return (
+    <svg viewBox="6 11 20 10" className="ov-mark" aria-hidden>
+      <path d="M6 21 13 11h13l-3 4h-8l-1.4 2H22l-3 4z" fill="var(--accent)" />
+    </svg>
+  );
+}
+
+/**
+ * The lap (races) or the clock (the rest), as the broadcast shows it: a small label, the number
+ * large, then the laps to go.
+ */
+function Counter({ h }: { h: SessionHeader }) {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
   const now = usePlaybackNow(500);
   if (isRaceLike(h.kind) && h.lap !== undefined)
     return (
-      <span>
-        {t('overlay.lap')} <b>{h.lap}</b>
+      <span className="ov-counter">
+        <small>{t('overlay.lap')}</small> <b>{h.lap}</b>
         {h.totalLaps ? <span className="ov-dim-text">/{h.totalLaps}</span> : null}
       </span>
     );
   const remaining = selectRemaining(state, now);
   return (
-    <span>
-      {h.qualiPart ? <b>Q{h.qualiPart} </b> : null}
-      {remaining !== undefined ? formatClock(remaining) : '–'}
+    <span className="ov-counter">
+      <small>{h.qualiPart ? `Q${h.qualiPart}` : (h.session ?? '')}</small>{' '}
+      <b>{remaining !== undefined ? formatClock(remaining) : '–'}</b>
     </span>
   );
+}
+
+/** The broadcast's yellow: flags, the safety car and the virtual one. */
+const TV_YELLOW = '#ffd400';
+
+/** Safety car, flags, the chequered flag: what the broadcast shows across its graphics. */
+function TrackStatus({ h, o, testId }: { h: SessionHeader; o: OverlayOptions; testId: string }) {
+  const { t } = useTranslation();
+  const key = trackStatusKey(h.trackStatus);
+  const finished =
+    h.sessionStatus === 'Finished' || h.sessionStatus === 'Finalised' || h.sessionStatus === 'Ends';
+  if (finished)
+    return (
+      <div className="ov-status ov-chequered" data-testid={testId}>
+        {t('overlay.chequered')}
+      </div>
+    );
+  if (!key || key === 'green') return null;
+  // The TV graphics show the safety car in yellow too; the app look keeps the app's colours.
+  const yellow = key === 'yellow' || (o.look === 'broadcast' && key !== 'red');
+  const background = o.look === 'broadcast' && key !== 'red' ? TV_YELLOW : STATUS_COLOR[key];
+  return (
+    <div
+      className="ov-status"
+      data-testid={testId}
+      style={{ background, color: yellow ? '#0b0b0b' : '#fff' }}
+    >
+      {t(`trackStatus.${key}`)}
+    </div>
+  );
+}
+
+/** Black or white, whichever reads better on a team's colour. */
+function inkOn(color: string): string {
+  const hex = /^#([0-9a-f]{6})$/i.exec(color)?.[1];
+  if (!hex) return '#fff';
+  const n = parseInt(hex, 16);
+  return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 150 ? '#15151e' : '#fff';
 }
 
 function Leaderboard({ o }: { o: OverlayOptions }) {
@@ -88,9 +138,10 @@ function Leaderboard({ o }: { o: OverlayOptions }) {
       style={{ '--ov-rows': shown.length } as CSSProperties}
     >
       <header className="ov-board-head">
-        <span className="truncate">{h.session ?? t('overlay.waiting')}</span>
-        <Progress h={h} />
+        <Mark />
+        {h.session ? <Counter h={h} /> : <span className="truncate">{t('overlay.waiting')}</span>}
       </header>
+      <TrackStatus h={h} o={o} testId="ov-board-status" />
       {/* Rows sit at their place and slide there when it changes, so overtakes show. */}
       <ol className="ov-board-rows">
         {shown.map((r, i) => (
@@ -106,6 +157,11 @@ function Leaderboard({ o }: { o: OverlayOptions }) {
             <span className="ov-pos">{r.showPosition && r.position ? r.position : '–'}</span>
             <span className="ov-team" style={{ background: r.color }} />
             <span className="ov-tla">{r.tla}</span>
+            {race && r.bestLap.overallBest ? (
+              <span className="ov-fastest" title={t('overlay.fastestLap')}>
+                <Timer size={11} strokeWidth={2.5} />
+              </span>
+            ) : null}
             <span className="ov-gap">{gap(r, race, o.gap, t)}</span>
             {o.tyres ? (
               <span className="ov-tyre-wrap">
@@ -148,31 +204,19 @@ function SessionBar({ o }: { o: OverlayOptions }) {
   const state = useSession((s) => s.state);
   const h = useMemo(() => selectHeader(state), [state]);
   const weather = useMemo(() => (o.weather ? selectWeather(state) : undefined), [state, o.weather]);
-  const key = trackStatusKey(h.trackStatus);
-  const finished =
-    h.sessionStatus === 'Finished' || h.sessionStatus === 'Finalised' || h.sessionStatus === 'Ends';
   return (
     <section className={panel(o, 'ov-session')} data-testid="ov-session">
       <div className="ov-session-title">
-        <b className="truncate">{h.meeting ?? t('overlay.waiting')}</b>
-        {h.session ? <span className="truncate">{h.session}</span> : null}
+        <Mark />
+        <div className="min-w-0">
+          <b className="block truncate">{h.meeting ?? t('overlay.waiting')}</b>
+          {h.session ? <span className="block truncate">{h.session}</span> : null}
+        </div>
       </div>
       <div className="ov-session-progress" data-testid="ov-progress">
-        <Progress h={h} />
+        <Counter h={h} />
       </div>
-      {finished ? (
-        <div className="ov-status ov-chequered" data-testid="ov-status">
-          {t('overlay.chequered')}
-        </div>
-      ) : key && key !== 'green' ? (
-        <div
-          className="ov-status"
-          data-testid="ov-status"
-          style={{ background: STATUS_COLOR[key], color: key === 'yellow' ? '#0b0b0b' : '#fff' }}
-        >
-          {t(`trackStatus.${key}`)}
-        </div>
-      ) : null}
+      <TrackStatus h={h} o={o} testId="ov-status" />
       {weather ? (
         <div className="ov-weather">
           {formatTemp(weather.trackTemp, 'c')} <span className="ov-dim-text">/</span>{' '}
@@ -224,7 +268,7 @@ function Messages({ o }: { o: OverlayOptions }) {
           data-testid="ov-rc"
           className={panel(o, `ov-msg ${age(m) > span - FADE_MS ? 'ov-out' : ''}`)}
         >
-          <MessageIcon m={m} />
+          <MessageLabel m={m} tv={o.look === 'broadcast'} />
           <span className="ov-msg-text">
             {(o.lang === 'de' && m.Message ? translateRc(m.Message) : undefined) ?? m.Message}
           </span>
@@ -240,10 +284,16 @@ function Messages({ o }: { o: OverlayOptions }) {
             data-testid="ov-radio"
             className={panel(o, `ov-radio ${age(c) > radioSpan - FADE_MS ? 'ov-out' : ''}`)}
           >
-            <span className="ov-team" style={{ background: teamColor(d?.TeamColour) }} />
-            <b className="ov-tla">{d?.Tla ?? c.num}</b>
-            <Radio size={16} aria-label={t('overlay.radio')} className="shrink-0 text-ink-3" />
-            {text ? <span className="ov-quote">“{text}”</span> : <span className="ov-dim-text">…</span>}
+            <span
+              className="ov-msg-label"
+              style={{ background: teamColor(d?.TeamColour), color: inkOn(teamColor(d?.TeamColour)) }}
+            >
+              <Radio size={14} aria-label={t('overlay.radio')} />
+              {d?.Tla ?? c.num}
+            </span>
+            <span className="ov-msg-text">
+              {text ? <span className="ov-quote">“{text}”</span> : <span className="ov-dim-text">…</span>}
+            </span>
           </div>
         );
       })}
@@ -251,20 +301,25 @@ function Messages({ o }: { o: OverlayOptions }) {
   );
 }
 
-function MessageIcon({ m }: { m: RcMessage }) {
+/** A race control message's label, as the broadcast's: in the flag's colour where there is one. */
+function MessageLabel({ m, tv }: { m: RcMessage; tv: boolean }) {
+  const { t } = useTranslation();
   const kind = messageKind(m);
   const flag = m.Flag ? FLAG_STYLE[m.Flag] : undefined;
   const style = flag
     ? { background: flag.bg, color: flag.fg }
     : kind === 'sc'
-      ? { background: 'var(--s-serious)', color: '#fff' }
+      ? tv
+        ? { background: TV_YELLOW, color: '#0b0b0b' }
+        : { background: 'var(--s-serious)', color: '#fff' }
       : kind === 'stewards'
         ? { background: 'var(--s-warning)', color: '#0b0b0b' }
-        : { background: 'rgb(255 255 255 / 0.14)', color: 'var(--ink-1)' };
+        : { background: 'var(--accent)', color: '#fff' };
   const Icon = kind === 'sc' ? ShieldAlert : kind === 'stewards' ? AlertTriangle : flag ? Flag : Info;
   return (
-    <span className="ov-msg-kind" style={style}>
-      <Icon size={16} />
+    <span className="ov-msg-label" style={style}>
+      <Icon size={14} />
+      {t('overlay.raceControl')}
     </span>
   );
 }

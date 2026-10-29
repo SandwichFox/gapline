@@ -41,8 +41,8 @@ Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wieder
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/screenshots/overlay.webp" alt="Stream overlay with leaderboard, session bar and track map"><br>
-      <b>Stream overlay for OBS:</b> see-through widgets that follow what your dashboard plays, live or replay.
+      <img src="docs/screenshots/overlay.webp" alt="Stream overlay in the style of the F1 TV graphics: the timing tower under the safety car, the session bar, team radio and the track map"><br>
+      <b>Stream overlay for OBS:</b> see-through widgets in the style of the F1 TV graphics that follow what your dashboard plays, live or replay.
     </td>
     <td width="50%" valign="top">
       <img src="docs/screenshots/analysis.webp" alt="Lap time analysis with lap evolution, box plots and fastest laps"><br>
@@ -170,7 +170,7 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 
 - Drag-and-drop panel layout with Race, Quali, Strategy, Minimal, Practice and F1 25 presets, your own named layouts, and full screen.
 - Pop any panel out into its own window or an always-on-top picture-in-picture window next to your stream.
-- **Stream overlay for OBS:** a leaderboard, a session bar with laps and flags, race control messages with team radio subtitles, and the track map, as see-through browser sources that follow what your dashboard plays. ([Setting it up](#stream-overlay-obs))
+- **Stream overlay for OBS:** a leaderboard, a session bar with laps and flags, race control messages with team radio subtitles, and the track map, as see-through browser sources that follow what your dashboard plays. They look like the F1 TV graphics (the timing tower, the safety car in yellow across the top, race control banners in the flag's colour) or like the app. ([Setting it up](#stream-overlay-obs))
 - Command palette (`Ctrl/⌘ K`) and [keyboard shortcuts](#keyboard-shortcuts) (`?`).
 - **Install as an app and get push notifications** for red flags, safety cars, penalties, pit stops and undercut chances, filtered to your favourite drivers and delayed by your broadcast delay so they don't spoil the TV picture (needs HTTPS, [see below](#notifications-and-the-app-on-your-phone)).
 - Broadcast sync: align the live data with your TV using the session clock, the race start or a line crossing, and save presets per stream.
@@ -249,7 +249,7 @@ The Docker image includes the speech packages for amd64 and arm64 (about 65 MB);
 
 ### Stream overlay (OBS)
 
-Timing graphics for your stream: open **Settings → Stream overlay** (or `/stream`) for the overlay builder.
+Timing graphics for your stream: open **Settings → Live timing → Stream overlay** (or `/stream`) for the overlay builder.
 
 1. In OBS, add a **Browser Source** to your scene.
 2. Copy a widget's URL from the builder into it, and set the width and height the builder shows. Each widget can be its own source, placed and scaled freely, or all of them can share one full-screen source: there each widget goes in one of nine spots (top, middle or bottom; left, centre or right) at its own size, as far from the screen edge as you like.
