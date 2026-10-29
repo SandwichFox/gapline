@@ -97,4 +97,15 @@ describe('overlay URLs', () => {
     expect(overlayPath(o, 'strategy')).toBe('/overlay/strategy?rows=10');
     expect(o.layout).toEqual({ battle: 'bc', strategy: 'mr' });
   });
+
+  it('lets widgets on one spot take turns, every so many seconds', () => {
+    const o = parseOverlay('w=battle:bc,strategy:bc,lap:bc&cycle=20');
+    expect(o.cycle).toBe(20);
+    expect(overlayQuery(o)).toBe('w=lap:bc,battle:bc,strategy:bc&cycle=20');
+    // Only the full screen has spots to share.
+    expect(overlayPath(o, 'battle')).toBe('/overlay/battle');
+    expect(parseOverlay('cycle=1').cycle).toBe(5);
+    expect(parseOverlay('cycle=0').cycle).toBe(0);
+    expect(parseOverlay('').cycle).toBe(0);
+  });
 });

@@ -308,6 +308,7 @@ export function Stream() {
         url={url()}
         size={size('full')}
         testId="overlay-card-full"
+        hint={o.cycle ? t('stream.turnsHint') : undefined}
       >
         <Row label={t('stream.edge')}>
           <div className="flex items-center gap-3">
@@ -322,6 +323,33 @@ export function Stream() {
               className="w-48 accent-[var(--accent)]"
             />
             <span className="text-sm text-ink-2 tabular">{o.edge} px</span>
+          </div>
+        </Row>
+        <Row label={t('stream.sameSpot')}>
+          <div className="flex flex-wrap items-center gap-2" data-testid="same-spot">
+            <Seg
+              value={o.cycle ? 'turns' : 'stack'}
+              options={[
+                ['stack', t('stream.stack')],
+                ['turns', t('stream.turns')],
+              ]}
+              onChange={(v) => update({ cycle: v === 'turns' ? 15 : 0 })}
+            />
+            {o.cycle ? (
+              <PillSelect
+                value={o.cycle}
+                onChange={(e) => update({ cycle: Number(e.target.value) })}
+                aria-label={t('stream.cycleSecs')}
+              >
+                {[...new Set([10, 15, 20, 30, 60, o.cycle])]
+                  .sort((a, b) => a - b)
+                  .map((n) => (
+                    <option key={n} value={n}>
+                      {t('stream.everyN', { n })}
+                    </option>
+                  ))}
+              </PillSelect>
+            ) : null}
           </div>
         </Row>
         <div className="grid gap-2 sm:grid-cols-2">

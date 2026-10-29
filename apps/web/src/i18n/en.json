@@ -161,7 +161,13 @@
     "edge": "Distance from the edge",
     "widgetSize": "{{widget}} size",
     "pairAuto": "Automatic: the leading fight within a second",
-    "battleHint": "Shows in races while there is a fight, and with one car chosen while it is within three seconds of another; the preview stays empty in between."
+    "battleHint": "Shows in races while there is a fight, and with one car chosen while it is within three seconds of another; the preview stays empty in between.",
+    "sameSpot": "Widgets on the same spot",
+    "stack": "Stacked",
+    "turns": "Take turns",
+    "cycleSecs": "How long each shows",
+    "everyN": "Every {{n}} s",
+    "turnsHint": "Widgets placed on the same spot show one at a time, passing over any with nothing to show."
   },
   "overlay": {
     "noTime": "No Time",
