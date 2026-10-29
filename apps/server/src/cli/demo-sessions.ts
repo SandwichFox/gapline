@@ -350,7 +350,7 @@ const Q_PARTS = [
   { start: QUALI_START + 32 * 60_000, end: QUALI_START + 40 * 60_000 },
 ];
 /** VAL's last Q1 lap, which lifts VAL into Q2 at OKA's expense. */
-const VAL_LAST_LAP = { start: Q_PARTS[0]!.start + 600_000, ms: 87_400 };
+export const VAL_LAST_LAP = { start: Q_PARTS[0]!.start + 600_000, ms: 87_400 };
 /** A moment on that lap after the second sector, when the projection already sees the swap. */
 export const DEMO_QUALI_FOCUS = VAL_LAST_LAP.start + Math.round(VAL_LAST_LAP.ms * 0.67) + 3_000;
 

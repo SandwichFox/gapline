@@ -161,7 +161,7 @@ export interface TheoreticalBest {
 }
 
 /** Best sectors from TimingStats, or from the recorded laps when the feed has no stats. */
-function bestSectors(state: F1State, num: string): (number | undefined)[] {
+export function bestSectors(state: F1State, num: string): (number | undefined)[] {
   const stats = asList(state.topics.TimingStats?.Lines?.[num]?.BestSectors).map((s) =>
     parseLapTime(s?.Value),
   );

@@ -917,11 +917,26 @@ h1,
   min-height: 0;
 }
 
-/* Lap card: a car's lap as it is driven against the session's fastest; under it the sectors of
-   this lap, in their colours once done. */
+/* Lap cards: a card per car on a timed lap, stacked, or side by side at the top and bottom centre
+   as on TV. A card: the lap as it is driven against the session's fastest; under it the sectors
+   of this lap, in their colours once done. */
+.ov-laps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.ov-tc .ov-laps,
+.ov-bc .ov-laps {
+  flex-direction: row;
+  align-items: flex-end;
+}
+.ov-tc .ov-laps {
+  align-items: flex-start;
+}
 .ov-lap {
   width: 24rem;
   overflow: hidden;
+  animation: ov-in 0.35s ease-out;
 }
 .ov-lap-head {
   display: flex;
@@ -967,9 +982,12 @@ h1,
   font-weight: 700;
   line-height: 1;
 }
-.ov-lap-note {
-  font-size: 1.75rem;
-  font-weight: 600;
+/* The lap just done: purple for the session's fastest, green for the car's best. */
+.ov-lap-time[data-color='purple'] {
+  color: #b146ff;
+}
+.ov-lap-time[data-color='green'] {
+  color: #2fd25c;
 }
 .ov-lap-best {
   display: flex;
@@ -1152,7 +1170,8 @@ h1,
 @media (prefers-reduced-motion: reduce) {
   .ov-row,
   .ov-msg,
-  .ov-radio {
+  .ov-radio,
+  .ov-lap {
     animation: none;
     transition: none;
   }

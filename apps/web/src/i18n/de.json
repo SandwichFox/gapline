@@ -84,7 +84,10 @@
   },
   "stream": {
     "f1tv": "F1 TV 2025",
-    "car": "Auto",
+    "lapCars": "Autos",
+    "carN": "Auto {{n}}",
+    "carNone": "Keins",
+    "lapHint": "Ein Auto erscheint nur, solange es eine gezeitete Runde fährt, und kurz nach der Linie; dazwischen bleibt die Vorschau leer.",
     "carAuto": "Automatisch: deins, ein Favorit oder der Führende",
     "title": "Stream-Overlay",
     "subtitle": "Timing-Grafiken für OBS und andere Streaming-Software",
@@ -109,7 +112,7 @@
       "map": "Streckenkarte"
     },
     "widgetText": {
-      "lap": "Die laufende Runde eines Autos gegen die schnellste der Session, mit den Sektorzeiten, wie bei F1 TV.",
+      "lap": "Die laufenden Runden von bis zu drei Autos gegen die schnellste der Session, mit den Sektorzeiten, wie bei F1 TV.",
       "leaderboard": "Positionen mit Abstand, Reifen und Boxenstopps; Überholmanöver gleiten an ihren Platz.",
       "session": "Der Grand Prix, die Runde oder die Session-Uhr und Safety-Car oder Flaggen.",
       "messages": "Meldungen der Rennleitung, sobald sie kommen, und Boxenfunk als Untertitel.",

@@ -17,6 +17,7 @@ import {
   overlayQuery,
   parseOverlay,
   POSITIONS,
+  LAP_CARS,
   SIZE,
   WIDGETS,
   type OverlayOptions,
@@ -33,6 +34,8 @@ const SIZES: Record<Widget | 'full', [number, number]> = {
   lap: [400, 170],
   full: [1920, 1080],
 };
+/** What each lap card after the first adds to the source's height, stacked. */
+const LAP_CARD_HEIGHT = 157;
 
 export function Stream() {
   const { t, i18n } = useTranslation();
@@ -58,8 +61,11 @@ export function Stream() {
     .filter((d) => d?.Tla)
     .sort((a, b) => (a!.Line ?? 99) - (b!.Line ?? 99))
     .map((d) => d!.Tla!);
-  const size = (w: Widget | 'full'): [number, number] =>
-    w === 'full' ? SIZES.full : [Math.round(SIZES[w][0] * o.scale), Math.round(SIZES[w][1] * o.scale)];
+  const size = (w: Widget | 'full'): [number, number] => {
+    if (w === 'full') return SIZES.full;
+    const h = SIZES[w][1] + (w === 'lap' ? Math.max(0, o.cars.length - 1) * LAP_CARD_HEIGHT : 0);
+    return [Math.round(SIZES[w][0] * o.scale), Math.round(h * o.scale)];
+  };
 
   return (
     <div className="page flex flex-col gap-4" data-testid="stream">
@@ -231,20 +237,33 @@ export function Stream() {
           text={t('stream.widgetText.lap')}
           url={url('lap')}
           size={size('lap')}
+          hint={t('stream.lapHint')}
         >
-          <Row label={t('stream.car')}>
-            <PillSelect
-              value={o.car}
-              onChange={(e) => update({ car: e.target.value })}
-              aria-label={t('stream.car')}
-            >
-              <option value="">{t('stream.carAuto')}</option>
-              {[...new Set([...drivers, ...(o.car ? [o.car] : [])])].map((tla) => (
-                <option key={tla} value={tla}>
-                  {tla}
-                </option>
+          <Row label={t('stream.lapCars')}>
+            <div className="flex flex-wrap gap-2">
+              {/* One more select than cars chosen, up to three; the first left empty is the featured car. */}
+              {Array.from({ length: Math.min(LAP_CARS, o.cars.length + 1) }, (_, i) => (
+                <PillSelect
+                  key={i}
+                  value={o.cars[i] ?? ''}
+                  onChange={(e) => {
+                    const cars = [...o.cars];
+                    cars[i] = e.target.value;
+                    update({ cars: cars.filter(Boolean) });
+                  }}
+                  aria-label={t('stream.carN', { n: i + 1 })}
+                >
+                  <option value="">{i === 0 ? t('stream.carAuto') : t('stream.carNone')}</option>
+                  {[...new Set([...drivers, ...o.cars])]
+                    .filter((tla) => tla === o.cars[i] || !o.cars.includes(tla))
+                    .map((tla) => (
+                      <option key={tla} value={tla}>
+                        {tla}
+                      </option>
+                    ))}
+                </PillSelect>
               ))}
-            </PillSelect>
+            </div>
           </Row>
         </WidgetCard>
       </div>

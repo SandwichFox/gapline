@@ -1,0 +1,86 @@
+// When the lap card shows a car, and what: the lap as it is driven while it is a timed one, and
+// the time of a lap just done for a moment after the line. Out-laps, in-laps and cool-downs, and
+// cars in the pits, are no lap times to watch.
+
+import type { InProgressLap, LapRecord } from '@f1dash/core';
+
+/** How much slower than the session's best a sector may be on a lap that is pushed. */
+export const PACE = 1.1;
+/** At least this long a lap's time stays up after the line (ms). */
+export const HOLD_MS = 5000;
+
+export type LapView =
+  /** The lap being driven: its time so far and the sectors done. */
+  | { kind: 'running'; ms: number; sectors: (number | undefined)[] }
+  /** The lap just done. */
+  | { kind: 'done'; ms: number; sectors: (number | undefined)[] };
+
+export interface LapContext {
+  /** Races and sprints: every lap is timed, however slow. */
+  race: boolean;
+  /** When the session, or the part of qualifying, ended; laps begun after it are cool-downs. */
+  endedAt?: number;
+  /** The session's best sectors (ms). */
+  best: readonly (number | undefined)[];
+  now: number;
+}
+
+interface CarNow {
+  inPit: boolean;
+  retired: boolean;
+  stopped: boolean;
+}
+
+/**
+ * What the card shows for a car: its lap while it is a timed one, the lap's time once it is over
+ * (in practice and qualifying until the next lap turns out to be another push), or nothing.
+ */
+export function lapView(
+  car: CarNow,
+  lap: InProgressLap | undefined,
+  prev: LapRecord | undefined,
+  c: LapContext,
+): LapView | undefined {
+  if (car.inPit || car.retired || car.stopped || lap?.startT === undefined) return undefined;
+  const elapsed = Math.max(0, c.now - lap.startT);
+  const pushing =
+    beforeEnd(lap.startT, c) && (c.race || (!lap.pitOut && onPace(lap.sectors, c.best, elapsed)));
+  const hold = elapsed < HOLD_MS || (!c.race && pushing && lap.sectors[0] === undefined);
+  if (hold && prev?.time !== undefined && timed(prev, prev.time, c))
+    return { kind: 'done', ms: prev.time, sectors: prev.sectors };
+  return pushing ? { kind: 'running', ms: elapsed, sectors: lap.sectors } : undefined;
+}
+
+const beforeEnd = (startT: number, c: LapContext) => c.endedAt === undefined || startT < c.endedAt;
+
+/** A lap done that was a timed one: begun before the end; outside races pushed, from the line. */
+function timed(l: LapRecord, time: number, c: LapContext): boolean {
+  if (!beforeEnd(l.t - time, c)) return false;
+  return c.race || (!l.pitOut && !l.pitIn && onPace(l.sectors, c.best));
+}
+
+/**
+ * Whether a lap keeps the pace: no sector done much slower than the session's best, and on a lap
+ * being driven (`elapsed`), the next one still within reach. Unknown bests hold no lap back.
+ */
+function onPace(
+  sectors: readonly (number | undefined)[],
+  best: LapContext['best'],
+  elapsed?: number,
+): boolean {
+  let done = 0;
+  for (let i = 0; i < 3; i++) {
+    const s = sectors[i];
+    const b = best[i];
+    if (s === undefined) return elapsed === undefined || b === undefined || elapsed - done <= b * PACE;
+    if (b !== undefined && s > b * PACE) return false;
+    done += s;
+  }
+  return true;
+}
+
+/** When the session (or the part of qualifying) last stopped running, if it is not running now. */
+export function sessionEnd(log: readonly { t: number; status: string }[]): number | undefined {
+  for (let i = log.length - 1; i >= 0; i--) if (log[i]!.status === 'Started') return log[i + 1]?.t;
+  return undefined;
+}
