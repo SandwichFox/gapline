@@ -18,7 +18,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "e2e": "playwright test",
-    "demo": "pnpm --filter @f1dash/server demo"
+    "demo": "pnpm --filter @f1dash/server demo",
+    "icons": "node scripts/icons.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

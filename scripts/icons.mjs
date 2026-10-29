@@ -1,0 +1,58 @@
+// Draws F1 Dash's icons from its mark (apps/web/src/components/Mark.tsx): the favicon, the app's
+// icons for home screens, and the browser extension's. Run `pnpm icons` after changing the mark.
+
+import { chromium } from '@playwright/test';
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const mark = readFileSync('apps/web/src/components/Mark.tsx', 'utf8');
+const constant = (name) => mark.match(new RegExp(`${name} =\\s*'([^']+)'`))[1];
+const [, , vw, vh] = constant('MARK_VIEWBOX').split(' ').map(Number);
+const PATH = constant('MARK_PATH');
+const TRANSFORM = constant('MARK_TRANSFORM');
+
+const CARBON = '#15151e';
+const RED = '#e10600';
+
+/**
+ * The mark in red on carbon black, `width` of the square wide; with rounded corners (`radius`, a
+ * share of the side) where the platform doesn't round icons itself.
+ */
+function icon({ width, radius = 0 }) {
+  const w = 32 * width;
+  const h = (w * vh) / vw;
+  const s = w / vw;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">` +
+    `<rect width="32" height="32" rx="${+(32 * radius).toFixed(2)}" fill="${CARBON}"/>` +
+    `<g transform="translate(${+((32 - w) / 2).toFixed(2)} ${+((32 - h) / 2).toFixed(2)}) scale(${+s.toFixed(4)})">` +
+    `<path d="${PATH}" transform="${TRANSFORM}" fill="${RED}" fill-rule="evenodd"/></g></svg>`
+  );
+}
+
+const rounded = icon({ width: 0.76, radius: 0.22 });
+const PNGS = [
+  // Browsers and Android round nothing themselves.
+  ['apps/web/public/icon-192.png', 192, rounded],
+  ['apps/web/public/icon-512.png', 512, rounded],
+  // iOS rounds the corners; Android's maskable icons are cropped to a circle at most 80 % wide.
+  ['apps/web/public/apple-touch-icon.png', 180, icon({ width: 0.66 })],
+  ['apps/web/public/icon-maskable-512.png', 512, icon({ width: 0.6 })],
+  // The extension's toolbar icon: the mark as large as it goes at 16 px.
+  ['apps/extension/static/icons/16.png', 16, icon({ width: 0.92, radius: 0.16 })],
+  ['apps/extension/static/icons/32.png', 32, icon({ width: 0.84, radius: 0.2 })],
+  ['apps/extension/static/icons/48.png', 48, rounded],
+  ['apps/extension/static/icons/128.png', 128, rounded],
+];
+
+writeFileSync('apps/web/public/favicon.svg', `${icon({ width: 0.84, radius: 0.2 })}\n`);
+const browser = await chromium.launch();
+const page = await browser.newPage();
+for (const [file, size, svg] of PNGS) {
+  await page.setViewportSize({ width: size, height: size });
+  await page.setContent(
+    `<style>html,body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`,
+  );
+  await page.screenshot({ path: file, omitBackground: true });
+}
+await browser.close();
+console.log(`favicon.svg and ${PNGS.length} icons drawn`);
