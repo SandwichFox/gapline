@@ -13,6 +13,20 @@ export default defineConfig({
       '/ws': { target: api.replace(/^http/, 'ws'), ws: true },
     },
   },
-  build: { sourcemap: true, chunkSizeWarningLimit: 1500 },
+  build: {
+    sourcemap: true,
+    chunkSizeWarningLimit: 1500,
+    rolldownOptions: {
+      output: {
+        // Pages load as chunks of their own (see App.tsx). The icons they share go together,
+        // rather than as a dozen files of a few hundred bytes each. (Only leaf modules like these:
+        // grouping modules that import each other can run them in the wrong order.)
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          groups: [{ name: 'icons', test: /[\\/]node_modules[\\/]lucide-react[\\/]/ }],
+        },
+      },
+    },
+  },
   test: { name: 'web', include: ['src/**/*.test.ts'] },
 } as never);

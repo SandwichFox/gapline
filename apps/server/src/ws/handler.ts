@@ -4,7 +4,8 @@
 
 import type { FastifyInstance } from 'fastify';
 import type { WebSocket } from 'ws';
-import { ClientMessage, type LiveStatus, type ServerMessage } from '@f1dash/core';
+import type { LiveStatus, ServerMessage } from '@f1dash/core';
+import { ClientMessage } from '@f1dash/core/messages';
 import type { LiveSource } from '../live/live-service';
 import type { Logger } from '../log';
 import { PlaybackCursor } from '../timeline/cursor';

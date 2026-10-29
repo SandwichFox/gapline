@@ -5,6 +5,20 @@ export function locale(): string {
   return i18n.language === 'de' ? 'de-DE' : 'en-GB';
 }
 
+// Making an Intl formatter is slow and using one is fast, and the timing formats the same few
+// numbers and times on every update: each formatter is made once per language and options.
+const formatters = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat>();
+function cached<T extends Intl.NumberFormat | Intl.DateTimeFormat>(key: string, make: () => T): T {
+  const k = `${locale()} ${key}`;
+  let f = formatters.get(k) as T | undefined;
+  if (!f) formatters.set(k, (f = make()));
+  return f;
+}
+const numberFormat = (opts: Intl.NumberFormatOptions) =>
+  cached(`n${JSON.stringify(opts)}`, () => new Intl.NumberFormat(locale(), opts));
+export const dateFormat = (opts: Intl.DateTimeFormatOptions) =>
+  cached(`d${JSON.stringify(opts)}`, () => new Intl.DateTimeFormat(locale(), opts));
+
 /** Clock time of an instant, in the viewer's zone or the track's (from SessionInfo.GmtOffset). */
 export function formatTimeOfDay(
   t: number | undefined,
@@ -20,11 +34,9 @@ export function formatTimeOfDay(
     hour12: false,
   };
   if (zone === 'track' && gmtOffset) {
-    return new Intl.DateTimeFormat(locale(), { ...opts, timeZone: 'UTC' }).format(
-      t + parseGmtOffset(gmtOffset),
-    );
+    return dateFormat({ ...opts, timeZone: 'UTC' }).format(t + parseGmtOffset(gmtOffset));
   }
-  return new Intl.DateTimeFormat(locale(), opts).format(t);
+  return dateFormat(opts).format(t);
 }
 
 export function formatDate(
@@ -33,13 +45,13 @@ export function formatDate(
 ) {
   if (t === undefined) return '';
   const d = typeof t === 'string' ? new Date(t) : new Date(t);
-  return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(locale(), opts).format(d);
+  return Number.isNaN(d.getTime()) ? '' : dateFormat(opts).format(d);
 }
 
 export function formatTemp(c: number | undefined, unit: 'c' | 'f'): string {
   if (c === undefined) return '–';
   const v = unit === 'f' ? (c * 9) / 5 + 32 : c;
-  return `${v.toLocaleString(locale(), { maximumFractionDigits: 1 })}°${unit === 'f' ? 'F' : 'C'}`;
+  return `${numberFormat({ maximumFractionDigits: 1 }).format(v)}°${unit === 'f' ? 'F' : 'C'}`;
 }
 
 export function formatSpeed(kmh: number | undefined, unit: 'kmh' | 'mph'): string {
@@ -53,5 +65,5 @@ export function speedUnitLabel(unit: 'kmh' | 'mph'): string {
 
 export function formatNumber(n: number | undefined, digits = 0): string {
   if (n === undefined || !Number.isFinite(n)) return '–';
-  return n.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return numberFormat({ minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
 }

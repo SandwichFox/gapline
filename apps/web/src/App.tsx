@@ -1,27 +1,79 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router';
 import { AppShell } from './components/AppShell';
 import { useServerStatus } from './lib/api';
 import { useSettings } from './lib/settings';
-import { OverlayPage } from './overlay/OverlayPage';
-import { Analysis } from './pages/analysis/Analysis';
-import { Home } from './pages/Home';
-import { Live } from './pages/Live';
-import { Replay } from './pages/Replay';
-import { Replays } from './pages/Replays';
-import { Results } from './pages/Results';
-import { Schedule } from './pages/Schedule';
-import { Season } from './pages/Season';
-import { Settings } from './pages/settings/Settings';
-import { Standings } from './pages/Standings';
-import { Stream } from './pages/Stream';
+
+// Each page is a chunk of its own: the one the browser opens on is fetched before the first
+// render, with the language; an OBS overlay loads none of the app's pages; the rest follow once
+// the browser is idle, so moving between pages doesn't wait.
+
+/**
+ * A page loaded when first needed. Once loaded it renders at once; until then it suspends, and
+ * React holds back what it shows after a suspension for a moment, which a page loaded ahead
+ * never meets.
+ */
+function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>) {
+  let loaded: ComponentType<P> | undefined;
+  const preload = () => load().then((c) => (loaded = c));
+  const Lazy = lazy(() => preload().then((c) => ({ default: c })));
+  function Page(props: P) {
+    // Decided once per mount: swapping one for the other would remount the page.
+    const [Ready] = useState(() => loaded);
+    return Ready ? <Ready {...props} /> : <Lazy {...props} />;
+  }
+  return Object.assign(Page, { preload });
+}
+
+const Live = lazyPage(() => import('./pages/Live').then((m) => m.Live));
+const Home = lazyPage(() => import('./pages/Home').then((m) => m.Home));
+const Replays = lazyPage(() => import('./pages/Replays').then((m) => m.Replays));
+const Replay = lazyPage(() => import('./pages/Replay').then((m) => m.Replay));
+const Schedule = lazyPage(() => import('./pages/Schedule').then((m) => m.Schedule));
+const Standings = lazyPage(() => import('./pages/Standings').then((m) => m.Standings));
+const Season = lazyPage(() => import('./pages/Season').then((m) => m.Season));
+const Analysis = lazyPage(() => import('./pages/analysis/Analysis').then((m) => m.Analysis));
+const Results = lazyPage(() => import('./pages/Results').then((m) => m.Results));
+const Settings = lazyPage(() => import('./pages/settings/Settings').then((m) => m.Settings));
+const Stream = lazyPage(() => import('./pages/Stream').then((m) => m.Stream));
+const OverlayPage = lazyPage(() => import('./overlay/OverlayPage').then((m) => m.OverlayPage));
+const PAGES = [Live, Home, Replays, Replay, Schedule, Standings, Season, Analysis, Results, Settings, Stream];
+
+/** The page the browser opened on, loaded: the app renders after it. */
+export function loadOpeningPage(): Promise<unknown> {
+  const [, first = '', second] = location.pathname.split('/');
+  const page: Record<string, { preload: () => Promise<unknown> } | undefined> = {
+    // Live, or Home if the app opens there: both, they are small.
+    '': { preload: () => Promise.all([Live.preload(), Home.preload()]) },
+    overlay: OverlayPage,
+    home: Home,
+    replays: second ? Replay : Replays,
+    schedule: Schedule,
+    standings: Standings,
+    season: Season,
+    analysis: Analysis,
+    results: Results,
+    settings: Settings,
+    stream: Stream,
+  };
+  return page[first]?.preload() ?? Promise.resolve();
+}
+
+/** The app's other pages, fetched in the background once the one shown has settled. */
+function usePreloadPages() {
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2000));
+    const id = idle(() => PAGES.forEach((p) => void p.preload()));
+    return () => (window.cancelIdleCallback ?? clearTimeout)(id);
+  }, []);
+}
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 1 } } });
 
 const router = createBrowserRouter([
   {
-    element: <AppShell />,
+    element: <Shell />,
     children: [
       { index: true, element: <Opening /> },
       { path: 'home', element: <Home /> },
@@ -39,9 +91,22 @@ const router = createBrowserRouter([
     ],
   },
   // Stream overlays: transparent pages without the app around them.
-  { path: 'overlay', element: <OverlayPage /> },
-  { path: 'overlay/:widget', element: <OverlayPage /> },
+  { path: 'overlay', element: <Overlay /> },
+  { path: 'overlay/:widget', element: <Overlay /> },
 ]);
+
+function Shell() {
+  usePreloadPages();
+  return <AppShell />;
+}
+
+function Overlay() {
+  return (
+    <Suspense fallback={null}>
+      <OverlayPage />
+    </Suspense>
+  );
+}
 
 /**
  * Live, except when the app is being opened: then Home, unless a session is on or the game is

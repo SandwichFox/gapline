@@ -5,7 +5,7 @@ import { PillSelect } from '../components/PillSelect';
 import { TopBar } from '../components/TopBar';
 import { ForecastLine, WeatherAttribution } from '../components/WeatherIcon';
 import { useRoundWeather, useSchedule } from '../lib/api';
-import { formatDate, locale } from '../lib/format';
+import { dateFormat, formatDate } from '../lib/format';
 import { useWallNow } from '../lib/hooks';
 import { forecastDue, nextSession, sessionLength, splitDuration } from '../lib/schedule';
 
@@ -148,7 +148,7 @@ function NextSession({
           {round.name} · {t(`schedule.session.${session.name}`, { defaultValue: session.name })}
         </div>
         <div className="text-sm text-ink-2">
-          {new Intl.DateTimeFormat(locale(), { dateStyle: 'full', timeStyle: 'short' }).format(start)}
+          {dateFormat({ dateStyle: 'full', timeStyle: 'short' }).format(start)}
         </div>
         {forecast ? (
           <div className="mt-1 text-sm" data-testid="next-forecast">

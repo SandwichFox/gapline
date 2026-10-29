@@ -8,7 +8,7 @@ import {
   Settings as SettingsIcon,
   Trophy,
 } from 'lucide-react';
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { applyLanguage } from '../i18n';
@@ -58,7 +58,10 @@ export function AppShell() {
       <main
         className={`min-h-0 flex-1 ${fullscreen ? '' : 'pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8'}`}
       >
-        <Outlet />
+        {/* The pages load as chunks of their own (see App). */}
+        <Suspense fallback={null}>
+          <Outlet />
+        </Suspense>
       </main>
       {/* On narrower screens the pages are in a tab bar docked at the bottom, like the F1 app's. */}
       <nav

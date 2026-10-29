@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { toggleFullscreen } from '../lib/fullscreen';
 import { PRESET_IDS, useLayout } from '../lib/layout';
-import { BroadcastSync } from './BroadcastSync';
 import { CommandPalette } from './CommandPalette';
 import { ShortcutsHelp } from './ShortcutsHelp';
+
+// Loaded when first opened. (The palette is there at once: what is typed after Ctrl+K goes into it.)
+const BroadcastSync = lazy(() => import('./BroadcastSync').then((m) => ({ default: m.BroadcastSync })));
 
 function typingIn(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
@@ -55,14 +57,17 @@ export function GlobalShortcuts() {
 
   return (
     <>
-      <CommandPalette
-        open={palette}
-        onOpenChange={setPalette}
-        onHelp={() => setHelp(true)}
-        onSync={() => setSync(true)}
-      />
+      {/* Mounted only while open: closed, it doesn't follow the session. */}
+      {palette ? (
+        <CommandPalette
+          open
+          onOpenChange={setPalette}
+          onHelp={() => setHelp(true)}
+          onSync={() => setSync(true)}
+        />
+      ) : null}
+      <Suspense fallback={null}>{sync ? <BroadcastSync onClose={() => setSync(false)} /> : null}</Suspense>
       {help ? <ShortcutsHelp onClose={() => setHelp(false)} /> : null}
-      {sync ? <BroadcastSync onClose={() => setSync(false)} /> : null}
     </>
   );
 }
