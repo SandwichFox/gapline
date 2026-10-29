@@ -32,14 +32,20 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+/** F1 Dash's mark, as the dashboard's (apps/web/src/components/Mark.tsx). */
 function mark(): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '6 11 20 10');
+  svg.setAttribute('viewBox', '0 0 34.1 20');
   svg.setAttribute('class', 'mark');
   svg.setAttribute('aria-hidden', 'true');
   const path = document.createElementNS(ns, 'path');
-  path.setAttribute('d', 'M6 21 13 11h13l-3 4h-8l-1.4 2H22l-3 4z');
+  path.setAttribute(
+    'd',
+    'M2 2.2h9v3.2H2zM0 8.4h11v3.2H0zM4 14.6h7v3.2H4zM13 0h10a10 10 0 0 1 0 20H13zm5.2 5.2v9.6H23a4.8 4.8 0 0 0 0-9.6z',
+  );
+  path.setAttribute('transform', 'matrix(1 0 -0.325 1 3.8 0)');
+  path.setAttribute('fill-rule', 'evenodd');
   svg.append(path);
   return svg;
 }

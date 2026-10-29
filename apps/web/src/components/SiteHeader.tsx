@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
 import { useSession } from '../lib/store';
+import { Mark } from './Mark';
 
 export interface PageLink {
   to: string;
@@ -47,9 +48,7 @@ function Brand() {
   const label = `F1 Dash · ${t(`connection.${connection}`)}`;
   return (
     <Link to="/home" title={label} aria-label={label} className="flex shrink-0 items-center gap-2.5">
-      <svg viewBox="6 11 20 10" className="h-6 w-12 text-accent" aria-hidden>
-        <path d="M6 21 13 11h13l-3 4h-8l-1.4 2H22l-3 4z" fill="currentColor" />
-      </svg>
+      <Mark className="h-6 w-[2.56rem] text-accent" />
       <span
         data-testid="connection"
         data-state={connection}

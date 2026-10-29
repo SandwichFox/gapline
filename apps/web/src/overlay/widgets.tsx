@@ -26,6 +26,7 @@ import {
 import { AlertTriangle, Flag, Info, Radio, ShieldAlert, Timer } from 'lucide-react';
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Mark } from '../components/Mark';
 import { FLAG_STYLE, messageKind } from '../components/RaceControl';
 import { TrackMap } from '../components/TrackMap';
 import { STATUS_COLOR } from '../components/TrackStatusPill';
@@ -57,15 +58,6 @@ function panel(o: OverlayOptions, extra: string): string {
   return o.look === 'app'
     ? `ov-panel rounded-panel border border-line bg-surface-1 ${extra}`
     : `ov-panel ${extra}`;
-}
-
-/** The app's mark, where the broadcast has its logo. */
-function Mark() {
-  return (
-    <svg viewBox="6 11 20 10" className="ov-mark" aria-hidden>
-      <path d="M6 21 13 11h13l-3 4h-8l-1.4 2H22l-3 4z" fill="var(--accent)" />
-    </svg>
-  );
 }
 
 /**
@@ -148,7 +140,7 @@ function Leaderboard({ o }: { o: OverlayOptions }) {
       style={{ '--ov-rows': shown.length } as CSSProperties}
     >
       <header className="ov-board-head">
-        <Mark />
+        <Mark className="ov-mark" />
         {h.session ? <Counter h={h} /> : <span className="truncate">{t('overlay.waiting')}</span>}
       </header>
       <TrackStatus h={h} o={o} testId="ov-board-status" />
@@ -231,7 +223,7 @@ function SessionBar({ o }: { o: OverlayOptions }) {
   return (
     <section className={panel(o, 'ov-session')} data-testid="ov-session">
       <div className="ov-session-title">
-        <Mark />
+        <Mark className="ov-mark" />
         <div className="min-w-0">
           <b className="block truncate">{h.meeting ?? t('overlay.waiting')}</b>
           {h.session ? <span className="block truncate">{h.session}</span> : null}
