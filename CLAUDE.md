@@ -23,4 +23,6 @@ pnpm build && pnpm e2e   # Playwright, against the built app
 
 `apps/extension` is built into per-browser zips by `pnpm build`. Raise its version in
 `apps/extension/package.json` for each upload to addons.mozilla.org, which refuses a version it
-already has.
+already has. Mozilla's signed Firefox builds go in `apps/extension/signed` (see its README): the
+dashboard offers the signed `.xpi` only while it is exactly the current version's build, so after
+any change to the extension it falls back to the unsigned zip until the new version is signed.

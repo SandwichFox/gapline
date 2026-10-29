@@ -1,8 +1,8 @@
 import { newestToken, tokenStatus } from '@f1dash/core';
-import { Bookmark, Copy, Download } from 'lucide-react';
+import { Bookmark, Copy, Download, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { readAdmin, storeAdmin } from '../../lib/admin';
 import { api, ApiError, useServerStatus } from '../../lib/api';
 import { formatDate } from '../../lib/format';
@@ -184,11 +184,32 @@ export function TokenSettings() {
 function ExtensionSetup() {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  // Mozilla's signed build where the build has it (see apps/extension/signed), else the zip.
+  const { data: offer } = useQuery({
+    queryKey: ['extension-downloads'],
+    queryFn: async (): Promise<{ firefox: string; signed: boolean } | null> => {
+      const res = await fetch('/downloads/extension.json');
+      return res.ok ? res.json() : null;
+    },
+    staleTime: Infinity,
+  });
+  const signed = offer?.signed === true;
   return (
     <div className="flex flex-col gap-3 text-sm" data-testid="extension">
       <div className="flex flex-wrap gap-2">
-        <ExtensionDownload browser="chrome" label={t('settings.extensionForChrome')} />
-        <ExtensionDownload browser="firefox" label={t('settings.extensionForFirefox')} />
+        <ExtensionDownload
+          browser="chrome"
+          file="f1-dash-extension-chrome.zip"
+          action={t('settings.extensionDownloadFor')}
+          label={t('settings.extensionForChrome')}
+        />
+        <ExtensionDownload
+          browser="firefox"
+          file={offer?.firefox ?? 'f1-dash-extension-firefox.zip'}
+          action={t(signed ? 'settings.extensionAddTo' : 'settings.extensionDownloadFor')}
+          label={t('settings.extensionForFirefox')}
+          install={signed}
+        />
       </div>
       <ul className="flex flex-col gap-1.5 text-ink-2">
         <li className="flex gap-2">
@@ -197,7 +218,7 @@ function ExtensionSetup() {
         </li>
         <li className="flex gap-2">
           <BrowserLogo browser="firefox" className="mt-0.5 size-4 shrink-0" />
-          <span>{t('settings.extensionFirefox')}</span>
+          <span>{t(signed ? 'settings.extensionFirefoxSigned' : 'settings.extensionFirefox')}</span>
         </li>
       </ul>
       <p className="text-ink-2">
@@ -223,23 +244,39 @@ function ExtensionSetup() {
   );
 }
 
-/** The extension's zip for a browser family (see apps/extension/build.mjs), with its logo. */
-function ExtensionDownload({ browser, label }: { browser: Browser; label: string }) {
-  const { t } = useTranslation();
+/**
+ * The extension for a browser family (see apps/extension/build.mjs), with its logo: a zip to save,
+ * or (`install`) a signed .xpi, which Firefox installs when it follows the link.
+ */
+function ExtensionDownload({
+  browser,
+  file,
+  action,
+  label,
+  install = false,
+}: {
+  browser: Browser;
+  file: string;
+  action: string;
+  label: string;
+  install?: boolean;
+}) {
   return (
     <a
-      href={`/downloads/f1-dash-extension-${browser}.zip`}
-      download
+      href={`/downloads/${file}`}
+      download={install ? undefined : true}
       className="flex items-center gap-3 rounded-panel border border-line bg-surface-2 py-2 pr-3.5 pl-3 text-ink-1 transition-colors hover:border-ink-3 hover:bg-surface-3"
     >
       <BrowserLogo browser={browser} className="size-7 shrink-0" />
       <span className="flex flex-col leading-tight">
-        <span className="text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">
-          {t('settings.extensionDownloadFor')}
-        </span>
+        <span className="text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">{action}</span>
         <span className="font-bold">{label}</span>
       </span>
-      <Download size={16} className="ml-1 text-ink-3" />
+      {install ? (
+        <Plus size={16} className="ml-1 text-ink-3" />
+      ) : (
+        <Download size={16} className="ml-1 text-ink-3" />
+      )}
     </a>
   );
 }

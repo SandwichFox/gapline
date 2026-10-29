@@ -763,6 +763,8 @@
     "extensionChrome": "Unzip it, open chrome://extensions (edge://extensions in Edge), turn on Developer mode, click Load unpacked and choose the unzipped folder.",
     "extensionForFirefox": "Firefox",
     "extensionFirefox": "Needs Firefox 140 or newer. Firefox only keeps signed add-ons: have it signed once, for free, as an unlisted add-on on addons.mozilla.org and open the signed file. Without that it only lasts until Firefox restarts (about:debugging, This Firefox, Load Temporary Add-on). When Firefox asks whether it may send authentication information, allow it: that's your F1 TV token, and it only goes to this dashboard.",
+    "extensionAddTo": "Add to",
+    "extensionFirefoxSigned": "Needs Firefox 140 or newer. Click the button in Firefox, then Continue to Installation and Add. Firefox notes that it sends authentication information: that's your F1 TV token, and it only goes to this dashboard. If Firefox doesn't install it from the page (it may want HTTPS for that), save the file by right-clicking the button and choose Install Add-on From File in about:addons.",
     "extensionConnect": "Then, in the extension's settings, enter your admin token and this address:",
     "bookmarkTitle": "Or renew with a bookmark (also on a phone or in Safari)",
     "bookmarkStep1": "Drag this link to your bookmarks bar:",

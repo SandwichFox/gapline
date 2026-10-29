@@ -763,6 +763,8 @@
     "extensionChrome": "Entpacken, chrome://extensions öffnen (in Edge edge://extensions), den Entwicklermodus einschalten, „Entpackte Erweiterung laden“ klicken und den entpackten Ordner wählen.",
     "extensionForFirefox": "Firefox",
     "extensionFirefox": "Ab Firefox 140. Firefox behält nur signierte Add-ons: Lass sie einmal kostenlos als nicht gelistetes Add-on auf addons.mozilla.org signieren und öffne die signierte Datei. Ohne Signatur hält sie nur bis zum nächsten Neustart (about:debugging, „Dieser Firefox“, „Temporäres Add-on laden“). Fragt Firefox, ob sie Anmeldedaten senden darf, erlaube es: Das ist dein F1-TV-Token, und es geht nur an dieses Dashboard.",
+    "extensionAddTo": "Hinzufügen zu",
+    "extensionFirefoxSigned": "Ab Firefox 140. Klicke in Firefox auf den Knopf, dann auf „Installation fortsetzen“ und „Hinzufügen“. Firefox weist darauf hin, dass sie Anmeldedaten sendet: Das ist dein F1-TV-Token, und es geht nur an dieses Dashboard. Installiert Firefox sie nicht direkt von der Seite (dafür kann es HTTPS verlangen), speichere die Datei per Rechtsklick auf den Knopf und wähle in about:addons „Add-on aus Datei installieren“.",
     "extensionConnect": "Danach in den Einstellungen der Erweiterung dein Admin-Token und diese Adresse eingeben:",
     "bookmarkTitle": "Oder mit einem Lesezeichen erneuern (auch am Handy oder in Safari)",
     "bookmarkStep1": "Zieh diesen Link in deine Lesezeichenleiste:",

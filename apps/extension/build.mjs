@@ -1,7 +1,8 @@
 // Builds the extension for each browser family into dist/chrome and dist/firefox (load it unpacked
 // from there), and zips both and the source (for addons.mozilla.org's review, see REVIEW.md) into
-// dist/. When built in the repository, the zips also go into the web app's public folder for the
-// dashboard's settings to offer, so build this before the web app.
+// dist/, with Mozilla's signed build of this version where there is one. When built in the
+// repository, these also go into the web app's public folder for the dashboard's settings to offer,
+// so build this before the web app.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -50,6 +51,7 @@ const statics = await read('static');
 
 await fs.rm(out, { recursive: true, force: true });
 const zips = {};
+const built = {};
 for (const [browser, manifest] of Object.entries(manifests)) {
   const files = [
     ...statics.filter((f) => f.name !== 'manifest.json'),
@@ -61,6 +63,7 @@ for (const [browser, manifest] of Object.entries(manifests)) {
     await fs.mkdir(path.dirname(file), { recursive: true });
     await fs.writeFile(file, f.data);
   }
+  built[browser] = files;
   zips[`f1-dash-extension-${browser}.zip`] = zip(files);
 }
 
@@ -94,11 +97,55 @@ const source = [
 ].filter((f) => !f.name.endsWith('.test.ts'));
 zips['f1-dash-extension-source.zip'] = zip(source.sort((a, b) => (a.name < b.name ? -1 : 1)));
 
+// Mozilla's signed build of this version (see signed/README.md), offered instead of the zip when
+// it is exactly this build: Firefox installs it from the dashboard's page.
+const signedFile = `signed/f1-dash-extension-firefox-${version}.xpi`;
+const signed = (await exists(signedFile)) ? await fs.readFile(signedFile) : undefined;
+const signedOk = signed !== undefined && isSignedBuildOf(unzip(signed), built.firefox);
+if (signed && !signedOk)
+  console.warn(`${signedFile} is not this build of ${version}; the dashboard offers the unsigned zip`);
+if (signedOk) zips['f1-dash-extension-firefox.xpi'] = signed;
+// What the dashboard's settings offer for Firefox.
+zips['extension.json'] = Buffer.from(
+  JSON.stringify({
+    version,
+    firefox: signedOk ? 'f1-dash-extension-firefox.xpi' : 'f1-dash-extension-firefox.zip',
+    signed: signedOk,
+  }),
+);
+
 for (const [name, data] of Object.entries(zips)) await fs.writeFile(path.join(out, name), data);
 if (await exists(path.dirname(downloads))) {
   await fs.rm(downloads, { recursive: true, force: true });
   await fs.mkdir(downloads, { recursive: true });
   for (const [name, data] of Object.entries(zips)) await fs.writeFile(path.join(downloads, name), data);
+}
+
+/** A signed .xpi is a build when it has Mozilla's signature and, besides it, exactly its files. */
+function isSignedBuildOf(entries, files) {
+  const own = [...entries.keys()].filter((name) => !name.startsWith('META-INF/'));
+  return (
+    entries.has('META-INF/mozilla.rsa') &&
+    own.length === files.length &&
+    files.every((f) => entries.get(f.name)?.equals(f.data))
+  );
+}
+
+/** The files in a zip, read through its central directory. */
+function unzip(data) {
+  const files = new Map();
+  const end = data.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  let at = data.readUInt32LE(end + 16);
+  for (let i = 0; i < data.readUInt16LE(end + 10); i++) {
+    const nameLength = data.readUInt16LE(at + 28);
+    const name = data.toString('utf8', at + 46, at + 46 + nameLength);
+    const local = data.readUInt32LE(at + 42);
+    const start = local + 30 + data.readUInt16LE(local + 26) + data.readUInt16LE(local + 28);
+    const body = data.subarray(start, start + data.readUInt32LE(at + 20));
+    files.set(name, data.readUInt16LE(at + 10) === 8 ? zlib.inflateRawSync(body) : body);
+    at += 46 + nameLength + data.readUInt16LE(at + 30) + data.readUInt16LE(at + 32);
+  }
+  return files;
 }
 
 /** The files at `from` (a file or a folder), named from `as`, with / between folders. */
