@@ -1,6 +1,6 @@
 import type { InProgressLap, LapRecord } from '@f1dash/core';
 import { describe, expect, it } from 'vitest';
-import { HOLD_MS, lapView, sessionEnd, type LapContext } from './lap';
+import { autoCars, HOLD_MS, lapView, sessionEnd, standing, type LapContext, type LapView } from './lap';
 
 const onTrack = { inPit: false, retired: false, stopped: false };
 // The session's best sectors: a 1:30 lap.
@@ -33,6 +33,7 @@ describe('the lap card', () => {
       kind: 'running',
       ms: 12_340,
       sectors: [],
+      startT: 100_000,
     });
     expect(lapView(onTrack, lap(100_000, [], { pitOut: true }), undefined, quali(110_000))).toBeUndefined();
     expect(lapView({ ...onTrack, inPit: true }, lap(100_000), out, quali(110_000))).toBeUndefined();
@@ -55,6 +56,8 @@ describe('the lap card', () => {
       kind: 'done',
       ms: 90_200,
       sectors: pushed.sectors,
+      // Begun 90.2 s before the line.
+      startT: 9_800,
     });
     // A cool-down: gone once its sector 1 is overdue.
     expect(lapView(onTrack, lap(100_000), pushed, quali(140_000))).toBeUndefined();
@@ -97,5 +100,34 @@ describe('the lap card', () => {
     ];
     expect(sessionEnd(q1)).toBe(2);
     expect(sessionEnd([...q1, { t: 4, status: 'Started' }])).toBeUndefined();
+  });
+
+  it('puts a lap done among the others: its place, and the gap to the fastest', () => {
+    expect(standing(90_500, [90_000, 91_000, 92_000])).toEqual({ position: 2, gap: 500 });
+    // A new fastest: P1, so much quicker than the last.
+    expect(standing(89_800, [90_000, 91_000])).toEqual({ position: 1, gap: -200 });
+    // The same time as another: behind the one who set it first.
+    expect(standing(90_000, [90_000])).toEqual({ position: 2, gap: 0 });
+    // The first time of all.
+    expect(standing(90_000, [])).toEqual({ position: 1, gap: undefined });
+  });
+
+  it('picks three cars on a timed lap: the player and favourites first, then whoever began first', () => {
+    const car = (tla: string, startT: number, rank = 2) => ({
+      tla,
+      rank,
+      view: { kind: 'running', ms: 0, sectors: [], startT } satisfies LapView,
+    });
+    const tlas = (list: { tla: string }[]) => list.map((c) => c.tla);
+    const early = [car('ALO', 10), car('SAI', 20), car('OCO', 30)];
+    // A fourth car waits for a place; the cards already up stay.
+    expect(tlas(autoCars([...early, car('GAS', 40)], 3))).toEqual(['ALO', 'SAI', 'OCO']);
+    // A favourite takes the place of the latest, shown in the order the laps began.
+    expect(tlas(autoCars([...early, car('NOR', 40, 1)], 3))).toEqual(['ALO', 'SAI', 'NOR']);
+    expect(tlas(autoCars([...early, car('YOU', 50, 0), car('NOR', 40, 1)], 3))).toEqual([
+      'ALO',
+      'NOR',
+      'YOU',
+    ]);
   });
 });

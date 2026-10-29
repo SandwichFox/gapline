@@ -88,7 +88,7 @@
     "carN": "Auto {{n}}",
     "carNone": "Keins",
     "lapHint": "Ein Auto erscheint nur, solange es eine gezeitete Runde fährt, und kurz nach der Linie; dazwischen bleibt die Vorschau leer.",
-    "carAuto": "Automatisch: deins, ein Favorit oder der Führende",
+    "carAuto": "Automatisch: Autos auf schneller Runde, deins und Favoriten zuerst",
     "title": "Stream-Overlay",
     "subtitle": "Timing-Grafiken für OBS und andere Streaming-Software",
     "howTitle": "So geht's",

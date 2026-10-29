@@ -9,11 +9,14 @@ export const PACE = 1.1;
 /** At least this long a lap's time stays up after the line (ms). */
 export const HOLD_MS = 5000;
 
-export type LapView =
-  /** The lap being driven: its time so far and the sectors done. */
-  | { kind: 'running'; ms: number; sectors: (number | undefined)[] }
-  /** The lap just done. */
-  | { kind: 'done'; ms: number; sectors: (number | undefined)[] };
+export type LapView = {
+  /** The lap being driven (its time so far and the sectors done), or the lap just done. */
+  kind: 'running' | 'done';
+  ms: number;
+  sectors: (number | undefined)[];
+  /** When the lap began. */
+  startT: number;
+};
 
 export interface LapContext {
   /** Races and sprints: every lap is timed, however slow. */
@@ -47,8 +50,8 @@ export function lapView(
     beforeEnd(lap.startT, c) && (c.race || (!lap.pitOut && onPace(lap.sectors, c.best, elapsed)));
   const hold = elapsed < HOLD_MS || (!c.race && pushing && lap.sectors[0] === undefined);
   if (hold && prev?.time !== undefined && timed(prev, prev.time, c))
-    return { kind: 'done', ms: prev.time, sectors: prev.sectors };
-  return pushing ? { kind: 'running', ms: elapsed, sectors: lap.sectors } : undefined;
+    return { kind: 'done', ms: prev.time, sectors: prev.sectors, startT: prev.t - prev.time };
+  return pushing ? { kind: 'running', ms: elapsed, sectors: lap.sectors, startT: lap.startT } : undefined;
 }
 
 const beforeEnd = (startT: number, c: LapContext) => c.endedAt === undefined || startT < c.endedAt;
@@ -83,4 +86,25 @@ function onPace(
 export function sessionEnd(log: readonly { t: number; status: string }[]): number | undefined {
   for (let i = log.length - 1; i >= 0; i--) if (log[i]!.status === 'Started') return log[i + 1]?.t;
   return undefined;
+}
+
+/**
+ * Where a lap done puts its car: its place among the others' times (in qualifying, those of this
+ * part), and the gap to the fastest of them, negative when it beat them all.
+ */
+export function standing(ms: number, others: readonly number[]): { position: number; gap?: number } {
+  const position = 1 + others.filter((t) => t <= ms).length;
+  return { position, gap: others.length ? ms - Math.min(...others) : undefined };
+}
+
+/**
+ * The cars the automatic lap cards show, at most `n`: those on a timed lap, the player's first,
+ * then the favourites, then the rest in the order their laps began; so a card, once up, stays
+ * up for the lap unless the player or a favourite needs its place. In the order the laps began.
+ */
+export function autoCars<T extends { view: LapView; rank: number }>(cars: readonly T[], n: number): T[] {
+  return [...cars]
+    .sort((a, b) => a.rank - b.rank || a.view.startT - b.view.startT)
+    .slice(0, n)
+    .sort((a, b) => a.view.startT - b.view.startT);
 }
