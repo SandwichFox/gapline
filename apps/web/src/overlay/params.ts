@@ -53,10 +53,17 @@ export interface OverlayOptions {
   layout: Partial<Record<Widget, Position>>;
   sizes: Partial<Record<Widget, number>>;
   edge: number;
+  /**
+   * Widgets on the same spot: stacked (0), or taking turns, each this many seconds, skipping one
+   * with nothing to show.
+   */
+  cycle: number;
 }
 
 export const SIZE = { min: 0.5, max: 2 };
 export const EDGE = { min: 0, max: 120, default: 32 };
+/** Seconds each widget on a spot shows when they take turns. */
+export const CYCLE = { min: 5, max: 120 };
 
 export const DEFAULT_LAYOUT: Partial<Record<Widget, Position>> = {
   leaderboard: 'tl',
@@ -85,6 +92,7 @@ export const DEFAULT_OVERLAY: OverlayOptions = {
   layout: DEFAULT_LAYOUT,
   sizes: {},
   edge: EDGE.default,
+  cycle: 0,
 };
 
 /** The options each widget reads; the rest stays out of its URL. */
@@ -163,6 +171,7 @@ export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
     layout: p.has('w') ? layout : d.layout,
     sizes,
     edge: Math.round(num(p.get('edge'), EDGE.min, EDGE.max, d.edge)),
+    cycle: p.get('cycle') === '0' ? 0 : Math.round(num(p.get('cycle'), CYCLE.min, CYCLE.max, d.cycle)),
   };
 }
 
@@ -203,6 +212,7 @@ export function overlayQuery(o: OverlayOptions, widget?: Widget): string {
         .join(','),
     );
     if (o.edge !== d.edge) p.set('edge', String(o.edge));
+    if (o.cycle) p.set('cycle', String(o.cycle));
   }
   // ":" and "," need no escaping in a query, and the URL stays readable.
   return p.toString().replace(/%3A/g, ':').replace(/%2C/g, ',');

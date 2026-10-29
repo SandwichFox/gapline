@@ -323,3 +323,26 @@ test('the tyres: each car’s stints along the race, its set and its stops', asy
   await expect(mar.getByTestId('ov-stint')).toHaveCount(1);
   await expect(mar).not.toContainText('stop');
 });
+
+test('widgets on one spot take turns, passing over one with nothing to show', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  // Lap 5 of the race: a fight within a second, and the tyres.
+  await page.goto('/overlay?replay=demo-race&lap=5&w=battle:bc,strategy:bc&cycle=5');
+  const battle = page.getByTestId('ov-size-battle');
+  const tyres = page.getByTestId('ov-size-strategy');
+  await expect(battle).toHaveAttribute('data-turn', 'on');
+  await expect(page.getByTestId('ov-battle')).toBeVisible();
+  await expect(page.getByTestId('ov-strategy')).toBeHidden();
+  // Five seconds on, the tyres' turn; then the battle's again.
+  await expect(tyres).toHaveAttribute('data-turn', 'on', { timeout: 8000 });
+  await expect(page.getByTestId('ov-strategy')).toBeVisible();
+  await expect(page.getByTestId('ov-battle')).toBeHidden();
+  await expect(battle).toHaveAttribute('data-turn', 'on', { timeout: 8000 });
+
+  // Qualifying has no fights: the tyres keep the spot.
+  await page.goto('/overlay?replay=demo-quali&w=battle:bc,strategy:bc&cycle=5');
+  await expect(tyres).toHaveAttribute('data-turn', 'on');
+  await page.waitForTimeout(6000);
+  await expect(tyres).toHaveAttribute('data-turn', 'on');
+  await expect(page.getByTestId('ov-strategy')).toBeVisible();
+});

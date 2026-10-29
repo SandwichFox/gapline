@@ -2,7 +2,7 @@
 // (/overlay?w=…), on a transparent page for an OBS browser source. It follows the dashboard of the
 // browser whose overlay key it carries, or plays a session of its own.
 
-import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { replayActions } from '../components/ReplayControls';
 import { applyLanguage } from '../i18n';
@@ -46,15 +46,63 @@ export function OverlayPage() {
         const here = WIDGETS.filter((w): w is Widget => o.layout[w] === pos);
         return here.length ? (
           <div key={pos} className={`ov-slot ov-${pos}`} data-testid={`ov-slot-${pos}`}>
-            {/* zoom, unlike a transform, takes up the new size: stacked widgets don't overlap. */}
-            {here.map((w) => (
-              <div key={w} data-testid={`ov-size-${w}`} style={o.sizes[w] ? { zoom: o.sizes[w] } : undefined}>
-                <OverlayWidget widget={w} o={o} />
-              </div>
-            ))}
+            {o.cycle && here.length > 1 ? (
+              <Turns widgets={here} o={o} />
+            ) : (
+              here.map((w) => <Sized key={w} widget={w} o={o} />)
+            )}
           </div>
         ) : null;
       })}
+    </div>
+  );
+}
+
+/** A widget at its size. (zoom, unlike a transform, takes up the new size: stacked widgets don't overlap.) */
+function Sized({ widget, o, active }: { widget: Widget; o: OverlayOptions; active?: boolean }) {
+  return (
+    <div
+      data-testid={`ov-size-${widget}`}
+      data-turn={active === undefined ? undefined : active ? 'on' : 'off'}
+      className={active === false ? 'ov-turn-off' : active ? 'ov-turn-on' : undefined}
+      style={o.sizes[widget] ? { zoom: o.sizes[widget] } : undefined}
+    >
+      <OverlayWidget widget={widget} o={o} />
+    </div>
+  );
+}
+
+/**
+ * Widgets on one spot taking turns, each for `o.cycle` seconds. One with nothing to show (no
+ * fight, no timed lap, no message) is passed over, and gives way at once when it runs out. The
+ * others stay mounted, out of sight, so they keep up with the session.
+ */
+function Turns({ widgets, o }: { widgets: Widget[]; o: OverlayOptions }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [turn, setTurn] = useState(0);
+  const at = useRef({ turn: 0, since: Date.now() });
+  const key = widgets.join();
+  useEffect(() => {
+    const id = setInterval(() => {
+      const els = [...(box.current?.children ?? [])] as HTMLElement[];
+      // Out of turn a widget is laid out but hidden, so its size still says whether it has content.
+      const has = els.map((el) => el.offsetHeight > 0);
+      const { turn: now, since } = at.current;
+      if (has[now] && Date.now() - since < o.cycle * 1000) return;
+      const next = has.findIndex((_, k) => has[(now + 1 + k) % has.length]);
+      if (next < 0) return;
+      const i = (now + 1 + next) % has.length;
+      if (i === now) return;
+      at.current = { turn: i, since: Date.now() };
+      setTurn(i);
+    }, 500);
+    return () => clearInterval(id);
+  }, [key, o.cycle]);
+  return (
+    <div ref={box} className="ov-turns">
+      {widgets.map((w, i) => (
+        <Sized key={w} widget={w} o={o} active={i === turn} />
+      ))}
     </div>
   );
 }

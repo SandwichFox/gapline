@@ -161,7 +161,13 @@
     "edge": "Abstand zum Rand",
     "widgetSize": "Größe: {{widget}}",
     "pairAuto": "Automatisch: das vorderste Duell unter einer Sekunde",
-    "battleHint": "Erscheint in Rennen, solange es einen Kampf gibt, mit einem gewählten Auto, solange es höchstens drei Sekunden von einem anderen entfernt ist; dazwischen bleibt die Vorschau leer."
+    "battleHint": "Erscheint in Rennen, solange es einen Kampf gibt, mit einem gewählten Auto, solange es höchstens drei Sekunden von einem anderen entfernt ist; dazwischen bleibt die Vorschau leer.",
+    "sameSpot": "Widgets am selben Platz",
+    "stack": "Übereinander",
+    "turns": "Abwechselnd",
+    "cycleSecs": "Wie lange jedes zu sehen ist",
+    "everyN": "Alle {{n}} s",
+    "turnsHint": "Widgets am selben Platz erscheinen nacheinander; eines ohne Inhalt wird übersprungen."
   },
   "overlay": {
     "noTime": "Keine Zeit",
