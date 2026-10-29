@@ -41,7 +41,7 @@ export function TokenBanner() {
           : t('tokenBanner.expiring', {
               until: formatDate(token.expiresAt, { dateStyle: 'medium', timeStyle: 'short' }),
             })}{' '}
-        <Link to="/settings" className="font-medium underline underline-offset-2">
+        <Link to="/settings#f1tv-token" className="font-medium underline underline-offset-2">
           {t('tokenBanner.action')}
         </Link>
       </span>

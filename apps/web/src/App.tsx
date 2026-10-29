@@ -13,7 +13,7 @@ import { Replays } from './pages/Replays';
 import { Results } from './pages/Results';
 import { Schedule } from './pages/Schedule';
 import { Season } from './pages/Season';
-import { Settings } from './pages/Settings';
+import { Settings } from './pages/settings/Settings';
 import { Standings } from './pages/Standings';
 import { Stream } from './pages/Stream';
 

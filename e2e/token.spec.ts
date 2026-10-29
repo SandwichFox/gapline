@@ -31,6 +31,10 @@ test('the bookmark hands a renewed F1 TV token to the settings', async ({ page, 
 
   await page.goto('/settings');
   await page.getByRole('radio', { name: 'English' }).click();
+  await page
+    .getByRole('navigation', { name: 'Settings sections' })
+    .getByRole('button', { name: 'F1 TV token' })
+    .click();
   await page.getByLabel('Admin token (ADMIN_TOKEN on the server)').fill('e2e-admin');
   await page.getByLabel('Remember the admin token in this browser').check();
   const href = await page.getByTestId('bookmarklet').getByRole('link').getAttribute('href');
@@ -87,6 +91,10 @@ test('the bookmark hands a renewed F1 TV token to the settings', async ({ page, 
 test('the settings offer the browser extension for this dashboard', async ({ page, baseURL }) => {
   await page.goto('/settings');
   await page.getByRole('radio', { name: 'English' }).click();
+  await page
+    .getByRole('navigation', { name: 'Settings sections' })
+    .getByRole('button', { name: 'F1 TV token' })
+    .click();
   const box = page.getByTestId('extension');
   await expect(box.locator('code')).toHaveText(baseURL!);
   // One zip per browser family: a service worker for Chrome, a background script for Firefox.
@@ -107,10 +115,11 @@ test('the settings offer the browser extension for this dashboard', async ({ pag
       });
     }
   }
-  // And the source with its build steps, which addons.mozilla.org asks for.
-  const href = '/downloads/f1-dash-extension-source.zip';
-  await expect(box.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', href);
-  const source = (await page.request.get(href)).body();
+  // Firefox users learn what matters: the version, signing, and the permission it asks for.
+  await expect(box).toContainText('Needs Firefox 140 or newer');
+  await expect(box).toContainText('authentication information');
+  // The source with its build steps, which addons.mozilla.org asks for, is there without a link.
+  const source = (await page.request.get('/downloads/f1-dash-extension-source.zip')).body();
   expect(unzip(await source, 'README.md')).toContain('pnpm build');
   expect(unzip(await source, 'apps/extension/build.mjs')).toContain('esbuild');
 });
