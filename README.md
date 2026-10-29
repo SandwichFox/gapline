@@ -41,8 +41,8 @@ Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wieder
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/screenshots/overlay.webp" alt="Stream overlay in the style of F1 TV's 2025 graphics: the timing tower and the lap card with its sector times"><br>
-      <b>Stream overlay for OBS:</b> see-through widgets in the style of the F1 TV graphics, a lap card with sector times included, that follow what your dashboard plays, live or replay.
+      <img src="docs/screenshots/overlay.webp" alt="Stream overlay in the style of F1 TV's 2025 graphics: the timing tower and three lap cards with their sector times"><br>
+      <b>Stream overlay for OBS:</b> see-through widgets in the style of the F1 TV graphics, lap cards with sector times for up to three cars included, that follow what your dashboard plays, live or replay.
     </td>
     <td width="50%" valign="top">
       <img src="docs/screenshots/analysis.webp" alt="Lap time analysis with lap evolution, box plots and fastest laps"><br>
