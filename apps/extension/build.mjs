@@ -1,6 +1,7 @@
-// Builds the extension into dist/ (load it unpacked from there in Chrome) and zips it for the
-// dashboard's settings to offer, one zip per browser family, into the web app's public folder, so
-// build this before the web app.
+// Builds the extension for each browser family into dist/chrome and dist/firefox (load it unpacked
+// from there), and zips both and the source (for addons.mozilla.org's review, see REVIEW.md) into
+// dist/. When built in the repository, the zips also go into the web app's public folder for the
+// dashboard's settings to offer, so build this before the web app.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -8,6 +9,10 @@ import { build } from 'esbuild';
 
 const out = 'dist';
 const downloads = '../web/public/downloads';
+const root = '../..';
+/** The source as reviewers build it, from the repository's root (see REVIEW.md). */
+const SOURCES = ['tsconfig.base.json', 'packages/core/package.json', 'packages/core/src/token.ts'];
+const OWN_SOURCES = ['package.json', 'build.mjs', 'tsconfig.json', 'REVIEW.md', 'src', 'static'];
 
 const { version } = JSON.parse(await fs.readFile('package.json', 'utf8'));
 const shared = { ...JSON.parse(await fs.readFile('static/manifest.json', 'utf8')), version };
@@ -31,33 +36,90 @@ const manifests = {
   },
 };
 
-await fs.rm(out, { recursive: true, force: true });
-await fs.cp('static', out, { recursive: true });
-const manifestJson = (m) => JSON.stringify(m, null, 2);
-await fs.writeFile(path.join(out, 'manifest.json'), manifestJson(manifests.chrome));
-await build({
+// Bundled, not minified: one script for the background, one for the popup and settings pages.
+const { outputFiles } = await build({
   entryPoints: ['src/background.ts', 'src/page.ts'],
   outdir: out,
   bundle: true,
   format: 'iife',
   target: ['chrome120', 'firefox140'],
+  write: false,
   logLevel: 'warning',
 });
+const statics = await read('static');
 
-const files = (await fs.readdir(out, { recursive: true, withFileTypes: true }))
-  .filter((e) => e.isFile())
-  .map((e) => path.relative(out, path.join(e.parentPath, e.name)).split(path.sep).join('/'))
-  .sort();
-const entries = await Promise.all(
-  files.map(async (name) => ({ name, data: await fs.readFile(path.join(out, name)) })),
-);
-await fs.rm(downloads, { recursive: true, force: true });
-await fs.mkdir(downloads, { recursive: true });
+await fs.rm(out, { recursive: true, force: true });
+const zips = {};
 for (const [browser, manifest] of Object.entries(manifests)) {
-  const withManifest = entries.map((e) =>
-    e.name === 'manifest.json' ? { ...e, data: Buffer.from(manifestJson(manifest)) } : e,
+  const files = [
+    ...statics.filter((f) => f.name !== 'manifest.json'),
+    { name: 'manifest.json', data: Buffer.from(JSON.stringify(manifest, null, 2)) },
+    ...outputFiles.map((f) => ({ name: path.basename(f.path), data: Buffer.from(f.contents) })),
+  ].sort((a, b) => (a.name < b.name ? -1 : 1));
+  for (const f of files) {
+    const file = path.join(out, browser, f.name);
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, f.data);
+  }
+  zips[`f1-dash-extension-${browser}.zip`] = zip(files);
+}
+
+// The source, laid out as in the repository, with a workspace of just these two packages.
+const source = [
+  ...(await Promise.all(SOURCES.map((name) => read(path.join(root, name), name)))).flat(),
+  ...(await Promise.all(OWN_SOURCES.map((name) => read(name, `apps/extension/${name}`)))).flat(),
+  { name: 'README.md', data: await fs.readFile('REVIEW.md') },
+  {
+    name: 'package.json',
+    data: Buffer.from(
+      JSON.stringify(
+        {
+          name: 'f1-dash-extension-source',
+          private: true,
+          packageManager: 'pnpm@10.28.0',
+          engines: { node: '>=22.12' },
+          scripts: { build: 'pnpm --filter @f1dash/extension build' },
+        },
+        null,
+        2,
+      ),
+    ),
+  },
+  {
+    name: 'pnpm-workspace.yaml',
+    data: Buffer.from(
+      'packages:\n  - apps/extension\n  - packages/core\n\nonlyBuiltDependencies:\n  - esbuild\n',
+    ),
+  },
+].filter((f) => !f.name.endsWith('.test.ts'));
+zips['f1-dash-extension-source.zip'] = zip(source.sort((a, b) => (a.name < b.name ? -1 : 1)));
+
+for (const [name, data] of Object.entries(zips)) await fs.writeFile(path.join(out, name), data);
+if (await exists(path.dirname(downloads))) {
+  await fs.rm(downloads, { recursive: true, force: true });
+  await fs.mkdir(downloads, { recursive: true });
+  for (const [name, data] of Object.entries(zips)) await fs.writeFile(path.join(downloads, name), data);
+}
+
+/** The files at `from` (a file or a folder), named from `as`, with / between folders. */
+async function read(from, as = '') {
+  if (!(await fs.stat(from)).isDirectory()) return [{ name: as, data: await fs.readFile(from) }];
+  const entries = await fs.readdir(from, { recursive: true, withFileTypes: true });
+  return Promise.all(
+    entries
+      .filter((e) => e.isFile())
+      .map(async (e) => {
+        const rel = path.relative(from, path.join(e.parentPath, e.name)).split(path.sep).join('/');
+        return { name: as ? `${as}/${rel}` : rel, data: await fs.readFile(path.join(e.parentPath, e.name)) };
+      }),
   );
-  await fs.writeFile(path.join(downloads, `f1-dash-extension-${browser}.zip`), zip(withManifest));
+}
+
+async function exists(file) {
+  return fs.access(file).then(
+    () => true,
+    () => false,
+  );
 }
 
 /** A zip of `entries`, deflated, with a fixed date so the same files give the same bytes. */
