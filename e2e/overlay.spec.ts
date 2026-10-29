@@ -139,11 +139,53 @@ test('the builder hands out the overlay URLs with their options', async ({ page,
   await expect(full.getByTestId('overlay-url')).toHaveValue(
     /&w=leaderboard:ml:1.25,session:tc,messages:bc&edge=16$/,
   );
-  await expect(page.getByTestId('overlay-preview')).toHaveCount(5);
+  await expect(page.getByTestId('overlay-preview')).toHaveCount(6);
+  // The F1 TV look, and the lap card for a chosen car.
+  await page.getByRole('radio', { name: 'F1 TV 2025' }).click();
+  const lap = page.getByTestId('overlay-card-lap');
+  await lap
+    .getByRole('combobox', { name: 'Car' })
+    .selectOption({ label: 'Featured: yours, a favourite or the leader' });
+  await expect(lap.getByTestId('overlay-url')).toHaveValue(/\/overlay\/lap\?key=[\w-]{24}&look=f1tv$/);
   // Kept for next time.
   await page.reload();
   await expect(card.getByTestId('overlay-url')).toHaveValue(/&rows=10$/);
   await expect(
     full.getByTestId('layout-leaderboard').getByRole('radio', { name: 'Middle left' }),
   ).toBeChecked();
+});
+
+test('the F1 TV look: a red square for P1, No Time, and a tab for a car in the pits', async ({ page }) => {
+  await page.setViewportSize({ width: 500, height: 700 });
+  // Qualifying before the start: every car in its garage, none with a time.
+  await page.goto('/overlay/leaderboard?replay=demo-quali&look=f1tv');
+  const board = page.getByTestId('ov-leaderboard');
+  await expect(board.getByTestId('ov-row')).toHaveCount(10);
+  await expect(board.locator('.ov-pit-tab')).toHaveCount(10);
+  await expect(board.getByTestId('ov-row').first()).toContainText('No Time');
+  // In the race, the leader's number sits on the accent's red.
+  await page.goto('/overlay/leaderboard?replay=demo-race&lap=12&look=f1tv');
+  await expect(board.locator('[data-pos="1"] .ov-pos')).toHaveCSS('background-color', 'rgb(225, 6, 0)');
+  await expect(board.getByTestId('ov-row').first()).toContainText('Leader');
+});
+
+test('the lap card runs the lap and fills in the sectors', async ({ page }) => {
+  await page.setViewportSize({ width: 500, height: 300 });
+  // The last car, a good way behind the leader: most of its lap done when the leader starts lap 12.
+  await page.goto('/overlay/lap?replay=demo-race&lap=12&car=BRE');
+  const card = page.getByTestId('ov-lap');
+  await expect(card).toContainText('BRE');
+  const time = card.getByTestId('ov-lap-time');
+  const seconds = async () => {
+    const [m, s] = (await time.textContent())!.includes(':')
+      ? (await time.textContent())!.split(':').map(Number)
+      : [0, Number(await time.textContent())];
+    return m! * 60 + s!;
+  };
+  const before = await seconds();
+  await expect.poll(seconds).toBeGreaterThan(before + 1);
+  // A sector done shows its time, in its colour.
+  const done = card.locator('[data-testid=ov-sector][data-color]').first();
+  await expect(done).toBeVisible({ timeout: 35_000 });
+  await expect(done).toContainText(/S\d\s*\d+\.\d{3}/);
 });

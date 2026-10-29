@@ -73,4 +73,12 @@ describe('overlay URLs', () => {
     const full = parseOverlay(overlayQuery(o));
     expect(full).toEqual({ ...o, radius: undefined });
   });
+
+  it('knows the F1 TV look and which car the lap card shows', () => {
+    const o = parseOverlay('look=f1tv&car=pia&w=leaderboard:tl,lap:bc');
+    expect(o).toMatchObject({ look: 'f1tv', car: 'PIA', layout: { leaderboard: 'tl', lap: 'bc' } });
+    expect(overlayPath(o, 'lap')).toBe('/overlay/lap?look=f1tv&car=PIA');
+    expect(overlayPath(o, 'leaderboard')).toBe('/overlay/leaderboard?look=f1tv');
+    expect(parseOverlay('car=toolong').car).toBe('');
+  });
 });

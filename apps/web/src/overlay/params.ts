@@ -1,7 +1,7 @@
 // Stream overlays are configured entirely in their URL: OBS's browser source has its own storage,
 // so nothing set in the app reaches it. These read and write those URLs.
 
-export const WIDGETS = ['leaderboard', 'session', 'messages', 'map'] as const;
+export const WIDGETS = ['leaderboard', 'session', 'messages', 'map', 'lap'] as const;
 export type Widget = (typeof WIDGETS)[number];
 
 /** Where a widget sits on the full-screen overlay: a 3×3 grid, top to bottom, left to right. */
@@ -17,7 +17,8 @@ export type OverlaySource =
 
 export interface OverlayOptions {
   source: OverlaySource;
-  look: 'broadcast' | 'app';
+  /** TV graphics, the F1 TV broadcast's of 2025 as they are, or the app's look. */
+  look: 'broadcast' | 'f1tv' | 'app';
   /** For the app look: the corners of the app's panels. */
   radius?: number;
   accent: string;
@@ -38,6 +39,8 @@ export interface OverlayOptions {
   secs: number;
   /** Track map: driver codes next to the dots. */
   labels: boolean;
+  /** Lap card: the car (TLA); none for the featured one (the player's, the first favourite, the leader). */
+  car: string;
   /** Full screen: which widgets, where, how large (1 = as the rest), and how far from the edge (px at 1080p). */
   layout: Partial<Record<Widget, Position>>;
   sizes: Partial<Record<Widget, number>>;
@@ -69,6 +72,7 @@ export const DEFAULT_OVERLAY: OverlayOptions = {
   radio: true,
   secs: 10,
   labels: true,
+  car: '',
   layout: DEFAULT_LAYOUT,
   sizes: {},
   edge: EDGE.default,
@@ -80,6 +84,7 @@ const WIDGET_KEYS: Record<Widget, (keyof OverlayOptions)[]> = {
   session: ['weather'],
   messages: ['rc', 'radio', 'secs'],
   map: ['labels', 'favorites'],
+  lap: ['car', 'favorites'],
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -116,7 +121,7 @@ export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
   }
   return {
     source,
-    look: oneOf(p.get('look'), ['broadcast', 'app'] as const, d.look),
+    look: oneOf(p.get('look'), ['broadcast', 'f1tv', 'app'] as const, d.look),
     radius: radius === null ? undefined : num(radius, 0, 28, 8),
     accent: accent && /^[0-9a-f]{6}$/i.test(accent) ? `#${accent.toLowerCase()}` : d.accent,
     lang: oneOf(p.get('lang'), ['en', 'de'] as const, d.lang),
@@ -133,6 +138,7 @@ export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
     radio: flag(p.get('radio'), d.radio),
     secs: Math.round(num(p.get('secs'), 3, 60, d.secs)),
     labels: flag(p.get('labels'), d.labels),
+    car: /^[A-Z]{3}$/.test(p.get('car')?.toUpperCase() ?? '') ? p.get('car')!.toUpperCase() : d.car,
     layout: p.has('w') ? layout : d.layout,
     sizes,
     edge: Math.round(num(p.get('edge'), EDGE.min, EDGE.max, d.edge)),
@@ -163,6 +169,7 @@ export function overlayQuery(o: OverlayOptions, widget?: Widget): string {
   for (const k of ['tyres', 'weather', 'rc', 'radio', 'labels'] as const)
     if (keys.has(k) && o[k] !== d[k]) p.set(k, o[k] ? '1' : '0');
   if (keys.has('secs') && o.secs !== d.secs) p.set('secs', String(o.secs));
+  if (keys.has('car') && o.car) p.set('car', o.car);
   if (!widget) {
     p.set(
       'w',
