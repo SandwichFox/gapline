@@ -205,12 +205,19 @@ F1 only issues a new token when you sign in on formula1.com: browsing there keep
 
 **Automatically, with the browser extension** (Chrome, Edge, Brave and Firefox on a computer): it watches formula1.com's login cookie and sends each new token to your dashboard, and its icon gets a red “!” when the dashboard's token runs out within a day.
 
-1. Download it on the Settings page under **F1 TV token**: there is one zip for Chrome, Edge and Brave and one for Firefox.
-2. Chrome, Edge or Brave: unzip it, open `chrome://extensions` (`edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder.
-3. Firefox only runs signed extensions for good. Signing is free: on [addons.mozilla.org](https://addons.mozilla.org/developers/), **Submit a New Add-on**, choose **On your own** and upload the Firefox zip (it passes the validation without warnings). It asks for the source code, as the extension is bundled from TypeScript: upload `f1-dash-extension-source.zip`, which the dashboard serves at `/downloads/f1-dash-extension-source.zip` (its README has the build steps). Then open the signed file in Firefox. Each upload needs a new version number (in `apps/extension/package.json`). When installing it, Firefox asks whether it may send authentication information: that's the token, to your dashboard. To try it first, `about:debugging` → **This Firefox** → **Load Temporary Add-on** loads the zip until Firefox restarts.
+1. On the Settings page, under **F1 TV token**, pick your browser.
+2. Chrome, Edge or Brave: unzip the download, open `chrome://extensions` (`edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder.
+3. Firefox (140 or newer): **Add to Firefox** installs Mozilla's signed build; confirm with **Continue to Installation** and **Add**. Firefox notes that it sends authentication information: that's the token, to your dashboard. If Firefox won't install from the page (it may want HTTPS), save the file and use **Install Add-on From File** in `about:addons`.
 4. Its settings open: enter the dashboard's address and the admin token, then **Connect**.
 
 It never sees your F1 password: you sign in on F1's own page, and it reads only the `login-session` cookie there and sends the token in it to the address you entered, nowhere else. The source is in `apps/extension`.
+
+<details>
+<summary>Signing a new version for Firefox</summary>
+
+Firefox only keeps extensions signed by Mozilla. Signed builds are in `apps/extension/signed`, and the dashboard offers the one matching the extension's version. After a change, raise the version in `apps/extension/package.json` and run `pnpm build`; until a signed build of the new version is in that folder, the Settings page offers the unsigned zip. To sign it (free): on [addons.mozilla.org](https://addons.mozilla.org/developers/), **Submit a New Add-on**, choose **On your own** and upload `apps/extension/dist/f1-dash-extension-firefox.zip`; for the source code it asks for, upload `f1-dash-extension-source.zip` from the same folder (also served at `/downloads/f1-dash-extension-source.zip`). Put the signed file it gives you into `apps/extension/signed` as `f1-dash-extension-firefox-<version>.xpi`.
+
+</details>
 
 **With one click, with a bookmark** (any browser, also on a phone): the Settings page offers an “F1 Dash: get token” bookmark.
 

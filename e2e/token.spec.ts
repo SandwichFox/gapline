@@ -97,24 +97,33 @@ test('the settings offer the browser extension for this dashboard', async ({ pag
     .click();
   const box = page.getByTestId('extension');
   await expect(box.locator('code')).toHaveText(baseURL!);
-  // One zip per browser family: a service worker for Chrome, a background script for Firefox.
-  for (const [name, browser] of [
-    ['Chrome, Edge, Brave', 'chrome'],
-    ['Firefox', 'firefox'],
-  ]) {
-    const href = `/downloads/f1-dash-extension-${browser}.zip`;
-    await expect(box.getByRole('link', { name })).toHaveAttribute('href', href);
-    const zip = await page.request.get(href);
-    expect(zip.ok()).toBe(true);
-    const manifest = JSON.parse(unzip(await zip.body(), 'manifest.json'));
-    if (browser === 'chrome') expect(manifest.background).toEqual({ service_worker: 'background.js' });
-    else {
-      expect(manifest.background).toEqual({ scripts: ['background.js'] });
-      expect(manifest.browser_specific_settings.gecko.data_collection_permissions).toEqual({
-        required: ['authenticationInfo'],
-      });
-    }
-  }
+  // Chrome, Edge and Brave: a zip with the background as a service worker.
+  const chrome = box.getByRole('link', { name: 'Chrome, Edge, Brave' });
+  await expect(chrome).toHaveAttribute('href', '/downloads/f1-dash-extension-chrome.zip');
+  const chromeZip = await page.request.get('/downloads/f1-dash-extension-chrome.zip');
+  expect(JSON.parse(unzip(await chromeZip.body(), 'manifest.json')).background).toEqual({
+    service_worker: 'background.js',
+  });
+  // Firefox: Mozilla's signed build, which Firefox installs from the link, where the build has it
+  // for this version; the zip to sign otherwise.
+  const offer = await (await page.request.get('/downloads/extension.json')).json();
+  const firefox = box.getByRole('link', { name: /Firefox/ });
+  await expect(firefox).toHaveAttribute('href', `/downloads/${offer.firefox}`);
+  const firefoxFile = await page.request.get(`/downloads/${offer.firefox}`);
+  const bytes = await firefoxFile.body();
+  const manifest = JSON.parse(unzip(bytes, 'manifest.json'));
+  expect(manifest.version).toBe(offer.version);
+  expect(manifest.background).toEqual({ scripts: ['background.js'] });
+  expect(manifest.browser_specific_settings.gecko.data_collection_permissions).toEqual({
+    required: ['authenticationInfo'],
+  });
+  if (offer.signed) {
+    expect(offer.firefox).toMatch(/\.xpi$/);
+    expect(firefoxFile.headers()['content-type']).toBe('application/x-xpinstall');
+    expect(unzip(bytes, 'META-INF/mozilla.rsa').length).toBeGreaterThan(0);
+    await expect(firefox).not.toHaveAttribute('download');
+    await expect(firefox).toContainText('Add to');
+  } else await expect(firefox).toHaveAttribute('download');
   // Firefox users learn what matters: the version, signing, and the permission it asks for.
   await expect(box).toContainText('Needs Firefox 140 or newer');
   await expect(box).toContainText('authentication information');
