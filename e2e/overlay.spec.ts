@@ -251,7 +251,7 @@ test('the lap cards show a car only on a timed lap', async ({ page, browser }) =
 });
 
 test('the automatic lap cards follow cars on a timed lap, a favourite first', async ({ page, browser }) => {
-  // Four cars on a timed lap or just over the line: OKA and BRE first, then LUN, then VAL.
+  // Five cars on a timed lap or just over the line: OKA and BRE first, then LUN, VAL and MAR.
   await page.goto(`/replays/demo-quali?t=${DEMO_QUALI_FOCUS}`);
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   const key = await page.evaluate(

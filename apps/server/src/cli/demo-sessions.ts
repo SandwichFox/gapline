@@ -13,7 +13,7 @@ interface Lap {
   kind: LapKind;
   ms: number;
 }
-interface Run {
+export interface Run {
   at: number;
   compound: string;
   laps: Lap[];
@@ -296,8 +296,21 @@ const meta = (id: string, sessionName: string, kind: SessionMeta['kind'], start:
   gmtOffset: '01:00:00',
 });
 
+const PRACTICE_START = Date.UTC(2026, 0, 2, 13, 0, 0);
+
 /** One hour of practice: a qualifying run for everyone, and long runs on three compounds. */
-export function generatePractice(start = Date.UTC(2026, 0, 2, 13, 0, 0)) {
+export function generatePractice(start = PRACTICE_START) {
+  return timedSession({
+    meta: meta(DEMO_PRACTICE_ID, 'Practice 2', 'practice', start),
+    type: 'Practice',
+    start,
+    parts: [{ start, end: start + 3_600_000 }],
+    runs: practiceRuns(start),
+  });
+}
+
+/** Each driver's runs in practice. */
+export function practiceRuns(start = PRACTICE_START): Record<string, Run[]> {
   const rand = rng(7);
   const compounds = ['MEDIUM', 'HARD', 'SOFT'];
   // Tyre degradation per lap by compound (ms).
@@ -334,29 +347,38 @@ export function generatePractice(start = Date.UTC(2026, 0, 2, 13, 0, 0)) {
     }
     runs[d.num] = list;
   });
-  return timedSession({
-    meta: meta(DEMO_PRACTICE_ID, 'Practice 2', 'practice', start),
-    type: 'Practice',
-    start,
-    parts: [{ start, end: start + 3_600_000 }],
-    runs,
-  });
+  return runs;
 }
 
 const QUALI_START = Date.UTC(2026, 0, 3, 14, 0, 0);
-const Q_PARTS = [
-  { start: QUALI_START, end: QUALI_START + 12 * 60_000 },
-  { start: QUALI_START + 17 * 60_000, end: QUALI_START + 27 * 60_000 },
-  { start: QUALI_START + 32 * 60_000, end: QUALI_START + 40 * 60_000 },
-];
+/** Q1–Q3, twelve minutes each with five between: room for two runs (out, push, in) per car. */
+export const Q_PARTS = [0, 1, 2].map((i) => ({
+  start: QUALI_START + i * 17 * 60_000,
+  end: QUALI_START + (i * 17 + 12) * 60_000,
+}));
 /** VAL's last Q1 lap, which lifts VAL into Q2 at OKA's expense. */
 export const VAL_LAST_LAP = { start: Q_PARTS[0]!.start + 600_000, ms: 87_400 };
 /** A moment on that lap after the second sector, when the projection already sees the swap. */
 export const DEMO_QUALI_FOCUS = VAL_LAST_LAP.start + Math.round(VAL_LAST_LAP.ms * 0.67) + 3_000;
 
+/** Cars in Q1–Q3: ten, seven go through to Q2, four to Q3. */
+const Q_ENTRIES = [10, 7, 4];
+
 /** Q1–Q3 with ten cars: seven go through to Q2, four to Q3. */
 export function generateQualifying() {
-  const noEntries = [10, 7, 4];
+  return timedSession({
+    meta: meta(DEMO_QUALI_ID, 'Qualifying', 'qualifying', QUALI_START),
+    type: 'Qualifying',
+    start: QUALI_START,
+    parts: Q_PARTS,
+    noEntries: Q_ENTRIES,
+    runs: qualifyingRuns(),
+  });
+}
+
+/** Each driver's runs in qualifying, part by part: two each, the slowest dropping out after Q1 and Q2. */
+export function qualifyingRuns(): Record<string, Run[]> {
+  const noEntries = Q_ENTRIES;
   const runs: Record<string, Run[]> = {};
   const outMs = 105_000;
   for (const d of DRIVERS) runs[d.num] = [];
@@ -365,8 +387,9 @@ export function generateQualifying() {
     const bestInPart = new Map<string, number>();
     active.forEach((d, i) => {
       const push = 88_000 + d.pace - part * 200;
+      // The first run early in the part, the second late, with a while in the garage between.
       runs[d.num]!.push({
-        at: p.start + 60_000 + i * 15_000,
+        at: p.start + 20_000 + i * 12_000,
         compound: 'SOFT',
         laps: [
           { kind: 'out', ms: outMs },
@@ -393,12 +416,5 @@ export function generateQualifying() {
         .sort((a, b) => bestInPart.get(a.num)! - bestInPart.get(b.num)!)
         .slice(0, noEntries[part + 1]);
   });
-  return timedSession({
-    meta: meta(DEMO_QUALI_ID, 'Qualifying', 'qualifying', QUALI_START),
-    type: 'Qualifying',
-    start: QUALI_START,
-    parts: Q_PARTS,
-    noEntries,
-    runs,
-  });
+  return runs;
 }
