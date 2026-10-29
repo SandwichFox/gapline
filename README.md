@@ -205,9 +205,10 @@ F1 only issues a new token when you sign in on formula1.com: browsing there keep
 
 **Automatically, with the browser extension** (Chrome, Edge, Brave and Firefox on a computer): it watches formula1.com's login cookie and sends each new token to your dashboard, and its icon gets a red “!” when the dashboard's token runs out within a day.
 
-1. Download it on the Settings page (**F1 TV token → Download the extension**) and unzip it.
-2. Chrome, Edge or Brave: open `chrome://extensions` (`edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder. Firefox: open `about:debugging` → **This Firefox** → **Load Temporary Add-on** and choose the zip. Firefox removes temporary add-ons when it restarts; to keep it, sign it as an unlisted add-on on [addons.mozilla.org](https://addons.mozilla.org/developers/) (free) and install the signed file.
-3. Its settings open: enter the dashboard's address and the admin token, then **Connect**.
+1. Download it on the Settings page under **F1 TV token**: there is one zip for Chrome, Edge and Brave and one for Firefox.
+2. Chrome, Edge or Brave: unzip it, open `chrome://extensions` (`edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder.
+3. Firefox only runs signed extensions for good. Signing is free: on [addons.mozilla.org](https://addons.mozilla.org/developers/), **Submit a New Add-on**, choose **On your own** and upload the Firefox zip (it passes the validation without warnings), then open the signed file in Firefox. When installing it, Firefox asks whether it may send authentication information: that's the token, to your dashboard. To try it first, `about:debugging` → **This Firefox** → **Load Temporary Add-on** loads the zip until Firefox restarts.
+4. Its settings open: enter the dashboard's address and the admin token, then **Connect**.
 
 It never sees your F1 password: you sign in on F1's own page, and it reads only the `login-session` cookie there and sends the token in it to the address you entered, nowhere else. The source is in `apps/extension`.
 

@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { chromium, expect, test } from '@playwright/test';
 
 // Renewing the F1 TV token: with the bookmark on formula1.com, or by itself with the browser
@@ -87,14 +88,25 @@ test('the settings offer the browser extension for this dashboard', async ({ pag
   await page.goto('/settings');
   await page.getByRole('radio', { name: 'English' }).click();
   const box = page.getByTestId('extension');
-  const link = box.getByRole('link', { name: 'Download the extension' });
-  await expect(link).toHaveAttribute('href', '/downloads/f1-dash-extension.zip');
   await expect(box.locator('code')).toHaveText(baseURL!);
-  const zip = await page.request.get('/downloads/f1-dash-extension.zip');
-  expect(zip.ok()).toBe(true);
-  const bytes = await zip.body();
-  expect(bytes.subarray(0, 2).toString()).toBe('PK');
-  expect(bytes.includes('manifest.json')).toBe(true);
+  // One zip per browser family: a service worker for Chrome, a background script for Firefox.
+  for (const [name, browser] of [
+    ['Chrome, Edge, Brave', 'chrome'],
+    ['Firefox', 'firefox'],
+  ]) {
+    const href = `/downloads/f1-dash-extension-${browser}.zip`;
+    await expect(box.getByRole('link', { name })).toHaveAttribute('href', href);
+    const zip = await page.request.get(href);
+    expect(zip.ok()).toBe(true);
+    const manifest = JSON.parse(unzip(await zip.body(), 'manifest.json'));
+    if (browser === 'chrome') expect(manifest.background).toEqual({ service_worker: 'background.js' });
+    else {
+      expect(manifest.background).toEqual({ scripts: ['background.js'] });
+      expect(manifest.browser_specific_settings.gecko.data_collection_permissions).toEqual({
+        required: ['authenticationInfo'],
+      });
+    }
+  }
 });
 
 test('the browser extension sends each new F1 TV token to the dashboard', async ({ request, baseURL }) => {
@@ -147,3 +159,20 @@ test('the browser extension sends each new F1 TV token to the dashboard', async 
     expect((await request.delete('/api/admin/f1tv-token', { headers: ADMIN })).ok()).toBe(true);
   }
 });
+
+/** A file from a zip, found through the zip's central directory. */
+function unzip(zip: Buffer, name: string): string {
+  const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  let at = zip.readUInt32LE(end + 16);
+  for (let i = 0; i < zip.readUInt16LE(end + 10); i++) {
+    const nameLength = zip.readUInt16LE(at + 28);
+    if (zip.toString('utf8', at + 46, at + 46 + nameLength) === name) {
+      const local = zip.readUInt32LE(at + 42);
+      const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+      const data = zip.subarray(start, start + zip.readUInt32LE(at + 20));
+      return (zip.readUInt16LE(at + 10) === 8 ? zlib.inflateRawSync(data) : data).toString();
+    }
+    at += 46 + nameLength + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
+  }
+  throw new Error(`${name} is not in the zip`);
+}
