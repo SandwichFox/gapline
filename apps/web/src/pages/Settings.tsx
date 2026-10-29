@@ -35,6 +35,7 @@ import { PRESET_IDS, useLayout } from '../lib/layout';
 import { DEFAULT_COLUMNS, useSettings, type ColumnId, type Settings as SettingsState } from '../lib/settings';
 import { useToast } from '../lib/toast';
 import { bookmarklet, useTokenHandoff } from '../lib/token-handoff';
+import { BrowserLogo, type Browser } from '../components/BrowserLogo';
 import { ThemePicker } from '../components/ThemePicker';
 import { TopBar } from '../components/TopBar';
 import { readAdmin, storeAdmin } from '../lib/admin';
@@ -570,53 +571,73 @@ function ExtensionSetup() {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex flex-col gap-1.5 text-sm" data-testid="extension">
+    <div className="flex flex-col gap-2 text-sm" data-testid="extension">
       <div className="font-medium">{t('settings.extensionTitle')}</div>
       <p className="text-ink-2">{t('settings.extensionAbout')}</p>
-      <ol className="list-decimal space-y-1.5 pl-5 text-ink-2">
-        <li>
-          <ExtensionDownload browser="chrome" label={t('settings.extensionForChrome')} />{' '}
-          {t('settings.extensionChrome')}
+      <div className="flex flex-wrap gap-2">
+        <ExtensionDownload browser="chrome" label={t('settings.extensionForChrome')} />
+        <ExtensionDownload browser="firefox" label={t('settings.extensionForFirefox')} />
+      </div>
+      <ul className="flex flex-col gap-1.5 text-ink-2">
+        <li className="flex gap-2">
+          <BrowserLogo browser="chrome" className="mt-0.5 size-4 shrink-0" />
+          <span>{t('settings.extensionChrome')}</span>
         </li>
-        <li>
-          <ExtensionDownload browser="firefox" label={t('settings.extensionForFirefox')} />{' '}
-          {t('settings.extensionFirefox')}{' '}
-          <ExtensionDownload browser="source" label={t('settings.extensionSource')} />
-        </li>
-        <li>
-          {t('settings.extensionConnect')}{' '}
-          <span className="inline-flex items-center gap-1.5">
-            <code className="rounded bg-surface-2 px-1.5 py-0.5 text-ink-1">{location.origin}</code>
-            <button
-              type="button"
-              onClick={() =>
-                void navigator.clipboard?.writeText(location.origin).then(
-                  () => setCopied(true),
-                  () => setCopied(false),
-                )
-              }
-              className="inline-flex items-center gap-1 rounded-md bg-surface-2 px-2 py-0.5 text-xs"
+        <li className="flex gap-2">
+          <BrowserLogo browser="firefox" className="mt-0.5 size-4 shrink-0" />
+          <span>
+            {t('settings.extensionFirefox')}{' '}
+            <a
+              href="/downloads/f1-dash-extension-source.zip"
+              download
+              className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-0.5 font-medium text-ink-1"
             >
-              <Copy size={12} />
-              {copied ? t('settings.copied') : t('settings.copy')}
-            </button>
+              <Download size={13} />
+              {t('settings.extensionSource')}
+            </a>
           </span>
         </li>
-      </ol>
+      </ul>
+      <p className="text-ink-2">
+        {t('settings.extensionConnect')}{' '}
+        <span className="inline-flex items-center gap-1.5">
+          <code className="rounded bg-surface-2 px-1.5 py-0.5 text-ink-1">{location.origin}</code>
+          <button
+            type="button"
+            onClick={() =>
+              void navigator.clipboard?.writeText(location.origin).then(
+                () => setCopied(true),
+                () => setCopied(false),
+              )
+            }
+            className="inline-flex items-center gap-1 rounded-md bg-surface-2 px-2 py-0.5 text-xs"
+          >
+            <Copy size={12} />
+            {copied ? t('settings.copied') : t('settings.copy')}
+          </button>
+        </span>
+      </p>
     </div>
   );
 }
 
-/** The extension's zip for a browser family, or its source (see apps/extension/build.mjs). */
-function ExtensionDownload({ browser, label }: { browser: 'chrome' | 'firefox' | 'source'; label: string }) {
+/** The extension's zip for a browser family (see apps/extension/build.mjs), with its logo. */
+function ExtensionDownload({ browser, label }: { browser: Browser; label: string }) {
+  const { t } = useTranslation();
   return (
     <a
       href={`/downloads/f1-dash-extension-${browser}.zip`}
       download
-      className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-0.5 font-medium text-ink-1"
+      className="flex items-center gap-3 rounded-panel border border-line bg-surface-2 py-2 pr-3.5 pl-3 text-ink-1 transition-colors hover:border-ink-3 hover:bg-surface-3"
     >
-      <Download size={13} />
-      {label}
+      <BrowserLogo browser={browser} className="size-7 shrink-0" />
+      <span className="flex flex-col leading-tight">
+        <span className="text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">
+          {t('settings.extensionDownloadFor')}
+        </span>
+        <span className="font-bold">{label}</span>
+      </span>
+      <Download size={16} className="ml-1 text-ink-3" />
     </a>
   );
 }
