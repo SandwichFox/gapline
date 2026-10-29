@@ -145,7 +145,10 @@ export class PushService {
   async test(endpoint: string): Promise<boolean> {
     const sub = this.store.get(endpoint);
     if (!sub) return false;
-    return (await this.send(sub, { ...testText(sub.prefs.lang), tag: 'test', url: '/settings' })) === 'ok';
+    return (
+      (await this.send(sub, { ...testText(sub.prefs.lang), tag: 'test', url: '/settings#notifications' })) ===
+      'ok'
+    );
   }
 
   private async send(sub: StoredSubscription, payload: PushPayload) {

@@ -160,6 +160,10 @@ test('the app can be installed and turns on notifications', async ({ page, reque
 
   await page.goto('/settings');
   await page.getByRole('radio', { name: 'English' }).click();
+  await page
+    .getByRole('navigation', { name: 'Settings sections' })
+    .getByRole('button', { name: 'Notifications' })
+    .click();
   const section = page.getByTestId('notifications');
   await section.getByTestId('push-toggle').click();
   await expect(section).toContainText('On for this device');

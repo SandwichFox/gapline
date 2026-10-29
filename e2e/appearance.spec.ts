@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 // The F1 design, after formula1.com: its fonts and colours; the appearance options apply at once.
 
 test("the F1 design's fonts and colours, and the options", async ({ page }) => {
-  await page.goto('/settings');
+  await page.goto('/settings#appearance');
   const root = page.locator('html');
   const panel = page.locator('#appearance');
   // Titillium Web for text, the Formula1 face (Saira standing in) for headlines; F1 carbon panels.
@@ -35,7 +35,7 @@ test("the F1 design's fonts and colours, and the options", async ({ page }) => {
 });
 
 test('colour themes recolour the page, on dark or light', async ({ page }) => {
-  await page.goto('/settings');
+  await page.goto('/settings#appearance');
   const root = page.locator('html');
   const picker = page.getByTestId('theme-picker');
   const pageColour = () => root.evaluate((el) => getComputedStyle(el).getPropertyValue('--page').trim());
@@ -72,7 +72,7 @@ test('the dashboard grid grows with the text size', async ({ page }) => {
   await page.goto('/');
   const timing = page.getByTestId('panel-timing');
   const before = (await timing.boundingBox())!.height;
-  await page.goto('/settings');
+  await page.goto('/settings#appearance');
   await page.getByRole('slider', { name: 'Text size' }).fill('120');
   await page.goto('/');
   // Rows grow by a fifth; the 16 px gaps between them stay.
