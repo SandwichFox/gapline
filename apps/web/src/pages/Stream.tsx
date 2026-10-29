@@ -32,6 +32,8 @@ const SIZES: Record<Widget | 'full', [number, number]> = {
   messages: [760, 300],
   map: [432, 320],
   lap: [400, 170],
+  battle: [600, 120],
+  strategy: [480, 720],
   full: [1920, 1080],
 };
 /** What each lap card after the first adds to the source's height, stacked. */
@@ -61,6 +63,54 @@ export function Stream() {
     .filter((d) => d?.Tla)
     .sort((a, b) => (a!.Line ?? 99) - (b!.Line ?? 99))
     .map((d) => d!.Tla!);
+  // How many cars the leaderboard and the tyres list.
+  const rowsChoice = (
+    <Row label={t('stream.rows')}>
+      <PillSelect
+        value={o.rows}
+        onChange={(e) => update({ rows: Number(e.target.value) })}
+        aria-label={t('stream.rows')}
+      >
+        {[3, 5, 10, 15, 20, 22].map((n) => (
+          <option key={n} value={n}>
+            {n === 22 ? t('stream.allCars') : t('stream.topN', { n })}
+          </option>
+        ))}
+      </PillSelect>
+    </Row>
+  );
+  // Driver picks: the lap card's cars, the battle's pair. One select more than chosen, up to `max`;
+  // the first left empty is the automatic choice.
+  const carPicks = (chosen: string[], max: number, auto: string, set: (cars: string[]) => void) => (
+    <Row label={t('stream.lapCars')}>
+      <div className="flex flex-wrap gap-2">
+        {Array.from({ length: Math.min(max, chosen.length + 1) }, (_, i) => (
+          <PillSelect
+            key={i}
+            value={chosen[i] ?? ''}
+            onChange={(e) => {
+              const next = [...chosen];
+              next[i] = e.target.value;
+              set(next.filter(Boolean));
+            }}
+            aria-label={t('stream.carN', { n: i + 1 })}
+            // Narrow screens: the long first option shortens rather than widening the page.
+            className="max-w-full"
+            selectClassName="max-w-full truncate text-xs"
+          >
+            <option value="">{i === 0 ? auto : t('stream.carNone')}</option>
+            {[...new Set([...drivers, ...chosen])]
+              .filter((tla) => tla === chosen[i] || !chosen.includes(tla))
+              .map((tla) => (
+                <option key={tla} value={tla}>
+                  {tla}
+                </option>
+              ))}
+          </PillSelect>
+        ))}
+      </div>
+    </Row>
+  );
   const size = (w: Widget | 'full'): [number, number] => {
     if (w === 'full') return SIZES.full;
     const h = SIZES[w][1] + (w === 'lap' ? Math.max(0, o.cars.length - 1) * LAP_CARD_HEIGHT : 0);
@@ -154,19 +204,7 @@ export function Stream() {
           url={url('leaderboard')}
           size={size('leaderboard')}
         >
-          <Row label={t('stream.rows')}>
-            <PillSelect
-              value={o.rows}
-              onChange={(e) => update({ rows: Number(e.target.value) })}
-              aria-label={t('stream.rows')}
-            >
-              {[3, 5, 10, 15, 20, 22].map((n) => (
-                <option key={n} value={n}>
-                  {n === 22 ? t('stream.allCars') : t('stream.topN', { n })}
-                </option>
-              ))}
-            </PillSelect>
-          </Row>
+          {rowsChoice}
           <Row label={t('stream.gap')}>
             <Seg
               value={o.gap}
@@ -239,32 +277,28 @@ export function Stream() {
           size={size('lap')}
           hint={t('stream.lapHint')}
         >
-          <Row label={t('stream.lapCars')}>
-            <div className="flex flex-wrap gap-2">
-              {/* One more select than cars chosen, up to three; the first left empty is the featured car. */}
-              {Array.from({ length: Math.min(LAP_CARS, o.cars.length + 1) }, (_, i) => (
-                <PillSelect
-                  key={i}
-                  value={o.cars[i] ?? ''}
-                  onChange={(e) => {
-                    const cars = [...o.cars];
-                    cars[i] = e.target.value;
-                    update({ cars: cars.filter(Boolean) });
-                  }}
-                  aria-label={t('stream.carN', { n: i + 1 })}
-                >
-                  <option value="">{i === 0 ? t('stream.carAuto') : t('stream.carNone')}</option>
-                  {[...new Set([...drivers, ...o.cars])]
-                    .filter((tla) => tla === o.cars[i] || !o.cars.includes(tla))
-                    .map((tla) => (
-                      <option key={tla} value={tla}>
-                        {tla}
-                      </option>
-                    ))}
-                </PillSelect>
-              ))}
-            </div>
-          </Row>
+          {carPicks(o.cars, LAP_CARS, t('stream.carAuto'), (cars) => update({ cars }))}
+        </WidgetCard>
+
+        <WidgetCard
+          widget="battle"
+          title={t('stream.widget.battle')}
+          text={t('stream.widgetText.battle')}
+          url={url('battle')}
+          size={size('battle')}
+          hint={t('stream.battleHint')}
+        >
+          {carPicks(o.pair, 2, t('stream.pairAuto'), (pair) => update({ pair }))}
+        </WidgetCard>
+
+        <WidgetCard
+          widget="strategy"
+          title={t('stream.widget.strategy')}
+          text={t('stream.widgetText.strategy')}
+          url={url('strategy')}
+          size={size('strategy')}
+        >
+          {rowsChoice}
         </WidgetCard>
       </div>
 

@@ -109,14 +109,18 @@
       "leaderboard": "Leaderboard",
       "session": "Session bar",
       "messages": "Messages & team radio",
-      "map": "Track map"
+      "map": "Track map",
+      "battle": "Battle",
+      "strategy": "Tyres and stops"
     },
     "widgetText": {
       "lap": "Up to three cars' laps as they are driven against the session's fastest, with the sector times, like F1 TV's.",
       "leaderboard": "Positions with the gap, tyre and pit stops; overtakes slide into place.",
       "session": "The Grand Prix, the lap or the session clock, and safety cars or flags.",
       "messages": "Race control messages as they come, and team radio as subtitles.",
-      "map": "The circuit with the cars moving on it."
+      "map": "The circuit with the cars moving on it.",
+      "battle": "The fight for a place: the two cars, the gap between them and whether it is closing, like the TV graphic. Pick one car to follow its closest fight, or two.",
+      "strategy": "Each car’s stints along the race in their compounds’ colours, the tyre it is on and how old, and its stops."
     },
     "rows": "Cars",
     "allCars": "All",
@@ -155,7 +159,9 @@
     "messagesHint": "Messages show only while there is one; the preview stays empty in between.",
     "open": "Open the overlay builder",
     "edge": "Distance from the edge",
-    "widgetSize": "{{widget}} size"
+    "widgetSize": "{{widget}} size",
+    "pairAuto": "Automatic: the leading fight within a second",
+    "battleHint": "Shows in races while there is a fight, and with one car chosen while it is within three seconds of another; the preview stays empty in between."
   },
   "overlay": {
     "noTime": "No Time",
@@ -169,7 +175,15 @@
     "lap": "Lap",
     "chequered": "Chequered flag",
     "radio": "Team radio",
-    "waiting": "Waiting for the session"
+    "waiting": "Waiting for the session",
+    "battleFor": "Battle for P{{pos}}",
+    "closing": "Closing {{s}} s a lap",
+    "pulling": "Pulling away {{s}} s a lap",
+    "lapsDown_one": "+{{count}} lap",
+    "lapsDown_other": "+{{count}} laps",
+    "tyres": "Tyres",
+    "stops_one": "{{count}} stop",
+    "stops_other": "{{count}} stops"
   },
   "trackStatus": {
     "green": "Track clear",
