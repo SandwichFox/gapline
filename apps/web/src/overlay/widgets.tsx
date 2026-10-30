@@ -351,8 +351,9 @@ function MapWidget({ o }: { o: OverlayOptions }) {
   });
   // Nothing on stream until there is a circuit to draw (in game sessions: until it is learned).
   if (!circuit) return <div className="ov-map-empty" data-testid="ov-map" />;
+  // The circuit itself over the stream, without a panel behind it.
   return (
-    <section className={panel(o, 'ov-map')} data-testid="ov-map">
+    <section className="ov-map" data-testid="ov-map">
       <TrackMap labels={o.labels} highlight={player ? [...o.favorites, player] : o.favorites} />
     </section>
   );

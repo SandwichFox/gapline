@@ -30,7 +30,7 @@ const SIZES: Record<Widget | 'full', [number, number]> = {
   leaderboard: [300, 700],
   session: [980, 80],
   messages: [760, 300],
-  map: [432, 320],
+  map: [496, 368],
   lap: [400, 170],
   battle: [600, 120],
   strategy: [480, 720],
