@@ -96,7 +96,7 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
   if (!geometry) return <Empty>{t('map.unavailable')}</Empty>;
 
   const s = geometry.size;
-  const trackColor = (status && STATUS_STROKE[status]) || 'var(--ink-3)';
+  const trackColor = (status && STATUS_STROKE[status]) || 'var(--map-track, var(--ink-3))';
 
   return (
     <div className="relative h-full min-h-[280px]" data-testid="track-map">
@@ -106,15 +106,18 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
         role="img"
         aria-label={t('panels.map')}
       >
+        {/* The track on a wider casing; the stream overlay restyles both (see .ov-map). */}
         <path
+          className="map-casing"
           d={pathOf(geometry.track, true)}
           fill="none"
-          stroke="var(--surface-3)"
+          stroke="var(--map-casing, var(--surface-3))"
           strokeWidth={s * 0.022}
           strokeLinejoin="round"
           strokeLinecap="round"
         />
         <path
+          className="map-track"
           d={pathOf(geometry.track, true)}
           fill="none"
           stroke={trackColor}
@@ -167,6 +170,7 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
         {geometry.corners.map((c) => (
           <text
             key={c.label}
+            className="map-corner"
             x={c.x}
             y={c.y}
             fontSize={s * 0.026}
