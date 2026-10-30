@@ -70,12 +70,13 @@ describe('RadioService', () => {
       [paths[0]!]: {
         state: 'done',
         en: 'Okay, collision with Gasly.',
-        de: 'DE(Okay, collision with Gasly.)',
+        de: 'DE(Mate, Okay, collision with Gasly.)',
       },
       [paths[1]!]: {
         state: 'done',
         en: 'Copy mate. Turn 12 is fine.',
-        de: 'DE(Understood.) DE(corner 12 is fine.)',
+        // Led in by "Mate", so that the translation says "du".
+        de: 'DE(Mate, Understood.) DE(Mate, corner 12 is fine.)',
       },
       // Nothing was said: no translation.
       [paths[2]!]: { state: 'done', en: '' },

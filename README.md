@@ -239,11 +239,11 @@ Notifications wait for your broadcast delay (Broadcast sync), so they arrive wit
 
 The server writes down what is said on team radio and translates it into German, on your own machine: [Whisper](https://github.com/openai/whisper) for speech recognition and [Opus-MT](https://github.com/Helsinki-NLP/Opus-MT) for the translation, run with [transformers.js](https://github.com/huggingface/transformers.js). Nothing is sent to an online service.
 
-- The models (about 240 MB) are downloaded from Hugging Face the first time they are needed and kept in `DATA_DIR/models`.
-- The models run in a separate process that starts with the first clip and ends after 10 minutes without work. While it runs it needs about 0.8 GB of memory, which is all given back when it ends.
-- Measured on 4 CPU cores: about 5 seconds for 10 seconds of radio, or about 3 seconds with `RADIO_FAST=on` (about 1.6 GB). A race has one or two clips a minute, so new clips usually have text within seconds.
-- The recognition makes mistakes, especially with engine noise and accents. Drivers' and teams' names are corrected using the session's entry list, and common racing terms are corrected before and after translation. The panel says that the text is machine-made; in the German interface, the original is in the tooltip and the **DE** chip switches between the two.
-- `RADIO_ASR_MODEL=onnx-community/whisper-small.en` recognises more (names, numbers, penalties) but takes about 9 seconds for 10 seconds of radio, about 1.6 GB of memory and a 0.6 GB download.
+- The models are downloaded from Hugging Face the first time they are needed and kept in `DATA_DIR/models`: about 0.8 GB, or 240 MB on a smaller machine (see below).
+- Speech recognition uses Whisper small.en on a machine with at least 4 CPU cores and 6 GB of memory (a container's limit counts), and the smaller base.en elsewhere. small.en gets names, numbers and penalties right far more often; `RADIO_ASR_MODEL` picks one yourself.
+- The models run in a separate process that starts with the first clip and ends after 10 minutes without work. While it runs it needs about 1.6 GB of memory with small.en (0.8 GB with base.en), which is all given back when it ends.
+- Measured on 4 CPU cores with small.en: about 9 seconds for 10 seconds of radio, or about 5 seconds with `RADIO_FAST=on` (about twice the memory); base.en takes about half that. A race has one or two clips a minute, so new clips usually have text within seconds.
+- The recognition makes mistakes, especially with engine noise and accents. Drivers' and teams' names are corrected using the session's entry list, and common racing terms are corrected before and after translation. The translation goes sentence by sentence, with racing slang put in plain English first ("box this lap", "the mediums", "a 10 second penalty"), and talks to the driver as "du", as the team does. The panel says that the text is machine-made; in the German interface, the original is in the tooltip and the **DE** chip switches between the two.
 
 The Docker image includes the speech packages for amd64 and arm64 (about 65 MB); build with `--build-arg WITH_RADIO=false` for an image without them. Running from source, install them with `npm --prefix apps/server/radio-ml ci`; without them, team radio stays audio only.
 
@@ -343,14 +343,14 @@ All settings are environment variables; `.env.example` lists them with comments.
 
 **Team radio**
 
-| Variable           | Default                          |                                                                                                   |
-| ------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `RADIO_TRANSCRIBE` | `live`                           | `live` (every clip of the live session, plus the clips you look at), `demand` (only those), `off` |
-| `RADIO_ASR_MODEL`  | `onnx-community/whisper-base.en` | Speech recognition model (an ONNX export of Whisper on Hugging Face)                              |
-| `RADIO_TRANSLATE`  | on                               | `off` keeps team radio in English                                                                 |
-| `RADIO_THREADS`    | `2`                              | CPU threads for speech recognition                                                                |
-| `RADIO_FAST`       | off                              | `on`: about twice as fast, with about twice the memory                                            |
-| `RADIO_ML_DIR`     | `apps/server/radio-ml`           | Where the speech packages are installed                                                           |
+| Variable           | Default                |                                                                                                                                                                                 |
+| ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RADIO_TRANSCRIBE` | `live`                 | `live` (every clip of the live session, plus the clips you look at), `demand` (only those), `off`                                                                               |
+| `RADIO_ASR_MODEL`  | automatic              | Speech recognition model (an ONNX export of Whisper on Hugging Face); automatic: `onnx-community/whisper-small.en` with 4 cores and 6 GB, else `onnx-community/whisper-base.en` |
+| `RADIO_TRANSLATE`  | on                     | `off` keeps team radio in English                                                                                                                                               |
+| `RADIO_THREADS`    | `2`                    | CPU threads for speech recognition                                                                                                                                              |
+| `RADIO_FAST`       | off                    | `on`: about twice as fast, with about twice the memory                                                                                                                          |
+| `RADIO_ML_DIR`     | `apps/server/radio-ml` | Where the speech packages are installed                                                                                                                                         |
 
 ## Data sources
 

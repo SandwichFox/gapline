@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { DEFAULT_ASR_MODEL, isModelId } from './radio/models';
+import { defaultAsrModel, isModelId } from './radio/models';
 import type { RadioMode } from './radio/service';
 
 export type LiveTransport = 'auto' | 'websocket' | 'sse';
@@ -56,7 +56,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!['off', 'demand', 'live'].includes(radioMode)) {
     throw new Error(`RADIO_TRANSCRIBE must be off, demand or live (got ${radioMode})`);
   }
-  const asrModel = env.RADIO_ASR_MODEL || DEFAULT_ASR_MODEL;
+  const asrModel = env.RADIO_ASR_MODEL || defaultAsrModel();
   if (!isModelId(asrModel))
     throw new Error(`RADIO_ASR_MODEL must be a Hugging Face model id (got ${asrModel})`);
   const threads = Number(env.RADIO_THREADS ?? 2);
