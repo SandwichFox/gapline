@@ -5,6 +5,7 @@ import {
   cleanTranscript,
   fixTranslation,
   forTranslation,
+  fromTranslation,
   radioNames,
   selectTeamRadio,
   splitSentences,
@@ -132,10 +133,7 @@ export class RadioService {
     const raw = await engine!.transcribe(new Uint8Array(mp3));
     const en = cleanTranscript(raw, job.names);
     const t2 = performance.now();
-    const de =
-      en && translate
-        ? fixTranslation((await engine!.translate(splitSentences(en).map(forTranslation))).join(' '))
-        : undefined;
+    const de = en && translate ? await this.translate(en) : undefined;
     const t3 = performance.now();
     await store.put(job.path, { raw, en, ...(de !== undefined ? { de } : {}), model, at: Date.now() });
     const ms = (a: number, b: number) => Math.round(b - a);
@@ -143,6 +141,13 @@ export class RadioService {
       { path: job.path, fetchMs: ms(t0, t1), asrMs: ms(t1, t2), mtMs: ms(t2, t3) },
       'radio transcribed',
     );
+  }
+
+  /** English to German, a sentence at a time, each put the way the translation model gets right. */
+  private async translate(en: string): Promise<string> {
+    const sentences = splitSentences(en).map(forTranslation);
+    const de = await this.opts.engine!.translate(sentences);
+    return fixTranslation(de.map((s, i) => fromTranslation(s, sentences[i])).join(' '));
   }
 
   private warn(error: string, path: string): void {

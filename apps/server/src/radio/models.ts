@@ -3,6 +3,7 @@
 
 import { createWriteStream } from 'node:fs';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -10,7 +11,20 @@ import type { ReadableStream } from 'node:stream/web';
 import { httpFetch } from '../http';
 import type { Logger } from '../log';
 
-export const DEFAULT_ASR_MODEL = 'onnx-community/whisper-base.en';
+export const SMALL_ASR_MODEL = 'onnx-community/whisper-small.en';
+export const BASE_ASR_MODEL = 'onnx-community/whisper-base.en';
+
+/**
+ * Whisper small.en where the machine has room for it (4 cores, 6 GB, counting a container's
+ * limit), base.en elsewhere. small.en hears team radio far better (names, numbers, penalties) but
+ * takes about twice the time and memory.
+ */
+export function defaultAsrModel(
+  cores = os.availableParallelism(),
+  memory = Math.min(os.totalmem(), process.constrainedMemory() || Infinity),
+): string {
+  return cores >= 4 && memory >= 6 * 1024 ** 3 ? SMALL_ASR_MODEL : BASE_ASR_MODEL;
+}
 export const TRANSLATION_MODEL = 'Xenova/opus-mt-en-de';
 const HUB = 'https://huggingface.co';
 

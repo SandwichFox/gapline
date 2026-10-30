@@ -3,6 +3,7 @@ import {
   cleanTranscript,
   fixTranslation,
   forTranslation,
+  fromTranslation,
   matchName,
   radioNames,
   splitSentences,
@@ -70,18 +71,53 @@ describe('radiotext', () => {
       'Stay out, stay out!',
       'Okay?',
     ]);
-    expect(forTranslation('Copy mate, copy mate.')).toBe('Understood, understood.');
-    expect(forTranslation('Copy that.')).toBe('Understood.');
-    expect(forTranslation('I think that match passed into turn 12.')).toBe(
+    // Led in by "Mate", so the model says "du"; not where the sentence already calls someone.
+    expect(forTranslation('Copy mate, copy mate.')).toBe('Mate, Understood, understood.');
+    expect(forTranslation('Stay out.')).toBe('Mate, Stay out.');
+    expect(forTranslation('George, we are under investigation.')).toBe('George, we are under investigation.');
+    const plain = (s: string) => forTranslation(s).replace('Mate, ', '');
+    expect(plain('Copy that.')).toBe('Understood.');
+    expect(plain('I think that match passed into turn 12.')).toBe(
       'I think that match passed into corner 12.',
     );
-    expect(forTranslation('Our best chance is just make the one-stop work.')).toBe(
-      'Our best chance is just make the one-stop strategy work.',
-    );
-    expect(forTranslation('Push now, push.')).toBe('Full attack now, full attack.');
-    expect(forTranslation('Strat 3, strat 3.')).toBe('Strat mode 3, Strat mode 3.');
+    expect(plain('Push now, push.')).toBe('Full attack now, full attack.');
+    expect(plain('Strat 3, strat 3.')).toBe('Strat mode 3, Strat mode 3.');
     // Copying something else stays.
-    expect(forTranslation('Can you copy the setup?')).toBe('Can you copy the setup?');
+    expect(plain('Can you copy the setup?')).toBe('Can you copy the setup?');
+  });
+
+  it('puts F1 terms the way the translation model gets them right', () => {
+    const plain = (s: string) => forTranslation(s).replace('Mate, ', '');
+    // Tyres, not hardness.
+    expect(plain('We have the hard. We are on the hards now.')).toBe(
+      'We have the hard tyre. We are on the hard tyres now.',
+    );
+    expect(plain('I would take a soft one, or a new medium.')).toBe(
+      'I would take a soft tyre, or a new medium tyre.',
+    );
+    expect(plain('It is hard to follow.')).toBe('It is hard to follow.');
+    // A box call is a pit stop; "Box, box" stays.
+    expect(plain('Box this lap.')).toBe('make a pit stop in this lap.');
+    expect(plain('We think we should box.')).toBe('We think we should make a pit stop.');
+    expect(plain('Box, box.')).toBe('Box, box.');
+    expect(plain('Our best chance is just make the one-stop work.')).toBe(
+      'Our best chance is just make a strategy with one pit stop work.',
+    );
+    expect(plain('A 10 second time penalty.')).toBe('A 10-second time penalty.');
+    // What German commentary says in English too.
+    expect(plain('I have a flat spot.')).toBe('I have a Flatspot.');
+    expect(plain('Out-lap critical, this outlap is key.')).toBe('the Outlap critical, this Outlap is key.');
+    expect(plain('Press boost.')).toBe('Press Boost.');
+  });
+
+  it('takes the lead-in back out of the translation', () => {
+    expect(fromTranslation('Kumpel, bleib draußen.', 'Mate, Stay out.')).toBe('Bleib draußen.');
+    expect(fromTranslation('- Mate, die Lücke ist 2,5 Sekunden.', 'Mate, The gap is 2.5 seconds.')).toBe(
+      'Die Lücke ist 2,5 Sekunden.',
+    );
+    // The model may put it at the end; there it stays only if the driver said it.
+    expect(fromTranslation('Gut gemacht, Kumpel.', 'Mate, Well done.')).toBe('Gut gemacht.');
+    expect(fromTranslation('Gut gemacht, Kumpel.', 'Mate, Well done, pal.')).toBe('Gut gemacht, Kumpel.');
   });
 
   it('fixes literal translations of F1 terms', () => {
@@ -99,6 +135,12 @@ describe('radiotext', () => {
     );
     expect(fixTranslation('Kopieren Sie den Kumpel. Unterschnitt funktioniert.')).toBe(
       'Verstanden. Undercut funktioniert.',
+    );
+    expect(fixTranslation('Wir sollten eine Boxenstopp machen. Box, Box zum Ruhestand.')).toBe(
+      'Wir sollten einen Boxenstopp machen. Box, Box zum Aufgeben.',
+    );
+    expect(fixTranslation('Vorteil in den Ecken 12 und 13, vordere Flügelaktualisierung bitte.')).toBe(
+      'Vorteil in den Kurven 12 und 13, Frontflügel bitte.',
     );
   });
 });
