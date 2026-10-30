@@ -1,13 +1,13 @@
 // When the lap card shows a car, and what: the lap as it is driven while it is a timed one, and
-// the time of a lap just done for a moment after the line. Out-laps, in-laps and cool-downs, and
-// cars in the pits, are no lap times to watch.
+// the time of a lap just done for a few seconds after the line. Out-laps, in-laps and cool-downs,
+// and cars in the pits, are no lap times to watch.
 
 import type { InProgressLap, LapRecord } from '@f1dash/core';
 
 /** How much slower than the session's best a sector may be on a lap that is pushed. */
 export const PACE = 1.1;
-/** At least this long a lap's time stays up after the line (ms). */
-export const HOLD_MS = 5000;
+/** How long a lap's time stays up after the line (ms). */
+export const HOLD_MS = 4000;
 
 export type LapView = {
   /** The lap being driven (its time so far and the sectors done), or the lap just done. */
@@ -35,8 +35,9 @@ interface CarNow {
 }
 
 /**
- * What the card shows for a car: its lap while it is a timed one, the lap's time once it is over
- * (in practice and qualifying until the next lap turns out to be another push), or nothing.
+ * What the card shows for a car: its lap while it is a timed one, the lap's time for a few
+ * seconds once it is over, or nothing. Outside races the lap after a timed one is most often a
+ * cool-down: it shows only once its first sector proves it another push.
  */
 export function lapView(
   car: CarNow,
@@ -46,11 +47,14 @@ export function lapView(
 ): LapView | undefined {
   if (car.inPit || car.retired || car.stopped || lap?.startT === undefined) return undefined;
   const elapsed = Math.max(0, c.now - lap.startT);
+  const time = prev?.time;
+  const after = prev !== undefined && time !== undefined && timed(prev, time, c);
+  if (after && elapsed < HOLD_MS)
+    return { kind: 'done', ms: time, sectors: prev.sectors, startT: prev.t - time };
   const pushing =
-    beforeEnd(lap.startT, c) && (c.race || (!lap.pitOut && onPace(lap.sectors, c.best, elapsed)));
-  const hold = elapsed < HOLD_MS || (!c.race && pushing && lap.sectors[0] === undefined);
-  if (hold && prev?.time !== undefined && timed(prev, prev.time, c))
-    return { kind: 'done', ms: prev.time, sectors: prev.sectors, startT: prev.t - prev.time };
+    beforeEnd(lap.startT, c) &&
+    (c.race ||
+      (!lap.pitOut && (!after || lap.sectors[0] !== undefined) && onPace(lap.sectors, c.best, elapsed)));
   return pushing ? { kind: 'running', ms: elapsed, sectors: lap.sectors, startT: lap.startT } : undefined;
 }
 
