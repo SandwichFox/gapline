@@ -49,20 +49,21 @@ describe('the lap card', () => {
     expect(lapView(onTrack, lap(100_000, [30_100, 35_200]), undefined, quali(171_000))?.kind).toBe('running');
   });
 
-  it("holds a pushed lap's time until the next lap shows it is another push", () => {
+  it("shows a pushed lap's time for a few seconds, the next lap once it is another push", () => {
     const pushed = done(90_200);
-    // Over the line, and well into the next lap until its first sector.
-    expect(lapView(onTrack, lap(100_000), pushed, quali(120_000))).toEqual({
+    expect(lapView(onTrack, lap(100_000), pushed, quali(103_000))).toEqual({
       kind: 'done',
       ms: 90_200,
       sectors: pushed.sectors,
       // Begun 90.2 s before the line.
       startT: 9_800,
     });
-    // A cool-down: gone once its sector 1 is overdue.
-    expect(lapView(onTrack, lap(100_000), pushed, quali(140_000))).toBeUndefined();
-    // Another push: running once its sector 1 is in.
+    // Then nothing while the next lap may be a cool-down,
+    expect(lapView(onTrack, lap(100_000), pushed, quali(100_000 + HOLD_MS))).toBeUndefined();
+    expect(lapView(onTrack, lap(100_000), pushed, quali(125_000))).toBeUndefined();
+    // and the lap running once its sector 1 shows another push; a cool-down's does not.
     expect(lapView(onTrack, lap(100_000, [30_050]), pushed, quali(131_000))?.kind).toBe('running');
+    expect(lapView(onTrack, lap(100_000, [41_000]), pushed, quali(142_000))).toBeUndefined();
     // A cool-down before is no lap time to hold: the push after it runs from the line.
     expect(lapView(onTrack, lap(100_000), done(120_000), quali(103_000))?.kind).toBe('running');
   });
