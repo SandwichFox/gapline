@@ -8,6 +8,11 @@ const COMPOUNDS: Record<string, { letter: string; color: string }> = {
   WET: { letter: 'W', color: 'var(--tyre-wet)' },
 };
 
+/** Whether the compound is one the timing names (the feed sends UNKNOWN until it knows). */
+export function knownCompound(compound: string | undefined): boolean {
+  return compound !== undefined && compound in COMPOUNDS;
+}
+
 export function compoundColor(compound: string | undefined): string {
   return COMPOUNDS[compound ?? '']?.color ?? 'var(--ink-3)';
 }

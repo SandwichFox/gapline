@@ -208,7 +208,8 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
                   strokeWidth={s * 0.004}
                 />
                 <text
-                  display={labels || isSel ? undefined : 'none'}
+                  // Cars in the pits stand in a crowd: their names would only pile up.
+                  display={(labels && !r.inPit) || isSel ? undefined : 'none'}
                   x={radius * 1.4}
                   y={-radius * 1.2}
                   fontSize={s * (isSel ? 0.032 : 0.026)}
