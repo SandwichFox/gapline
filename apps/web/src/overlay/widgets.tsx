@@ -31,7 +31,7 @@ import { Mark } from '../components/Mark';
 import { FLAG_STYLE, messageKind } from '../components/RaceControl';
 import { TrackMap } from '../components/TrackMap';
 import { STATUS_COLOR } from '../components/TrackStatusPill';
-import { compoundColor, compoundLetter } from '../components/TyreBadge';
+import { compoundColor, compoundLetter, knownCompound } from '../components/TyreBadge';
 import { useRadioTranscripts } from '../lib/api';
 import { formatNumber, formatTemp } from '../lib/format';
 import { usePlaybackNow } from '../lib/hooks';
@@ -149,7 +149,9 @@ function Leaderboard({ o }: { o: OverlayOptions }) {
         {h.session ? <Counter h={h} /> : <span className="truncate">{t('overlay.waiting')}</span>}
       </header>
       <TrackStatus h={h} o={o} testId="ov-board-status" />
-      {/* Rows sit at their place and slide there when it changes, so overtakes show. */}
+      {/* Rows sit at their place and slide there when it changes, so overtakes show. Placed by
+          their own height: OBS's Chromium (before 128) doesn't zoom lengths in a transform, so a
+          resized board would otherwise spill its rows. */}
       <ol className="ov-board-rows">
         {shown.map((r, i) => (
           <li
@@ -160,7 +162,7 @@ function Leaderboard({ o }: { o: OverlayOptions }) {
             className={`ov-row ${o.favorites.includes(r.tla) || r.player ? 'ov-fav' : ''} ${
               r.retired || r.knockedOut ? 'ov-dim' : ''
             }`}
-            style={{ transform: `translateY(calc(var(--ov-row) * ${i}))` }}
+            style={{ transform: `translateY(${i * 100}%)` }}
           >
             <span className="ov-pos">{r.showPosition && r.position ? r.position : '–'}</span>
             <span className="ov-team" style={{ background: r.color }} />
@@ -171,17 +173,7 @@ function Leaderboard({ o }: { o: OverlayOptions }) {
               </span>
             ) : null}
             <span className="ov-gap">{gap(r, race, o, t, fastest)}</span>
-            {o.tyres ? (
-              <span className="ov-tyre-wrap">
-                <span
-                  className="ov-tyre"
-                  style={{ '--tyre': compoundColor(r.tyre.compound) } as CSSProperties}
-                >
-                  {r.tyre.compound ? compoundLetter(r.tyre.compound) : ''}
-                </span>
-                <span className="ov-tyre-age">{r.tyre.age ?? ''}</span>
-              </span>
-            ) : null}
+            {o.tyres ? <Tyre r={r} /> : null}
             {/* F1 TV marks a car in the pits with a tab on the tower's edge. */}
             {o.look === 'f1tv' && r.inPit ? (
               <span className="ov-pit-tab" title={t('overlay.pit')}>
@@ -231,7 +223,10 @@ function SessionBar({ o }: { o: OverlayOptions }) {
         <Mark className="ov-mark" />
         <div className="min-w-0">
           <b className="block truncate">{h.meeting ?? t('overlay.waiting')}</b>
-          {h.session ? <span className="block truncate">{h.session}</span> : null}
+          {/* The session, where the counter beside doesn't name it already (a race's lap, Q1–Q3). */}
+          {h.session && ((isRaceLike(h.kind) && h.lap !== undefined) || h.qualiPart) ? (
+            <span className="block truncate">{h.session}</span>
+          ) : null}
         </div>
       </div>
       <div className="ov-session-progress" data-testid="ov-progress">
@@ -529,12 +524,17 @@ function topRows(rows: DriverRow[], n: number): DriverRow[] {
   return player >= n ? [...rows.slice(0, n - 1), rows[player]!] : rows.slice(0, n);
 }
 
-/** A car's tyre: the compound's letter in its colour, and the laps the set has done. */
+/** A car's tyre: the compound's letter in its colour (none while the feed doesn't know it), and the laps the set has done. */
 function Tyre({ r }: { r: DriverRow }) {
+  const known = knownCompound(r.tyre.compound);
   return (
     <span className="ov-tyre-wrap">
-      <span className="ov-tyre" style={{ '--tyre': compoundColor(r.tyre.compound) } as CSSProperties}>
-        {r.tyre.compound ? compoundLetter(r.tyre.compound) : ''}
+      <span
+        className="ov-tyre"
+        data-unknown={known ? undefined : ''}
+        style={{ '--tyre': compoundColor(r.tyre.compound) } as CSSProperties}
+      >
+        {known ? compoundLetter(r.tyre.compound) : ''}
       </span>
       <span className="ov-tyre-age">{r.tyre.age ?? ''}</span>
     </span>
@@ -624,7 +624,7 @@ function StrategyWidget({ o }: { o: OverlayOptions }) {
             data-testid="ov-srow"
             data-car={r.tla}
             className={`ov-row ${o.favorites.includes(r.tla) || r.player ? 'ov-fav' : ''} ${r.retired ? 'ov-dim' : ''}`}
-            style={{ transform: `translateY(calc(var(--ov-row) * ${i}))` }}
+            style={{ transform: `translateY(${i * 100}%)` }}
           >
             <span className="ov-pos">{r.showPosition && r.position ? r.position : '–'}</span>
             <span className="ov-team" style={{ background: r.color }} />

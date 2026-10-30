@@ -773,6 +773,9 @@ h1,
   font-size: 0.75rem;
   color: var(--ink-3);
 }
+.ov-tyre[data-unknown] {
+  visibility: hidden;
+}
 .ov-tag {
   padding: 0.0625rem 0.375rem;
   border-radius: 0.125rem;
