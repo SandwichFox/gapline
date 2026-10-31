@@ -49,6 +49,28 @@ describe('detectAlerts', () => {
     expect(r.alerts.map((a) => a.kind)).toEqual(['red', 'chequered']);
   });
 
+  it('says who is in the top three at the flag', () => {
+    const s = applyEvents(base, [
+      ev(10, 'SessionStatus', { Status: 'Started' }),
+      ev(20, 'TimingData', {
+        Lines: { '63': { Position: '2' }, '43': { Position: '1' }, '41': { Position: '3' } },
+      }),
+    ]);
+    const r = step(s, ev(30, 'SessionStatus', { Status: 'Finished' }));
+    expect(r.alerts[0]).toMatchObject({
+      kind: 'chequered',
+      data: { session: 'Race', top: '1 COL, 2 RUS, 3 LIN' },
+    });
+  });
+
+  it('reports rain starting, not rain already falling when first heard of', () => {
+    const wet = step(base, ev(10, 'WeatherData', { Rainfall: '1' }));
+    expect(wet.alerts).toEqual([]);
+    const dry = applyEvents(base, [ev(10, 'WeatherData', { Rainfall: '0' })]);
+    const r = step(dry, ev(20, 'WeatherData', { Rainfall: '1' }));
+    expect(r.alerts).toMatchObject([{ kind: 'rain', cars: [], tag: 'weather-11396' }]);
+  });
+
   it('reports new penalties and investigations with the cars involved', () => {
     const { alerts } = step(
       base,

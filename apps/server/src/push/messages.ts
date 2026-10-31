@@ -17,8 +17,12 @@ const TEXTS: Record<Lang, Record<AlertKind, Text>> = {
     sc: () => ({ title: 'Safety car', body: 'Safety car deployed: a cheap pit stop for many.' }),
     vsc: () => ({ title: 'Virtual safety car', body: 'VSC deployed.' }),
     green: () => ({ title: 'Green flag', body: 'Racing resumes.' }),
+    rain: () => ({ title: 'Rain', body: 'It has started to rain at the track.' }),
     start: (d) => ({ title: `${d.session} started`, body: 'The session is under way.' }),
-    chequered: (d) => ({ title: 'Chequered flag', body: `${d.session} is over.` }),
+    chequered: (d) => ({
+      title: 'Chequered flag',
+      body: d.top ? `${d.session}: ${d.top}.` : `${d.session} is over.`,
+    }),
     penalty: (d) => ({
       title: `Penalty for ${d.tla}`,
       body: `${penalty('en', d.penalty)}${d.reason ? ` – ${d.reason}` : ''}`,
@@ -36,8 +40,12 @@ const TEXTS: Record<Lang, Record<AlertKind, Text>> = {
     sc: () => ({ title: 'Safety-Car', body: 'Safety-Car draußen: für viele ein günstiger Stopp.' }),
     vsc: () => ({ title: 'Virtuelles Safety-Car', body: 'VSC ausgerufen.' }),
     green: () => ({ title: 'Grüne Flagge', body: 'Es wird wieder gefahren.' }),
+    rain: () => ({ title: 'Regen', body: 'An der Strecke hat es angefangen zu regnen.' }),
     start: (d) => ({ title: `${d.session} gestartet`, body: 'Die Session läuft.' }),
-    chequered: (d) => ({ title: 'Zielflagge', body: `${d.session} ist vorbei.` }),
+    chequered: (d) => ({
+      title: 'Zielflagge',
+      body: d.top ? `${d.session}: ${d.top}.` : `${d.session} ist vorbei.`,
+    }),
     penalty: (d) => ({
       title: `Strafe für ${d.tla}`,
       body: `${penalty('de', d.penalty)}${d.reason ? ` – ${translateRcReason(String(d.reason))}` : ''}`,

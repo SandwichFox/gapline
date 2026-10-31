@@ -13,7 +13,7 @@ import { useSettings } from '../../lib/settings';
 import { Button, CheckChips, Row, Rows, SwitchRow } from './controls';
 
 const KIND_GROUPS: { title: string; kinds: AlertKind[] }[] = [
-  { title: 'push.group.session', kinds: ['start', 'red', 'sc', 'vsc', 'green', 'chequered'] },
+  { title: 'push.group.session', kinds: ['start', 'red', 'sc', 'vsc', 'green', 'rain', 'chequered'] },
   { title: 'push.group.stewards', kinds: ['penalty', 'investigation'] },
   { title: 'push.group.cars', kinds: ['pit', 'retired', 'undercut'] },
 ];

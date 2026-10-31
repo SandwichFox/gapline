@@ -102,7 +102,7 @@ export const useSettings = create<Settings>()(
       openOn: 'smart',
       delayPresets: [],
       pushEnabled: false,
-      pushKinds: ['red', 'sc', 'vsc', 'start', 'chequered', 'penalty', 'undercut'],
+      pushKinds: ['red', 'sc', 'vsc', 'rain', 'start', 'chequered', 'penalty', 'undercut'],
       pushFavoritesOnly: true,
       reminderKinds: [],
       reminderLeadMin: 15,
