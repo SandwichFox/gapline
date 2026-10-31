@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { applyEvents, createState } from '../state';
 import type { FeedEvent } from '../types';
-import { parsePenalty, pendingTimePenaltyMs, penaltyPassMs, selectPenalties } from './penalties';
+import type { DriverRow } from '../selectors';
+import {
+  classifyWithPenalties,
+  parsePenalty,
+  penaltyLabel,
+  pendingTimePenaltyMs,
+  penaltyPassMs,
+  selectPenalties,
+  type PendingPenalty,
+} from './penalties';
 import { optimalStop } from './pitwindow';
 import { stopCosts } from './stopcosts';
 import { lapTimes, simulateExchange, type CarModel } from './undercut';
@@ -13,6 +22,51 @@ const rc = (t: number, Message: string): FeedEvent => ({
 });
 
 describe('penalties', () => {
+  const time = (num: string, seconds: number): PendingPenalty => ({
+    kind: 'time',
+    seconds,
+    num,
+    served: false,
+  });
+
+  it('labels the open penalties as the tower shows them', () => {
+    expect(penaltyLabel(undefined)).toBeUndefined();
+    expect(penaltyLabel([time('9', 5), time('9', 5)])).toBe('+10s');
+    expect(penaltyLabel([{ kind: 'driveThrough', num: '9', served: false }, time('9', 5)])).toBe('+5s DT');
+    expect(penaltyLabel([{ kind: 'stopGo', seconds: 10, num: '9', served: false }])).toBe('SG10');
+  });
+
+  it('classifies a race with the time penalties still open added to the gaps', () => {
+    const row = (num: string, position: number, gapToLeader?: string, extra: Partial<DriverRow> = {}) =>
+      ({ num, tla: num, position, gapToLeader, retired: false, ...extra }) as DriverRow;
+    const rows = [
+      row('1', 1, 'LAP 20'),
+      row('2', 2, '+3.344'),
+      row('3', 3, '+4.448'),
+      row('4', 4, '+6.338'),
+      row('5', 5, '1L'),
+      row('6', 6, undefined, { retired: true }),
+    ];
+    const order = (penalties: Record<string, PendingPenalty[]>) =>
+      classifyWithPenalties(rows, penalties).map((c) => c.row.num);
+    expect(order({})).toEqual(['1', '2', '3', '4', '5', '6']);
+    // Five seconds drop P3 behind P4.
+    const third = classifyWithPenalties(rows, { '3': [time('3', 5)] });
+    expect(third.map((c) => c.row.num)).toEqual(['1', '2', '4', '3', '5', '6']);
+    expect(third[3]).toMatchObject({ penaltyMs: 5000, gap: { ms: 9448 } });
+    // The leader's penalty hands the win to P2; gaps are to the new winner, laps down stay behind.
+    const leader = classifyWithPenalties(rows, { '1': [time('1', 5)] });
+    expect(leader.map((c) => c.row.num)).toEqual(['2', '3', '1', '4', '5', '6']);
+    expect(leader.map((c) => c.gap)).toEqual([
+      { ms: 0 },
+      { ms: 1104 },
+      { ms: 1656 },
+      { ms: 2994 },
+      { laps: 1 },
+      undefined,
+    ]);
+  });
+
   it('parses the stewards messages seen in the feed', () => {
     expect(
       parsePenalty(
