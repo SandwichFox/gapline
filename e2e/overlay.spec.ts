@@ -519,17 +519,26 @@ test('automatically, the widget that matters most takes the spot', async ({ page
   await page.waitForTimeout(7000);
   await expect(battle).toHaveAttribute('data-turn', 'on');
 
-  // A pit stop takes over from the fight at once.
-  await page.goto('/replays/demo-race?lap=10&speed=4');
+  // The session bar keeps its place beside them.
+  await page.goto('/overlay?replay=demo-race&lap=5&w=session:bc,battle:bc,strategy:bc&auto=1');
+  await expect(page.getByTestId('ov-session')).toBeVisible();
+  await expect(page.getByTestId('ov-battle')).toBeVisible();
+  await expect(page.getByTestId('ov-size-session')).not.toHaveAttribute('data-turn');
+
+  // After the flag, the results take over from the tyres at once.
+  await page.goto('/replays/demo-race?lap=20&speed=16');
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   const key = await page.evaluate(
     () => JSON.parse(localStorage.getItem('f1dash.settings')!).state.overlayKey as string,
   );
   const obs = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const overlay = await obs.newPage();
-  await overlay.goto(`/overlay?key=${key}&w=battle:tr,pits:tr&auto=1`);
-  await expect(overlay.getByTestId('ov-size-pits')).toHaveAttribute('data-turn', 'on', { timeout: 40_000 });
-  await expect(overlay.getByTestId('ov-pit').first()).toBeVisible();
+  await overlay.goto(`/overlay?key=${key}&w=strategy:mc,results:mc&auto=1`);
+  await expect(overlay.getByTestId('ov-size-strategy')).toHaveAttribute('data-turn', 'on');
+  await expect(overlay.getByTestId('ov-size-results')).toHaveAttribute('data-turn', 'on', {
+    timeout: 40_000,
+  });
+  await expect(overlay.getByTestId('ov-results')).toBeVisible();
   await obs.close();
 });
 

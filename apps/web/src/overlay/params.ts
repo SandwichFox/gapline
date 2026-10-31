@@ -139,8 +139,8 @@ const WIDGET_KEYS: Record<Widget, (keyof OverlayOptions)[]> = {
 };
 
 /**
- * Ready-made full-screen layouts. Widgets that rarely show at the same time share a spot and take
- * turns: the battle and the pit stops; the grid before the start and the results after the flag.
+ * Ready-made full-screen layouts. Widgets that go together share a spot: the battle with the pit
+ * stops beside it; the grid before the start and the results after the flag, chosen automatically.
  */
 export const PRESETS = {
   race: {

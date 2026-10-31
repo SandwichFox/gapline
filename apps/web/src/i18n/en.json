@@ -180,7 +180,7 @@
     "turns": "Take turns",
     "cycleSecs": "How long each shows",
     "everyN": "Every {{n}} s",
-    "turnsHint": "Widgets placed on the same spot show one at a time, passing over any with nothing to show.",
+    "turnsHint": "Widgets placed on the same spot show one at a time, passing over any with nothing to show. The session bar, messages and pit stops stay beside them.",
     "howShort": "Copy a URL into an OBS browser source at the size shown.",
     "presets": "Presets",
     "preset": {
@@ -203,7 +203,7 @@
     "gridHint": "Shows before a race starts, and through the second lap; the preview stays empty in between.",
     "car": "Car",
     "auto": "Automatic",
-    "autoHint": "Widgets on the same spot: the one that matters most right now shows (the results, a pit stop, a fresh message, the grid, a close fight, a timed lap), the rest take turns."
+    "autoHint": "Widgets on the same spot: the one that matters most right now shows (the results, the grid, a lap just done, a close fight, a timed lap), the rest take turns. The session bar, messages and pit stops stay beside them."
   },
   "overlay": {
     "noTime": "No Time",

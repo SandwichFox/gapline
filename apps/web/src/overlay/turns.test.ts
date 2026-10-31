@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DWELL_MS, nextTurn, URGENCY } from './turns';
+import { DWELL_MS, nextTurn, spotParts, URGENCY } from './turns';
 
 const { background: B, normal: N, active: A, event: E, final: F } = URGENCY;
 const ROTATE = 15_000;
@@ -38,5 +38,20 @@ describe('which widget on a spot shows', () => {
     expect(nextTurn([A, B, A, B], 0, ROTATE, ROTATE)).toBe(2);
     expect(nextTurn([B, 0, B], 0, ROTATE, ROTATE)).toBe(2);
     expect(nextTurn([B, 0, B], 0, ROTATE - 1, ROTATE)).toBe(0);
+  });
+
+  it('keeps the session bar, the messages and the pit stops beside the one showing', () => {
+    expect(spotParts(['session', 'messages', 'battle'])).toEqual(['session', 'messages', 'battle']);
+    expect(spotParts(['session', 'messages', 'battle', 'strategy'])).toEqual([
+      'session',
+      'messages',
+      ['battle', 'strategy'],
+    ]);
+    expect(spotParts(['leaderboard', 'session', 'map', 'pits'])).toEqual([
+      ['leaderboard', 'map'],
+      'session',
+      'pits',
+    ]);
+    expect(spotParts(['results', 'grid'])).toEqual([['results', 'grid']]);
   });
 });

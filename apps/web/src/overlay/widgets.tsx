@@ -272,8 +272,6 @@ function SessionBar({ o }: { o: OverlayOptions }) {
 const RADIO_MIN_MS = 15_000;
 /** Messages fade out over their last moment. */
 const FADE_MS = 600;
-/** A message or a radio clip this new is an event a shared spot shows at once (ms). */
-const FRESH_MS = 5_000;
 
 function Messages({ o }: { o: OverlayOptions }) {
   const { t } = useTranslation();
@@ -303,13 +301,8 @@ function Messages({ o }: { o: OverlayOptions }) {
   const paths = sessionPath ? clips.map((c) => sessionPath + c.path) : [];
   const transcripts = useRadioTranscripts(paths, names).data?.items ?? {};
 
-  const fresh = [...messages, ...clips].some((m) => age(m) < FRESH_MS);
   return (
-    <div
-      className="ov-messages"
-      data-testid="ov-messages"
-      data-urgency={fresh ? URGENCY.event : URGENCY.normal}
-    >
+    <div className="ov-messages" data-testid="ov-messages">
       {messages.map((m) => (
         <div
           key={`rc-${m.id}`}
@@ -728,7 +721,7 @@ function PitWidget({ o }: { o: OverlayOptions }) {
     .slice(0, 2);
   if (!stops.length) return null;
   return (
-    <div className="ov-pits" data-testid="ov-pits" data-urgency={URGENCY.event}>
+    <div className="ov-pits" data-testid="ov-pits">
       {stops.map((p) => {
         const r = p.r;
         // Where it was before the stop: its place at the last line it crossed before.
