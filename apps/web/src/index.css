@@ -808,6 +808,18 @@ h1,
 .ov-dim {
   opacity: 0.5;
 }
+/* Qualifying: the cars that would drop out now, under a red line where the cut is. */
+.ov-row[data-drop] {
+  background: rgb(225 6 0 / 0.22);
+}
+.ov-row[data-cut]::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: -1px;
+  height: 0.125rem;
+  background: #e10600;
+}
 .ov-note {
   color: var(--ink-2);
 }
@@ -1045,6 +1057,12 @@ h1,
   font-size: 1.375rem;
   font-weight: 600;
 }
+.ov-lap-best b[data-ahead] {
+  color: #b146ff;
+}
+[data-testid='ov-lap-gap'] b:not([data-ahead]) {
+  color: #ffd400;
+}
 .ov-lap-best span {
   max-width: 100%;
   overflow: hidden;
@@ -1074,6 +1092,22 @@ h1,
 }
 .ov-lap-standing [data-fastest] {
   color: #b146ff;
+}
+/* Qualifying: a place behind the cut, out if the part ended now. */
+.ov-lap-standing[data-drop] b {
+  color: #ff5a4f;
+}
+/* Where the lap being driven is heading, if it keeps its gap to the line. */
+.ov-lap-heading {
+  margin-left: auto;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  background: rgb(255 255 255 / 0.14);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.ov-lap-heading[data-drop] {
+  background: #e10600;
 }
 .ov-lap-sectors {
   display: grid;

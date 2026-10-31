@@ -173,6 +173,8 @@
   "overlay": {
     "noTime": "No Time",
     "outLap": "Out Lap",
+    "heading": "Where the lap is heading, if it keeps its gap to the line",
+    "gapToFastest": "Gap to the fastest lap at the last split",
     "fastestLap": "Fastest lap",
     "raceControl": "Race control",
     "leader": "Leader",

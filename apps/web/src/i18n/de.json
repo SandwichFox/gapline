@@ -173,6 +173,8 @@
   "overlay": {
     "noTime": "Keine Zeit",
     "outLap": "Outlap",
+    "heading": "Wohin die Runde führt, wenn der Abstand bis zur Linie bleibt",
+    "gapToFastest": "Abstand zur schnellsten Runde an der letzten Zwischenzeit",
     "fastestLap": "Schnellste Runde",
     "raceControl": "Rennleitung",
     "leader": "Führend",
