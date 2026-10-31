@@ -558,7 +558,9 @@ export async function writeDemo(dataDir: string): Promise<SessionMeta> {
   return race.meta;
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()!)) {
+// Run as the demo command itself, not when bundled into the server (which builds the demo sessions
+// in memory for the overlay manager's examples, see timeline/replays.ts).
+if (/generate-demo\.[jt]s$/.test(process.argv[1] ?? '')) {
   const dataDir = process.argv[2] ?? 'data';
   const meta = await writeDemo(dataDir);
   console.log(

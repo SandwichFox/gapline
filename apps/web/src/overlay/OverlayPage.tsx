@@ -4,7 +4,6 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useSearchParams } from 'react-router';
-import { replayActions } from '../components/ReplayControls';
 import { applyLanguage } from '../i18n';
 import { applyAppearance, DEFAULT_APPEARANCE } from '../lib/appearance';
 import { connection } from '../lib/connection';
@@ -139,17 +138,26 @@ function useOverlaySource(source: OverlaySource) {
     connection.setPublishing(false);
     const s = JSON.parse(id) as OverlaySource;
     if (s.kind === 'follow') connection.open({ type: 'follow', channel: s.key });
-    else if (s.kind === 'replay') connection.open({ type: 'join-replay', sessionId: s.id });
+    else if (s.kind === 'replay')
+      connection.open({ type: 'join-replay', sessionId: s.id, ...(s.paused ? { paused: true } : {}) });
     else connection.open({ type: 'join-live', delayMs: s.delayMs });
     return () => connection.close();
   }, [id]);
 
-  // A replay of its own may start at a lap, once the server has said where the laps are.
+  // A replay of its own may start at a lap, once the server has said where the laps are, or at
+  // its end, once it has said where that is.
   const markers = useSession((s) => s.markers);
+  const range = useSession((s) => s.range);
   const applied = useRef(false);
   useEffect(() => {
-    if (source.kind !== 'replay' || !source.lap || !markers || applied.current) return;
-    applied.current = true;
-    replayActions.seekToLap(source.lap);
-  }, [markers, source]);
+    if (source.kind !== 'replay' || applied.current) return;
+    if (source.at === 'end' && range) {
+      applied.current = true;
+      connection.send({ type: 'seek', t: range.end });
+    } else if (source.lap && markers) {
+      applied.current = true;
+      const lap = markers.laps.find((l) => l.lap === source.lap);
+      if (lap) connection.send({ type: 'seek', t: lap.t + (source.after ?? 0) * 1000 });
+    }
+  }, [markers, range, source]);
 }

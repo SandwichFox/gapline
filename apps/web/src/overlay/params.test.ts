@@ -133,4 +133,16 @@ describe('overlay URLs', () => {
     expect(presetOf({ ...race, layout: { ...race.layout, map: 'bl' } })).toBeUndefined();
     expect(presetOf({ ...DEFAULT_OVERLAY, ...PRESETS.minimal })).toBe('minimal');
   });
+
+  it('starts a replay of its own at a moment, held still: the manager’s examples', () => {
+    const o = parseOverlay('replay=demo-race&lap=10&after=30&pause=1');
+    expect(o.source).toEqual({ kind: 'replay', id: 'demo-race', lap: 10, after: 30, paused: true });
+    expect(overlayQuery(o, 'pits')).toBe('replay=demo-race&lap=10&after=30&pause=1');
+    expect(parseOverlay('replay=demo-race&at=end').source).toEqual({
+      kind: 'replay',
+      id: 'demo-race',
+      lap: undefined,
+      at: 'end',
+    });
+  });
 });

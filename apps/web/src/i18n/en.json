@@ -203,7 +203,11 @@
     "gridHint": "Shows before a race starts, and through the second lap; the preview stays empty in between.",
     "car": "Car",
     "auto": "Automatic",
-    "autoHint": "Widgets on the same spot: the one that matters most right now shows (the results, the grid, a lap just done, a close fight, a timed lap), the rest take turns. The session bar, messages and pit stops stay beside them."
+    "autoHint": "Widgets on the same spot: the one that matters most right now shows (the results, the grid, a lap just done, a close fight, a timed lap), the rest take turns. The session bar, messages and pit stops stay beside them.",
+    "example": "Example",
+    "live": "Live",
+    "exampleNote": "Previews: an example from the made-up demo race.",
+    "liveNote": "Previews: what your dashboard plays now."
   },
   "overlay": {
     "noTime": "No Time",

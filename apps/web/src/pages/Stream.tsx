@@ -59,6 +59,29 @@ const HINTS: Partial<Record<Widget, string>> = {
   grid: 'stream.gridHint',
 };
 
+/**
+ * Where each widget shows at its best in the made-up demo race (which every server has), held
+ * still there: the previews' example. Options that name real drivers are left out.
+ */
+const EXAMPLES: Record<
+  Widget | 'full',
+  { lap?: number; after?: number; at?: 'end'; extra?: Partial<OverlayOptions> }
+> = {
+  leaderboard: { lap: 6 },
+  session: { lap: 6 },
+  messages: { lap: 10, extra: { secs: 60 } },
+  map: { lap: 6 },
+  lap: { lap: 6, extra: { cars: [] } },
+  battle: { lap: 5, extra: { pair: [] } },
+  strategy: { lap: 14 },
+  results: { at: 'end' },
+  pits: { lap: 10, after: 30 },
+  championship: { lap: 12 },
+  telemetry: { lap: 5, extra: { driver: undefined } },
+  grid: {},
+  full: { lap: 10, after: 30, extra: { cars: [], pair: [], driver: undefined, secs: 60 } },
+};
+
 export function Stream() {
   const { t, i18n } = useTranslation();
   const settings = useSettings();
@@ -77,6 +100,14 @@ export function Stream() {
       overlayPrefs: overlayQuery({ ...saved, ...patch, source: DEFAULT_OVERLAY.source }),
     });
   const url = (widget?: Widget) => `${location.origin}${overlayPath(o, widget)}`;
+  // The previews: an example from the demo race, or what the dashboard plays now.
+  const [example, setExample] = useState(true);
+  const previewUrl = (widget?: Widget) => {
+    if (!example) return url(widget);
+    const { extra, ...moment } = EXAMPLES[widget ?? 'full'];
+    const source = { kind: 'replay' as const, id: 'demo-race', ...moment, paused: true };
+    return overlayPath({ ...o, ...extra, favorites: [], source }, widget);
+  };
   const size = (w: Widget | 'full'): [number, number] => {
     if (w === 'full') return SIZES.full;
     const h = SIZES[w][1] + (w === 'lap' ? Math.max(0, o.cars.length - 1) * LAP_CARD_HEIGHT : 0);
@@ -140,7 +171,22 @@ export function Stream() {
               </div>
             </div>
             <UrlBar url={url()} />
-            <Preview url={url()} size={size('full')} />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-ink-3">
+                {t(example ? 'stream.exampleNote' : 'stream.liveNote')}
+              </span>
+              <div data-testid="preview-source">
+                <Seg
+                  value={example ? 'example' : 'live'}
+                  options={[
+                    ['example', t('stream.example')],
+                    ['live', t('stream.live')],
+                  ]}
+                  onChange={(v) => setExample(v === 'example')}
+                />
+              </div>
+            </div>
+            <Preview url={previewUrl()} size={size('full')} />
             <p className="text-xs text-ink-3">
               {t('stream.size', { w: SIZES.full[0], h: SIZES.full[1] })}
               {o.auto ? ` · ${t('stream.autoHint')}` : o.cycle ? ` · ${t('stream.turnsHint')}` : ''}
@@ -186,7 +232,14 @@ export function Stream() {
         </div>
 
         <aside ref={inspector} className="flex min-w-0 scroll-mt-4 flex-col gap-4 xl:sticky xl:top-4">
-          <WidgetInspector w={selected} o={o} update={update} url={url(selected)} size={size(selected)} />
+          <WidgetInspector
+            w={selected}
+            o={o}
+            update={update}
+            url={url(selected)}
+            previewUrl={previewUrl(selected)}
+            size={size(selected)}
+          />
           <LookCard o={o} update={update} />
         </aside>
       </div>
@@ -200,12 +253,15 @@ function WidgetInspector({
   o,
   update,
   url,
+  previewUrl,
   size,
 }: {
   w: Widget;
   o: OverlayOptions;
   update: (patch: Partial<OverlayOptions>) => void;
   url: string;
+  /** What the preview shows: the example, or the widget as it is now. */
+  previewUrl: string;
   size: [number, number];
 }) {
   const { t } = useTranslation();
@@ -378,7 +434,7 @@ function WidgetInspector({
           <p className="text-xs text-ink-3">{t('stream.size', { w: size[0], h: size[1] })}</p>
         </div>
         <UrlBar url={url} />
-        <Preview url={url} size={size} />
+        <Preview url={previewUrl} size={size} />
         {hint ? <p className="text-xs text-ink-3">{t(hint)}</p> : null}
       </div>
     </section>
@@ -582,8 +638,9 @@ function Preview({ url, size: [w, h] }: { url: string; size: [number, number] })
           src={url}
           loading="lazy"
           data-testid="overlay-preview"
-          // The overlay's page is see-through; the frame must not paint its own backdrop.
-          style={{ width: w, height: h, transform: `scale(${scale})`, colorScheme: 'normal' }}
+          // The overlay's page is see-through and light (color-scheme: normal); a frame of another
+          // scheme, as a dark page's would be, paints an opaque backdrop over the stand-in video.
+          style={{ width: w, height: h, transform: `scale(${scale})`, colorScheme: 'light' }}
           className="absolute top-0 left-0 origin-top-left border-0"
         />
       ) : null}
