@@ -59,6 +59,8 @@ export function OverlayWidget({ widget, o }: { widget: Widget; o: OverlayOptions
       return <StrategyWidget o={o} />;
     case 'results':
       return <ResultsWidget o={o} />;
+    case 'pits':
+      return <PitWidget o={o} />;
   }
 }
 
@@ -652,6 +654,95 @@ function ResultsWidget({ o }: { o: OverlayOptions }) {
         ))}
       </ol>
     </section>
+  );
+}
+
+/** A stop shows from pit entry until this long after the car leaves the pit lane (ms). */
+const PIT_AFTER_MS = 10_000;
+/** A car in the pit lane longer than this is in the garage, not making a stop (ms). */
+const PIT_LONGEST_MS = 60_000;
+
+/**
+ * Pit stops in a race, as the TV shows them: the car, how long it stood still, the tyres before
+ * and after and the places it lost or gained, from when it enters the pit lane until a moment
+ * after it leaves. Two at most, the player's and the favourites' first, else the latest.
+ */
+function PitWidget({ o }: { o: OverlayOptions }) {
+  const { t } = useTranslation();
+  const state = useSession((s) => s.state);
+  const now = usePlaybackNow(250);
+  const rows = useMemo(() => selectDriverRows(state), [state]);
+  const race = isRaceLike(kindOfInfo(state.topics.SessionInfo));
+  if (!race) return null;
+  const byNum = new Map(rows.map((r) => [r.num, r]));
+  const mine = (r: DriverRow) => Boolean(r.player || o.favorites.includes(r.tla));
+  const stops = Object.entries(state.derived.pitStops)
+    .flatMap(([num, list]) => {
+      const p = list[list.length - 1];
+      const r = byNum.get(num);
+      if (!p || !r || now < p.inT) return [];
+      const on = p.outT === undefined ? now - p.inT < PIT_LONGEST_MS : now - p.outT < PIT_AFTER_MS;
+      return on ? [{ ...p, r }] : [];
+    })
+    .sort((a, b) => Number(mine(b.r)) - Number(mine(a.r)) || b.inT - a.inT)
+    .slice(0, 2);
+  if (!stops.length) return null;
+  return (
+    <div className="ov-pits" data-testid="ov-pits">
+      {stops.map((p) => {
+        const r = p.r;
+        // Where it was before the stop: its place at the last line it crossed before.
+        const laps = state.derived.laps[r.num] ?? [];
+        const before = laps.filter((l) => l.t <= p.inT).at(-1)?.position;
+        const out = p.outT !== undefined;
+        const moved =
+          out && before !== undefined && r.position !== undefined ? before - r.position : undefined;
+        return (
+          <section
+            key={`${r.num}-${p.inT}`}
+            className={panel(o, 'ov-pit')}
+            data-testid="ov-pit"
+            data-car={r.tla}
+            data-out={out || undefined}
+          >
+            <span className="ov-pit-label">{t('overlay.pitStop')}</span>
+            <span className="ov-team" style={{ background: r.color }} />
+            <b className="ov-pit-name">{state.topics.DriverList?.[r.num]?.LastName ?? r.tla}</b>
+            <span className="ov-pit-time" data-testid="ov-pit-time">
+              {p.stopMs !== undefined ? (
+                `${formatNumber(p.stopMs / 1000, 1)} s`
+              ) : (
+                <span className="ov-note">{t(out ? 'overlay.pitOut' : 'overlay.pitIn')}</span>
+              )}
+            </span>
+            <span className="ov-pit-tyres">
+              <Compound c={p.compoundBefore} />
+              <span className="ov-dim-text">→</span>
+              <Compound c={p.compoundAfter ?? (out ? r.tyre.compound : undefined)} />
+            </span>
+            {moved !== undefined ? (
+              <span className="ov-pit-places" data-testid="ov-pit-places" data-moved={Math.sign(moved)}>
+                P{before} → P{r.position}
+              </span>
+            ) : null}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A compound as the broadcast's tyre: its letter in its colour, or a blank one while unknown. */
+function Compound({ c }: { c: string | undefined }) {
+  const known = knownCompound(c);
+  return (
+    <span
+      className="ov-tyre"
+      data-unknown={known ? undefined : ''}
+      style={{ '--tyre': compoundColor(c) } as CSSProperties}
+    >
+      {known ? compoundLetter(c) : ''}
+    </span>
   );
 }
 

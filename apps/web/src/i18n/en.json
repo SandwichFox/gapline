@@ -113,7 +113,8 @@
       "map": "Track map",
       "battle": "Battle",
       "strategy": "Tyres and stops",
-      "results": "Results"
+      "results": "Results",
+      "pits": "Pit stops"
     },
     "widgetText": {
       "lap": "Up to three cars' laps as they are driven against the session's fastest, with the sector times, like F1 TV's.",
@@ -123,7 +124,8 @@
       "map": "The circuit with the cars moving on it.",
       "battle": "The fight for a place: the two cars, the gap between them and whether it is closing, like the TV graphic. Pick one car to follow its closest fight, or two.",
       "strategy": "Each car’s stints along the race in their compounds’ colours, the tyre it is on and how old, and its stops.",
-      "results": "The classification once the session is over: every car with its gap, the fastest lap and the stops, like the TV graphic after the flag."
+      "results": "The classification once the session is over: every car with its gap, the fastest lap and the stops, like the TV graphic after the flag.",
+      "pits": "Each stop in a race as it happens: the car, how long it stood still, the tyres before and after, and the places lost or gained."
     },
     "rows": "Cars",
     "allCars": "All",
@@ -165,6 +167,7 @@
     "widgetSize": "{{widget}} size",
     "pairAuto": "Automatic: the leading fight within a second",
     "resultsHint": "Shows once the session is over; the preview stays empty until then.",
+    "pitsHint": "Shows in races while a car stops, and for 10 seconds after it leaves the pit lane; the preview stays empty in between.",
     "battleHint": "Shows in races while there is a fight, and with one car chosen while it is within three seconds of another; the preview stays empty in between.",
     "sameSpot": "Widgets on the same spot",
     "stack": "Stacked",
@@ -194,6 +197,9 @@
     "classification": "Classification",
     "winner": "Winner",
     "dnf": "DNF",
+    "pitStop": "Pit stop",
+    "pitIn": "In the pit lane",
+    "pitOut": "Out",
     "lapsDown_one": "+{{count}} lap",
     "lapsDown_other": "+{{count}} laps",
     "tyres": "Tyres",

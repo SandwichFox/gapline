@@ -113,7 +113,8 @@
       "map": "Streckenkarte",
       "battle": "Duell",
       "strategy": "Reifen und Stopps",
-      "results": "Ergebnis"
+      "results": "Ergebnis",
+      "pits": "Boxenstopps"
     },
     "widgetText": {
       "lap": "Die laufenden Runden von bis zu drei Autos gegen die schnellste der Session, mit den Sektorzeiten, wie bei F1 TV.",
@@ -123,7 +124,8 @@
       "map": "Die Strecke mit den fahrenden Autos.",
       "battle": "Der Kampf um einen Platz: die beiden Autos, der Abstand zwischen ihnen und ob er schrumpft, wie die TV-Grafik. Wähle ein Auto, um seinem engsten Kampf zu folgen, oder zwei.",
       "strategy": "Die Stints jedes Autos über das Rennen in den Farben ihrer Mischungen, der Reifen, auf dem es fährt, wie alt er ist, und seine Stopps.",
-      "results": "Das Ergebnis, sobald die Session vorbei ist: alle Autos mit Abstand, schnellster Runde und Stopps, wie die TV-Grafik nach der Flagge."
+      "results": "Das Ergebnis, sobald die Session vorbei ist: alle Autos mit Abstand, schnellster Runde und Stopps, wie die TV-Grafik nach der Flagge.",
+      "pits": "Jeder Stopp im Rennen, sobald er passiert: das Auto, wie lange es stand, die Reifen davor und danach und die verlorenen oder gewonnenen Plätze."
     },
     "rows": "Autos",
     "allCars": "Alle",
@@ -165,6 +167,7 @@
     "widgetSize": "Größe: {{widget}}",
     "pairAuto": "Automatisch: das vorderste Duell unter einer Sekunde",
     "resultsHint": "Erscheint, sobald die Session vorbei ist; bis dahin bleibt die Vorschau leer.",
+    "pitsHint": "Erscheint in Rennen, während ein Auto stoppt, und 10 Sekunden, nachdem es die Boxengasse verlassen hat; dazwischen bleibt die Vorschau leer.",
     "battleHint": "Erscheint in Rennen, solange es einen Kampf gibt, mit einem gewählten Auto, solange es höchstens drei Sekunden von einem anderen entfernt ist; dazwischen bleibt die Vorschau leer.",
     "sameSpot": "Widgets am selben Platz",
     "stack": "Übereinander",
@@ -194,6 +197,9 @@
     "classification": "Ergebnis",
     "winner": "Sieger",
     "dnf": "DNF",
+    "pitStop": "Boxenstopp",
+    "pitIn": "In der Boxengasse",
+    "pitOut": "Raus",
     "lapsDown_one": "+{{count}} Runde",
     "lapsDown_other": "+{{count}} Runden",
     "tyres": "Reifen",

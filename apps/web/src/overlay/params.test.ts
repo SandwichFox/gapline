@@ -96,10 +96,11 @@ describe('overlay URLs', () => {
     expect(overlayPath(o, 'battle')).toBe('/overlay/battle?pair=NOR,PIA');
     expect(overlayPath(o, 'strategy')).toBe('/overlay/strategy?rows=10');
     expect(o.layout).toEqual({ battle: 'bc', strategy: 'mr' });
-    // The results read only the favourites.
+    // The results and the pit stops read only the favourites.
     expect(overlayPath(parseOverlay('fav=val&rows=10&w=results:mc'), 'results')).toBe(
       '/overlay/results?fav=VAL',
     );
+    expect(overlayPath(parseOverlay('fav=val&rows=10&w=pits:bl'), 'pits')).toBe('/overlay/pits?fav=VAL');
   });
 
   it('lets widgets on one spot take turns, every so many seconds', () => {
