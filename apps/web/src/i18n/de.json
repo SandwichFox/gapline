@@ -794,6 +794,8 @@
     "extensionDownloadFor": "Herunterladen für",
     "extensionForChrome": "Chrome, Edge, Brave",
     "extensionChrome": "Entpacken, chrome://extensions öffnen (in Edge edge://extensions), den Entwicklermodus einschalten, „Entpackte Erweiterung laden“ klicken und den entpackten Ordner wählen.",
+    "extensionChromeStore": "Öffnet den Chrome Web Store: Klick auf „Zu Chrome hinzufügen“ (Edge fragt vorher, ob Erweiterungen aus anderen Stores erlaubt sind: erlauben). Oder selbst im Entwicklermodus laden:",
+    "extensionChromeZip": "die ZIP-Datei",
     "extensionForFirefox": "Firefox",
     "extensionFirefox": "Ab Firefox 140. Firefox behält nur signierte Add-ons: Lass sie einmal kostenlos als nicht gelistetes Add-on auf addons.mozilla.org signieren und öffne die signierte Datei. Ohne Signatur hält sie nur bis zum nächsten Neustart (about:debugging, „Dieser Firefox“, „Temporäres Add-on laden“). Fragt Firefox, ob sie Anmeldedaten senden darf, erlaube es: Das ist dein F1-TV-Token, und es geht nur an dieses Dashboard.",
     "extensionAddTo": "Hinzufügen zu",

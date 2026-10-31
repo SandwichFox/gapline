@@ -15,7 +15,8 @@ const root = '../..';
 const SOURCES = ['tsconfig.base.json', 'packages/core/package.json', 'packages/core/src/token.ts'];
 const OWN_SOURCES = ['package.json', 'build.mjs', 'tsconfig.json', 'REVIEW.md', 'src', 'static'];
 
-const { version } = JSON.parse(await fs.readFile('package.json', 'utf8'));
+// chromeWebStore: the extension's page on the Chrome Web Store, once it is there (see store/).
+const { version, chromeWebStore } = JSON.parse(await fs.readFile('package.json', 'utf8'));
 const shared = { ...JSON.parse(await fs.readFile('static/manifest.json', 'utf8')), version };
 const manifests = {
   // Chrome, Edge and Brave run the background as a service worker.
@@ -105,12 +106,14 @@ const signedOk = signed !== undefined && isSignedBuildOf(unzip(signed), built.fi
 if (signed && !signedOk)
   console.warn(`${signedFile} is not this build of ${version}; the dashboard offers the unsigned zip`);
 if (signedOk) zips['f1-dash-extension-firefox.xpi'] = signed;
-// What the dashboard's settings offer for Firefox.
+// What the dashboard's settings offer: for Firefox the signed build or the zip, for Chrome its
+// page on the Chrome Web Store (which installs it) where there is one, besides the zip.
 zips['extension.json'] = Buffer.from(
   JSON.stringify({
     version,
     firefox: signedOk ? 'f1-dash-extension-firefox.xpi' : 'f1-dash-extension-firefox.zip',
     signed: signedOk,
+    ...(chromeWebStore ? { chromeWebStore } : {}),
   }),
 );
 

@@ -133,6 +133,32 @@ test('the settings offer the browser extension for this dashboard', async ({ pag
   expect(unzip(await source, 'apps/extension/build.mjs')).toContain('esbuild');
 });
 
+test('once on the Chrome Web Store, the settings offer to add it to Chrome from there', async ({ page }) => {
+  const listing = 'https://chromewebstore.google.com/detail/f1-dash-token/abcdefghijklmnopabcdefghijklmnop';
+  await page.route('/downloads/extension.json', async (route) => {
+    const offer = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...offer, chromeWebStore: listing } });
+  });
+  await page.goto('/settings');
+  await page.getByRole('radio', { name: 'English' }).click();
+  await page
+    .getByRole('navigation', { name: 'Settings sections' })
+    .getByRole('button', { name: 'F1 TV token' })
+    .click();
+  const box = page.getByTestId('extension');
+  const chrome = box.getByTestId('extension-chrome');
+  await expect(chrome).toHaveAttribute('href', listing);
+  await expect(chrome).toHaveAttribute('target', '_blank');
+  await expect(chrome).not.toHaveAttribute('download');
+  await expect(chrome).toContainText('Add to');
+  await expect(box).toContainText('click Add to Chrome');
+  // The zip stays, for Developer mode.
+  await expect(box.getByRole('link', { name: 'the zip' })).toHaveAttribute(
+    'href',
+    '/downloads/f1-dash-extension-chrome.zip',
+  );
+});
+
 test('the browser extension sends each new F1 TV token to the dashboard', async ({ request, baseURL }) => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-extension-'));
   const browser = await chromium.launchPersistentContext(dir, {
