@@ -987,11 +987,12 @@ h1,
   border-radius: 0.1875rem;
   background: rgb(255 255 255 / 0.12);
 }
+/* Scaled, not resized: the bars move without laying the page out again. */
 .ov-tel-pedal i {
   position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  transition: height 0.12s linear;
+  inset: 0;
+  transform-origin: bottom;
+  transition: transform 0.25s linear;
 }
 .ov-tel-pedal[data-kind='throttle'] i {
   background: #2fd25c;
@@ -1007,7 +1008,8 @@ h1,
   display: block;
   height: 100%;
   background: linear-gradient(90deg, #2fd25c, #ffd400 70%, #ff3b30);
-  transition: width 0.12s linear;
+  transform-origin: left;
+  transition: transform 0.25s linear;
 }
 
 /* The start: the grid two by two, then who moved on the first lap. */

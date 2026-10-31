@@ -391,7 +391,7 @@ function MapWidget({ o }: { o: OverlayOptions }) {
   // The circuit itself over the stream, without a panel behind it.
   return (
     <section className="ov-map" data-testid="ov-map">
-      <TrackMap labels={o.labels} highlight={player ? [...o.favorites, player] : o.favorites} />
+      <TrackMap labels={o.labels} highlight={player ? [...o.favorites, player] : o.favorites} maxFps={30} />
     </section>
   );
 }
@@ -867,7 +867,8 @@ function TelemetryWidget({ o }: { o: OverlayOptions }) {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
   const telemetry = useSession((s) => s.telemetry);
-  const now = usePlaybackNow(100);
+  // Car data comes about four times a second; the bars glide between.
+  const now = usePlaybackNow(250);
   useSession((s) => s.telemetryVersion);
   const rows = useMemo(() => selectDriverRows(state), [state]);
   const r = (o.driver && rows.find((x) => x.tla === o.driver)) || featured(rows, o);
@@ -903,15 +904,15 @@ function TelemetryWidget({ o }: { o: OverlayOptions }) {
         </div>
         <div className="ov-tel-pedals">
           <span className="ov-tel-pedal" data-kind="throttle" title={t('overlay.throttle')}>
-            <i style={{ height: `${pct(s[CAR.throttle])}%` }} />
+            <i style={{ transform: `scaleY(${pct(s[CAR.throttle]) / 100})` }} />
           </span>
           <span className="ov-tel-pedal" data-kind="brake" title={t('overlay.brake')}>
-            <i style={{ height: `${brake}%` }} />
+            <i style={{ transform: `scaleY(${brake / 100})` }} />
           </span>
         </div>
       </div>
       <div className="ov-tel-rpm" title="RPM">
-        <i style={{ width: `${pct(((s[CAR.rpm] ?? 0) / 13_000) * 100)}%` }} />
+        <i style={{ transform: `scaleX(${pct(((s[CAR.rpm] ?? 0) / 13_000) * 100) / 100})` }} />
       </div>
     </section>
   );

@@ -30,7 +30,16 @@ const STATUS_STROKE: Record<string, string> = {
 };
 
 /** The circuit with the cars on it; `labels` names them, `highlight` (TLAs) draws them larger. */
-export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; highlight?: string[] } = {}) {
+export function TrackMap({
+  labels = true,
+  highlight = [],
+  maxFps,
+}: {
+  labels?: boolean;
+  highlight?: string[];
+  /** At most this many moves of the dots a second (the overlay: OBS's 30); every frame without. */
+  maxFps?: number;
+} = {}) {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
   const capabilities = useSession((s) => s.capabilities);
@@ -62,9 +71,13 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
     const win = svgRef.current?.ownerDocument.defaultView ?? window;
     let raf = 0;
     let lag: number | undefined;
+    let drawn = -Infinity;
     const placed = new WeakMap<SVGGElement, string>();
-    const frame = () => {
+    const frame = (ts: number) => {
       raf = win.requestAnimationFrame(frame);
+      // Each move makes the page lay the map out again: no more often than asked.
+      if (maxFps && ts - drawn < 1000 / maxFps - 2) return;
+      drawn = ts;
       const { telemetry, clock } = useSession.getState();
       const now = playbackNow(clock);
       let newest = -Infinity;
@@ -87,7 +100,7 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
     };
     raf = win.requestAnimationFrame(frame);
     return () => win.cancelAnimationFrame(raf);
-  }, [geometry]);
+  }, [geometry, maxFps]);
 
   // Game sessions: the map appears once the cars have driven most of a lap.
   if (circuit.game && !geometry) return <Empty>{t('game.learningTrack')}</Empty>;
