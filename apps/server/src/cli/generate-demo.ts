@@ -369,6 +369,69 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
 
   // Race control and track status.
   const leader = (lap: number) => Math.min(...DRIVERS.map((d) => cross[d.num]![lap]!));
+
+  // The championship if the race ended now, after each of the leader's laps, as F1 sends it in
+  // races: the points before the race (RIV leading KOV) and those of the order at the line.
+  const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+  const BEFORE: Record<string, number> = {
+    '4': 248,
+    '11': 236,
+    '7': 199,
+    '21': 171,
+    '16': 140,
+    '33': 122,
+    '9': 101,
+    '28': 77,
+    '50': 52,
+    '62': 30,
+  };
+  const ranked = (points: Record<string, number>) =>
+    Object.fromEntries(
+      Object.entries(points)
+        .sort((x, y) => y[1] - x[1])
+        .map(([key], i) => [key, i + 1]),
+    );
+  const teamOf = Object.fromEntries(DRIVERS.map((d) => [d.num, d.team]));
+  const teamPoints = (points: Record<string, number>) => {
+    const out: Record<string, number> = {};
+    for (const [num, p] of Object.entries(points)) out[teamOf[num]!] = (out[teamOf[num]!] ?? 0) + p;
+    return out;
+  };
+  for (let lap = 1; lap <= LAPS; lap++) {
+    const order = [...DRIVERS].sort((a, b) => cross[a.num]![lap]! - cross[b.num]![lap]!);
+    const now = Object.fromEntries(
+      DRIVERS.map((d) => [d.num, BEFORE[d.num]! + (POINTS[order.indexOf(d)] ?? 0)]),
+    );
+    const [posBefore, posNow] = [ranked(BEFORE), ranked(now)];
+    const [teamsBefore, teamsNow] = [teamPoints(BEFORE), teamPoints(now)];
+    const [teamPosBefore, teamPosNow] = [ranked(teamsBefore), ranked(teamsNow)];
+    at(leader(lap) + 1_000, 'ChampionshipPrediction', {
+      Drivers: Object.fromEntries(
+        DRIVERS.map((d) => [
+          d.num,
+          {
+            RacingNumber: d.num,
+            CurrentPosition: posBefore[d.num],
+            PredictedPosition: posNow[d.num],
+            CurrentPoints: BEFORE[d.num],
+            PredictedPoints: now[d.num],
+          },
+        ]),
+      ),
+      Teams: Object.fromEntries(
+        Object.keys(teamsBefore).map((team) => [
+          team,
+          {
+            TeamName: team,
+            CurrentPosition: teamPosBefore[team],
+            PredictedPosition: teamPosNow[team],
+            CurrentPoints: teamsBefore[team],
+            PredictedPoints: teamsNow[team],
+          },
+        ]),
+      ),
+    });
+  }
   message(leader(4) + 20_000, 5, {
     Category: 'Other',
     Message: `CAR 7 (DUB) TIME ${formatLapTime(BASE + 900)} DELETED - TRACK LIMITS AT TURN 4 LAP 4`,

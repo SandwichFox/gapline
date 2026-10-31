@@ -11,6 +11,9 @@ export const WIDGETS = [
   'strategy',
   'results',
   'pits',
+  'championship',
+  'telemetry',
+  'grid',
 ] as const;
 export type Widget = (typeof WIDGETS)[number];
 
@@ -59,6 +62,11 @@ export interface OverlayOptions {
    * second (the player's and the favourites' first).
    */
   pair: string[];
+  /** Championship: the drivers' or the teams', and how many from the top. */
+  standings: 'drivers' | 'teams';
+  top: number;
+  /** Telemetry: the car (TLA); none for the featured one (the player's, the first favourite, the leader). */
+  driver?: string;
   /** Full screen: which widgets, where, how large (1 = as the rest), and how far from the edge (px at 1080p). */
   layout: Partial<Record<Widget, Position>>;
   sizes: Partial<Record<Widget, number>>;
@@ -99,6 +107,8 @@ export const DEFAULT_OVERLAY: OverlayOptions = {
   labels: true,
   cars: [],
   pair: [],
+  standings: 'drivers',
+  top: 10,
   layout: DEFAULT_LAYOUT,
   sizes: {},
   edge: EDGE.default,
@@ -116,6 +126,9 @@ const WIDGET_KEYS: Record<Widget, (keyof OverlayOptions)[]> = {
   strategy: ['rows', 'favorites'],
   results: ['favorites'],
   pits: ['favorites'],
+  championship: ['standings', 'top', 'favorites'],
+  telemetry: ['driver', 'favorites'],
+  grid: ['favorites'],
 };
 
 /** How many cars the lap card follows at most. */
@@ -180,6 +193,9 @@ export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
     labels: flag(p.get('labels'), d.labels),
     cars: tlas(p.get('car')).slice(0, LAP_CARS),
     pair: tlas(p.get('pair')).slice(0, 2),
+    standings: oneOf(p.get('standings'), ['drivers', 'teams'] as const, d.standings),
+    top: Math.round(num(p.get('top'), 1, 22, d.top)),
+    driver: tlas(p.get('driver'))[0],
     layout: p.has('w') ? layout : d.layout,
     sizes,
     edge: Math.round(num(p.get('edge'), EDGE.min, EDGE.max, d.edge)),
@@ -213,6 +229,9 @@ export function overlayQuery(o: OverlayOptions, widget?: Widget): string {
   if (keys.has('secs') && o.secs !== d.secs) p.set('secs', String(o.secs));
   if (keys.has('cars') && o.cars.length) p.set('car', o.cars.join(','));
   if (keys.has('pair') && o.pair.length) p.set('pair', o.pair.join(','));
+  if (keys.has('standings') && o.standings !== d.standings) p.set('standings', o.standings);
+  if (keys.has('top') && o.top !== d.top) p.set('top', String(o.top));
+  if (keys.has('driver') && o.driver) p.set('driver', o.driver);
   if (!widget) {
     p.set(
       'w',

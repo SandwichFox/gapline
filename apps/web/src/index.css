@@ -811,6 +811,17 @@ h1,
 .ov-dim {
   opacity: 0.5;
 }
+/* A penalty not served yet, as race control gave it. */
+.ov-pen {
+  flex-shrink: 0;
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 0.1875rem;
+  background: #e10600;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
 
 /* Pit stops: one bar each, the car, the stop, the tyres and the places. */
 .ov-pits {
@@ -867,6 +878,196 @@ h1,
 }
 .ov-pit-places[data-moved='-1'] {
   color: #ff5a4f;
+}
+
+/* The championship if the race ended now. */
+.ov-champ {
+  width: 19rem;
+}
+:root[data-look='f1tv'] .ov-champ {
+  width: 23rem;
+}
+.ov-champ-head {
+  gap: 0.75rem;
+}
+.ov-champ-name {
+  flex: 1;
+  min-width: 3.25em;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-champ-move {
+  width: 2rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: right;
+}
+.ov-champ-move[data-moved='1'] {
+  color: #2fd25c;
+}
+.ov-champ-move[data-moved='-1'] {
+  color: #ff5a4f;
+}
+.ov-champ-gain {
+  width: 2.25rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  text-align: right;
+}
+:root[data-overlay]:not([data-look='app']) .ov-fav :is(.ov-champ-gain, .ov-res-name) {
+  color: #15151e;
+}
+
+/* One car's telemetry, as the onboard graphic. */
+.ov-tel {
+  width: 22rem;
+  overflow: hidden;
+}
+.ov-tel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.75rem;
+  padding-right: 0.75rem;
+  border-bottom: 0.1875rem solid var(--team);
+}
+.ov-tel-head .ov-team {
+  height: 1.25rem;
+}
+.ov-tel-drs {
+  margin-left: auto;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  background: rgb(255 255 255 / 0.14);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+.ov-tel-drs[data-state='open'] {
+  background: #2fd25c;
+  color: #0b0b0b;
+}
+.ov-tel-body {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.75rem 1rem 0.5rem;
+}
+.ov-tel-big {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.ov-tel-big b {
+  font-size: 2.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ov-tel-big small {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ov-tel-gear b {
+  min-width: 1.75rem;
+}
+.ov-tel-pedals {
+  display: flex;
+  gap: 0.375rem;
+  height: 3rem;
+  margin-left: auto;
+}
+.ov-tel-pedal {
+  position: relative;
+  width: 0.875rem;
+  overflow: hidden;
+  border-radius: 0.1875rem;
+  background: rgb(255 255 255 / 0.12);
+}
+.ov-tel-pedal i {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  transition: height 0.12s linear;
+}
+.ov-tel-pedal[data-kind='throttle'] i {
+  background: #2fd25c;
+}
+.ov-tel-pedal[data-kind='brake'] i {
+  background: #ff3b30;
+}
+.ov-tel-rpm {
+  height: 0.25rem;
+  background: rgb(255 255 255 / 0.1);
+}
+.ov-tel-rpm i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #2fd25c, #ffd400 70%, #ff3b30);
+  transition: width 0.12s linear;
+}
+
+/* The start: the grid two by two, then who moved on the first lap. */
+.ov-grid {
+  width: 36rem;
+}
+.ov-grid-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 0.75rem 1rem 1.25rem;
+  list-style: none;
+}
+.ov-grid-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding-right: 0.5rem;
+  border-top: 0.125rem solid rgb(255 255 255 / 0.5);
+}
+/* The even places start half a slot back, as on the grid. */
+.ov-grid-slot:nth-child(even) {
+  transform: translateY(1.125rem);
+}
+.ov-grid-slot .ov-team {
+  height: 1.25rem;
+}
+.ov-movers {
+  width: 34rem;
+}
+.ov-movers-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--ov-line);
+}
+.ov-movers-col {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0.75rem 0.625rem;
+  background: var(--ov-panel, #15151e);
+}
+.ov-movers-title {
+  margin-bottom: 0.25rem;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ov-mover {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem;
+}
+.ov-mover .ov-team {
+  height: 1.125rem;
 }
 
 /* The classification after the flag: two columns of cars. */
@@ -934,6 +1135,15 @@ h1,
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
+}
+.ov-results-note {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.ov-results-note + b {
+  margin-left: 0;
 }
 .ov-res-gap {
   font-variant-numeric: tabular-nums;

@@ -36,6 +36,9 @@ const SIZES: Record<Widget | 'full', [number, number]> = {
   strategy: [480, 720],
   results: [900, 480],
   pits: [720, 130],
+  championship: [380, 480],
+  telemetry: [400, 170],
+  grid: [620, 520],
   full: [1920, 1080],
 };
 /** What each lap card after the first adds to the source's height, stacked. */
