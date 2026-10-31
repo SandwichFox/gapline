@@ -94,6 +94,18 @@ describe('selectors', () => {
     expect(rows[0]!.sectors[0]!.segments).toEqual(['pit']);
   });
 
+  it('leaves out the medical and safety cars a test lists among the drivers', () => {
+    const test = applyEvents(s, [
+      {
+        t: 2,
+        topic: 'DriverList',
+        data: { '241': { Tla: 'FM1', Line: 23 }, '251': { Tla: 'SC1', Line: 24 } },
+      },
+      { t: 2, topic: 'TimingData', data: { Lines: { '241': { Line: 23 }, '251': { Line: 24 } } } },
+    ]);
+    expect(selectDriverRows(test).map((r) => r.tla)).toEqual(['RUS', 'NOR']);
+  });
+
   it('lists race control newest first', () => {
     expect(selectRaceControl(s).map((m) => m.Message)).toEqual(['DRS ENABLED', 'GREEN LIGHT']);
   });

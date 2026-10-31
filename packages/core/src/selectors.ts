@@ -105,11 +105,23 @@ export function lastStint(stints: Stint[] | Record<string, Stint> | undefined): 
   return list[list.length - 1];
 }
 
+/**
+ * An entry of the driver list that is no racing car: F1 lists the medical and safety cars of a
+ * test on the race's timing as FM1, SC1 and the like, codes no driver has.
+ */
+export function isServiceCar(tla: string | undefined): boolean {
+  return tla !== undefined && /\d/.test(tla);
+}
+
 /** All drivers in display order. */
 export function selectDriverRows(state: F1State): DriverRow[] {
   const { DriverList: drivers = {}, TimingData: td, TimingAppData: tad } = state.topics;
   const lines = td?.Lines ?? {};
-  const nums = new Set([...Object.keys(lines), ...Object.keys(drivers)].filter((k) => /^\d+$/.test(k)));
+  const nums = new Set(
+    [...Object.keys(lines), ...Object.keys(drivers)].filter(
+      (k) => /^\d+$/.test(k) && !isServiceCar(drivers[k]?.Tla),
+    ),
+  );
   const rows: DriverRow[] = [];
   for (const num of nums) {
     const d = drivers[num] ?? {};
