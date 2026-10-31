@@ -1,6 +1,8 @@
 // Loads stored sessions into timelines for replay, picking the best available source.
 
-import type { SourceName } from '@f1dash/core';
+import type { FeedEvent, SessionMeta, SourceName } from '@f1dash/core';
+import { DEMO_PRACTICE_ID, DEMO_QUALI_ID, generatePractice, generateQualifying } from '../cli/demo-sessions';
+import { DEMO_ID, generateDemo } from '../cli/generate-demo';
 import type { Logger } from '../log';
 import { readEvents, type SessionStore, type StoredSession } from './store';
 import { Timeline } from './timeline';
@@ -19,6 +21,17 @@ export function pickSource(stored: StoredSession): SourceName | undefined {
 }
 
 export type Preparer = (id: string) => Promise<void>;
+
+/**
+ * The made-up demo sessions, which the overlay manager shows its examples from: built in memory
+ * where they are not stored (`pnpm demo` stores them), so every server has them without listing
+ * them among its replays.
+ */
+const DEMOS: Record<string, () => { meta: SessionMeta; events: FeedEvent[] }> = {
+  [DEMO_ID]: () => generateDemo(),
+  [DEMO_QUALI_ID]: generateQualifying,
+  [DEMO_PRACTICE_ID]: () => generatePractice(),
+};
 
 export class ReplayService {
   private readonly cache = new Map<string, { at: number; tl: Promise<Timeline> }>();
@@ -50,6 +63,15 @@ export class ReplayService {
 
   private async loadUncached(id: string): Promise<Timeline> {
     let stored = await this.store.readMeta(id);
+    // A demo session not stored is made, never fetched.
+    const demo = DEMOS[id];
+    if ((!stored || !pickSource(stored)) && demo) {
+      const { meta, events } = demo();
+      const tl = new Timeline();
+      tl.meta = meta;
+      tl.appendAll(events);
+      return tl;
+    }
     if ((!stored || !pickSource(stored)) && this.preparer) {
       await this.preparer(id);
       stored = await this.store.readMeta(id);

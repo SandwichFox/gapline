@@ -203,7 +203,11 @@
     "gridHint": "Erscheint vor dem Start eines Rennens und während der zweiten Runde; dazwischen bleibt die Vorschau leer.",
     "car": "Auto",
     "auto": "Automatisch",
-    "autoHint": "Widgets am selben Platz: Das gerade wichtigste erscheint (das Ergebnis, die Startaufstellung, eine eben beendete Runde, ein enger Kampf, eine gezeitete Runde), die übrigen wechseln sich ab. Sessionleiste, Meldungen und Boxenstopps bleiben daneben stehen."
+    "autoHint": "Widgets am selben Platz: Das gerade wichtigste erscheint (das Ergebnis, die Startaufstellung, eine eben beendete Runde, ein enger Kampf, eine gezeitete Runde), die übrigen wechseln sich ab. Sessionleiste, Meldungen und Boxenstopps bleiben daneben stehen.",
+    "example": "Beispiel",
+    "live": "Live",
+    "exampleNote": "Vorschau: ein Beispiel aus dem erfundenen Demo-Rennen.",
+    "liveNote": "Vorschau: was dein Dashboard gerade abspielt."
   },
   "overlay": {
     "noTime": "Keine Zeit",

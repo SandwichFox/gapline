@@ -159,8 +159,27 @@ test('the overlay manager: presets, each widget placed and set up, the look they
   await expect(presets.getByRole('radio', { checked: true })).toHaveCount(0);
   await expect(page.getByTestId('widget-map')).toContainText('Bottom right');
   await expect(page.getByTestId('widget-lap')).toContainText('Off');
-  // Two previews: the full screen and the widget's own.
-  await expect(page.getByTestId('overlay-preview')).toHaveCount(2);
+  // Two previews: the full screen and the widget's own. They show an example from the demo race,
+  // held still where each widget has something to show; or what the dashboard plays.
+  const previews = page.getByTestId('overlay-preview');
+  await expect(previews).toHaveCount(2);
+  await expect(previews.first()).toHaveAttribute(
+    'src',
+    /^\/overlay\?replay=demo-race&lap=10&after=30&pause=1&/,
+  );
+  await page.getByTestId('widget-results').click();
+  await expect(previews.nth(1)).toHaveAttribute(
+    'src',
+    /^\/overlay\/results\?replay=demo-race&at=end&pause=1/,
+  );
+  await expect(
+    page.frameLocator('[data-testid=overlay-preview] >> nth=1').getByTestId('ov-results'),
+  ).toBeVisible();
+  // Over the stand-in video, not a white backdrop, whatever the page's scheme.
+  await expect(previews.first()).toHaveCSS('color-scheme', 'light');
+  await page.getByTestId('preview-source').getByRole('radio', { name: 'Live' }).click();
+  await expect(previews.first()).toHaveAttribute('src', /\/overlay\?key=[\w-]{24}&/);
+  await page.getByTestId('preview-source').getByRole('radio', { name: 'Example' }).click();
 
   // The F1 TV look, and the lap card for a chosen car.
   await page.getByTestId('look').getByRole('radio', { name: 'F1 TV 2025' }).click();

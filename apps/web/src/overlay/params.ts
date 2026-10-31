@@ -24,8 +24,11 @@ export type Position = (typeof POSITIONS)[number];
 export type OverlaySource =
   /** What the dashboard with this overlay key plays. */
   | { kind: 'follow'; key: string }
-  /** A replay of its own (previews, tests). */
-  | { kind: 'replay'; id: string; lap?: number }
+  /**
+   * A replay of its own (previews, examples, tests): from a lap (and so many seconds into it) or
+   * its end, held still or playing.
+   */
+  | { kind: 'replay'; id: string; lap?: number; after?: number; at?: 'end'; paused?: boolean }
   | { kind: 'live'; delayMs: number };
 
 export interface OverlayOptions {
@@ -214,7 +217,14 @@ export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
     key && /^[A-Za-z0-9_-]{16,64}$/.test(key)
       ? { kind: 'follow', key }
       : replay
-        ? { kind: 'replay', id: replay, lap: p.has('lap') ? num(p.get('lap'), 1, 200, 1) : undefined }
+        ? {
+            kind: 'replay',
+            id: replay,
+            lap: p.has('lap') ? num(p.get('lap'), 1, 200, 1) : undefined,
+            ...(p.has('after') ? { after: num(p.get('after'), 0, 600, 0) } : {}),
+            ...(p.get('at') === 'end' ? { at: 'end' as const } : {}),
+            ...(flag(p.get('pause'), false) ? { paused: true } : {}),
+          }
         : { kind: 'live', delayMs: num(p.get('delay'), 0, 4 * 3600, 0) * 1000 };
   const accent = p.get('accent');
   const radius = p.get('radius');
@@ -268,6 +278,9 @@ export function overlayQuery(o: OverlayOptions, widget?: Widget): string {
   else if (o.source.kind === 'replay') {
     p.set('replay', o.source.id);
     if (o.source.lap) p.set('lap', String(o.source.lap));
+    if (o.source.after) p.set('after', String(o.source.after));
+    if (o.source.at) p.set('at', o.source.at);
+    if (o.source.paused) p.set('pause', '1');
   } else if (o.source.delayMs) p.set('delay', String(Math.round(o.source.delayMs / 1000)));
   if (o.look !== d.look) p.set('look', o.look);
   if (o.look === 'app' && o.radius !== undefined) p.set('radius', String(o.radius));
