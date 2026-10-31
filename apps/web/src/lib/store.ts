@@ -82,6 +82,9 @@ export const useSession = create<SessionState>()((set, get) => ({
           error: undefined,
         });
         break;
+      case 'capabilities':
+        set({ capabilities: msg.capabilities });
+        break;
       case 'snapshot': {
         const tb = get().telemetry;
         tb.clear();

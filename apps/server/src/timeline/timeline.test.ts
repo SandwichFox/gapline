@@ -107,4 +107,21 @@ describe('PlaybackCursor', () => {
     c.setDelay(0);
     expect(c.delayMs).toBe(0);
   });
+
+  it('tells a live client when car positions begin', () => {
+    const live = new Timeline();
+    for (const ev of session().slice(0, 3)) live.append(ev);
+    const sent: { type: string; [k: string]: unknown }[] = [];
+    const c = new PlaybackCursor({ mode: 'live', send: (m) => sent.push(m), liveNow: () => T0 + 60_000 });
+    c.attach(live, live.meta);
+    expect(sent[0]).toMatchObject({ type: 'hello', capabilities: { positions: false } });
+    c.tick();
+    expect(sent.filter((m) => m.type === 'capabilities')).toEqual([]);
+    live.append({ t: T0 + 60_000, topic: 'TelemetryPos', data: { '1': [[T0 + 60_000, 1, 2, 0]] } });
+    c.tick();
+    c.tick();
+    expect(sent.filter((m) => m.type === 'capabilities')).toEqual([
+      { type: 'capabilities', capabilities: expect.objectContaining({ positions: true }) },
+    ]);
+  });
 });

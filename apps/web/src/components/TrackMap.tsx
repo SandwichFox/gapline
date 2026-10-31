@@ -249,7 +249,7 @@ export function TrackMap({ labels = true, highlight = [] }: { labels?: boolean; 
         </div>
       ) : null}
       {capabilities && !capabilities.positions ? (
-        <p className="absolute inset-x-2 bottom-2 rounded bg-surface-2/90 px-2 py-1 text-xs text-ink-2">
+        <p className="map-hint absolute inset-x-2 bottom-2 rounded bg-surface-2/90 px-2 py-1 text-xs text-ink-2">
           {t('map.noPositions')}
         </p>
       ) : null}
