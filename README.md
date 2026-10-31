@@ -256,10 +256,10 @@ The Docker image includes the speech packages for amd64 and arm64 (about 65 MB);
 
 ### Stream overlay (OBS)
 
-Timing graphics for your stream: open **Settings → Live timing → Stream overlay** (or `/stream`) for the overlay builder.
+Timing graphics for your stream: open **Settings → Live timing → Stream overlay** (or `/stream`) for the overlay manager. It shows the full-screen overlay on a stage as OBS will, with presets that lay it out at once (Race, Qualifying, Practice, Minimal, Data); below are all the widgets with where each one sits, and choosing one opens its settings beside the stage: its spot and size, its options, and its own URL. The look they share (style, accent, language, size, favourites, distance from the edge) is under it.
 
 1. In OBS, add a **Browser Source** to your scene.
-2. Copy a widget's URL from the builder into it, and set the width and height the builder shows. Each widget can be its own source, placed and scaled freely, or all of them can share one full-screen source: there each widget goes in one of nine spots (top, middle or bottom; left, centre or right) at its own size, as far from the screen edge as you like. Widgets on the same spot stack, or take turns every so many seconds; a widget with nothing to show (no fight, no timed lap, no message) is passed over.
+2. Copy the full-screen URL, or a widget's own, from the manager into it, and set the width and height it shows. Each widget can be its own source, placed and scaled freely, or all of them can share one full-screen source: there each widget goes in one of nine spots (top, middle or bottom; left, centre or right) at its own size, as far from the screen edge as you like. Widgets on the same spot stack, or take turns every so many seconds; a widget with nothing to show (no fight, no timed lap, no message) is passed over.
 3. That's it: the page is see-through, no custom CSS is needed.
 
 The widgets are a leaderboard (positions, gap to the car ahead or the leader, tyres, pit stops; overtakes slide into place; in qualifying the cars that would drop out now, in red under the cut), a session bar (the lap or the session clock, safety cars and flags), race control messages with team radio as subtitles (with the driver's photo, transcribed, and translated in German if you like), the track map, and lap cards (a car's lap as it is driven, to the tenth, with the sector times in their colours and, outside races, after each sector the gap to the fastest lap and the place the lap is heading for; over the line, for four seconds, its time and, in practice and qualifying, where it puts the car and how far off the fastest it is, as on TV). The lap cards follow up to three cars you pick. Left on automatic, they show up to three cars on a flying lap in practice and qualifying, yours and your favourites first, and in a race yours, your favourites or the leader. A car shows only while it drives a timed lap: not on an out-lap, an in-lap or a cool-down, nor in the pits. In practice and qualifying, a lap right after a timed one shows once its first sector makes it another push. In a race every lap counts, until it has run twice as long as the best one: then the car, or the session, has stopped. Three cards sit side by side at the top or bottom centre and stack elsewhere.
@@ -268,7 +268,7 @@ In races, the battle widget shows the fight for a place: the two cars with their
 
 The overlays follow your dashboard: they show the live timing with your TV delay, or the replay you're watching, pausing, seeking and changing speed along with it. Keep the dashboard open in a tab while streaming.
 
-- The overlay URLs carry a key that ties them to your browser; if one gets into the wrong hands, make a new key in the builder.
+- The overlay URLs carry a key that ties them to your browser; if one gets into the wrong hands, make a new key in the manager.
 - For a fixed session, an overlay URL can name one instead (`?replay=<session>&lap=<n>`, or `?delay=<seconds>` for live timing).
 
 ### F1 25 game mode

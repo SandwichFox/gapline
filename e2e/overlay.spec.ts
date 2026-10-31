@@ -120,40 +120,69 @@ test('nine spots, a size for each widget, and the distance from the edge', async
   expect(Math.abs(map.y + map.height / 2 - 540)).toBeLessThan(2);
 });
 
-test('the builder hands out the overlay URLs with their options', async ({ page, context }) => {
+test('the overlay manager: presets, each widget placed and set up, the look they share', async ({
+  page,
+  context,
+}) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/stream');
-  const card = page.getByTestId('overlay-card-leaderboard');
-  await card.getByRole('combobox', { name: 'Cars' }).selectOption('10');
-  const url = card.getByTestId('overlay-url');
-  await expect(url).toHaveValue(/\/overlay\/leaderboard\?key=[\w-]{24}&rows=10$/);
-  await card.getByRole('button', { name: 'Copy' }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await url.inputValue());
-  await expect(card.getByRole('button', { name: 'Copied' })).toBeVisible();
-
-  // The full-screen overlay: the map off, the leaderboard on the middle left and larger, closer to the edge.
-  const full = page.getByTestId('overlay-card-full');
-  await full.getByTestId('layout-map').getByRole('button', { name: 'Off' }).click();
-  await full.getByTestId('layout-leaderboard').getByRole('radio', { name: 'Middle left' }).click();
-  await full.getByRole('slider', { name: 'Leaderboard size' }).fill('125');
-  await full.getByRole('slider', { name: 'Distance from the edge' }).fill('16');
-  await expect(full.getByTestId('overlay-url')).toHaveValue(
-    /&w=leaderboard:ml:1.25,session:tc,messages:bc&edge=16$/,
+  const presets = page.getByTestId('presets');
+  const fullUrl = page.getByTestId('overlay-card-full').getByTestId('overlay-url');
+  // A preset lays the full screen out at once; widgets that rarely show together take turns.
+  await presets.getByRole('radio', { name: 'Race' }).click();
+  await expect(fullUrl).toHaveValue(
+    /&w=leaderboard:tl,session:tc,messages:bc,map:br,battle:tr,results:mc,pits:tr,grid:mc&cycle=10$/,
   );
-  await expect(page.getByTestId('overlay-preview')).toHaveCount(10);
+  await expect(presets.getByRole('radio', { name: 'Race' })).toHaveAttribute('aria-checked', 'true');
+  await presets.getByRole('radio', { name: 'Minimal' }).click();
+  await expect(fullUrl).toHaveValue(/&w=leaderboard:tl,session:tc$/);
+
+  // The leaderboard: ten cars, and its own URL to copy.
+  const inspector = page.getByTestId('widget-inspector');
+  await page.getByTestId('widget-leaderboard').click();
+  await expect(inspector).toHaveAttribute('data-widget', 'leaderboard');
+  await inspector.getByRole('combobox', { name: 'Cars' }).selectOption('10');
+  const url = inspector.getByTestId('overlay-url');
+  await expect(url).toHaveValue(/\/overlay\/leaderboard\?key=[\w-]{24}&rows=10$/);
+  await inspector.getByRole('button', { name: 'Copy' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await url.inputValue());
+  await expect(inspector.getByRole('button', { name: 'Copied' })).toBeVisible();
+
+  // Placed by hand: the leaderboard on the middle left and larger, the map added, closer to the edge.
+  await page.getByTestId('layout-leaderboard').getByRole('radio', { name: 'Middle left' }).click();
+  await inspector.getByRole('slider', { name: 'Leaderboard size' }).fill('125');
+  await page.getByTestId('widget-map').click();
+  await page.getByTestId('layout-map').getByRole('radio', { name: 'Bottom right' }).click();
+  await page.getByTestId('look').getByRole('slider', { name: 'Distance from the edge' }).fill('16');
+  await expect(fullUrl).toHaveValue(/&w=leaderboard:ml:1.25,session:tc,map:br&edge=16$/);
+  // No preset any more; the tiles say where each widget is.
+  await expect(presets.getByRole('radio', { checked: true })).toHaveCount(0);
+  await expect(page.getByTestId('widget-map')).toContainText('Bottom right');
+  await expect(page.getByTestId('widget-lap')).toContainText('Off');
+  // Two previews: the full screen and the widget's own.
+  await expect(page.getByTestId('overlay-preview')).toHaveCount(2);
+
   // The F1 TV look, and the lap card for a chosen car.
-  await page.getByRole('radio', { name: 'F1 TV 2025' }).click();
-  const lap = page.getByTestId('overlay-card-lap');
-  await lap
+  await page.getByTestId('look').getByRole('radio', { name: 'F1 TV 2025' }).click();
+  await page.getByTestId('widget-lap').click();
+  await inspector
     .getByRole('combobox', { name: 'Car 1' })
     .selectOption({ label: 'Automatic: cars on a flying lap, yours and favourites first' });
-  await expect(lap.getByTestId('overlay-url')).toHaveValue(/\/overlay\/lap\?key=[\w-]{24}&look=f1tv$/);
+  await expect(inspector.getByTestId('overlay-url')).toHaveValue(/\/overlay\/lap\?key=[\w-]{24}&look=f1tv$/);
+  // The teams' championship, the top five.
+  await page.getByTestId('widget-championship').click();
+  await inspector.getByRole('radio', { name: 'Teams' }).click();
+  await inspector.getByRole('combobox', { name: 'How many' }).selectOption('5');
+  await expect(inspector.getByTestId('overlay-url')).toHaveValue(
+    /\/overlay\/championship\?key=[\w-]{24}&look=f1tv&standings=teams&top=5$/,
+  );
   // Kept for next time.
   await page.reload();
-  await expect(card.getByTestId('overlay-url')).toHaveValue(/&rows=10$/);
-  await expect(
-    full.getByTestId('layout-leaderboard').getByRole('radio', { name: 'Middle left' }),
-  ).toBeChecked();
+  await expect(fullUrl).toHaveValue(/&w=leaderboard:ml:1.25,session:tc,map:br&edge=16$/);
+  await expect(page.getByTestId('look').getByRole('radio', { name: 'F1 TV 2025' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
 });
 
 test('the F1 TV look: a red square for P1, No Time, and a tab for a car in the pits', async ({ page }) => {

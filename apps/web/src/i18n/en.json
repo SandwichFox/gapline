@@ -114,7 +114,10 @@
       "battle": "Battle",
       "strategy": "Tyres and stops",
       "results": "Results",
-      "pits": "Pit stops"
+      "pits": "Pit stops",
+      "championship": "Championship",
+      "telemetry": "Telemetry",
+      "grid": "Grid and first lap"
     },
     "widgetText": {
       "lap": "Up to three cars' laps as they are driven against the session's fastest, with the sector times, like F1 TV's.",
@@ -125,7 +128,10 @@
       "battle": "The fight for a place: the two cars, the gap between them and whether it is closing, like the TV graphic. Pick one car to follow its closest fight, or two.",
       "strategy": "Each car’s stints along the race in their compounds’ colours, the tyre it is on and how old, and its stops.",
       "results": "The classification once the session is over: every car with its gap, the fastest lap and the stops, like the TV graphic after the flag.",
-      "pits": "Each stop in a race as it happens: the car, how long it stood still, the tyres before and after, and the places lost or gained."
+      "pits": "Each stop in a race as it happens: the car, how long it stood still, the tyres before and after, and the places lost or gained.",
+      "championship": "The drivers' or teams' standings if the race ended now: the points, what the race adds and the places moved.",
+      "telemetry": "One car's speed, gear, throttle and brake and the revs, like the onboard graphic.",
+      "grid": "The starting grid two by two before the race, then who gained and lost the most on the first lap."
     },
     "rows": "Cars",
     "allCars": "All",
@@ -174,7 +180,28 @@
     "turns": "Take turns",
     "cycleSecs": "How long each shows",
     "everyN": "Every {{n}} s",
-    "turnsHint": "Widgets placed on the same spot show one at a time, passing over any with nothing to show."
+    "turnsHint": "Widgets placed on the same spot show one at a time, passing over any with nothing to show.",
+    "howShort": "Copy a URL into an OBS browser source at the size shown.",
+    "presets": "Presets",
+    "preset": {
+      "race": "Race",
+      "quali": "Qualifying",
+      "practice": "Practice",
+      "minimal": "Minimal",
+      "data": "Data"
+    },
+    "widgets": "Widgets",
+    "placement": "On the full screen",
+    "ownSource": "As a browser source of its own",
+    "standings": "Standings",
+    "drivers": "Drivers",
+    "teams": "Teams",
+    "top": "How many",
+    "driverAuto": "Automatic: yours, a favourite or the leader",
+    "championshipHint": "Shows in races and sprints, where F1 works out the championship live; the preview stays empty elsewhere.",
+    "telemetryHint": "Needs car data: live, that comes with the F1 TV token.",
+    "gridHint": "Shows before a race starts, and through the second lap; the preview stays empty in between.",
+    "car": "Car"
   },
   "overlay": {
     "noTime": "No Time",
