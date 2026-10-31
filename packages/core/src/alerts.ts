@@ -15,6 +15,7 @@ export const ALERT_KINDS = [
   'sc',
   'vsc',
   'green',
+  'rain',
   'start',
   'chequered',
   'penalty',
@@ -26,7 +27,7 @@ export const ALERT_KINDS = [
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
 /** Kinds about the whole session; the others concern particular cars. */
-export const SESSION_ALERTS: AlertKind[] = ['red', 'sc', 'vsc', 'green', 'start', 'chequered'];
+export const SESSION_ALERTS: AlertKind[] = ['red', 'sc', 'vsc', 'green', 'rain', 'start', 'chequered'];
 
 export interface Alert {
   kind: AlertKind;
@@ -67,7 +68,11 @@ export function detectAlerts(prev: F1State, next: F1State): Alert[] {
     if (kind) out.push({ kind, t, cars: [], tag: `track-${session}`, data: {} });
   }
 
-  // Session start and chequered flag.
+  // Rain starting (not a session that was wet when first heard of).
+  if (prev.topics.WeatherData?.Rainfall === '0' && next.topics.WeatherData?.Rainfall === '1')
+    out.push({ kind: 'rain', t, cars: [], tag: `weather-${session}`, data: {} });
+
+  // Session start and chequered flag, with the top three at the flag.
   const statusWas = prev.topics.SessionStatus?.Status;
   const statusIs = next.topics.SessionStatus?.Status;
   if (statusIs && statusIs !== statusWas && prev.topics.SessionStatus) {
@@ -76,8 +81,14 @@ export function detectAlerts(prev: F1State, next: F1State): Alert[] {
     const label = part ? `${name} Q${part}` : name;
     if (statusIs === 'Started')
       out.push({ kind: 'start', t, cars: [], tag: `session-${session}`, data: { session: label } });
-    if (statusIs === 'Finished')
-      out.push({ kind: 'chequered', t, cars: [], tag: `session-${session}`, data: { session: label } });
+    if (statusIs === 'Finished') {
+      const top = selectDriverRows(next)
+        .filter((r) => r.position !== undefined && r.position <= 3)
+        .sort((a, b) => a.position! - b.position!)
+        .map((r) => `${r.position} ${r.tla}`)
+        .join(', ');
+      out.push({ kind: 'chequered', t, cars: [], tag: `session-${session}`, data: { session: label, top } });
+    }
   }
 
   // New race control messages: penalties and investigations.
