@@ -17,6 +17,7 @@ import {
   type OverlaySource,
   type Widget,
 } from './params';
+import { DWELL_MS, nextTurn, URGENCY } from './turns';
 import { OverlayWidget } from './widgets';
 
 export function OverlayPage() {
@@ -46,7 +47,7 @@ export function OverlayPage() {
         const here = WIDGETS.filter((w): w is Widget => o.layout[w] === pos);
         return here.length ? (
           <div key={pos} className={`ov-slot ov-${pos}`} data-testid={`ov-slot-${pos}`}>
-            {o.cycle && here.length > 1 ? (
+            {(o.cycle || o.auto) && here.length > 1 ? (
               <Turns widgets={here} o={o} />
             ) : (
               here.map((w) => <Sized key={w} widget={w} o={o} />)
@@ -73,9 +74,11 @@ function Sized({ widget, o, active }: { widget: Widget; o: OverlayOptions; activ
 }
 
 /**
- * Widgets on one spot taking turns, each for `o.cycle` seconds. One with nothing to show (no
- * fight, no timed lap, no message) is passed over, and gives way at once when it runs out. The
- * others stay mounted, out of sight, so they keep up with the session.
+ * Widgets on one spot, one at a time. Taking turns, each shows for `o.cycle` seconds; one with
+ * nothing to show (no fight, no timed lap, no message) is passed over, and gives way at once when
+ * it runs out. Automatically (`o.auto`), the one that matters most right now shows, as each
+ * widget says on its root (data-urgency; see turns.ts). The others stay mounted, out of sight, so
+ * they keep up with the session.
  */
 function Turns({ widgets, o }: { widgets: Widget[]; o: OverlayOptions }) {
   const box = useRef<HTMLDivElement>(null);
@@ -83,21 +86,24 @@ function Turns({ widgets, o }: { widgets: Widget[]; o: OverlayOptions }) {
   const at = useRef({ turn: 0, since: Date.now() });
   const key = widgets.join();
   useEffect(() => {
+    const rotateMs = (o.cycle || 15) * 1000;
     const id = setInterval(() => {
       const els = [...(box.current?.children ?? [])] as HTMLElement[];
       // Out of turn a widget is laid out but hidden, so its size still says whether it has content.
-      const has = els.map((el) => el.offsetHeight > 0);
+      const urgency = els.map((el) => {
+        if (el.offsetHeight === 0) return 0;
+        if (!o.auto) return 1;
+        const root = el.firstElementChild as HTMLElement | null;
+        return Number(root?.dataset.urgency ?? URGENCY.background);
+      });
       const { turn: now, since } = at.current;
-      if (has[now] && Date.now() - since < o.cycle * 1000) return;
-      const next = has.findIndex((_, k) => has[(now + 1 + k) % has.length]);
-      if (next < 0) return;
-      const i = (now + 1 + next) % has.length;
+      const i = nextTurn(urgency, now, Date.now() - since, rotateMs, o.auto ? DWELL_MS : 0);
       if (i === now) return;
       at.current = { turn: i, since: Date.now() };
       setTurn(i);
     }, 500);
     return () => clearInterval(id);
-  }, [key, o.cycle]);
+  }, [key, o.cycle, o.auto]);
   return (
     <div ref={box} className="ov-turns">
       {widgets.map((w, i) => (

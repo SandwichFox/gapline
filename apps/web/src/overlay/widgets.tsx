@@ -46,6 +46,7 @@ import { useSession } from '../lib/store';
 import { pickBattle } from './battle';
 import { autoCars, lapLimit, lapView, sessionEnd, splitGap, standing, type LapView } from './lap';
 import { LAP_CARS, type OverlayOptions, type Widget } from './params';
+import { URGENCY } from './turns';
 
 export function OverlayWidget({ widget, o }: { widget: Widget; o: OverlayOptions }) {
   switch (widget) {
@@ -271,6 +272,8 @@ function SessionBar({ o }: { o: OverlayOptions }) {
 const RADIO_MIN_MS = 15_000;
 /** Messages fade out over their last moment. */
 const FADE_MS = 600;
+/** A message or a radio clip this new is an event a shared spot shows at once (ms). */
+const FRESH_MS = 5_000;
 
 function Messages({ o }: { o: OverlayOptions }) {
   const { t } = useTranslation();
@@ -300,8 +303,13 @@ function Messages({ o }: { o: OverlayOptions }) {
   const paths = sessionPath ? clips.map((c) => sessionPath + c.path) : [];
   const transcripts = useRadioTranscripts(paths, names).data?.items ?? {};
 
+  const fresh = [...messages, ...clips].some((m) => age(m) < FRESH_MS);
   return (
-    <div className="ov-messages" data-testid="ov-messages">
+    <div
+      className="ov-messages"
+      data-testid="ov-messages"
+      data-urgency={fresh ? URGENCY.event : URGENCY.normal}
+    >
       {messages.map((m) => (
         <div
           key={`rc-${m.id}`}
@@ -470,8 +478,15 @@ function LapCards({ o }: { o: OverlayOptions }) {
     );
     return { ...s, drop: session.cut !== undefined && s.position > session.cut };
   };
+  // On a shared spot: a lap just done is an event, a timed lap under way worth watching; in a race,
+  // where the featured car is always on a lap, it is background.
+  const urgency = session.race
+    ? URGENCY.background
+    : cards.some((c) => c.view.kind === 'done')
+      ? URGENCY.event
+      : URGENCY.active;
   return (
-    <div className="ov-laps" data-testid="ov-laps">
+    <div className="ov-laps" data-testid="ov-laps" data-urgency={urgency}>
       {cards.map(({ r, view }) => {
         // Running: the gap to the fastest lap at the last split, and where the lap is heading if
         // it keeps it to the line. Outside races, where a lap's place is what matters.
@@ -642,7 +657,7 @@ function ResultsWidget({ o }: { o: OverlayOptions }) {
     return ms !== undefined && fastest !== undefined ? `+${formatLapTime(ms - fastest)}` : time;
   };
   return (
-    <section className={panel(o, 'ov-results')} data-testid="ov-results">
+    <section className={panel(o, 'ov-results')} data-testid="ov-results" data-urgency={URGENCY.final}>
       <header className="ov-results-head">
         <Mark className="ov-mark" />
         <span className="truncate">{h.meeting}</span>
@@ -713,7 +728,7 @@ function PitWidget({ o }: { o: OverlayOptions }) {
     .slice(0, 2);
   if (!stops.length) return null;
   return (
-    <div className="ov-pits" data-testid="ov-pits">
+    <div className="ov-pits" data-testid="ov-pits" data-urgency={URGENCY.event}>
       {stops.map((p) => {
         const r = p.r;
         // Where it was before the stop: its place at the last line it crossed before.
@@ -926,7 +941,7 @@ function GridWidget({ o }: { o: OverlayOptions }) {
     const slots = startingGrid(rows)?.slots;
     if (!slots) return null;
     return (
-      <section className={panel(o, 'ov-grid')} data-testid="ov-grid">
+      <section className={panel(o, 'ov-grid')} data-testid="ov-grid" data-urgency={URGENCY.start}>
         <header className="ov-results-head">
           <Mark className="ov-mark" />
           <span className="truncate">{h.meeting}</span>
@@ -977,7 +992,7 @@ function GridWidget({ o }: { o: OverlayOptions }) {
     </div>
   );
   return (
-    <section className={panel(o, 'ov-movers')} data-testid="ov-movers">
+    <section className={panel(o, 'ov-movers')} data-testid="ov-movers" data-urgency={URGENCY.start}>
       <header className="ov-results-head">
         <Mark className="ov-mark" />
         <b>{t('overlay.firstLap')}</b>
@@ -1084,7 +1099,12 @@ function BattleWidget({ o }: { o: OverlayOptions }) {
     </div>
   );
   return (
-    <section className={panel(o, 'ov-battle')} data-testid="ov-battle">
+    <section
+      className={panel(o, 'ov-battle')}
+      data-testid="ov-battle"
+      // A close fight found by itself is worth watching; a pair asked for shows whatever the gap.
+      data-urgency={o.pair.length ? URGENCY.normal : URGENCY.active}
+    >
       <header className="ov-battle-head">{t('overlay.battleFor', { pos: b.ahead.position })}</header>
       <div className="ov-battle-body">
         {fighter(b.ahead, 'ahead')}

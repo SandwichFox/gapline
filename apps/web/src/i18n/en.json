@@ -201,7 +201,9 @@
     "championshipHint": "Shows in races and sprints, where F1 works out the championship live; the preview stays empty elsewhere.",
     "telemetryHint": "Needs car data: live, that comes with the F1 TV token.",
     "gridHint": "Shows before a race starts, and through the second lap; the preview stays empty in between.",
-    "car": "Car"
+    "car": "Car",
+    "auto": "Automatic",
+    "autoHint": "Widgets on the same spot: the one that matters most right now shows (the results, a pit stop, a fresh message, the grid, a close fight, a timed lap), the rest take turns."
   },
   "overlay": {
     "noTime": "No Time",
