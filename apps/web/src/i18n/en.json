@@ -794,6 +794,8 @@
     "extensionDownloadFor": "Download for",
     "extensionForChrome": "Chrome, Edge, Brave",
     "extensionChrome": "Unzip it, open chrome://extensions (edge://extensions in Edge), turn on Developer mode, click Load unpacked and choose the unzipped folder.",
+    "extensionChromeStore": "Opens the Chrome Web Store: click Add to Chrome (Edge first asks to allow extensions from other stores: allow it). Or load it yourself in Developer mode:",
+    "extensionChromeZip": "the zip",
     "extensionForFirefox": "Firefox",
     "extensionFirefox": "Needs Firefox 140 or newer. Firefox only keeps signed add-ons: have it signed once, for free, as an unlisted add-on on addons.mozilla.org and open the signed file. Without that it only lasts until Firefox restarts (about:debugging, This Firefox, Load Temporary Add-on). When Firefox asks whether it may send authentication information, allow it: that's your F1 TV token, and it only goes to this dashboard.",
     "extensionAddTo": "Add to",

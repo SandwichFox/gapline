@@ -184,24 +184,28 @@ export function TokenSettings() {
 function ExtensionSetup() {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
-  // Mozilla's signed build where the build has it (see apps/extension/signed), else the zip.
+  // Mozilla's signed build where the build has it (see apps/extension/signed), else the zip; for
+  // Chrome its page on the Chrome Web Store once it is there (see apps/extension/store).
   const { data: offer } = useQuery({
     queryKey: ['extension-downloads'],
-    queryFn: async (): Promise<{ firefox: string; signed: boolean } | null> => {
+    queryFn: async (): Promise<{ firefox: string; signed: boolean; chromeWebStore?: string } | null> => {
       const res = await fetch('/downloads/extension.json');
       return res.ok ? res.json() : null;
     },
     staleTime: Infinity,
   });
   const signed = offer?.signed === true;
+  const store = offer?.chromeWebStore;
   return (
     <div className="flex flex-col gap-3 text-sm" data-testid="extension">
       <div className="flex flex-wrap gap-2">
         <ExtensionDownload
           browser="chrome"
           file="f1-dash-extension-chrome.zip"
-          action={t('settings.extensionDownloadFor')}
+          store={store}
+          action={t(store ? 'settings.extensionAddTo' : 'settings.extensionDownloadFor')}
           label={t('settings.extensionForChrome')}
+          install={Boolean(store)}
         />
         <ExtensionDownload
           browser="firefox"
@@ -214,7 +218,20 @@ function ExtensionSetup() {
       <ul className="flex flex-col gap-1.5 text-ink-2">
         <li className="flex gap-2">
           <BrowserLogo browser="chrome" className="mt-0.5 size-4 shrink-0" />
-          <span>{t('settings.extensionChrome')}</span>
+          {store ? (
+            <span>
+              {t('settings.extensionChromeStore')}{' '}
+              <a
+                href="/downloads/f1-dash-extension-chrome.zip"
+                download
+                className="text-accent hover:underline"
+              >
+                {t('settings.extensionChromeZip')}
+              </a>
+            </span>
+          ) : (
+            <span>{t('settings.extensionChrome')}</span>
+          )}
         </li>
         <li className="flex gap-2">
           <BrowserLogo browser="firefox" className="mt-0.5 size-4 shrink-0" />
@@ -246,25 +263,30 @@ function ExtensionSetup() {
 
 /**
  * The extension for a browser family (see apps/extension/build.mjs), with its logo: a zip to save,
- * or (`install`) a signed .xpi, which Firefox installs when it follows the link.
+ * or (`install`) a signed .xpi, which Firefox installs when it follows the link, or its page on
+ * the Chrome Web Store (`store`), which installs it there.
  */
 function ExtensionDownload({
   browser,
   file,
+  store,
   action,
   label,
   install = false,
 }: {
   browser: Browser;
   file: string;
+  store?: string;
   action: string;
   label: string;
   install?: boolean;
 }) {
   return (
     <a
-      href={`/downloads/${file}`}
+      href={store ?? `/downloads/${file}`}
       download={install ? undefined : true}
+      {...(store ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      data-testid={`extension-${browser}`}
       className="flex items-center gap-3 rounded-panel border border-line bg-surface-2 py-2 pr-3.5 pl-3 text-ink-1 transition-colors hover:border-ink-3 hover:bg-surface-3"
     >
       <BrowserLogo browser={browser} className="size-7 shrink-0" />
