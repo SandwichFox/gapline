@@ -10,6 +10,7 @@ export const WIDGETS = [
   'battle',
   'strategy',
   'results',
+  'pits',
 ] as const;
 export type Widget = (typeof WIDGETS)[number];
 
@@ -114,6 +115,7 @@ const WIDGET_KEYS: Record<Widget, (keyof OverlayOptions)[]> = {
   battle: ['pair', 'favorites'],
   strategy: ['rows', 'favorites'],
   results: ['favorites'],
+  pits: ['favorites'],
 };
 
 /** How many cars the lap card follows at most. */

@@ -140,7 +140,7 @@ test('the builder hands out the overlay URLs with their options', async ({ page,
   await expect(full.getByTestId('overlay-url')).toHaveValue(
     /&w=leaderboard:ml:1.25,session:tc,messages:bc&edge=16$/,
   );
-  await expect(page.getByTestId('overlay-preview')).toHaveCount(9);
+  await expect(page.getByTestId('overlay-preview')).toHaveCount(10);
   // The F1 TV look, and the lap card for a chosen car.
   await page.getByRole('radio', { name: 'F1 TV 2025' }).click();
   const lap = page.getByTestId('overlay-card-lap');
@@ -333,6 +333,31 @@ test('after the flag, the results: every car with its gap, the winner first', as
   expect(p6!.x).toBeGreaterThan(p1!.x + p1!.width - 1);
   expect(p6!.y).toBe(p1!.y);
   await expect(overlay.locator('[data-testid=ov-result][data-car=VAL]')).toHaveClass(/ov-fav/);
+  await obs.close();
+});
+
+test('a pit stop: the car, how long it stood, the tyres and the places it lost', async ({
+  page,
+  browser,
+}) => {
+  // Lap 10 at four times the speed: KOV, SAN and BRE stop under the safety car.
+  await page.goto('/replays/demo-race?lap=10&speed=4');
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  const key = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('f1dash.settings')!).state.overlayKey as string,
+  );
+  const obs = await browser.newContext({ viewport: { width: 800, height: 200 } });
+  const overlay = await obs.newPage();
+  await overlay.goto(`/overlay/pits?key=${key}`);
+  // Two at most, from the pit entry until a moment after the exit.
+  await expect(overlay.getByTestId('ov-pit').first()).toBeVisible({ timeout: 40_000 });
+  expect(await overlay.getByTestId('ov-pit').count()).toBeLessThanOrEqual(2);
+  const out = overlay.locator('[data-testid=ov-pit][data-out]').first();
+  await expect(out).toBeVisible({ timeout: 40_000 });
+  await expect(out).toContainText('Pit stop');
+  await expect(out.getByTestId('ov-pit-time')).toHaveText(/^\d\.\d s$/);
+  await expect(out.locator('.ov-tyre')).toHaveText(['M', 'H']);
+  await expect(out.getByTestId('ov-pit-places')).toHaveText(/^P\d+ → P\d+$/);
   await obs.close();
 });
 
