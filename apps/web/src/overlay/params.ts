@@ -131,6 +131,48 @@ const WIDGET_KEYS: Record<Widget, (keyof OverlayOptions)[]> = {
   grid: ['favorites'],
 };
 
+/**
+ * Ready-made full-screen layouts. Widgets that rarely show at the same time share a spot and take
+ * turns: the battle and the pit stops; the grid before the start and the results after the flag.
+ */
+export const PRESETS = {
+  race: {
+    layout: {
+      leaderboard: 'tl',
+      session: 'tc',
+      battle: 'tr',
+      pits: 'tr',
+      map: 'br',
+      messages: 'bc',
+      grid: 'mc',
+      results: 'mc',
+    },
+    cycle: 10,
+  },
+  quali: {
+    layout: { leaderboard: 'tl', session: 'tc', lap: 'tr', map: 'br', messages: 'bc', results: 'mc' },
+    cycle: 0,
+  },
+  practice: {
+    layout: { leaderboard: 'tl', session: 'tc', lap: 'tr', map: 'br', messages: 'bc' },
+    cycle: 0,
+  },
+  minimal: { layout: { leaderboard: 'tl', session: 'tc' }, cycle: 0 },
+  data: {
+    layout: { leaderboard: 'tl', session: 'tc', championship: 'tr', telemetry: 'bc', map: 'br' },
+    cycle: 0,
+  },
+} satisfies Record<string, { layout: Partial<Record<Widget, Position>>; cycle: number }>;
+export type Preset = keyof typeof PRESETS;
+
+/** The preset a layout is, if it is one (whatever the widgets' sizes). */
+export function presetOf(o: Pick<OverlayOptions, 'layout' | 'cycle'>): Preset | undefined {
+  return (Object.keys(PRESETS) as Preset[]).find((k) => {
+    const p: { layout: Partial<Record<Widget, Position>>; cycle: number } = PRESETS[k];
+    return p.cycle === o.cycle && WIDGETS.every((w) => p.layout[w] === o.layout[w]);
+  });
+}
+
 /** How many cars the lap card follows at most. */
 export const LAP_CARS = 3;
 

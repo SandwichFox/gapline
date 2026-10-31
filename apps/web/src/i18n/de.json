@@ -114,7 +114,10 @@
       "battle": "Duell",
       "strategy": "Reifen und Stopps",
       "results": "Ergebnis",
-      "pits": "Boxenstopps"
+      "pits": "Boxenstopps",
+      "championship": "Weltmeisterschaft",
+      "telemetry": "Telemetrie",
+      "grid": "Startaufstellung und erste Runde"
     },
     "widgetText": {
       "lap": "Die laufenden Runden von bis zu drei Autos gegen die schnellste der Session, mit den Sektorzeiten, wie bei F1 TV.",
@@ -125,7 +128,10 @@
       "battle": "Der Kampf um einen Platz: die beiden Autos, der Abstand zwischen ihnen und ob er schrumpft, wie die TV-Grafik. Wähle ein Auto, um seinem engsten Kampf zu folgen, oder zwei.",
       "strategy": "Die Stints jedes Autos über das Rennen in den Farben ihrer Mischungen, der Reifen, auf dem es fährt, wie alt er ist, und seine Stopps.",
       "results": "Das Ergebnis, sobald die Session vorbei ist: alle Autos mit Abstand, schnellster Runde und Stopps, wie die TV-Grafik nach der Flagge.",
-      "pits": "Jeder Stopp im Rennen, sobald er passiert: das Auto, wie lange es stand, die Reifen davor und danach und die verlorenen oder gewonnenen Plätze."
+      "pits": "Jeder Stopp im Rennen, sobald er passiert: das Auto, wie lange es stand, die Reifen davor und danach und die verlorenen oder gewonnenen Plätze.",
+      "championship": "Die Fahrer- oder Teamwertung, wenn das Rennen jetzt endete: die Punkte, was das Rennen bringt, und die Plätze, die sich ändern.",
+      "telemetry": "Tempo, Gang, Gas und Bremse und die Drehzahl eines Autos, wie die Onboard-Grafik.",
+      "grid": "Die Startaufstellung paarweise vor dem Rennen, danach, wer in der ersten Runde am meisten gewonnen und verloren hat."
     },
     "rows": "Autos",
     "allCars": "Alle",
@@ -174,7 +180,28 @@
     "turns": "Abwechselnd",
     "cycleSecs": "Wie lange jedes zu sehen ist",
     "everyN": "Alle {{n}} s",
-    "turnsHint": "Widgets am selben Platz erscheinen nacheinander; eines ohne Inhalt wird übersprungen."
+    "turnsHint": "Widgets am selben Platz erscheinen nacheinander; eines ohne Inhalt wird übersprungen.",
+    "howShort": "Eine URL in eine OBS-Browserquelle in der angegebenen Größe kopieren.",
+    "presets": "Vorlagen",
+    "preset": {
+      "race": "Rennen",
+      "quali": "Qualifying",
+      "practice": "Training",
+      "minimal": "Minimal",
+      "data": "Daten"
+    },
+    "widgets": "Widgets",
+    "placement": "Im Vollbild",
+    "ownSource": "Als eigene Browserquelle",
+    "standings": "Wertung",
+    "drivers": "Fahrer",
+    "teams": "Teams",
+    "top": "Wie viele",
+    "driverAuto": "Automatisch: deins, ein Favorit oder der Führende",
+    "championshipHint": "Erscheint in Rennen und Sprints, wo F1 die WM live berechnet; sonst bleibt die Vorschau leer.",
+    "telemetryHint": "Braucht Fahrzeugdaten: live kommen die mit dem F1-TV-Token.",
+    "gridHint": "Erscheint vor dem Start eines Rennens und während der zweiten Runde; dazwischen bleibt die Vorschau leer.",
+    "car": "Auto"
   },
   "overlay": {
     "noTime": "Keine Zeit",
