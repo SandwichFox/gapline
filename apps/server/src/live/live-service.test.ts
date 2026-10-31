@@ -1,7 +1,7 @@
 import type { LiveStatus } from '@f1dash/core';
 import { describe, expect, it } from 'vitest';
 import { Timeline } from '../timeline/timeline';
-import { onAir } from './live-service';
+import { currentSessionKey, onAir } from './live-service';
 
 describe('onAir', () => {
   const connected: LiveStatus = { connected: true, authenticated: false, topics: [] };
@@ -24,5 +24,18 @@ describe('onAir', () => {
     expect(onAir({ timeline: session('Generating'), status: { ...connected, connected: false } })).toBe(
       false,
     );
+  });
+});
+
+describe('currentSessionKey', () => {
+  const answer = (status: number, body: string) => () => Promise.resolve(new Response(body, { status }));
+
+  it("reads the session F1's live timing is on, past the byte order mark", async () => {
+    const body = '\uFEFF{"Key":11404,"Type":"Race","Name":"Race"}';
+    expect(await currentSessionKey(answer(200, body))).toBe(11404);
+  });
+
+  it('knows nothing when F1 does not answer', async () => {
+    expect(await currentSessionKey(answer(403, '<Error/>'))).toBeUndefined();
   });
 });
