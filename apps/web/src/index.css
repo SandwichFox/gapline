@@ -957,7 +957,7 @@ h1,
 .ov-map .map-casing {
   stroke-width: 0.6875rem;
 }
-.ov-map .map-corner {
+.ov-map :is(.map-corner, .map-hint) {
   display: none;
 }
 

@@ -31,6 +31,7 @@ export class PlaybackCursor {
   private posIdx = new Map<string, number>();
   private lastWall: number;
   private lastClock = 0;
+  private capabilities?: Capabilities;
   private readonly wallNow: () => number;
 
   constructor(private readonly opts: CursorOptions) {
@@ -45,12 +46,13 @@ export class PlaybackCursor {
   /** Attaches a timeline, sends hello + snapshot at `t` (default: start of the session). */
   attach(timeline: Timeline, meta: SessionMeta | undefined, t?: number): void {
     this.timeline = timeline;
+    this.capabilities = capabilitiesOf(timeline, this.opts.mode);
     this.opts.send({
       type: 'hello',
       mode: this.opts.mode,
       session: meta,
       range: { start: timeline.start, end: timeline.end },
-      capabilities: capabilitiesOf(timeline, this.opts.mode),
+      capabilities: this.capabilities,
       ...(this.opts.mode === 'replay'
         ? { markers: (timeline.markers ??= computeMarkers(timeline.head)) }
         : {}),
@@ -137,6 +139,16 @@ export class PlaybackCursor {
     }
 
     if (wall - this.lastClock >= CLOCK_EVERY_MS) this.sendClock();
+    if (this.opts.mode === 'live') this.updateCapabilities();
+  }
+
+  /** A live session opens without car data and positions; they come once the cars run. */
+  private updateCapabilities(): void {
+    const now = capabilitiesOf(this.timeline, this.opts.mode);
+    const was = this.capabilities;
+    if (was && (Object.keys(now) as (keyof Capabilities)[]).every((k) => now[k] === was[k])) return;
+    this.capabilities = now;
+    this.opts.send({ type: 'capabilities', capabilities: now });
   }
 
   private liveNow(): number {

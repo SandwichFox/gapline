@@ -56,6 +56,8 @@ export type ServerMessage =
       capabilities: Capabilities;
       markers?: Markers;
     }
+  /** What a live session has, again: car data and positions begin some time after it opens. */
+  | { type: 'capabilities'; capabilities: Capabilities }
   | { type: 'snapshot'; t: number; state: F1State; telemetry: TelemetrySnapshot }
   | { type: 'events'; events: FeedEvent[] }
   | { type: 'telemetry'; car?: CarBatch; pos?: PosBatch }
