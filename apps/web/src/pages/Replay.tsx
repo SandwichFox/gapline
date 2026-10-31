@@ -117,16 +117,25 @@ export function Replay() {
   return (
     <Dashboard
       headerRight={
-        <a
-          href={replayDownloadUrl(id)}
-          download
-          data-testid="replay-download"
-          title={t('replays.download')}
-          aria-label={t('replays.downloadShort')}
-          className="rounded-md p-1 text-ink-2 hover:bg-surface-2 hover:text-ink-1"
-        >
-          <Download size={14} />
-        </a>
+        <>
+          <Link
+            to={`/summary/${id}`}
+            data-testid="replay-summary"
+            className="rounded-md px-2 py-1 text-xs text-ink-2 hover:bg-surface-2 hover:text-ink-1"
+          >
+            {t('summary.link')}
+          </Link>
+          <a
+            href={replayDownloadUrl(id)}
+            download
+            data-testid="replay-download"
+            title={t('replays.download')}
+            aria-label={t('replays.downloadShort')}
+            className="rounded-md p-1 text-ink-2 hover:bg-surface-2 hover:text-ink-1"
+          >
+            <Download size={14} />
+          </a>
+        </>
       }
       player={<ReplayControls />}
       footer={

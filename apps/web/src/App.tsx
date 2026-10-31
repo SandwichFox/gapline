@@ -37,6 +37,7 @@ const Analysis = lazyPage(() => import('./pages/analysis/Analysis').then((m) => 
 const Results = lazyPage(() => import('./pages/Results').then((m) => m.Results));
 const Settings = lazyPage(() => import('./pages/settings/Settings').then((m) => m.Settings));
 const Stream = lazyPage(() => import('./pages/Stream').then((m) => m.Stream));
+const Summary = lazyPage(() => import('./pages/Summary').then((m) => m.Summary));
 const OverlayPage = lazyPage(() => import('./overlay/OverlayPage').then((m) => m.OverlayPage));
 const PAGES = [Live, Home, Replays, Replay, Schedule, Standings, Season, Analysis, Results, Settings, Stream];
 
@@ -88,6 +89,7 @@ const router = createBrowserRouter([
       { path: 'results/:year/:round', element: <Results /> },
       { path: 'settings', element: <Settings /> },
       { path: 'stream', element: <Stream /> },
+      { path: 'summary/:id', element: <Summary /> },
     ],
   },
   // Stream overlays: transparent pages without the app around them.

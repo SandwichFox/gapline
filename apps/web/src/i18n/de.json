@@ -1237,5 +1237,26 @@
       "connected_other": "{{count}} Relays verbunden.",
       "note": "Etwa 2 Mbit/s Upload bei 20 Hz Senderate. Eine Konsole kann stattdessen an den Spiele-PC senden: Starte das Skript mit -Lan und trage im Spiel die Adresse dieses PCs ein."
     }
+  },
+  "summary": {
+    "title": "Session-Zusammenfassung",
+    "link": "Zusammenfassung",
+    "notStored": "Diese Session ist noch nicht auf dem Server.",
+    "openReplay": "Öffne ihre Wiederholung, um sie zu laden.",
+    "watchReplay": "Wiederholung ansehen",
+    "result": "Ergebnis",
+    "penaltiesApplied": "Nicht abgesessene Zeitstrafen sind im Rennergebnis eingerechnet.",
+    "fastest": "Schnellste Runde",
+    "onLap": "Runde {{lap}}",
+    "movers": "Größte Sprünge",
+    "penalties": "Strafen",
+    "served": "abgesessen",
+    "notServed": "nicht abgesessen, im Ergebnis eingerechnet",
+    "radio": "Letzter Boxenfunk",
+    "listen": "Anhören",
+    "strategies": "Reifen",
+    "copy": "Als Text kopieren",
+    "stops_one": "{{count}} Stopp",
+    "stops_other": "{{count}} Stopps"
   }
 }

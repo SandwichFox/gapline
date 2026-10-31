@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Timer } from 'lucide-react';
 import { Dashboard } from '../components/Dashboard';
@@ -28,6 +29,10 @@ export function Live() {
   const error = useSession((s) => s.error);
   const session = useSession((s) => s.session);
   const archived = useSession((s) => s.state.topics.SessionInfo?.ArchiveStatus?.Status === 'Complete');
+  // After the flag: the session in one page.
+  const over = useSession((s) =>
+    ['Finished', 'Finalised', 'Ends'].includes(s.state.topics.SessionStatus?.Status ?? ''),
+  );
   // F1 now and then runs a test on a session's timing before it starts (a medical car exercise,
   // say), and leaves its live timing there: what that shows is not the session.
   const early = session?.start !== undefined && Date.parse(session.start) - Date.now() > EARLY_MS;
@@ -86,12 +91,21 @@ export function Live() {
         </>
       }
       footer={
-        banner ? (
+        banner || (over && source === 'f1') ? (
           <div
             role="status"
-            className="rounded-lg border border-line bg-surface-2 px-4 py-2 text-sm text-ink-2"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line bg-surface-2 px-4 py-2 text-sm text-ink-2"
           >
-            {banner}
+            {banner ? <span className="min-w-0 flex-1">{banner}</span> : null}
+            {over && source === 'f1' ? (
+              <Link
+                to="/summary/live"
+                data-testid="live-summary"
+                className="font-medium text-accent hover:underline"
+              >
+                {t('summary.title')}
+              </Link>
+            ) : null}
           </div>
         ) : null
       }

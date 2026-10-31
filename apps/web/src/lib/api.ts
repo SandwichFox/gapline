@@ -14,6 +14,7 @@ import type {
   SeasonResponse,
   SessionLaps,
   SessionMeta,
+  SessionSummary,
   StandingsResponse,
   TokenStatus,
 } from '@f1dash/core';
@@ -185,6 +186,18 @@ export function useSessionLaps(id: string | undefined) {
   return useQuery({
     queryKey: ['analysis', id],
     queryFn: () => api<SessionLaps>(`/api/analysis/${encodeURIComponent(id!)}/laps`),
+    enabled: Boolean(id),
+    staleTime: id === 'live' ? 30_000 : Infinity,
+    retry: false,
+  });
+}
+
+/** A session in one page once it is over; a 404 means it isn't stored on the server yet. */
+export function useSessionSummary(id: string | undefined) {
+  return useQuery({
+    queryKey: ['summary', id],
+    queryFn: () =>
+      api<SessionSummary & { meta: SessionMeta }>(`/api/analysis/${encodeURIComponent(id!)}/summary`),
     enabled: Boolean(id),
     staleTime: id === 'live' ? 30_000 : Infinity,
     retry: false,
