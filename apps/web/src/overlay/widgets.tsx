@@ -57,6 +57,8 @@ export function OverlayWidget({ widget, o }: { widget: Widget; o: OverlayOptions
       return <BattleWidget o={o} />;
     case 'strategy':
       return <StrategyWidget o={o} />;
+    case 'results':
+      return <ResultsWidget o={o} />;
   }
 }
 
@@ -577,6 +579,78 @@ function LapCard({
           );
         })}
       </div>
+    </section>
+  );
+}
+
+/**
+ * The classification once the session is over, as the TV shows it after the flag: every car in
+ * two columns. In a race the winner, the gaps (or laps down, or out), the fastest lap and the
+ * stops; in qualifying the time each car set in the last part it ran; in practice the fastest
+ * lap and the gaps to it. Nothing while the session runs.
+ */
+function ResultsWidget({ o }: { o: OverlayOptions }) {
+  const { t } = useTranslation();
+  const state = useSession((s) => s.state);
+  const rows = useMemo(() => selectDriverRows(state), [state]);
+  const h = useMemo(() => selectHeader(state), [state]);
+  const over =
+    h.sessionStatus === 'Finished' || h.sessionStatus === 'Finalised' || h.sessionStatus === 'Ends';
+  const placed = rows
+    .filter((r) => r.position !== undefined)
+    .sort((a, b) => Number(a.retired) - Number(b.retired) || a.position! - b.position!);
+  if (!over || !placed.length) return null;
+  const race = isRaceLike(h.kind);
+  const fastest = parseLapTime(placed[0]!.bestLap.value);
+  const result = (r: DriverRow): ReactNode => {
+    if (race) {
+      if (r.retired) return t('overlay.dnf');
+      if (r.position === 1) return t('overlay.winner');
+      return r.gapToLeader ?? '';
+    }
+    // Qualifying: the time of the last part the car ran in.
+    const time = h.qualiPart ? r.qualiTimes.filter(Boolean).at(-1) : r.bestLap.value;
+    if (!time) return <span className="ov-note">{t('overlay.noTime')}</span>;
+    if (h.qualiPart || r.position === 1) return time;
+    if (r.timeDiffToFastest) return r.timeDiffToFastest;
+    const ms = parseLapTime(time);
+    return ms !== undefined && fastest !== undefined ? `+${formatLapTime(ms - fastest)}` : time;
+  };
+  return (
+    <section className={panel(o, 'ov-results')} data-testid="ov-results">
+      <header className="ov-results-head">
+        <Mark className="ov-mark" />
+        <span className="truncate">{h.meeting}</span>
+        <b>
+          {h.session} · {t('overlay.classification')}
+        </b>
+      </header>
+      <ol className="ov-results-rows" style={{ '--ov-half': Math.ceil(placed.length / 2) } as CSSProperties}>
+        {placed.map((r) => (
+          <li
+            key={r.num}
+            data-testid="ov-result"
+            data-car={r.tla}
+            data-pos={r.retired ? undefined : r.position}
+            className={`ov-result ${o.favorites.includes(r.tla) || r.player ? 'ov-fav' : ''} ${r.retired ? 'ov-dim' : ''}`}
+          >
+            <span className="ov-res-pos">{r.retired ? '–' : r.position}</span>
+            <span className="ov-team" style={{ background: r.color }} />
+            <span className="ov-res-name">{state.topics.DriverList?.[r.num]?.LastName ?? r.tla}</span>
+            {race && r.bestLap.overallBest ? (
+              <span className="ov-fastest" title={t('overlay.fastestLap')}>
+                <Timer size={12} strokeWidth={2.5} />
+              </span>
+            ) : null}
+            <span className="ov-res-gap">{result(r)}</span>
+            {race ? (
+              <span className="ov-res-stops">
+                {r.pitStops ? t('overlay.stops', { count: r.pitStops }) : ''}
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
