@@ -8,8 +8,9 @@
 //   FIA STEWARDS: DRIVE THROUGH PENALTY FOR CAR 10 (GAS) - …
 //   FIA STEWARDS: 10 SECOND STOP/GO PENALTY FOR CAR 18 (STR) - …
 
-import { selectRaceControl } from '../selectors';
+import { selectRaceControl, type DriverRow } from '../selectors';
 import type { F1State } from '../state';
+import { parseGap } from '../time';
 
 export type PenaltyKind = 'time' | 'driveThrough' | 'stopGo';
 
@@ -85,4 +86,60 @@ export function penaltyPassMs(p: Penalty, pitLossMs: number): number {
   if (p.kind === 'driveThrough') return drive;
   if (p.kind === 'stopGo') return drive + (p.seconds ?? 0) * 1000;
   return (p.seconds ?? 0) * 1000;
+}
+
+/** Open penalties as the tower shows them: "+5s" for time penalties (added up), "DT", "SG10". */
+export function penaltyLabel(penalties: PendingPenalty[] | undefined): string | undefined {
+  if (!penalties?.length) return undefined;
+  const time = pendingTimePenaltyMs(penalties) / 1000;
+  const parts = [
+    ...(time ? [`+${time}s`] : []),
+    ...penalties.filter((p) => p.kind === 'driveThrough').map(() => 'DT'),
+    ...penalties.filter((p) => p.kind === 'stopGo').map((p) => `SG${p.seconds ?? ''}`),
+  ];
+  return parts.join(' ') || undefined;
+}
+
+export interface Classified {
+  row: DriverRow;
+  /** Open time penalties, added to its race time (ms). */
+  penaltyMs: number;
+  /** Behind the winner with them: a time (ms), or whole laps. */
+  gap: { ms: number } | { laps: number } | undefined;
+}
+
+/**
+ * The race order as it will be classified: time penalties still open at the end are added to the
+ * cars' race times, which can move them down. Cars a lap or more down stay behind those on the
+ * lead lap, and cars out of the race behind everyone. Gaps are to the new winner.
+ */
+export function classifyWithPenalties(
+  rows: readonly DriverRow[],
+  penalties: Record<string, PendingPenalty[]>,
+): Classified[] {
+  const timed = rows
+    .filter((r) => r.position !== undefined)
+    .map((row) => {
+      const g = row.position === 1 ? { kind: 'leader' as const } : parseGap(row.gapToLeader);
+      const penaltyMs = pendingTimePenaltyMs(penalties[row.num]);
+      return {
+        row,
+        penaltyMs,
+        laps: g.kind === 'laps' ? g.laps : 0,
+        ms: g.kind === 'time' ? g.ms + penaltyMs : g.kind === 'leader' ? penaltyMs : undefined,
+      };
+    });
+  timed.sort(
+    (a, b) =>
+      Number(a.row.retired) - Number(b.row.retired) ||
+      a.laps - b.laps ||
+      (a.ms ?? Infinity) - (b.ms ?? Infinity) ||
+      a.row.position! - b.row.position!,
+  );
+  const winner = timed[0]?.ms ?? 0;
+  return timed.map(({ row, penaltyMs, laps, ms }) => ({
+    row,
+    penaltyMs,
+    gap: laps ? { laps } : ms !== undefined ? { ms: ms - winner } : undefined,
+  }));
 }
