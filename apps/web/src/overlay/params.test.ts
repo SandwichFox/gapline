@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_OVERLAY, overlayPath, overlayQuery, parseOverlay, type OverlayOptions } from './params';
+import {
+  DEFAULT_OVERLAY,
+  overlayPath,
+  overlayQuery,
+  parseOverlay,
+  PRESETS,
+  presetOf,
+  type OverlayOptions,
+} from './params';
 
 const KEY = 'abcdefghijklmnop_-12';
 
@@ -112,5 +120,17 @@ describe('overlay URLs', () => {
     expect(parseOverlay('cycle=1').cycle).toBe(5);
     expect(parseOverlay('cycle=0').cycle).toBe(0);
     expect(parseOverlay('').cycle).toBe(0);
+    // Or chosen automatically.
+    expect(parseOverlay('').auto).toBe(false);
+    expect(overlayQuery(parseOverlay('w=battle:tr,pits:tr&auto=1'))).toBe('w=battle:tr,pits:tr&auto=1');
+  });
+
+  it('knows a preset when the layout is one', () => {
+    const race = { ...DEFAULT_OVERLAY, ...PRESETS.race };
+    expect(presetOf(race)).toBe('race');
+    expect(race.auto).toBe(true);
+    expect(presetOf({ ...race, auto: false })).toBeUndefined();
+    expect(presetOf({ ...race, layout: { ...race.layout, map: 'bl' } })).toBeUndefined();
+    expect(presetOf({ ...DEFAULT_OVERLAY, ...PRESETS.minimal })).toBe('minimal');
   });
 });

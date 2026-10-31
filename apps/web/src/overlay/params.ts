@@ -76,6 +76,12 @@ export interface OverlayOptions {
    * with nothing to show.
    */
   cycle: number;
+  /**
+   * Widgets on the same spot chosen automatically: the one that matters most right now (a pit
+   * stop, a fresh message, a close fight), those as urgent as each other taking turns every
+   * `cycle` seconds (15 if none).
+   */
+  auto: boolean;
 }
 
 export const SIZE = { min: 0.5, max: 2 };
@@ -113,6 +119,7 @@ export const DEFAULT_OVERLAY: OverlayOptions = {
   sizes: {},
   edge: EDGE.default,
   cycle: 0,
+  auto: false,
 };
 
 /** The options each widget reads; the rest stays out of its URL. */
@@ -147,29 +154,33 @@ export const PRESETS = {
       grid: 'mc',
       results: 'mc',
     },
-    cycle: 10,
+    cycle: 0,
+    auto: true,
   },
   quali: {
     layout: { leaderboard: 'tl', session: 'tc', lap: 'tr', map: 'br', messages: 'bc', results: 'mc' },
     cycle: 0,
+    auto: false,
   },
   practice: {
     layout: { leaderboard: 'tl', session: 'tc', lap: 'tr', map: 'br', messages: 'bc' },
     cycle: 0,
+    auto: false,
   },
-  minimal: { layout: { leaderboard: 'tl', session: 'tc' }, cycle: 0 },
+  minimal: { layout: { leaderboard: 'tl', session: 'tc' }, cycle: 0, auto: false },
   data: {
     layout: { leaderboard: 'tl', session: 'tc', championship: 'tr', telemetry: 'bc', map: 'br' },
     cycle: 0,
+    auto: false,
   },
-} satisfies Record<string, { layout: Partial<Record<Widget, Position>>; cycle: number }>;
+} satisfies Record<string, { layout: Partial<Record<Widget, Position>>; cycle: number; auto: boolean }>;
 export type Preset = keyof typeof PRESETS;
 
 /** The preset a layout is, if it is one (whatever the widgets' sizes). */
-export function presetOf(o: Pick<OverlayOptions, 'layout' | 'cycle'>): Preset | undefined {
+export function presetOf(o: Pick<OverlayOptions, 'layout' | 'cycle' | 'auto'>): Preset | undefined {
   return (Object.keys(PRESETS) as Preset[]).find((k) => {
-    const p: { layout: Partial<Record<Widget, Position>>; cycle: number } = PRESETS[k];
-    return p.cycle === o.cycle && WIDGETS.every((w) => p.layout[w] === o.layout[w]);
+    const p: { layout: Partial<Record<Widget, Position>>; cycle: number; auto: boolean } = PRESETS[k];
+    return p.cycle === o.cycle && p.auto === o.auto && WIDGETS.every((w) => p.layout[w] === o.layout[w]);
   });
 }
 
@@ -242,6 +253,7 @@ export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
     sizes,
     edge: Math.round(num(p.get('edge'), EDGE.min, EDGE.max, d.edge)),
     cycle: p.get('cycle') === '0' ? 0 : Math.round(num(p.get('cycle'), CYCLE.min, CYCLE.max, d.cycle)),
+    auto: flag(p.get('auto'), d.auto),
   };
 }
 
@@ -286,6 +298,7 @@ export function overlayQuery(o: OverlayOptions, widget?: Widget): string {
     );
     if (o.edge !== d.edge) p.set('edge', String(o.edge));
     if (o.cycle) p.set('cycle', String(o.cycle));
+    if (o.auto) p.set('auto', '1');
   }
   // ":" and "," need no escaping in a query, and the URL stays readable.
   return p.toString().replace(/%3A/g, ':').replace(/%2C/g, ',');

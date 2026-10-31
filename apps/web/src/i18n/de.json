@@ -201,7 +201,9 @@
     "championshipHint": "Erscheint in Rennen und Sprints, wo F1 die WM live berechnet; sonst bleibt die Vorschau leer.",
     "telemetryHint": "Braucht Fahrzeugdaten: live kommen die mit dem F1-TV-Token.",
     "gridHint": "Erscheint vor dem Start eines Rennens und während der zweiten Runde; dazwischen bleibt die Vorschau leer.",
-    "car": "Auto"
+    "car": "Auto",
+    "auto": "Automatisch",
+    "autoHint": "Widgets am selben Platz: Das gerade wichtigste erscheint (das Ergebnis, ein Boxenstopp, eine neue Meldung, die Startaufstellung, ein enger Kampf, eine gezeitete Runde), die übrigen wechseln sich ab."
   },
   "overlay": {
     "noTime": "Keine Zeit",

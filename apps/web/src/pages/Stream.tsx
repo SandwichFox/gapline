@@ -128,7 +128,13 @@ export function Stream() {
                   value={preset ?? ''}
                   options={(Object.keys(PRESETS) as Preset[]).map((p) => [p, t(`stream.preset.${p}`)])}
                   onChange={(p) =>
-                    p && update({ layout: { ...PRESETS[p].layout }, sizes: {}, cycle: PRESETS[p].cycle })
+                    p &&
+                    update({
+                      layout: { ...PRESETS[p].layout },
+                      sizes: {},
+                      cycle: PRESETS[p].cycle,
+                      auto: PRESETS[p].auto,
+                    })
                   }
                 />
               </div>
@@ -137,7 +143,7 @@ export function Stream() {
             <Preview url={url()} size={size('full')} />
             <p className="text-xs text-ink-3">
               {t('stream.size', { w: SIZES.full[0], h: SIZES.full[1] })}
-              {o.cycle ? ` · ${t('stream.turnsHint')}` : ''}
+              {o.auto ? ` · ${t('stream.autoHint')}` : o.cycle ? ` · ${t('stream.turnsHint')}` : ''}
             </p>
           </section>
 
@@ -462,20 +468,29 @@ function LookCard({ o, update }: { o: OverlayOptions; update: (patch: Partial<Ov
         <Row label={t('stream.sameSpot')}>
           <div className="flex flex-wrap items-center gap-2" data-testid="same-spot">
             <Seg
-              value={o.cycle ? 'turns' : 'stack'}
+              value={o.auto ? 'auto' : o.cycle ? 'turns' : 'stack'}
               options={[
                 ['stack', t('stream.stack')],
                 ['turns', t('stream.turns')],
+                ['auto', t('stream.auto')],
               ]}
-              onChange={(v) => update({ cycle: v === 'turns' ? 15 : 0 })}
+              onChange={(v) =>
+                update(
+                  v === 'auto'
+                    ? { auto: true }
+                    : v === 'turns'
+                      ? { auto: false, cycle: o.cycle || 15 }
+                      : { auto: false, cycle: 0 },
+                )
+              }
             />
-            {o.cycle ? (
+            {o.cycle || o.auto ? (
               <PillSelect
-                value={o.cycle}
+                value={o.cycle || 15}
                 onChange={(e) => update({ cycle: Number(e.target.value) })}
                 aria-label={t('stream.cycleSecs')}
               >
-                {[...new Set([10, 15, 20, 30, 60, o.cycle])]
+                {[...new Set([10, 15, 20, 30, 60, o.cycle || 15])]
                   .filter((n) => n >= CYCLE.min && n <= CYCLE.max)
                   .sort((a, b) => a - b)
                   .map((n) => (

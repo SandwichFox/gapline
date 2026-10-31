@@ -128,10 +128,10 @@ test('the overlay manager: presets, each widget placed and set up, the look they
   await page.goto('/stream');
   const presets = page.getByTestId('presets');
   const fullUrl = page.getByTestId('overlay-card-full').getByTestId('overlay-url');
-  // A preset lays the full screen out at once; widgets that rarely show together take turns.
+  // A preset lays the full screen out at once; on a shared spot the widget that matters most shows.
   await presets.getByRole('radio', { name: 'Race' }).click();
   await expect(fullUrl).toHaveValue(
-    /&w=leaderboard:tl,session:tc,messages:bc,map:br,battle:tr,results:mc,pits:tr,grid:mc&cycle=10$/,
+    /&w=leaderboard:tl,session:tc,messages:bc,map:br,battle:tr,results:mc,pits:tr,grid:mc&auto=1$/,
   );
   await expect(presets.getByRole('radio', { name: 'Race' })).toHaveAttribute('aria-checked', 'true');
   await presets.getByRole('radio', { name: 'Minimal' }).click();
@@ -507,6 +507,30 @@ test('the tyres: each car’s stints along the race, its set and its stops', asy
   const mar = board.locator('[data-testid=ov-srow][data-car=MAR]');
   await expect(mar.getByTestId('ov-stint')).toHaveCount(1);
   await expect(mar).not.toContainText('stop');
+});
+
+test('automatically, the widget that matters most takes the spot', async ({ page, browser }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  // Lap 5: a fight within a second matters more than the tyres, and keeps the spot past their turn.
+  await page.goto('/overlay?replay=demo-race&lap=5&w=battle:bc,strategy:bc&cycle=5&auto=1');
+  const battle = page.getByTestId('ov-size-battle');
+  await expect(battle).toHaveAttribute('data-turn', 'on');
+  await expect(page.getByTestId('ov-battle')).toHaveAttribute('data-urgency', '50');
+  await page.waitForTimeout(7000);
+  await expect(battle).toHaveAttribute('data-turn', 'on');
+
+  // A pit stop takes over from the fight at once.
+  await page.goto('/replays/demo-race?lap=10&speed=4');
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  const key = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('f1dash.settings')!).state.overlayKey as string,
+  );
+  const obs = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const overlay = await obs.newPage();
+  await overlay.goto(`/overlay?key=${key}&w=battle:tr,pits:tr&auto=1`);
+  await expect(overlay.getByTestId('ov-size-pits')).toHaveAttribute('data-turn', 'on', { timeout: 40_000 });
+  await expect(overlay.getByTestId('ov-pit').first()).toBeVisible();
+  await obs.close();
 });
 
 test('widgets on one spot take turns, passing over one with nothing to show', async ({ page }) => {
