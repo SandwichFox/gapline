@@ -34,6 +34,7 @@ const SIZES: Record<Widget | 'full', [number, number]> = {
   lap: [400, 170],
   battle: [600, 120],
   strategy: [480, 720],
+  results: [900, 480],
   full: [1920, 1080],
 };
 /** What each lap card after the first adds to the source's height, stacked. */
@@ -299,6 +300,17 @@ export function Stream() {
           size={size('strategy')}
         >
           {rowsChoice}
+        </WidgetCard>
+
+        <WidgetCard
+          widget="results"
+          title={t('stream.widget.results')}
+          text={t('stream.widgetText.results')}
+          url={url('results')}
+          size={size('results')}
+          hint={t('stream.resultsHint')}
+        >
+          {null}
         </WidgetCard>
       </div>
 

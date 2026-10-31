@@ -140,7 +140,7 @@ test('the builder hands out the overlay URLs with their options', async ({ page,
   await expect(full.getByTestId('overlay-url')).toHaveValue(
     /&w=leaderboard:ml:1.25,session:tc,messages:bc&edge=16$/,
   );
-  await expect(page.getByTestId('overlay-preview')).toHaveCount(8);
+  await expect(page.getByTestId('overlay-preview')).toHaveCount(9);
   // The F1 TV look, and the lap card for a chosen car.
   await page.getByRole('radio', { name: 'F1 TV 2025' }).click();
   const lap = page.getByTestId('overlay-card-lap');
@@ -302,6 +302,37 @@ test('the automatic lap cards follow cars on a timed lap, a favourite first', as
   await expect.poll(cars).toEqual(['BRE', 'LUN', 'MAR']);
   // BRE just over the line: sixth in Q1, 0.450 off the fastest.
   await expect(overlay.locator('[data-car=BRE]').getByTestId('ov-lap-standing')).toHaveText('P6+0.450');
+  await obs.close();
+});
+
+test('after the flag, the results: every car with its gap, the winner first', async ({ page, browser }) => {
+  // Nothing while the race runs.
+  await page.goto('/overlay?replay=demo-race&lap=5&w=leaderboard:tl,results:mc');
+  await expect(page.getByTestId('ov-row')).toHaveCount(10);
+  await expect(page.getByTestId('ov-results')).toHaveCount(0);
+
+  // The last lap at 16 times the speed: the flag in a few seconds.
+  await page.goto('/replays/demo-race?lap=20&speed=16');
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  const key = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('f1dash.settings')!).state.overlayKey as string,
+  );
+  const obs = await browser.newContext({ viewport: { width: 1000, height: 520 } });
+  const overlay = await obs.newPage();
+  await overlay.goto(`/overlay/results?key=${key}&fav=VAL`);
+  await expect(overlay.getByTestId('ov-results')).toBeVisible({ timeout: 40_000 });
+  await expect(overlay.getByTestId('ov-results')).toContainText('Race · Classification');
+  const rows = overlay.getByTestId('ov-result');
+  await expect(rows).toHaveCount(10);
+  await expect(rows.first()).toHaveAttribute('data-pos', '1');
+  await expect(rows.first()).toContainText('Winner');
+  await expect(rows.nth(1).locator('.ov-res-gap')).toHaveText(/^\+\d+\.\d{3}$/);
+  await expect(rows.first()).toContainText('1 stop');
+  // Two columns: P6 heads the second.
+  const [p1, p6] = await Promise.all([rows.nth(0).boundingBox(), rows.nth(5).boundingBox()]);
+  expect(p6!.x).toBeGreaterThan(p1!.x + p1!.width - 1);
+  expect(p6!.y).toBe(p1!.y);
+  await expect(overlay.locator('[data-testid=ov-result][data-car=VAL]')).toHaveClass(/ov-fav/);
   await obs.close();
 });
 

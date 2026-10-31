@@ -1,7 +1,16 @@
 // Stream overlays are configured entirely in their URL: OBS's browser source has its own storage,
 // so nothing set in the app reaches it. These read and write those URLs.
 
-export const WIDGETS = ['leaderboard', 'session', 'messages', 'map', 'lap', 'battle', 'strategy'] as const;
+export const WIDGETS = [
+  'leaderboard',
+  'session',
+  'messages',
+  'map',
+  'lap',
+  'battle',
+  'strategy',
+  'results',
+] as const;
 export type Widget = (typeof WIDGETS)[number];
 
 /** Where a widget sits on the full-screen overlay: a 3×3 grid, top to bottom, left to right. */
@@ -104,6 +113,7 @@ const WIDGET_KEYS: Record<Widget, (keyof OverlayOptions)[]> = {
   lap: ['cars', 'favorites'],
   battle: ['pair', 'favorites'],
   strategy: ['rows', 'favorites'],
+  results: ['favorites'],
 };
 
 /** How many cars the lap card follows at most. */

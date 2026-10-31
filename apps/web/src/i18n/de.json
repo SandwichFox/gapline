@@ -112,7 +112,8 @@
       "messages": "Meldungen & Boxenfunk",
       "map": "Streckenkarte",
       "battle": "Duell",
-      "strategy": "Reifen und Stopps"
+      "strategy": "Reifen und Stopps",
+      "results": "Ergebnis"
     },
     "widgetText": {
       "lap": "Die laufenden Runden von bis zu drei Autos gegen die schnellste der Session, mit den Sektorzeiten, wie bei F1 TV.",
@@ -121,7 +122,8 @@
       "messages": "Meldungen der Rennleitung, sobald sie kommen, und Boxenfunk als Untertitel.",
       "map": "Die Strecke mit den fahrenden Autos.",
       "battle": "Der Kampf um einen Platz: die beiden Autos, der Abstand zwischen ihnen und ob er schrumpft, wie die TV-Grafik. Wähle ein Auto, um seinem engsten Kampf zu folgen, oder zwei.",
-      "strategy": "Die Stints jedes Autos über das Rennen in den Farben ihrer Mischungen, der Reifen, auf dem es fährt, wie alt er ist, und seine Stopps."
+      "strategy": "Die Stints jedes Autos über das Rennen in den Farben ihrer Mischungen, der Reifen, auf dem es fährt, wie alt er ist, und seine Stopps.",
+      "results": "Das Ergebnis, sobald die Session vorbei ist: alle Autos mit Abstand, schnellster Runde und Stopps, wie die TV-Grafik nach der Flagge."
     },
     "rows": "Autos",
     "allCars": "Alle",
@@ -162,6 +164,7 @@
     "edge": "Abstand zum Rand",
     "widgetSize": "Größe: {{widget}}",
     "pairAuto": "Automatisch: das vorderste Duell unter einer Sekunde",
+    "resultsHint": "Erscheint, sobald die Session vorbei ist; bis dahin bleibt die Vorschau leer.",
     "battleHint": "Erscheint in Rennen, solange es einen Kampf gibt, mit einem gewählten Auto, solange es höchstens drei Sekunden von einem anderen entfernt ist; dazwischen bleibt die Vorschau leer.",
     "sameSpot": "Widgets am selben Platz",
     "stack": "Übereinander",
@@ -188,6 +191,9 @@
     "battleFor": "Kampf um P{{pos}}",
     "closing": "Holt {{s}} s pro Runde auf",
     "pulling": "Setzt sich {{s}} s pro Runde ab",
+    "classification": "Ergebnis",
+    "winner": "Sieger",
+    "dnf": "DNF",
     "lapsDown_one": "+{{count}} Runde",
     "lapsDown_other": "+{{count}} Runden",
     "tyres": "Reifen",
