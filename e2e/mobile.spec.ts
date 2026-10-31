@@ -23,6 +23,7 @@ test('pages fit the width of a phone', async ({ page }) => {
     ['/season?view=distribution', () => expect(page.getByTestId('season-distribution')).toBeVisible()],
     ['/settings', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
     ['/stream', () => expect(page.getByTestId('overlay-card-full')).toBeVisible()],
+    ['/summary/demo-race', () => expect(page.getByTestId('summary-result')).toBeVisible()],
     [
       '/analysis/laps?year=2026&session=demo-race',
       () => expect(page.getByTestId('lap-evolution')).toBeVisible(),

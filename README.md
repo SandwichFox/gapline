@@ -145,6 +145,7 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 <details>
 <summary><b>Analysis, practice and qualifying</b>: lap times, telemetry, long runs, the cut-off</summary>
 
+- **Session summary:** a session in one page once it is over (Summary on a replay, or on Live after the flag): the result, a race's with the time penalties not served added; the fastest lap; who moved most from the grid; the penalties and whether they were served; every car's tyres; and the last team radio with its words. Copy as text puts the gist into a chat.
 - **Lap times:** every lap of a session over the race, consistency as box plots and the fastest laps, without pit laps and outliers (105/107/110 %).
 - **Telemetry:** up to six laps over the distance with the running gap, speed, throttle, brake, gear, revs, longitudinal and lateral g and the elevation.
 - **Season:** every Grand Prix's pole, sprint and podium, every driver's results round by round, and how often each finished where; the standings with positions after every round, share of the points and sortable statistics.

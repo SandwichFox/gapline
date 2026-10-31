@@ -1237,5 +1237,26 @@
       "connected_other": "{{count}} relays connected.",
       "note": "About 2 Mbit/s upload at a 20 Hz send rate. A console can send to the gaming PC instead: start the script with -Lan and use that PC's address in the game."
     }
+  },
+  "summary": {
+    "title": "Session summary",
+    "link": "Summary",
+    "notStored": "This session is not on the server yet.",
+    "openReplay": "Open its replay to fetch it.",
+    "watchReplay": "Watch the replay",
+    "result": "Result",
+    "penaltiesApplied": "Time penalties not served are added to the race result.",
+    "fastest": "Fastest lap",
+    "onLap": "lap {{lap}}",
+    "movers": "Biggest movers",
+    "penalties": "Penalties",
+    "served": "served",
+    "notServed": "not served, added to the result",
+    "radio": "Last team radio",
+    "listen": "Listen",
+    "strategies": "Tyres",
+    "copy": "Copy as text",
+    "stops_one": "{{count}} stop",
+    "stops_other": "{{count}} stops"
   }
 }

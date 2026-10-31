@@ -48,6 +48,28 @@ describe('GET /api/analysis/:id/laps', () => {
     expect((await app.inject('/api/analysis/live/laps')).statusCode).toBe(200);
   });
 
+  it('sums a session up: its result, fastest lap, tyres, penalties, movers and radio', async () => {
+    const { app } = await server({
+      meta: demo.meta,
+      sources: { recording: { complete: true, updatedAt: 1 } },
+    });
+    const res = await app.inject('/api/analysis/demo-race/summary');
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.meta.id).toBe('demo-race');
+    expect(body.kind).toBe('race');
+    // BRE's five seconds from lap 17, never served.
+    expect(body.penaltiesApplied).toBe(true);
+    expect(body.result).toHaveLength(10);
+    expect(body.result.find((r: { tla: string }) => r.tla === 'BRE')).toMatchObject({
+      position: 5,
+      penaltyMs: 5000,
+    });
+    expect(body.fastest).toMatchObject({ time: expect.stringMatching(/^1:\d\d\.\d{3}$/) });
+    expect(body.strategies[0].stints.length).toBeGreaterThan(1);
+    expect(body.penalties).toMatchObject([{ tla: 'BRE', penalty: '5 s', served: false }]);
+  });
+
   it('says when a session has to be downloaded first', async () => {
     const { app } = await server(undefined);
     const res = await app.inject('/api/analysis/11396/laps');
