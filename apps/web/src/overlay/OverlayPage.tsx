@@ -17,7 +17,7 @@ import {
   type OverlaySource,
   type Widget,
 } from './params';
-import { DWELL_MS, nextTurn, URGENCY } from './turns';
+import { DWELL_MS, nextTurn, spotParts, URGENCY } from './turns';
 import { OverlayWidget } from './widgets';
 
 export function OverlayPage() {
@@ -47,10 +47,14 @@ export function OverlayPage() {
         const here = WIDGETS.filter((w): w is Widget => o.layout[w] === pos);
         return here.length ? (
           <div key={pos} className={`ov-slot ov-${pos}`} data-testid={`ov-slot-${pos}`}>
-            {(o.cycle || o.auto) && here.length > 1 ? (
-              <Turns widgets={here} o={o} />
-            ) : (
-              here.map((w) => <Sized key={w} widget={w} o={o} />)
+            {/* Taking turns or chosen automatically, the session bar, the messages and the pit stops
+                keep their place beside whichever of the others shows. */}
+            {(o.cycle || o.auto ? spotParts(here) : here).map((part) =>
+              Array.isArray(part) ? (
+                <Turns key={part.join()} widgets={part} o={o} />
+              ) : (
+                <Sized key={part} widget={part} o={o} />
+              ),
             )}
           </div>
         ) : null;

@@ -180,7 +180,7 @@
     "turns": "Abwechselnd",
     "cycleSecs": "Wie lange jedes zu sehen ist",
     "everyN": "Alle {{n}} s",
-    "turnsHint": "Widgets am selben Platz erscheinen nacheinander; eines ohne Inhalt wird übersprungen.",
+    "turnsHint": "Widgets am selben Platz erscheinen nacheinander; eines ohne Inhalt wird übersprungen. Sessionleiste, Meldungen und Boxenstopps bleiben daneben stehen.",
     "howShort": "Eine URL in eine OBS-Browserquelle in der angegebenen Größe kopieren.",
     "presets": "Vorlagen",
     "preset": {
@@ -203,7 +203,7 @@
     "gridHint": "Erscheint vor dem Start eines Rennens und während der zweiten Runde; dazwischen bleibt die Vorschau leer.",
     "car": "Auto",
     "auto": "Automatisch",
-    "autoHint": "Widgets am selben Platz: Das gerade wichtigste erscheint (das Ergebnis, ein Boxenstopp, eine neue Meldung, die Startaufstellung, ein enger Kampf, eine gezeitete Runde), die übrigen wechseln sich ab."
+    "autoHint": "Widgets am selben Platz: Das gerade wichtigste erscheint (das Ergebnis, die Startaufstellung, eine eben beendete Runde, ein enger Kampf, eine gezeitete Runde), die übrigen wechseln sich ab. Sessionleiste, Meldungen und Boxenstopps bleiben daneben stehen."
   },
   "overlay": {
     "noTime": "Keine Zeit",

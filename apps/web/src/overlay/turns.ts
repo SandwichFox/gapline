@@ -1,19 +1,39 @@
 // Which of the widgets on one spot shows. Taking turns, each with something to show gets its time
 // in order. Automatically, each says how much it matters right now (its root's data-urgency) and
-// the most urgent shows: an event (a pit stop, a fresh message) at once, the rest once the one
-// showing has had its moment; those as urgent as each other take turns.
+// the most urgent shows: an event (the result, a lap just done) at once, the rest once the one
+// showing has had its moment; those as urgent as each other take turns. Some widgets go with any
+// other and keep their place beside the one showing.
+
+import type { Widget } from './params';
+
+/**
+ * Widgets that keep their place on a shared spot, stacked with whichever of the others shows:
+ * the session bar, which frames it, and the messages and the pit stops, small and coming and going.
+ */
+export const COMPANIONS: readonly Widget[] = ['session', 'messages', 'pits'];
+
+/**
+ * A shared spot's widgets in their order, those that take turns gathered into one place where the
+ * first of them is; a lone one stays itself.
+ */
+export function spotParts(widgets: readonly Widget[]): (Widget | Widget[])[] {
+  const turns = widgets.filter((w) => !COMPANIONS.includes(w));
+  return widgets.flatMap((w) =>
+    COMPANIONS.includes(w) ? [w] : w === turns[0] ? [turns.length > 1 ? turns : w] : [],
+  );
+}
 
 /** How much a widget matters right now, from nothing to show to the session's result. */
 export const URGENCY = {
   /** Always something to show: the tower, the map, the championship. */
   background: 10,
-  /** Something going on, not pressing: a message fading, a pair asked for. */
+  /** Something going on, not pressing: a pair asked for. */
   normal: 30,
   /** Worth watching: a close fight, a timed lap under way. */
   active: 50,
   /** The start: the grid, then who moved on the first lap. */
   start: 70,
-  /** Happening now: a pit stop, a message just in, a lap just done. */
+  /** Happening now: a lap just done. */
   event: 80,
   /** The session's result. */
   final: 95,
