@@ -120,6 +120,28 @@ export function standing(ms: number, others: readonly number[]): { position: num
 }
 
 /**
+ * How a lap being driven compares with a reference lap (the fastest) at its last split: the time
+ * so far against the reference's to the same point (ms; negative: ahead), after sector 1 or 2.
+ */
+export function splitGap(
+  sectors: readonly (number | undefined)[],
+  reference: readonly (number | undefined)[],
+): { at: number; ms: number } | undefined {
+  let own = 0;
+  let theirs = 0;
+  let at = 0;
+  for (let i = 0; i < 2; i++) {
+    const s = sectors[i];
+    const r = reference[i];
+    if (s === undefined || r === undefined) break;
+    own += s;
+    theirs += r;
+    at = i + 1;
+  }
+  return at ? { at, ms: own - theirs } : undefined;
+}
+
+/**
  * The cars the automatic lap cards show, at most `n`: those on a timed lap, the player's first,
  * then the favourites, then the rest in the order their laps began; so a card, once up, stays
  * up for the lap unless the player or a favourite needs its place. In the order the laps began.

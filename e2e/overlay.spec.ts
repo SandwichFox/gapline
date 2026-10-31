@@ -244,6 +244,10 @@ test('the lap cards show a car only on a timed lap', async ({ page, browser }) =
   await expect(cards).toHaveCount(1);
   await expect(val).toHaveAttribute('data-state', 'running');
   await expect(val.locator('[data-testid=ov-sector][data-color]')).toHaveCount(2);
+  // Two tenths up on the fastest (RIV's 1:27.700) after two sectors, in purple: on for P1.
+  await expect(val.getByTestId('ov-lap-gap')).toHaveText(/^−0\.2\d\dRIV$/);
+  await expect(val.getByTestId('ov-lap-gap').locator('[data-ahead]')).toHaveCSS('color', 'rgb(177, 70, 255)');
+  await expect(val.getByTestId('ov-lap-heading')).toHaveText('P1');
 
   // Over the line: the lap's time.
   const end = VAL_LAST_LAP.start + VAL_LAST_LAP.ms;
@@ -261,6 +265,25 @@ test('the lap cards show a car only on a timed lap', async ({ page, browser }) =
   // For a few seconds: the in-lap after it is no lap time to watch.
   await qualiAt(page, end + 8000);
   await expect(cards).toHaveCount(0);
+  await obs.close();
+});
+
+test('in qualifying the tower shows who would drop out now, under the cut', async ({ page, browser }) => {
+  // Q1 near its end: seven of the ten go through; VAL's lap in progress isn't in yet.
+  const key = await qualiAt(page, DEMO_QUALI_FOCUS);
+  const obs = await browser.newContext({ viewport: { width: 400, height: 700 } });
+  const overlay = await obs.newPage();
+  await overlay.goto(`/overlay/leaderboard?key=${key}`);
+  const rows = overlay.getByTestId('ov-row');
+  await expect(rows).toHaveCount(10);
+  await expect
+    .poll(() =>
+      overlay.locator('[data-testid=ov-row][data-drop]').evaluateAll((els) => els.map((e) => e.dataset.pos)),
+    )
+    .toEqual(['8', '9', '10']);
+  // The line under the last car through.
+  await expect(overlay.locator('[data-testid=ov-row][data-cut]')).toHaveAttribute('data-pos', '8');
+  await expect(overlay.getByTestId('ov-leaderboard')).toContainText('Q1');
   await obs.close();
 });
 

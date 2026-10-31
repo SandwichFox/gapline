@@ -7,6 +7,7 @@ import {
   lapLimit,
   lapView,
   sessionEnd,
+  splitGap,
   standing,
   type LapContext,
   type LapView,
@@ -129,6 +130,18 @@ describe('the lap card', () => {
         { t: 6, status: 'Ends' },
       ]),
     ).toBe(5);
+  });
+
+  it('compares a lap being driven with the fastest at its last split', () => {
+    const fastest = [28_000, 33_000, 24_000];
+    expect(splitGap([], fastest)).toBeUndefined();
+    // A tenth up after sector 1, then a tenth and a half down over both.
+    expect(splitGap([27_900], fastest)).toEqual({ at: 1, ms: -100 });
+    expect(splitGap([27_900, 33_250], fastest)).toEqual({ at: 2, ms: 150 });
+    // The line is the lap's time, not a split.
+    expect(splitGap([27_900, 33_250, 24_000], fastest)).toEqual({ at: 2, ms: 150 });
+    // Without the reference's sector, no comparison there.
+    expect(splitGap([27_900, 33_250], [28_000])).toEqual({ at: 1, ms: -100 });
   });
 
   it('puts a lap done among the others: its place, and the gap to the fastest', () => {

@@ -21,6 +21,7 @@ import {
   translateRc,
   type CellColor,
   type DriverRow,
+  type F1State,
   type RcMessage,
   type SessionHeader,
 } from '@f1dash/core';
@@ -37,7 +38,7 @@ import { formatNumber, formatTemp } from '../lib/format';
 import { usePlaybackNow } from '../lib/hooks';
 import { useSession } from '../lib/store';
 import { pickBattle } from './battle';
-import { autoCars, lapLimit, lapView, sessionEnd, standing, type LapView } from './lap';
+import { autoCars, lapLimit, lapView, sessionEnd, splitGap, standing, type LapView } from './lap';
 import { LAP_CARS, type OverlayOptions, type Widget } from './params';
 
 export function OverlayWidget({ widget, o }: { widget: Widget; o: OverlayOptions }) {
@@ -138,6 +139,7 @@ function Leaderboard({ o }: { o: OverlayOptions }) {
   // In game sessions the player's car stays on the board, in the last row if it is further back.
   const shown = topRows(rows, o.rows);
   const fastest = parseLapTime(rows.find((r) => r.position === 1)?.bestLap.value);
+  const cut = cutOf(state, h);
   return (
     <section
       className={panel(o, 'ov-board')}
@@ -159,6 +161,9 @@ function Leaderboard({ o }: { o: OverlayOptions }) {
             data-testid="ov-row"
             data-player={r.player || undefined}
             data-pos={r.showPosition && r.position ? r.position : undefined}
+            // Qualifying: the cars that would drop out now, under a line where the cut is.
+            data-drop={(cut !== undefined && inDropZone(r, cut)) || undefined}
+            data-cut={(cut !== undefined && r.position === cut + 1 && !r.knockedOut) || undefined}
             className={`ov-row ${o.favorites.includes(r.tla) || r.player ? 'ov-fav' : ''} ${
               r.retired || r.knockedOut ? 'ov-dim' : ''
             }`}
@@ -389,9 +394,17 @@ function LapCards({ o }: { o: OverlayOptions }) {
       const all = rows.map((r) => bestSectors(state, r.num)[i]).filter((v) => v !== undefined);
       return all.length ? Math.min(...all) : undefined;
     });
+    // The fastest lap's sectors, to compare the laps being driven with at each split; without
+    // that lap on record, its driver's best sectors.
+    const reference = fastest
+      ? (state.derived.laps[fastest.row.num]?.find((l) => l.time === fastest.ms)?.sectors ??
+        bestSectors(state, fastest.row.num))
+      : [];
     return {
       times,
       fastest,
+      reference,
+      cut: cutOf(state, selectHeader(state)),
       race: isRaceLike(kindOfInfo(state.topics.SessionInfo)),
       endedAt: sessionEnd(state.derived.sessionStatusLog),
       best,
@@ -418,27 +431,38 @@ function LapCards({ o }: { o: OverlayOptions }) {
           LAP_CARS,
         );
   const lastName = (x: DriverRow) => state.topics.DriverList?.[x.num]?.LastName ?? x.tla;
+  // Where a time puts the car, against the others' (in qualifying, behind the cut or not).
+  const place = (r: DriverRow, ms: number) => {
+    const s = standing(
+      ms,
+      [...session.times].filter(([num]) => num !== r.num).map(([, t]) => t),
+    );
+    return { ...s, drop: session.cut !== undefined && s.position > session.cut };
+  };
   return (
     <div className="ov-laps" data-testid="ov-laps">
-      {cards.map(({ r, view }) => (
-        <LapCard
-          key={r.num}
-          o={o}
-          r={r}
-          view={view}
-          fastest={session.fastest}
-          // Where the lap just done puts the car, against the others' times.
-          standing={
-            view.kind === 'done' && !session.race
-              ? standing(
-                  view.ms,
-                  [...session.times].filter(([num]) => num !== r.num).map(([, ms]) => ms),
-                )
-              : undefined
-          }
-          lastName={lastName}
-        />
-      ))}
+      {cards.map(({ r, view }) => {
+        // Running: the gap to the fastest lap at the last split, and where the lap is heading if
+        // it keeps it to the line. Outside races, where a lap's place is what matters.
+        const gap =
+          view.kind === 'running' && !session.race && session.fastest
+            ? splitGap(view.sectors, session.reference)
+            : undefined;
+        return (
+          <LapCard
+            key={r.num}
+            o={o}
+            r={r}
+            view={view}
+            fastest={session.fastest}
+            gap={gap}
+            heading={gap ? place(r, session.fastest!.ms + gap.ms) : undefined}
+            // Where the lap just done puts the car.
+            standing={view.kind === 'done' && !session.race ? place(r, view.ms) : undefined}
+            lastName={lastName}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -448,6 +472,8 @@ function LapCard({
   r,
   view,
   fastest,
+  gap,
+  heading,
   standing,
   lastName,
 }: {
@@ -455,7 +481,9 @@ function LapCard({
   r: DriverRow;
   view: LapView;
   fastest?: { ms: number; row: DriverRow };
-  standing?: { position: number; gap?: number };
+  gap?: { at: number; ms: number };
+  heading?: { position: number; drop: boolean };
+  standing?: { position: number; gap?: number; drop: boolean };
   lastName: (r: DriverRow) => string;
 }) {
   const { t } = useTranslation();
@@ -468,6 +496,16 @@ function LapCard({
         <span className="ov-lap-pos">{r.showPosition && r.position ? r.position : '–'}</span>
         <span className="ov-team" style={{ background: r.color }} />
         <b className="ov-lap-name">{lastName(r)}</b>
+        {heading ? (
+          <span
+            className="ov-lap-heading"
+            data-testid="ov-lap-heading"
+            data-drop={heading.drop || undefined}
+            title={t('overlay.heading')}
+          >
+            P{heading.position}
+          </span>
+        ) : null}
       </header>
       <div className="ov-lap-body">
         {view.kind === 'running' ? (
@@ -480,7 +518,11 @@ function LapCard({
           </span>
         )}
         {standing ? (
-          <span className="ov-lap-standing" data-testid="ov-lap-standing">
+          <span
+            className="ov-lap-standing"
+            data-testid="ov-lap-standing"
+            data-drop={standing.drop || undefined}
+          >
             <b>P{standing.position}</b>
             {standing.gap !== undefined ? (
               <span data-fastest={standing.gap < 0 || undefined}>
@@ -488,6 +530,14 @@ function LapCard({
                 {(Math.abs(standing.gap) / 1000).toFixed(3)}
               </span>
             ) : null}
+          </span>
+        ) : gap && fastest ? (
+          <span className="ov-lap-best" data-testid="ov-lap-gap" title={t('overlay.gapToFastest')}>
+            <b data-ahead={gap.ms < 0 || undefined}>
+              {gap.ms < 0 ? '−' : '+'}
+              {(Math.abs(gap.ms) / 1000).toFixed(3)}
+            </b>
+            <span>{lastName(fastest.row)}</span>
           </span>
         ) : fastest ? (
           <span className="ov-lap-best" title={t('overlay.fastestLap')}>
@@ -517,6 +567,16 @@ function LapCard({
       </div>
     </section>
   );
+}
+
+/** In Q1 and Q2 (or SQ1, SQ2): how many cars go through to the next part. */
+function cutOf(state: F1State, h: SessionHeader): number | undefined {
+  return h.qualiPart ? state.topics.TimingData?.NoEntries?.[h.qualiPart] : undefined;
+}
+
+/** Still in this part of qualifying, and behind the cut: out, if it ended now. */
+function inDropZone(r: DriverRow, cut: number): boolean {
+  return !r.knockedOut && !r.retired && r.position !== undefined && r.position > cut;
 }
 
 /** The first rows of the race order; the player's car stays in, in the last row if further back. */
