@@ -1,6 +1,16 @@
 import type { InProgressLap, LapRecord } from '@f1dash/core';
 import { describe, expect, it } from 'vitest';
-import { autoCars, HOLD_MS, lapView, sessionEnd, standing, type LapContext, type LapView } from './lap';
+import {
+  autoCars,
+  HOLD_MS,
+  LAP_LIMIT,
+  lapLimit,
+  lapView,
+  sessionEnd,
+  standing,
+  type LapContext,
+  type LapView,
+} from './lap';
 
 const onTrack = { inPit: false, retired: false, stopped: false };
 // The session's best sectors: a 1:30 lap.
@@ -90,6 +100,17 @@ describe('the lap card', () => {
     expect(lapView({ ...onTrack, inPit: true }, lap(100_000), undefined, race(110_000))).toBeUndefined();
   });
 
+  it('gives up on a lap that runs twice as long as the best: the car, or the session, has stopped', () => {
+    const race = (now: number) => quali(now, { race: true });
+    // The best sectors make a 1:30 lap: three minutes is the most.
+    expect(lapView(onTrack, lap(100_000), undefined, race(100_000 + 180_000))?.kind).toBe('running');
+    expect(lapView(onTrack, lap(100_000), undefined, race(100_000 + 180_001))).toBeUndefined();
+    // A session stopped hours ago with the lap still open.
+    expect(lapView(onTrack, lap(100_000), undefined, race(100_000 + 3 * 3_600_000))).toBeUndefined();
+    expect(lapLimit(90_000)).toBe(90_000 * LAP_LIMIT);
+    expect(lapLimit(undefined)).toBe(300_000);
+  });
+
   it('knows when the session, or a part of qualifying, stopped', () => {
     expect(sessionEnd([])).toBeUndefined();
     expect(sessionEnd([{ t: 1, status: 'Inactive' }])).toBeUndefined();
@@ -101,6 +122,13 @@ describe('the lap card', () => {
     ];
     expect(sessionEnd(q1)).toBe(2);
     expect(sessionEnd([...q1, { t: 4, status: 'Started' }])).toBeUndefined();
+    // Never seen running, only over (the server came after it): over from the first word of it.
+    expect(
+      sessionEnd([
+        { t: 5, status: 'Finished' },
+        { t: 6, status: 'Ends' },
+      ]),
+    ).toBe(5);
   });
 
   it('puts a lap done among the others: its place, and the gap to the fastest', () => {

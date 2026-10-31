@@ -37,7 +37,7 @@ import { formatNumber, formatTemp } from '../lib/format';
 import { usePlaybackNow } from '../lib/hooks';
 import { useSession } from '../lib/store';
 import { pickBattle } from './battle';
-import { autoCars, lapView, sessionEnd, standing, type LapView } from './lap';
+import { autoCars, lapLimit, lapView, sessionEnd, standing, type LapView } from './lap';
 import { LAP_CARS, type OverlayOptions, type Widget } from './params';
 
 export function OverlayWidget({ widget, o }: { widget: Widget; o: OverlayOptions }) {
@@ -551,7 +551,19 @@ function BattleWidget({ o }: { o: OverlayOptions }) {
   const state = useSession((s) => s.state);
   const rows = useMemo(() => selectDriverRows(state), [state]);
   const race = isRaceLike(kindOfInfo(state.topics.SessionInfo));
-  const b = race ? pickBattle(rows, state.derived.laps, o) : undefined;
+  const now = usePlaybackNow(1000);
+  const fighting = useMemo(() => {
+    // After the flag a car is done fighting once it has crossed the line, and two laps on, all are.
+    const end = sessionEnd(state.derived.sessionStatusLog);
+    if (end === undefined) return rows;
+    const best = Math.min(...rows.map((r) => parseLapTime(r.bestLap.value) ?? Infinity));
+    if (now - end > lapLimit(Number.isFinite(best) ? best : undefined)) return [];
+    return rows.filter((r) => {
+      const laps = state.derived.laps[r.num];
+      return !(laps?.length && laps[laps.length - 1]!.t >= end);
+    });
+  }, [state, rows, now]);
+  const b = race ? pickBattle(fighting, state.derived.laps, o) : undefined;
   if (!b) return null;
   const name = (r: DriverRow) => state.topics.DriverList?.[r.num]?.LastName ?? r.tla;
   const rate = b.closingMsPerLap;

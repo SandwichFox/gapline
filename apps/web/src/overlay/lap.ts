@@ -8,6 +8,18 @@ import type { InProgressLap, LapRecord } from '@f1dash/core';
 export const PACE = 1.1;
 /** How long a lap's time stays up after the line (ms). */
 export const HOLD_MS = 4000;
+/** A lap running longer than this many times the session's best is none to watch any more. */
+export const LAP_LIMIT = 2;
+/** The same before the session has a best lap (ms). */
+const MAX_LAP_MS = 5 * 60_000;
+
+/**
+ * The longest a lap runs and is still one to watch: twice the session's best. Longer, the car
+ * has stopped, or the session with it, before it came round again.
+ */
+export function lapLimit(bestMs: number | undefined): number {
+  return bestMs ? bestMs * LAP_LIMIT : MAX_LAP_MS;
+}
 
 export type LapView = {
   /** The lap being driven (its time so far and the sectors done), or the lap just done. */
@@ -51,8 +63,10 @@ export function lapView(
   const after = prev !== undefined && time !== undefined && timed(prev, time, c);
   if (after && elapsed < HOLD_MS)
     return { kind: 'done', ms: time, sectors: prev.sectors, startT: prev.t - time };
+  const ideal = c.best.every((b) => b !== undefined) ? c.best.reduce((a, b) => a! + b!, 0) : undefined;
   const pushing =
     beforeEnd(lap.startT, c) &&
+    elapsed <= lapLimit(ideal) &&
     (c.race ||
       (!lap.pitOut && (!after || lap.sectors[0] !== undefined) && onPace(lap.sectors, c.best, elapsed)));
   return pushing ? { kind: 'running', ms: elapsed, sectors: lap.sectors, startT: lap.startT } : undefined;
@@ -86,11 +100,15 @@ function onPace(
   return true;
 }
 
-/** When the session (or the part of qualifying) last stopped running, if it is not running now. */
+/**
+ * When the session (or the part of qualifying) last stopped running, if it is not running now.
+ * Never seen running but over (the server started after it): from the first word of it.
+ */
 export function sessionEnd(log: readonly { t: number; status: string }[]): number | undefined {
   for (let i = log.length - 1; i >= 0; i--) if (log[i]!.status === 'Started') return log[i + 1]?.t;
-  return undefined;
+  return log.some((s) => OVER.has(s.status)) ? log[0]!.t : undefined;
 }
+const OVER = new Set(['Finished', 'Finalised', 'Ends']);
 
 /**
  * Where a lap done puts its car: its place among the others' times (in qualifying, those of this
