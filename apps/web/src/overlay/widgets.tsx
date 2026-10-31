@@ -309,6 +309,18 @@ function Messages({ o }: { o: OverlayOptions }) {
               className="ov-msg-label"
               style={{ background: teamColor(d?.TeamColour), color: inkOn(teamColor(d?.TeamColour)) }}
             >
+              {/* Who is speaking, as F1 pictures them; nothing where the picture doesn't load. */}
+              {d?.HeadshotUrl ? (
+                <img
+                  className="ov-radio-face"
+                  data-testid="ov-radio-face"
+                  src={d.HeadshotUrl}
+                  alt=""
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              ) : null}
               <Radio size={14} aria-label={t('overlay.radio')} />
               {d?.Tla ?? c.num}
             </span>

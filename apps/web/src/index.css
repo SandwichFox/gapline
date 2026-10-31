@@ -926,6 +926,15 @@ h1,
 .ov-msg-text {
   padding: 0.5rem 1rem;
 }
+/* The driver speaking, standing on the label's bottom edge. */
+.ov-radio-face {
+  align-self: flex-end;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-left: -0.5rem;
+  object-fit: cover;
+  object-position: top center;
+}
 :root[data-overlay]:not([data-look='app']) .ov-msg .ov-msg-text {
   letter-spacing: 0.01em;
   text-transform: uppercase;
