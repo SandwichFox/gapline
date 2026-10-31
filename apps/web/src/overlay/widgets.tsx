@@ -2,7 +2,13 @@
 // dashboard's panels, styled for video (see the `ov-` rules in index.css).
 
 import {
+  CAR,
+  drsState,
+  startingGrid,
   bestSectors,
+  classifyWithPenalties,
+  penaltyLabel,
+  selectPenalties,
   formatClock,
   formatLapTime,
   isRaceLike,
@@ -61,6 +67,12 @@ export function OverlayWidget({ widget, o }: { widget: Widget; o: OverlayOptions
       return <ResultsWidget o={o} />;
     case 'pits':
       return <PitWidget o={o} />;
+    case 'championship':
+      return <ChampionshipWidget o={o} />;
+    case 'telemetry':
+      return <TelemetryWidget o={o} />;
+    case 'grid':
+      return <GridWidget o={o} />;
   }
 }
 
@@ -144,6 +156,7 @@ function Leaderboard({ o }: { o: OverlayOptions }) {
   const shown = topRows(rows, o.rows);
   const fastest = parseLapTime(rows.find((r) => r.position === 1)?.bestLap.value);
   const cut = cutOf(state, h);
+  const penalties = useMemo(() => selectPenalties(state), [state]);
   return (
     <section
       className={panel(o, 'ov-board')}
@@ -176,6 +189,8 @@ function Leaderboard({ o }: { o: OverlayOptions }) {
             <span className="ov-pos">{r.showPosition && r.position ? r.position : '–'}</span>
             <span className="ov-team" style={{ background: r.color }} />
             <span className="ov-tla">{r.tla}</span>
+            {/* Penalties not served yet, as race control gave them. */}
+            <Penalty label={penaltyLabel(penalties[r.num])} />
             {race && r.bestLap.overallBest ? (
               <span className="ov-fastest" title={t('overlay.fastestLap')}>
                 <Timer size={11} strokeWidth={2.5} />
@@ -598,17 +613,25 @@ function ResultsWidget({ o }: { o: OverlayOptions }) {
   const h = useMemo(() => selectHeader(state), [state]);
   const over =
     h.sessionStatus === 'Finished' || h.sessionStatus === 'Finalised' || h.sessionStatus === 'Ends';
-  const placed = rows
-    .filter((r) => r.position !== undefined)
-    .sort((a, b) => Number(a.retired) - Number(b.retired) || a.position! - b.position!);
-  if (!over || !placed.length) return null;
+  const penalties = useMemo(() => selectPenalties(state), [state]);
   const race = isRaceLike(h.kind);
+  // A race's order with the time penalties still open added, as it will be classified.
+  const classified = race ? classifyWithPenalties(rows, penalties) : undefined;
+  const placed = classified
+    ? classified.map((c) => c.row)
+    : rows
+        .filter((r) => r.position !== undefined)
+        .sort((a, b) => Number(a.retired) - Number(b.retired) || a.position! - b.position!);
+  if (!over || !placed.length) return null;
   const fastest = parseLapTime(placed[0]!.bestLap.value);
-  const result = (r: DriverRow): ReactNode => {
-    if (race) {
+  const penalised = classified?.some((c) => c.penaltyMs > 0) ?? false;
+  const result = (r: DriverRow, i: number): ReactNode => {
+    if (classified) {
+      const g = classified[i]!.gap;
       if (r.retired) return t('overlay.dnf');
-      if (r.position === 1) return t('overlay.winner');
-      return r.gapToLeader ?? '';
+      if (i === 0) return t('overlay.winner');
+      if (!g) return '';
+      return 'laps' in g ? t('overlay.lapsDown', { count: g.laps }) : `+${(g.ms / 1000).toFixed(3)}`;
     }
     // Qualifying: the time of the last part the car ran in.
     const time = h.qualiPart ? r.qualiTimes.filter(Boolean).at(-1) : r.bestLap.value;
@@ -623,28 +646,30 @@ function ResultsWidget({ o }: { o: OverlayOptions }) {
       <header className="ov-results-head">
         <Mark className="ov-mark" />
         <span className="truncate">{h.meeting}</span>
+        {penalised ? <span className="ov-results-note">{t('overlay.withPenalties')}</span> : null}
         <b>
           {h.session} · {t('overlay.classification')}
         </b>
       </header>
       <ol className="ov-results-rows" style={{ '--ov-half': Math.ceil(placed.length / 2) } as CSSProperties}>
-        {placed.map((r) => (
+        {placed.map((r, i) => (
           <li
             key={r.num}
             data-testid="ov-result"
             data-car={r.tla}
-            data-pos={r.retired ? undefined : r.position}
+            data-pos={r.retired ? undefined : classified ? i + 1 : r.position}
             className={`ov-result ${o.favorites.includes(r.tla) || r.player ? 'ov-fav' : ''} ${r.retired ? 'ov-dim' : ''}`}
           >
-            <span className="ov-res-pos">{r.retired ? '–' : r.position}</span>
+            <span className="ov-res-pos">{r.retired ? '–' : classified ? i + 1 : r.position}</span>
             <span className="ov-team" style={{ background: r.color }} />
             <span className="ov-res-name">{state.topics.DriverList?.[r.num]?.LastName ?? r.tla}</span>
+            {classified ? <Penalty label={penaltyLabel(penalties[r.num])} /> : null}
             {race && r.bestLap.overallBest ? (
               <span className="ov-fastest" title={t('overlay.fastestLap')}>
                 <Timer size={12} strokeWidth={2.5} />
               </span>
             ) : null}
-            <span className="ov-res-gap">{result(r)}</span>
+            <span className="ov-res-gap">{result(r, i)}</span>
             {race ? (
               <span className="ov-res-stops">
                 {r.pitStops ? t('overlay.stops', { count: r.pitStops }) : ''}
@@ -730,6 +755,248 @@ function PitWidget({ o }: { o: OverlayOptions }) {
       })}
     </div>
   );
+}
+
+/**
+ * The championship if the race ended now, as F1 works it out live in races and sprints: the top
+ * of the drivers' (or teams') standings with the points each would have, what this race adds and
+ * the places moved; a favourite further back takes the last row. Rows slide when places change.
+ * Nothing where F1 sends no prediction (practice, qualifying).
+ */
+function ChampionshipWidget({ o }: { o: OverlayOptions }) {
+  const { t } = useTranslation();
+  const prediction = useSession((s) => s.state.topics.ChampionshipPrediction);
+  const drivers = useSession((s) => s.state.topics.DriverList);
+  if (!prediction) return null;
+  const teams = o.standings === 'teams';
+  const all = (
+    teams
+      ? Object.values(prediction.Teams ?? {}).map((e) => {
+          const crew = Object.values(drivers ?? {}).filter((d) => d.TeamName === e.TeamName);
+          return {
+            key: e.TeamName ?? '',
+            name: e.TeamName ?? '',
+            color: teamColor(crew[0]?.TeamColour),
+            fav: crew.some((d) => d.Tla && o.favorites.includes(d.Tla)),
+            ...e,
+          };
+        })
+      : Object.values(prediction.Drivers ?? {}).map((e) => {
+          const d = drivers?.[e.RacingNumber ?? ''];
+          return {
+            key: e.RacingNumber ?? '',
+            name: d?.Tla ?? e.RacingNumber ?? '',
+            color: teamColor(d?.TeamColour),
+            fav: Boolean(d?.IsPlayer || (d?.Tla && o.favorites.includes(d.Tla))),
+            ...e,
+          };
+        })
+  )
+    .filter((e) => e.key && e.PredictedPosition !== undefined)
+    .sort((a, b) => a.PredictedPosition! - b.PredictedPosition!);
+  if (!all.length) return null;
+  const shown = all.slice(0, o.top);
+  const fav = all.findIndex((e) => e.fav);
+  if (fav >= o.top) shown[shown.length - 1] = all[fav]!;
+  return (
+    <section
+      className={panel(o, 'ov-board ov-champ')}
+      data-testid="ov-championship"
+      data-standings={o.standings}
+      style={{ '--ov-rows': shown.length } as CSSProperties}
+    >
+      <header className="ov-board-head ov-champ-head">
+        <Mark className="ov-mark" />
+        <span className="ov-strategy-title">{t(teams ? 'overlay.teamsLive' : 'overlay.driversLive')}</span>
+      </header>
+      <ol className="ov-board-rows">
+        {shown.map((e, i) => {
+          const moved = (e.CurrentPosition ?? e.PredictedPosition!) - e.PredictedPosition!;
+          const gain = (e.PredictedPoints ?? 0) - (e.CurrentPoints ?? 0);
+          return (
+            <li
+              key={e.key}
+              data-testid="ov-champ-row"
+              data-key={e.key}
+              data-pos={e.PredictedPosition}
+              className={`ov-row ${e.fav ? 'ov-fav' : ''}`}
+              style={{ transform: `translateY(${i * 100}%)` }}
+            >
+              <span className="ov-pos">{e.PredictedPosition}</span>
+              <span className="ov-team" style={{ background: e.color }} />
+              <span className="ov-champ-name">{e.name}</span>
+              <span className="ov-champ-move" data-moved={Math.sign(moved)}>
+                {moved > 0 ? `▲${moved}` : moved < 0 ? `▼${-moved}` : ''}
+              </span>
+              <span className="ov-gap">{formatNumber(e.PredictedPoints)}</span>
+              <span className="ov-champ-gain">{gain > 0 ? `+${formatNumber(gain)}` : ''}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+/** The car a widget follows when none is asked for: the player's, the first favourite, the leader. */
+function featured(rows: DriverRow[], o: OverlayOptions): DriverRow | undefined {
+  return (
+    rows.find((r) => r.player) ??
+    o.favorites.map((tla) => rows.find((r) => r.tla === tla)).find((r) => r !== undefined) ??
+    rows.find((r) => r.position === 1)
+  );
+}
+
+/** How old a car's last sample may be for the telemetry card to show it (ms). */
+const TELEMETRY_STALE_MS = 5_000;
+
+/**
+ * One car's telemetry as the broadcast's onboard graphic: the speed and the gear large, throttle
+ * and brake as bars, the revs, and DRS when it is armed or open. The car asked for, else the
+ * featured one. Nothing without car data (live, it comes with the F1 TV token).
+ */
+function TelemetryWidget({ o }: { o: OverlayOptions }) {
+  const { t } = useTranslation();
+  const state = useSession((s) => s.state);
+  const telemetry = useSession((s) => s.telemetry);
+  const now = usePlaybackNow(100);
+  useSession((s) => s.telemetryVersion);
+  const rows = useMemo(() => selectDriverRows(state), [state]);
+  const r = (o.driver && rows.find((x) => x.tla === o.driver)) || featured(rows, o);
+  if (!r) return null;
+  const samples = telemetry.car.get(r.num) ?? [];
+  let s = samples[samples.length - 1];
+  for (let i = samples.length - 1; i >= 0 && s && s[0] > now; i--) s = samples[i];
+  if (!s || s[0] > now || now - s[0] > TELEMETRY_STALE_MS) return null;
+  const pct = (v: number | undefined) => Math.max(0, Math.min(100, v ?? 0));
+  // Brake comes as on (100, or 1 in some feeds) or off.
+  const brake = (s[CAR.brake] ?? 0) > 0 ? 100 : 0;
+  const drs = drsState(s[CAR.drs]);
+  return (
+    <section className={panel(o, 'ov-tel')} data-testid="ov-telemetry" data-car={r.tla}>
+      <header className="ov-tel-head" style={{ '--team': r.color } as CSSProperties}>
+        <span className="ov-lap-pos">{r.showPosition && r.position ? r.position : '–'}</span>
+        <span className="ov-team" style={{ background: r.color }} />
+        <b className="ov-lap-name">{state.topics.DriverList?.[r.num]?.LastName ?? r.tla}</b>
+        {drs !== 'off' ? (
+          <span className="ov-tel-drs" data-state={drs} data-testid="ov-tel-drs">
+            DRS
+          </span>
+        ) : null}
+      </header>
+      <div className="ov-tel-body">
+        <div className="ov-tel-big" data-testid="ov-tel-speed">
+          <b>{formatNumber(s[CAR.speed])}</b>
+          <small>km/h</small>
+        </div>
+        <div className="ov-tel-big ov-tel-gear" data-testid="ov-tel-gear">
+          <b>{s[CAR.gear] ? s[CAR.gear] : 'N'}</b>
+          <small>{t('overlay.gear')}</small>
+        </div>
+        <div className="ov-tel-pedals">
+          <span className="ov-tel-pedal" data-kind="throttle" title={t('overlay.throttle')}>
+            <i style={{ height: `${pct(s[CAR.throttle])}%` }} />
+          </span>
+          <span className="ov-tel-pedal" data-kind="brake" title={t('overlay.brake')}>
+            <i style={{ height: `${brake}%` }} />
+          </span>
+        </div>
+      </div>
+      <div className="ov-tel-rpm" title="RPM">
+        <i style={{ width: `${pct(((s[CAR.rpm] ?? 0) / 13_000) * 100)}%` }} />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The start of a race: before it, the grid two by two as the cars line up, with each car's tyre;
+ * through the second lap, who gained and who lost the most places on the first. Nothing after
+ * that, and nothing outside races.
+ */
+function GridWidget({ o }: { o: OverlayOptions }) {
+  const { t } = useTranslation();
+  const state = useSession((s) => s.state);
+  const rows = useMemo(() => selectDriverRows(state), [state]);
+  const h = useMemo(() => selectHeader(state), [state]);
+  if (!isRaceLike(h.kind)) return null;
+  const started = state.derived.sessionStatusLog.some((s) => s.status === 'Started');
+  const fav = (r: DriverRow) => (o.favorites.includes(r.tla) || r.player ? 'ov-fav' : '');
+  if (!started) {
+    const slots = startingGrid(rows)?.slots;
+    if (!slots) return null;
+    return (
+      <section className={panel(o, 'ov-grid')} data-testid="ov-grid">
+        <header className="ov-results-head">
+          <Mark className="ov-mark" />
+          <span className="truncate">{h.meeting}</span>
+          <b>{t('overlay.startingGrid')}</b>
+        </header>
+        <ol className="ov-grid-slots">
+          {slots.map((r) => (
+            <li
+              key={r.num}
+              className={`ov-grid-slot ${fav(r)}`}
+              data-testid="ov-grid-slot"
+              data-pos={r.gridPos}
+            >
+              <span className="ov-res-pos">{r.gridPos}</span>
+              <span className="ov-team" style={{ background: r.color }} />
+              <span className="ov-res-name">{r.tla}</span>
+              <Tyre r={r} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
+  }
+  if (h.lap !== 2) return null;
+  const moved = rows.filter((r) => r.positionsGained !== undefined && !r.retired);
+  const up = moved
+    .filter((r) => r.positionsGained! > 0)
+    .sort((a, b) => b.positionsGained! - a.positionsGained!);
+  const down = moved
+    .filter((r) => r.positionsGained! < 0)
+    .sort((a, b) => a.positionsGained! - b.positionsGained!);
+  if (!up.length && !down.length) return null;
+  const list = (title: string, cars: DriverRow[], kind: 'up' | 'down') => (
+    <div className="ov-movers-col" data-testid={`ov-movers-${kind}`}>
+      <span className="ov-movers-title">{title}</span>
+      {cars.slice(0, 3).map((r) => (
+        <div key={r.num} className={`ov-mover ${fav(r)}`} data-car={r.tla}>
+          <span className="ov-team" style={{ background: r.color }} />
+          <b className="ov-res-name">{r.tla}</b>
+          <span className="ov-dim-text">
+            P{r.gridPos} → P{r.position}
+          </span>
+          <span className="ov-champ-move" data-moved={kind === 'up' ? 1 : -1}>
+            {kind === 'up' ? `▲${r.positionsGained}` : `▼${-r.positionsGained!}`}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <section className={panel(o, 'ov-movers')} data-testid="ov-movers">
+      <header className="ov-results-head">
+        <Mark className="ov-mark" />
+        <b>{t('overlay.firstLap')}</b>
+      </header>
+      <div className="ov-movers-body">
+        {list(t('overlay.gained'), up, 'up')}
+        {list(t('overlay.lost'), down, 'down')}
+      </div>
+    </section>
+  );
+}
+
+/** A penalty's chip, red, as race control gave it ("+5s", "DT"). */
+function Penalty({ label }: { label: string | undefined }) {
+  return label ? (
+    <span className="ov-pen" data-testid="ov-pen">
+      {label}
+    </span>
+  ) : null;
 }
 
 /** A compound as the broadcast's tyre: its letter in its colour, or a blank one while unknown. */

@@ -333,7 +333,20 @@ test('after the flag, the results: every car with its gap, the winner first', as
   expect(p6!.x).toBeGreaterThan(p1!.x + p1!.width - 1);
   expect(p6!.y).toBe(p1!.y);
   await expect(overlay.locator('[data-testid=ov-result][data-car=VAL]')).toHaveClass(/ov-fav/);
+  // BRE's five seconds from lap 17, never served, drop it from third to fifth.
+  await expect(overlay.getByTestId('ov-results')).toContainText('Time penalties included');
+  const bre = overlay.locator('[data-testid=ov-result][data-car=BRE]');
+  await expect(bre).toHaveAttribute('data-pos', '5');
+  await expect(bre.getByTestId('ov-pen')).toHaveText('+5s');
   await obs.close();
+});
+
+test('the tower marks a penalty not served yet', async ({ page }) => {
+  await page.goto('/overlay/leaderboard?replay=demo-race&lap=18');
+  await expect(page.getByTestId('ov-row')).toHaveCount(10);
+  const bre = page.getByTestId('ov-row').filter({ hasText: 'BRE' });
+  await expect(bre.getByTestId('ov-pen')).toHaveText('+5s');
+  await expect(page.getByTestId('ov-pen')).toHaveCount(1);
 });
 
 test('a pit stop: the car, how long it stood, the tyres and the places it lost', async ({
@@ -359,6 +372,60 @@ test('a pit stop: the car, how long it stood, the tyres and the places it lost',
   await expect(out.locator('.ov-tyre')).toHaveText(['M', 'H']);
   await expect(out.getByTestId('ov-pit-places')).toHaveText(/^P\d+ → P\d+$/);
   await obs.close();
+});
+
+test('the championship if the race ended now: points, what the race adds, places moved', async ({ page }) => {
+  await page.goto('/overlay/championship?replay=demo-race&lap=12&top=5&fav=VAL');
+  const board = page.getByTestId('ov-championship');
+  await expect(board).toContainText("Drivers' championship · live");
+  const rows = page.getByTestId('ov-champ-row');
+  await expect(rows).toHaveCount(5);
+  // RIV leads into the race and keeps it; VAL, a favourite further back, takes the last row.
+  await expect(rows.first()).toHaveAttribute('data-pos', '1');
+  await expect(rows.first()).toContainText('RIV');
+  await expect(rows.first().locator('.ov-champ-gain')).toHaveText(/^\+\d+$/);
+  await expect(rows.last()).toContainText('VAL');
+  await expect(rows.last()).toHaveClass(/ov-fav/);
+  // The teams'.
+  await page.goto('/overlay/championship?replay=demo-race&lap=12&standings=teams');
+  await expect(board).toContainText("Teams' championship · live");
+  await expect(rows.first()).toContainText('Aurora Racing');
+  // Nothing where F1 sends no prediction.
+  await page.goto('/overlay?replay=demo-quali&w=leaderboard:tl,championship:tr');
+  await expect(page.getByTestId('ov-row').first()).toBeVisible();
+  await expect(board).toHaveCount(0);
+});
+
+test('one car’s telemetry: speed, gear, throttle and brake', async ({ page }) => {
+  await page.goto('/overlay/telemetry?replay=demo-race&lap=5&driver=VAL');
+  const card = page.getByTestId('ov-telemetry');
+  await expect(card).toHaveAttribute('data-car', 'VAL');
+  await expect(card.getByTestId('ov-tel-speed')).toHaveText(/^\d{2,3}km\/h$/i);
+  await expect(card.getByTestId('ov-tel-gear')).toHaveText(/^[N1-8]gear$/i);
+  await expect(card.locator('.ov-tel-pedal')).toHaveCount(2);
+  // Without a car asked for, the leader's.
+  await page.goto('/overlay/telemetry?replay=demo-race&lap=5');
+  await expect(card).toHaveAttribute('data-car', /^[A-Z]{3}$/);
+});
+
+test('the start: the grid two by two before it, the first lap’s movers after', async ({ page }) => {
+  await page.goto('/overlay/grid?replay=demo-race');
+  const grid = page.getByTestId('ov-grid');
+  await expect(grid).toContainText('Starting grid');
+  const slots = page.getByTestId('ov-grid-slot');
+  await expect(slots).toHaveCount(10);
+  // P2 starts half a slot behind P1, on the other side.
+  const [p1, p2] = await Promise.all([slots.nth(0).boundingBox(), slots.nth(1).boundingBox()]);
+  expect(p2!.x).toBeGreaterThan(p1!.x + p1!.width);
+  expect(p2!.y).toBeGreaterThan(p1!.y);
+  // Through the second lap: who gained and who lost.
+  await page.goto('/overlay/grid?replay=demo-race&lap=2');
+  await expect(page.getByTestId('ov-movers')).toContainText('After lap 1');
+  await expect(page.getByTestId('ov-movers-up')).toContainText(/▲\d/);
+  // Gone once the race is under way.
+  await page.goto('/overlay?replay=demo-race&lap=6&w=leaderboard:tl,grid:mc');
+  await expect(page.getByTestId('ov-row').first()).toBeVisible();
+  await expect(page.locator('[data-testid=ov-grid], [data-testid=ov-movers]')).toHaveCount(0);
 });
 
 test('the battle: two cars asked for, one car’s closest fight, or by itself the fight within a second', async ({
