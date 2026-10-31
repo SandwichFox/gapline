@@ -5,11 +5,15 @@ import { Dashboard } from '../components/Dashboard';
 import { GameSetup } from '../components/GameSetup';
 import { openBroadcastSync } from '../components/GlobalShortcuts';
 import { useServerStatus } from '../lib/api';
+import { formatDate } from '../lib/format';
 import { connection } from '../lib/connection';
 import { chooseLiveSource, useGameStatus } from '../lib/game';
 import { useSettings } from '../lib/settings';
 import { useShareParams } from '../lib/share';
 import { useSession } from '../lib/store';
+
+/** A session F1's live timing shows this long before it starts has not begun (ms). */
+const EARLY_MS = 60 * 60_000;
 
 export function Live() {
   const { t } = useTranslation();
@@ -24,6 +28,9 @@ export function Live() {
   const error = useSession((s) => s.error);
   const session = useSession((s) => s.session);
   const archived = useSession((s) => s.state.topics.SessionInfo?.ArchiveStatus?.Status === 'Complete');
+  // F1 now and then runs a test on a session's timing before it starts (a medical car exercise,
+  // say), and leaves its live timing there: what that shows is not the session.
+  const early = session?.start !== undefined && Date.parse(session.start) - Date.now() > EARLY_MS;
   useShareParams();
 
   useEffect(() => {
@@ -47,6 +54,17 @@ export function Live() {
   } else if (error?.code === 'live-disabled') banner = t('live.disabled');
   else if (liveStatus && !liveStatus.connected)
     banner = t('live.connecting', { error: liveStatus.error ?? '' });
+  else if (early && session)
+    banner = t('live.early', {
+      name: `${session.meetingName} – ${session.sessionName}`,
+      start: formatDate(session.start, {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    });
   else if (archived && session)
     banner = t('live.noSession', { name: `${session.meetingName} – ${session.sessionName}` });
 

@@ -55,6 +55,7 @@
   "live": {
     "disabled": "Live timing is disabled on this server.",
     "connecting": "Connecting to F1 live timing… {{error}}",
+    "early": "F1's live timing is on {{name}} before it starts ({{start}}): what it shows is a test run, not the session. The dashboard switches by itself once F1 moves on.",
     "noSession": "No session is live right now. Showing the last session: {{name}}."
   },
   "header": {

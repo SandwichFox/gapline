@@ -14,12 +14,26 @@ import {
 import type { TokenStore } from '../auth/f1tv-token';
 import type { Config } from '../config';
 import type { Logger } from '../log';
+import { httpFetch } from '../http';
+import { STATIC_BASE } from '../radio/clips';
 import { EventWriter, type SessionStore } from '../timeline/store';
 import { Timeline } from '../timeline/timeline';
 import { feedToEvents, subscribeResultToEvents } from './ingest';
 import { SignalRClient } from './signalr';
 
 export const LIVE_URL = 'https://livetiming.formula1.com/signalrcore';
+/** How often F1's static SessionInfo is asked which session its live timing is on (ms). */
+export const SESSION_CHECK_MS = 60_000;
+
+/** The session F1's live timing is on, from its static SessionInfo (undefined if unreachable). */
+export async function currentSessionKey(
+  fetch: (url: string) => Promise<Pick<Response, 'ok' | 'text'>> = httpFetch,
+): Promise<number | undefined> {
+  const res = await fetch(`${STATIC_BASE}SessionInfo.json`);
+  if (!res.ok) return undefined;
+  const info = JSON.parse((await res.text()).replace(/^\uFEFF/, '')) as SessionInfo;
+  return typeof info.Key === 'number' ? info.Key : undefined;
+}
 
 export interface LiveSource extends EventEmitter {
   readonly timeline: Timeline | undefined;
@@ -149,6 +163,8 @@ export class LiveService extends EventEmitter implements LiveSource {
   private stopped = false;
   private backoff = 1000;
   private reconnectTimer?: NodeJS.Timeout;
+  private sessionCheck?: NodeJS.Timeout;
+  private staticKey?: number;
   private sessionInfo?: SessionInfo;
 
   constructor(
@@ -169,11 +185,14 @@ export class LiveService extends EventEmitter implements LiveSource {
   start(): void {
     this.stopped = false;
     void this.connect();
+    clearInterval(this.sessionCheck);
+    this.sessionCheck = setInterval(() => void this.checkSession(), SESSION_CHECK_MS);
   }
 
   async stop(): Promise<void> {
     this.stopped = true;
     clearTimeout(this.reconnectTimer);
+    clearInterval(this.sessionCheck);
     this.client?.close();
     await this.recorder?.close();
   }
@@ -272,6 +291,22 @@ export class LiveService extends EventEmitter implements LiveSource {
       }
     }
     for (const ev of events) this.ingest(ev);
+  }
+
+  /**
+   * The hub says when a new session starts by sending its SessionInfo, but not always: F1 can
+   * move its live timing on without a word to connections already open. Its static SessionInfo
+   * says where it is; when that moves to a session other than ours, resubscribe (once for each).
+   */
+  private async checkSession(): Promise<void> {
+    if (!this.status.connected || !this.timeline) return;
+    const key = await currentSessionKey().catch(() => undefined);
+    if (key === undefined || key === this.staticKey) return;
+    this.staticKey = key;
+    if (key !== this.timeline.meta?.key) {
+      this.log.info({ key }, 'session changed (static SessionInfo)');
+      this.reconnect();
+    }
   }
 
   private ingest(ev: FeedEvent): void {

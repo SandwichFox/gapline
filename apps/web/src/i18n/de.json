@@ -55,6 +55,7 @@
   "live": {
     "disabled": "Live-Timing ist auf diesem Server deaktiviert.",
     "connecting": "Verbinde mit dem F1-Live-Timing… {{error}}",
+    "early": "F1s Live-Timing zeigt {{name}} schon vor dem Start ({{start}}): Das ist ein Testlauf, nicht die Session. Das Dashboard wechselt von selbst, sobald F1 weiterschaltet.",
     "noSession": "Gerade läuft keine Session. Angezeigt wird die letzte Session: {{name}}."
   },
   "header": {
