@@ -256,7 +256,7 @@ function GameSessions() {
       note={t('game.replays.count', { count: data.length })}
       testId="game-sessions"
     >
-      <ul className="grid gap-x-6 rounded-panel border border-line bg-surface-1 p-3 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-x-6 rounded-panel border border-line bg-surface-1 p-3 sm:grid-cols-2">
         {shown.map((s) => (
           <GameSessionRow key={s.id} session={s} />
         ))}

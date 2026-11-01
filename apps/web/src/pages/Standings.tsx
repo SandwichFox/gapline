@@ -30,7 +30,7 @@ export function Standings() {
       {data && schedule.data ? <TitleFight standings={data} schedule={schedule.data} /> : null}
       {data?.drivers.length ? <PodiumCards rows={data.drivers} testId="standings-podium" /> : null}
       {data ? (
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Table title={t('standings.drivers')} rows={data.drivers} showTeam testId="driver-standings" />
           {data.constructors.length ? (
             <Table

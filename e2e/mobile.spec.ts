@@ -12,6 +12,22 @@ async function sidewaysOverflow(page: Page) {
 
 test('pages fit the width of a phone', async ({ page }) => {
   await page.route('**/api/season/*', (route) => route.fulfill({ json: seasonFixture(2025) }));
+  // Sessions from the F1 25 game, whose rows once widened the replays page on narrow phones.
+  const day = 86_400_000;
+  await page.route('**/api/game/sessions', (route) =>
+    route.fulfill({
+      json: [1, 2, 3].map((i) => ({
+        id: `game-${i}`,
+        year: 2026,
+        meetingName: 'Belgian Grand Prix (F1 25)',
+        sessionName: 'Time Trial',
+        kind: 'practice',
+        start: new Date(Date.now() - i * day).toISOString(),
+        complete: i !== 1,
+        live: false,
+      })),
+    }),
+  );
   for (const [route, ready] of [
     ['/', () => expect(page.getByTestId('tower-row')).toHaveCount(10)],
     ['/home', () => expect(page.getByTestId('championship')).toBeVisible()],
@@ -29,10 +45,30 @@ test('pages fit the width of a phone', async ({ page }) => {
       () => expect(page.getByTestId('lap-evolution')).toBeVisible(),
     ],
   ] as const) {
-    await page.goto(route);
-    await ready();
-    expect(await sidewaysOverflow(page), route).toBeLessThanOrEqual(0);
+    // Down to the narrowest phones in use.
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(route);
+      await ready();
+      expect(await sidewaysOverflow(page), `${width} ${route}`).toBeLessThanOrEqual(0);
+    }
   }
+});
+
+test('nothing wider than the screen moves the tab bar off it', async ({ page }) => {
+  // The browser on a phone would widen its layout to take in a page wider than the screen, and the
+  // tab bar, docked to its bottom, would slip below the screen: the root clips instead.
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto('/replays');
+  await page.evaluate(() => {
+    const wide = document.createElement('div');
+    wide.style.cssText = 'width: 600px; height: 10px';
+    document.querySelector('main')!.prepend(wide);
+  });
+  const view = await page.evaluate(() => [innerWidth, innerHeight]);
+  expect(view).toEqual([360, 760]);
+  const bar = (await page.getByRole('navigation', { name: 'Pages' }).boundingBox())!;
+  expect(bar.y + bar.height).toBeLessThanOrEqual(760);
 });
 
 test('the tab bar fits a phone, and the site header stays one slim line', async ({ page }) => {
