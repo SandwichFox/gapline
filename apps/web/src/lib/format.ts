@@ -68,3 +68,18 @@ export function formatNumber(n: number | undefined, digits = 0): string {
   if (n === undefined || !Number.isFinite(n)) return '–';
   return numberFormat({ minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
 }
+
+/** "Circuit · Town · Country", each name once. */
+export const place = (...parts: (string | undefined)[]) => [...new Set(parts.filter(Boolean))].join(' · ');
+
+/** A weekend's days from its first session to its last: "06 – 08 Mar", or "31 Oct – 02 Nov". */
+export function dateSpan(starts: readonly (string | undefined)[]): string {
+  const known = starts.filter((x): x is string => Boolean(x));
+  const first = known[0];
+  const last = known.at(-1);
+  if (!first || !last) return '';
+  const sameMonth = formatDate(first, { month: 'short' }) === formatDate(last, { month: 'short' });
+  const end = formatDate(last, { day: '2-digit', month: 'short' });
+  const start = formatDate(first, sameMonth ? { day: '2-digit' } : { day: '2-digit', month: 'short' });
+  return start === end ? end : `${start} – ${end}`;
+}

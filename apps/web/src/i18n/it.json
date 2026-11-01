@@ -425,7 +425,21 @@
     "recorded": "Registrata in diretta da questo server",
     "notYet": "Non ancora disponibile",
     "download": "Salvata su questo server: salva la sessione come file (NDJSON gzip)",
-    "downloadShort": "Scarica"
+    "downloadShort": "Scarica",
+    "latest": "Ultimo",
+    "watch": "Guarda: {{session}}",
+    "weekends": "Tutti i weekend",
+    "search": "Cerca un Gran Premio",
+    "show": "Mostra",
+    "noMatch": "Nessun risultato.",
+    "filter": {
+      "all": "Tutte",
+      "race": "Gare",
+      "sprint": "Sprint",
+      "qualifying": "Qualifiche",
+      "practice": "Libere",
+      "stored": "Su questo server"
+    }
   },
   "fidelity": {
     "full": "Completa",
@@ -769,7 +783,14 @@
       "Sprint": "Sprint",
       "Qualifying": "Qualifiche",
       "Race": "Gara"
-    }
+    },
+    "comingUp": "Prossimamente",
+    "toGo_one": "manca {{count}} weekend",
+    "toGo_other": "mancano {{count}} weekend",
+    "resultsTitle": "Risultati",
+    "thisWeekend": "Questo weekend",
+    "upNext": "Il prossimo",
+    "noPodium": "Risultati non ancora disponibili."
   },
   "standings": {
     "title": "Classifiche",

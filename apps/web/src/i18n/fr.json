@@ -425,7 +425,21 @@
     "recorded": "Enregistrée en direct par ce serveur",
     "notYet": "Pas encore disponible",
     "download": "Stockée sur ce serveur : enregistrer la session dans un fichier (NDJSON gzip)",
-    "downloadShort": "Télécharger"
+    "downloadShort": "Télécharger",
+    "latest": "Dernier",
+    "watch": "Voir : {{session}}",
+    "weekends": "Tous les week-ends",
+    "search": "Rechercher un Grand Prix",
+    "show": "Afficher",
+    "noMatch": "Aucun résultat.",
+    "filter": {
+      "all": "Toutes",
+      "race": "Courses",
+      "sprint": "Sprints",
+      "qualifying": "Qualifications",
+      "practice": "Essais",
+      "stored": "Sur ce serveur"
+    }
   },
   "fidelity": {
     "full": "Complet",
@@ -769,7 +783,14 @@
       "Sprint": "Sprint",
       "Qualifying": "Qualifications",
       "Race": "Course"
-    }
+    },
+    "comingUp": "À venir",
+    "toGo_one": "encore {{count}} week-end",
+    "toGo_other": "encore {{count}} week-ends",
+    "resultsTitle": "Résultats",
+    "thisWeekend": "Ce week-end",
+    "upNext": "Prochaine manche",
+    "noPodium": "Pas encore de résultats."
   },
   "standings": {
     "title": "Classements",

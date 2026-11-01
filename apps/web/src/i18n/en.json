@@ -425,7 +425,21 @@
     "recorded": "Recorded live by this server",
     "notYet": "Not available yet",
     "download": "Stored on this server – save the session as a file (gzip NDJSON)",
-    "downloadShort": "Download"
+    "downloadShort": "Download",
+    "latest": "Latest",
+    "watch": "Watch: {{session}}",
+    "weekends": "Every weekend",
+    "search": "Search Grands Prix",
+    "show": "Show",
+    "noMatch": "Nothing matches.",
+    "filter": {
+      "all": "All",
+      "race": "Races",
+      "sprint": "Sprints",
+      "qualifying": "Qualifying",
+      "practice": "Practice",
+      "stored": "On this server"
+    }
   },
   "fidelity": {
     "full": "Full",
@@ -769,7 +783,14 @@
       "Sprint": "Sprint",
       "Qualifying": "Qualifying",
       "Race": "Race"
-    }
+    },
+    "comingUp": "Coming up",
+    "toGo_one": "{{count}} weekend to go",
+    "toGo_other": "{{count}} weekends to go",
+    "resultsTitle": "Results",
+    "thisWeekend": "This weekend",
+    "upNext": "Up next",
+    "noPodium": "Results not in yet."
   },
   "standings": {
     "title": "Standings",
