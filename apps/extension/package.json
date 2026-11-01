@@ -1,6 +1,7 @@
 {
   "name": "@f1dash/extension",
   "version": "0.1.2",
+  "chromeWebStore": "https://chromewebstore.google.com/detail/f1-dash-token/lnedmafcoiemelkmjdplhbppfefhkdcn",
   "private": true,
   "license": "MIT",
   "type": "module",

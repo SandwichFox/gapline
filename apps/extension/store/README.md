@@ -1,5 +1,9 @@
 # Chrome Web Store
 
+Published (unlisted) at
+<https://chromewebstore.google.com/detail/f1-dash-token/lnedmafcoiemelkmjdplhbppfefhkdcn>; its
+address is `chromeWebStore` in `../package.json`.
+
 Chrome installs extensions with one click only from the Chrome Web Store; one from anywhere else it
 blocks, or keeps only in Developer mode. Published there as an **unlisted** item (only people with
 the link find it), the dashboard's settings link to it with **Add to Chrome**. Edge installs it from
