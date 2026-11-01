@@ -69,6 +69,8 @@ export interface Settings extends Appearance {
   /** Replays: the key moments strip under the player, and which of them it shows. */
   replayMoments: boolean;
   momentFilter: MomentFilter;
+  /** The track map's DRS / Straight Mode zones and their detection points. */
+  mapZones: boolean;
   set(patch: Partial<Omit<Settings, 'set' | 'toggleFavorite' | 'toggleColumn'>>): void;
   toggleFavorite(tla: string): void;
   toggleColumn(id: ColumnId): void;
@@ -117,6 +119,7 @@ export const useSettings = create<Settings>()(
       overlayPrefs: '',
       replayMoments: true,
       momentFilter: 'all',
+      mapZones: true,
       set: (patch) => set(patch),
       toggleFavorite: (tla) => {
         const favs = get().favorites;

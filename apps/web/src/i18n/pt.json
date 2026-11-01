@@ -518,7 +518,16 @@
       "yellow": "mais lento"
     },
     "miniApprox": "aprox.",
-    "miniApproxTitle": "Os dados do circuito não têm as posições exatas dos minissetores; eles são distribuídos ao longo da pista."
+    "miniApproxTitle": "Os dados do circuito não têm as posições exatas dos minissetores; eles são distribuídos ao longo da pista.",
+    "zones": {
+      "drs": "Zonas de DRS",
+      "straight": "Straight Mode",
+      "detection": "Detecção",
+      "activation": "Ativação do Overtake",
+      "approxTitle": "Pontos como divulgados, não medidos: {{note}}",
+      "hide": "Ocultar",
+      "show": "Mostrar {{what}}"
+    }
   },
   "charts": {
     "laps": "Tempos de volta",

@@ -6,10 +6,13 @@ import {
   teamColor,
   trackStatusKey,
   type SegmentColor,
+  type TrackZones,
 } from '@f1dash/core';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { buildGeometry, pathOf, sectorPaths, useSessionCircuit } from '../lib/circuit';
+import { buildGeometry, crossMark, lapSpan, pathOf, sectorPaths, useSessionCircuit } from '../lib/circuit';
+import { useSettings } from '../lib/settings';
+import { useTrackZones } from '../lib/zones';
 import { playbackNow, useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
 import { Empty } from './Panel';
@@ -22,6 +25,11 @@ const SEGMENT_STROKE: Record<SegmentColor, string> = {
   none: 'var(--ink-3)',
 };
 
+/** The zones (DRS, Straight Mode), their detection points and the Overtake Mode's activation. */
+const ZONE = 'var(--map-zone, #14b8a6)';
+const DETECTION = 'var(--map-detection, #fb923c)';
+const ACTIVATION = 'var(--map-activation, #38bdf8)';
+
 const STATUS_STROKE: Record<string, string> = {
   sc: 'var(--s-serious)',
   vsc: 'var(--s-serious)',
@@ -29,16 +37,21 @@ const STATUS_STROKE: Record<string, string> = {
   red: 'var(--s-critical)',
 };
 
-/** The circuit with the cars on it; `labels` names them, `highlight` (TLAs) draws them larger. */
+/**
+ * The circuit with the cars on it; `labels` names them, `highlight` (TLAs) draws them larger,
+ * `zones` marks where the wings may open (DRS zones or Straight Mode, and their detection points).
+ */
 export function TrackMap({
   labels = true,
   highlight = [],
   maxFps,
+  zones: withZones = true,
 }: {
   labels?: boolean;
   highlight?: string[];
   /** At most this many moves of the dots a second (the overlay: OBS's 30); every frame without. */
   maxFps?: number;
+  zones?: boolean;
 } = {}) {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
@@ -47,6 +60,9 @@ export function TrackMap({
   const circuit = useSessionCircuit(info, state.topics.GameTrack);
   const geometry = useMemo(() => (circuit.data ? buildGeometry(circuit.data) : undefined), [circuit.data]);
   const sectors = useMemo(() => (geometry ? sectorPaths(geometry) : []), [geometry]);
+  const zoneData = useTrackZones(info, withZones ? circuit.data : undefined);
+  const showZones = useSettings((s) => s.mapZones);
+  const zones = withZones && geometry ? zoneData : undefined;
   const yellow = useMemo(() => selectYellowSectors(state), [state]);
   const rows = useMemo(() => selectDriverRows(state), [state]);
   const selected = useUi((s) => s.selected);
@@ -129,6 +145,20 @@ export function TrackMap({
           strokeLinejoin="round"
           strokeLinecap="round"
         />
+        {zones && showZones
+          ? zones.zones.map(([from, to], i) => (
+              <path
+                key={i}
+                data-testid="map-zone"
+                d={pathOf(lapSpan(geometry, from, to))}
+                fill="none"
+                stroke={ZONE}
+                strokeOpacity={0.75}
+                strokeWidth={s * 0.026}
+                strokeLinecap="butt"
+              />
+            ))
+          : null}
         <path
           className="map-track"
           d={pathOf(geometry.track, true)}
@@ -180,6 +210,29 @@ export function TrackMap({
         >
           <title>{t('map.startFinish')}</title>
         </line>
+        {zones && showZones
+          ? [
+              ...zones.detection.map((f) => ({ f, kind: 'detection' as const })),
+              ...zones.activation.map((f) => ({ f, kind: 'activation' as const })),
+            ].map(({ f, kind }, i) => {
+              const [a, b] = crossMark(geometry, f, s * 0.022);
+              return (
+                <line
+                  key={`${kind}${i}`}
+                  data-testid={`map-${kind}`}
+                  x1={a[0]}
+                  y1={a[1]}
+                  x2={b[0]}
+                  y2={b[1]}
+                  stroke={kind === 'detection' ? DETECTION : ACTIVATION}
+                  strokeWidth={s * 0.008}
+                  strokeLinecap="round"
+                >
+                  <title>{t(`map.zones.${kind}`)}</title>
+                </line>
+              );
+            })
+          : null}
         {geometry.corners.map((c) => (
           <text
             key={c.label}
@@ -261,11 +314,64 @@ export function TrackMap({
           )}
         </div>
       ) : null}
+      {zones && (zones.zones.length || zones.detection.length) ? (
+        <ZoneLegend zones={zones} shown={showZones} />
+      ) : null}
       {capabilities && !capabilities.positions ? (
         <p className="map-hint absolute inset-x-2 bottom-2 rounded bg-surface-2/90 px-2 py-1 text-xs text-ink-2">
           {t('map.noPositions')}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+/** What the zone marks are, and a switch to hide them; published ones are marked approximate. */
+function ZoneLegend({ zones, shown }: { zones: TrackZones; shown: boolean }) {
+  const { t } = useTranslation();
+  const set = useSettings((s) => s.set);
+  const zoneLabel = t(zones.kind === 'drs' ? 'map.zones.drs' : 'map.zones.straight');
+  return (
+    <div
+      data-testid="map-zone-legend"
+      className="map-zone-legend absolute right-2 bottom-2 flex max-w-[calc(100%-1rem)] flex-wrap items-center justify-end gap-x-2.5 gap-y-1 rounded bg-surface-2/90 px-2 py-1 text-[0.6875rem] text-ink-2"
+    >
+      {shown ? (
+        <>
+          {zones.zones.length ? (
+            <span className="inline-flex items-center gap-1">
+              <span className="h-1.5 w-3 rounded-sm" style={{ background: ZONE }} />
+              {zoneLabel}
+            </span>
+          ) : null}
+          {zones.detection.length ? (
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2.5 w-0.5 rounded-sm" style={{ background: DETECTION }} />
+              {t('map.zones.detection')}
+            </span>
+          ) : null}
+          {zones.activation.length ? (
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2.5 w-0.5 rounded-sm" style={{ background: ACTIVATION }} />
+              {t('map.zones.activation')}
+            </span>
+          ) : null}
+          {zones.source === 'published' ? (
+            <span className="text-ink-3" title={t('map.zones.approxTitle', { note: zones.note ?? '' })}>
+              {t('map.miniApprox')}
+            </span>
+          ) : null}
+        </>
+      ) : null}
+      <button
+        type="button"
+        aria-pressed={shown}
+        data-testid="map-zones-toggle"
+        onClick={() => set({ mapZones: !shown })}
+        className="rounded px-1 font-semibold text-ink-1 hover:bg-surface-3"
+      >
+        {shown ? t('map.zones.hide') : t('map.zones.show', { what: zoneLabel })}
+      </button>
     </div>
   );
 }

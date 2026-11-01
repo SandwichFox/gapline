@@ -60,6 +60,7 @@ test('nothing wider than the screen moves the tab bar off it', async ({ page }) 
   // tab bar, docked to its bottom, would slip below the screen: the root clips instead.
   await page.setViewportSize({ width: 360, height: 760 });
   await page.goto('/replays');
+  await expect(page.locator('main')).toBeVisible();
   await page.evaluate(() => {
     const wide = document.createElement('div');
     wide.style.cssText = 'width: 600px; height: 10px';

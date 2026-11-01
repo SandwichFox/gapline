@@ -518,7 +518,16 @@
       "yellow": "slower"
     },
     "miniApprox": "approx.",
-    "miniApproxTitle": "The circuit data has no exact mini-sector positions; they are spread along the track."
+    "miniApproxTitle": "The circuit data has no exact mini-sector positions; they are spread along the track.",
+    "zones": {
+      "drs": "DRS zones",
+      "straight": "Straight Mode",
+      "detection": "Detection",
+      "activation": "Overtake activation",
+      "approxTitle": "Places as reported, not measured: {{note}}",
+      "hide": "Hide",
+      "show": "Show {{what}}"
+    }
   },
   "charts": {
     "laps": "Lap times",

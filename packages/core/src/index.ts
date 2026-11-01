@@ -23,3 +23,4 @@ export * from './radiotext';
 export * from './summary';
 export * from './title';
 export * from './moments';
+export * from './trackzones';

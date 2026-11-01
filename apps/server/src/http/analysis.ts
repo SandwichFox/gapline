@@ -2,12 +2,16 @@
 // stored session (also those with lap times only) and the live one; nothing is downloaded here.
 
 import {
+  drsZonesFromTelemetry,
   selectDriverRows,
   summarizeSession,
   type SessionLaps,
   type SessionMeta,
   type SessionSummary,
+  type TrackZones,
 } from '@f1dash/core';
+import type { DiskCache } from '../cache/disk-cache';
+import { getCircuit } from '../sources/multiviewer';
 import type { FastifyInstance } from 'fastify';
 import type { LiveSource } from '../live/live-service';
 import { pickSource, type ReplayService } from '../timeline/replays';
@@ -36,18 +40,33 @@ export function sessionSummary(tl: Timeline): (SessionSummary & { meta: SessionM
   return tl.meta ? { meta: tl.meta, ...summarizeSession(tl.head) } : undefined;
 }
 
+/**
+ * Where the cars ran with their DRS flaps open, and where they became eligible for it, from their
+ * own data on the circuit's outline. None for sessions without it (from 2026, the feed's DRS
+ * channel stays empty: the active aero's zones are published, see PUBLISHED_2026).
+ */
+export async function sessionZones(
+  tl: Timeline,
+  circuit: (key: number, year: number) => Promise<Parameters<typeof drsZonesFromTelemetry>[2] | undefined>,
+): Promise<{ zones: TrackZones | null }> {
+  const key = tl.meta?.circuitKey;
+  if (!tl.meta || key === undefined || !tl.hasCarData || !tl.hasPositions) return { zones: null };
+  const c = await circuit(key, tl.meta.year);
+  return { zones: (c && drsZonesFromTelemetry(tl.car, tl.pos, c)) ?? null };
+}
+
 export function registerAnalysis(
   app: FastifyInstance,
-  deps: { live?: LiveSource; replays: ReplayService; store: SessionStore },
+  deps: { live?: LiveSource; replays: ReplayService; store: SessionStore; cache?: DiskCache },
 ): void {
   // What a stored session gives, built once per session and the time it was last written.
-  const serve = <T>(what: string, build: (tl: Timeline) => T | undefined) => {
+  const serve = <T>(what: string, build: (tl: Timeline) => T | undefined | Promise<T | undefined>) => {
     const cache = new Map<string, T>();
     app.get<{ Params: { id: string } }>(`/api/analysis/:id/${what}`, async (req, reply) => {
       const { id } = req.params;
       if (id === 'live') {
         const tl = deps.live?.timeline;
-        const out = tl && build(tl);
+        const out = tl && (await build(tl));
         return out ?? reply.code(404).send({ error: 'no live session' });
       }
       if (!SESSION_ID.test(id)) return reply.code(400).send({ error: 'invalid session id' });
@@ -58,7 +77,7 @@ export function registerAnalysis(
       const key = `${id}:${stored.sources[source]?.updatedAt ?? ''}`;
       let out = cache.get(key);
       if (!out) {
-        out = build(await deps.replays.load(id));
+        out = await build(await deps.replays.load(id));
         if (!out) return reply.code(404).send({ error: 'session not available' });
         cache.set(key, out);
         if (cache.size > CACHED) cache.delete(cache.keys().next().value!);
@@ -69,4 +88,8 @@ export function registerAnalysis(
   };
   serve('laps', sessionLaps);
   serve('summary', sessionSummary);
+  const cache = deps.cache;
+  serve('zones', (tl) =>
+    sessionZones(tl, (key, year) => (cache ? getCircuit(cache, key, year) : Promise.resolve(undefined))),
+  );
 }
