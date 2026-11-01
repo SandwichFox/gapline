@@ -117,7 +117,8 @@
       "pits": "Pit stops",
       "championship": "Championship",
       "telemetry": "Telemetry",
-      "grid": "Grid and first lap"
+      "grid": "Grid and first lap",
+      "title": "Title fight"
     },
     "widgetText": {
       "lap": "Up to three cars' laps as they are driven against the session's fastest, with the sector times, like F1 TV's.",
@@ -131,7 +132,8 @@
       "pits": "Each stop in a race as it happens: the car, how long it stood still, the tyres before and after, and the places lost or gained.",
       "championship": "The drivers' or teams' standings if the race ended now: the points, what the race adds and the places moved.",
       "telemetry": "One car's speed, gear, throttle and brake and the revs, like the onboard graphic.",
-      "grid": "The starting grid two by two before the race, then who gained and lost the most on the first lap."
+      "grid": "The starting grid two by two before the race, then who gained and lost the most on the first lap.",
+      "title": "Who would be champion if the race ended now, from F1's live prediction, or who can still win it and how far behind they are."
     },
     "rows": "Cars",
     "allCars": "All",
@@ -207,7 +209,8 @@
     "example": "Example",
     "live": "Live",
     "exampleNote": "Previews: an example from the made-up demo race.",
-    "liveNote": "Previews: what your dashboard plays now."
+    "liveNote": "Previews: what your dashboard plays now.",
+    "titleHint": "Live in races and sprints; between them from the standings."
   },
   "overlay": {
     "noTime": "No Time",
@@ -1257,5 +1260,26 @@
     "copy": "Copy as text",
     "stops_one": "{{count}} stop",
     "stops_other": "{{count}} stops"
+  },
+  "title": {
+    "heading": "Title fight",
+    "left": "{{races}} Grands Prix and {{sprints}} sprints left: up to {{points}} points for a driver.",
+    "champion": "{{name}} is the champion",
+    "uncatchable": "{{lead}} points ahead with {{points}} left to win.",
+    "behind": "{{points}} behind, can reach {{max}}",
+    "leads": "leads",
+    "clinchAt": "{{name}} is champion at the {{round}} if he finishes:",
+    "place": "P{{place}}",
+    "outOfPoints": "outside the points",
+    "whatever": "whatever the others do",
+    "rivalAtBest": "{{code}} {{place}} or lower",
+    "countback": "On equal points the most wins decide.",
+    "teamChampion": "{{name}} are the champions.",
+    "teamsOpen": "still open between {{names}}.",
+    "live": "If the race ended now",
+    "overlay": "Title fight",
+    "would": "would be champion",
+    "still": "Still in it",
+    "leftRaces": "{{races}} Grands Prix left: up to {{points}} points for a driver."
   }
 }

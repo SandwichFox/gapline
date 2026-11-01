@@ -43,6 +43,7 @@ const SIZES: Record<Widget | 'full', [number, number]> = {
   championship: [380, 480],
   telemetry: [400, 170],
   grid: [620, 520],
+  title: [440, 240],
   full: [1920, 1080],
 };
 /** What each lap card after the first adds to the source's height, stacked. */
@@ -57,6 +58,7 @@ const HINTS: Partial<Record<Widget, string>> = {
   championship: 'stream.championshipHint',
   telemetry: 'stream.telemetryHint',
   grid: 'stream.gridHint',
+  title: 'stream.titleHint',
 };
 
 /**
@@ -79,6 +81,7 @@ const EXAMPLES: Record<
   championship: { lap: 12 },
   telemetry: { lap: 5, extra: { driver: undefined } },
   grid: {},
+  title: { lap: 12 },
   full: { lap: 10, after: 30, extra: { cars: [], pair: [], driver: undefined, secs: 60 } },
 };
 
@@ -380,6 +383,7 @@ function WidgetInspector({
       update({ driver }),
     ),
     grid: null,
+    title: null,
   };
   const hint = HINTS[w];
   return (

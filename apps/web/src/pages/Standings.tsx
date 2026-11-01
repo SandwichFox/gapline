@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { ChampionshipCharts } from '../components/ChampionshipCharts';
 import { PodiumCards } from '../components/PodiumCards';
+import { TitleFight } from '../components/TitleFight';
 import { TopBar } from '../components/TopBar';
-import { useSeason, useStandings } from '../lib/api';
+import { useSchedule, useSeason, useStandings } from '../lib/api';
 import { YearSelect } from './Schedule';
 
 export function Standings() {
@@ -14,6 +15,7 @@ export function Standings() {
   const { data, isLoading, error } = useStandings(year);
   // The official tables stay the authority; the charts are computed from the season's results.
   const season = useSeason(year);
+  const schedule = useSchedule(year);
   return (
     <div className="page">
       <TopBar
@@ -25,6 +27,7 @@ export function Standings() {
       </TopBar>
       {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
       {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
+      {data && schedule.data ? <TitleFight standings={data} schedule={schedule.data} /> : null}
       {data?.drivers.length ? <PodiumCards rows={data.drivers} testId="standings-podium" /> : null}
       {data ? (
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
