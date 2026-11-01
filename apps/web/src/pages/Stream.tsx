@@ -760,9 +760,9 @@ function Slider({
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-40 accent-[var(--accent)] disabled:opacity-40"
+        className="w-full max-w-40 min-w-0 accent-[var(--accent)] disabled:opacity-40"
       />
-      <span className="text-sm text-ink-2 tabular">
+      <span className="shrink-0 text-sm whitespace-nowrap text-ink-2 tabular">
         {value} {unit}
       </span>
     </div>

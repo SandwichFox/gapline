@@ -226,13 +226,18 @@ body,
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
+/* Nothing may widen the page on a phone; wide content scrolls inside its own box. On the root
+   too: a phone's browser otherwise widens (and so lengthens) its layout to take in anything wider
+   than the screen, and the tab bar, docked to the bottom of that layout, slips below the screen. */
+html {
+  overflow-x: clip;
+}
 body {
   margin: 0;
   background: var(--page);
   color: var(--ink-1);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  /* Nothing may widen the page on a phone; wide content scrolls inside its own box. */
   overflow-x: clip;
 }
 
