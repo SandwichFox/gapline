@@ -1,26 +1,19 @@
 // The start page: the next session with a countdown, the last race, the championship and the
 // sessions stored on this server. The app opens here unless something is live (see App.tsx).
 
-import type { ScheduleRound, ScheduleSession } from '@f1dash/core';
-import { Bell, BellRing, CalendarDays, Gamepad2, Play, Radio } from 'lucide-react';
+import type { ScheduleRound } from '@f1dash/core';
+import { Gamepad2, Play, Radio } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { NextSessionHero } from '../components/NextSession';
+import { MoreLink, PillLink, Section } from '../components/PageSection';
 import { PodiumCards } from '../components/PodiumCards';
-import { ForecastLine } from '../components/WeatherIcon';
-import {
-  useCatalog,
-  useResults,
-  useRoundWeather,
-  useSchedule,
-  useServerStatus,
-  useStandings,
-} from '../lib/api';
+import { useCatalog, useResults, useSchedule, useServerStatus, useStandings } from '../lib/api';
 import { formatDate } from '../lib/format';
 import { chooseLiveSource, useGameSessions } from '../lib/game';
 import { useWallNow } from '../lib/hooks';
-import { forecastDue, lastRace, nextSession, sessionLength, splitDuration } from '../lib/schedule';
-import { useSettings } from '../lib/settings';
+import { lastRace, nextSession } from '../lib/schedule';
 
 export function Home() {
   const { t } = useTranslation();
@@ -59,7 +52,12 @@ export function Home() {
           />
         ) : null}
         {next ? (
-          <Hero year={thisYear ? year : year + 1} round={next.round} session={next.session} now={now} />
+          <NextSessionHero
+            year={thisYear ? year : year + 1}
+            round={next.round}
+            session={next.session}
+            now={now}
+          />
         ) : schedule.data && !following.isFetching ? (
           <section className="rounded-panel border border-line bg-surface-1 p-5 md:p-6">
             <h2 className="text-xl font-semibold">{t('home.seasonOver', { year })}</h2>
@@ -98,119 +96,10 @@ function OnNow({
     >
       <span className="text-accent">{icon}</span>
       <span className="min-w-0 flex-1 font-medium">{text}</span>
-      <Button to="/" primary onClick={() => chooseLiveSource(source)}>
+      <PillLink to="/" primary onClick={() => chooseLiveSource(source)}>
         <Play size={14} /> {action}
-      </Button>
+      </PillLink>
     </section>
-  );
-}
-
-/** The next session: when, the weather, a countdown and the rest of its weekend. */
-function Hero({
-  year,
-  round,
-  session,
-  now,
-}: {
-  year: number;
-  round: ScheduleRound;
-  session: ScheduleSession;
-  now: number;
-}) {
-  const { t } = useTranslation();
-  const weather = useRoundWeather(year, round.round, forecastDue(round, now));
-  const forecast = weather.data?.sessions.find((s) => s.name === session.name)?.forecast;
-  const reminded = useSettings((s) => s.pushEnabled && s.reminderKinds.includes(session.kind));
-  const start = Date.parse(session.start);
-  const running = start <= now;
-  const name = (s: ScheduleSession) => t(`schedule.session.${s.name}`, { defaultValue: s.name });
-  return (
-    <section
-      className="relative overflow-hidden rounded-panel border border-line bg-surface-1 p-5 md:p-6"
-      data-testid="next-session"
-    >
-      <div aria-hidden className="speed-lines pointer-events-none absolute inset-y-0 right-0 w-1/2" />
-      <div className="relative flex flex-col gap-5 md:flex-row md:items-end">
-        <div className="min-w-0 flex-1">
-          <div className="font-wide text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">
-            {running ? t('schedule.now') : t('schedule.next')} · {t('replays.round', { round: round.round })}
-          </div>
-          <h2 className="mt-1.5 font-display text-3xl leading-none font-extrabold md:text-4xl">
-            {round.name}
-          </h2>
-          <p className="mt-1 text-ink-2">
-            {name(session)} ·{' '}
-            {formatDate(start, {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
-          </p>
-          {forecast ? (
-            <p className="mt-1 text-sm" data-testid="next-forecast">
-              <ForecastLine hour={forecast} detail />
-            </p>
-          ) : null}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {running ? (
-              <Button to="/" primary onClick={() => chooseLiveSource('f1')}>
-                <Radio size={14} /> {t('schedule.watchLive')}
-              </Button>
-            ) : (
-              <Button to="/settings#notifications" primary={!reminded}>
-                {reminded ? <BellRing size={14} /> : <Bell size={14} />}
-                {reminded ? t('home.reminderOn') : t('home.remind')}
-              </Button>
-            )}
-            <Button to={`/schedule?year=${year}`}>
-              <CalendarDays size={14} /> {t('home.fullSchedule')}
-            </Button>
-          </div>
-        </div>
-        {running ? null : <Countdown to={start} now={now} />}
-      </div>
-      <ul className="relative mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
-        {round.sessions.map((s) => {
-          const over = Date.parse(s.start) + sessionLength(s) < now;
-          return (
-            <li
-              key={s.name}
-              className={`rounded-lg border px-3 py-2 text-sm ${s === session ? 'border-accent bg-surface-3' : 'border-line bg-surface-2'} ${over ? 'opacity-60' : ''}`}
-            >
-              <div className={`text-xs ${s.kind === 'race' ? 'font-semibold text-ink-1' : 'text-ink-2'}`}>
-                {name(s)}
-              </div>
-              <div className="tabular">
-                {formatDate(s.start, { weekday: 'short', hour: '2-digit', minute: '2-digit' })}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-function Countdown({ to, now }: { to: number; now: number }) {
-  const { t } = useTranslation();
-  const { d, h, m, s } = splitDuration(to - now);
-  const parts: [number, string][] = [
-    [d, t('home.days')],
-    [h, t('home.hours')],
-    [m, t('home.minutes')],
-    [s, t('home.seconds')],
-  ];
-  return (
-    <div className="grid grid-cols-4 gap-2 md:flex" role="timer" data-testid="countdown">
-      {parts.map(([n, unit]) => (
-        <div key={unit} className="rounded-lg border border-line bg-surface-2 py-2 text-center md:w-16">
-          <div className="font-display text-2xl font-bold tabular">{String(n).padStart(2, '0')}</div>
-          <div className="text-[0.6875rem] tracking-wide text-ink-3 uppercase">{unit}</div>
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -268,9 +157,9 @@ function LastRace({ year, round, loading }: { year: number; round?: ScheduleRoun
           </div>
           {replay ? (
             <div className="mt-4">
-              <Button to={`/replays/${replay.id}`} primary>
+              <PillLink to={`/replays/${replay.id}`} primary>
                 <Play size={14} /> {t('home.watchReplay')}
-              </Button>
+              </PillLink>
             </div>
           ) : null}
         </>
@@ -351,7 +240,7 @@ function Season({ year }: { year: number }) {
             </table>
           </div>
           <div className="flex justify-center">
-            <Button to={`/standings?year=${year}`}>{t('home.fullStandings')}</Button>
+            <PillLink to={`/standings?year=${year}`}>{t('home.fullStandings')}</PillLink>
           </div>
         </>
       ) : data ? (
@@ -407,62 +296,5 @@ function Sessions({ year }: { year: number }) {
         <p className="text-sm text-ink-3">{t('home.noSessions')}</p>
       ) : null}
     </Section>
-  );
-}
-
-/** A section of the page under a big heading, as formula1.com's, with a link to more at its end. */
-function Section({
-  title,
-  note,
-  more,
-  testId,
-  children,
-}: {
-  title: string;
-  note?: string;
-  more?: ReactNode;
-  testId: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="min-w-0" data-testid={testId}>
-      <div className="mb-5 flex flex-wrap items-end gap-x-4 gap-y-1">
-        <h2 className="section-title">{title}</h2>
-        {note ? <span className="text-sm text-ink-2">{note}</span> : null}
-        {more ? <span className="ml-auto">{more}</span> : null}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-/** "View all", as formula1.com's sections end their heading. */
-function MoreLink({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <Link to={to} className="text-sm font-bold whitespace-nowrap hover:underline">
-      {children}
-    </Link>
-  );
-}
-
-function Button({
-  to,
-  primary,
-  onClick,
-  children,
-}: {
-  to: string;
-  primary?: boolean;
-  onClick?: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <Link
-      to={to}
-      onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-full border-2 px-4 py-1.5 text-sm font-bold ${primary ? 'border-accent bg-accent text-white' : 'border-ink-1 text-ink-1 hover:bg-ink-1 hover:text-page'}`}
-    >
-      {children}
-    </Link>
   );
 }

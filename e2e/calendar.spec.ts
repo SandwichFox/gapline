@@ -1,0 +1,171 @@
+import { expect, test } from '@playwright/test';
+import type { CatalogResponse, ScheduleResponse } from '../packages/core/src/api';
+import type { CatalogEntry } from '../packages/core/src/session';
+import { seasonFixture } from './fixtures/season';
+
+// The schedule and the replays, laid out as formula1.com's: the weekends to come and the weekends
+// done with their podium; the latest weekend to replay up front, then every weekend to narrow down.
+
+const YEAR = new Date().getFullYear();
+const DAY = 86_400_000;
+const iso = (t: number) => new Date(t).toISOString();
+
+test('the schedule: the weekends to come, then those done with their podium, the latest first', async ({
+  page,
+}) => {
+  const now = Date.now();
+  const round = (n: number, name: string, country: string, raceIn: number) => ({
+    round: n,
+    name,
+    circuit: `${country} Circuit`,
+    locality: country,
+    country,
+    sessions: [
+      { name: 'Practice 1', kind: 'practice' as const, start: iso(now + raceIn - 2 * DAY) },
+      { name: 'Qualifying', kind: 'qualifying' as const, start: iso(now + raceIn - DAY) },
+      { name: 'Race', kind: 'race' as const, start: iso(now + raceIn) },
+    ],
+  });
+  const schedule: ScheduleResponse = {
+    year: YEAR,
+    rounds: [
+      round(1, 'Bahrain Grand Prix', 'Bahrain', -30 * DAY),
+      round(2, 'Saudi Arabian Grand Prix', 'Saudi Arabia', -20 * DAY),
+      round(3, 'Australian Grand Prix', 'Australia', -10 * DAY),
+      round(4, 'Japanese Grand Prix', 'Japan', 5 * DAY),
+      round(5, 'Chinese Grand Prix', 'China', 12 * DAY),
+    ],
+  };
+  await page.route(`**/api/schedule?year=${YEAR}`, (r) => r.fulfill({ json: schedule }));
+  await page.route(`**/api/season/${YEAR}`, (r) => r.fulfill({ json: seasonFixture(YEAR) }));
+  await page.route('**/api/weather/**', (r) => r.fulfill({ status: 404, json: { error: 'none' } }));
+  await page.goto('/schedule');
+
+  await expect(page.getByTestId('next-session')).toContainText('Japanese Grand Prix');
+  const ahead = page.getByTestId('schedule-ahead');
+  await expect(ahead).toContainText('2 weekends to go');
+  await expect(ahead.getByTestId('schedule-round')).toHaveCount(2);
+  await expect(ahead.getByTestId('schedule-round').first()).toContainText('Up next');
+  await expect(ahead.getByTestId('schedule-round').first()).toContainText('Japan');
+
+  const done = page.getByTestId('schedule-done').getByTestId('schedule-round');
+  await expect(done).toHaveCount(3);
+  await expect(done.first()).toContainText('Australia');
+  await expect(done.first().getByTestId('round-podium')).toHaveText(/1\s*LEC.*2\s*HAM.*3\s*VER/s);
+  await expect(done.first().getByRole('link', { name: 'Results' })).toHaveAttribute(
+    'href',
+    `/results/${YEAR}/3`,
+  );
+  await expect(done.last()).toContainText('Bahrain');
+});
+
+test('the replays: the latest weekend up front, every weekend to search and narrow down', async ({
+  page,
+}) => {
+  const now = Date.now();
+  const session = (
+    id: string,
+    meetingName: string,
+    sessionName: string,
+    kind: CatalogEntry['kind'],
+    at: number,
+    extra: Partial<CatalogEntry> = {},
+  ): CatalogEntry => ({
+    id,
+    year: YEAR,
+    meetingName,
+    sessionName,
+    kind,
+    start: iso(at),
+    sources: [],
+    fidelity: 'full',
+    prepared: false,
+    replayable: true,
+    ...extra,
+  });
+  const catalog: CatalogResponse = {
+    year: YEAR,
+    meetings: [
+      {
+        key: 'testing',
+        year: YEAR,
+        name: 'Pre-Season Testing',
+        country: 'Bahrain',
+        start: iso(now - 60 * DAY),
+        sessions: [session('t1', 'Pre-Season Testing', 'Day 1', 'practice', now - 60 * DAY)],
+      },
+      {
+        key: 'm1',
+        year: YEAR,
+        round: 1,
+        name: 'Bahrain Grand Prix',
+        country: 'Bahrain',
+        start: iso(now - 20 * DAY),
+        sessions: [
+          session('a1', 'Bahrain Grand Prix', 'Qualifying', 'qualifying', now - 19 * DAY),
+          session('a2', 'Bahrain Grand Prix', 'Race', 'race', now - 18 * DAY, { prepared: true }),
+        ],
+      },
+      {
+        key: 'm2',
+        year: YEAR,
+        round: 2,
+        name: 'Chinese Grand Prix',
+        country: 'China',
+        start: iso(now - 6 * DAY),
+        sessions: [
+          session('b1', 'Chinese Grand Prix', 'Sprint Qualifying', 'sprint-qualifying', now - 6 * DAY),
+          session('b2', 'Chinese Grand Prix', 'Sprint', 'sprint', now - 5 * DAY),
+          session('b3', 'Chinese Grand Prix', 'Qualifying', 'qualifying', now - 5 * DAY + 3600_000),
+          session('b4', 'Chinese Grand Prix', 'Race', 'race', now - 4 * DAY),
+        ],
+      },
+      {
+        key: 'm3',
+        year: YEAR,
+        round: 3,
+        name: 'Japanese Grand Prix',
+        country: 'Japan',
+        start: iso(now + 10 * DAY),
+        sessions: [
+          session('c1', 'Japanese Grand Prix', 'Race', 'race', now + 12 * DAY, { replayable: false }),
+        ],
+      },
+    ],
+    sources: { openf1: 'ok', jolpica: 'ok', archive: 'ok' },
+  };
+  await page.route(`**/api/catalog?year=${YEAR}`, (r) => r.fulfill({ json: catalog }));
+  await page.route('**/api/game/sessions', (r) => r.fulfill({ json: [] }));
+  await page.goto('/replays');
+
+  const latest = page.getByTestId('replay-latest');
+  await expect(latest).toContainText('Chinese Grand Prix');
+  await expect(latest.getByRole('link', { name: 'Watch: Race' })).toHaveAttribute('href', '/replays/b4');
+
+  // The latest first, testing last; the weekend still to come is on the schedule instead.
+  const cards = page.getByTestId('meetings').locator('article');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0)).toContainText('Chinese Grand Prix');
+  await expect(cards.nth(2)).toContainText('Pre-Season Testing');
+  await expect(page.getByTestId('meetings')).not.toContainText('Japanese Grand Prix');
+
+  await page.getByTestId('replay-filter-race').click();
+  await expect(page.getByTestId('meetings').getByTestId('session-link')).toHaveCount(2);
+  await page.getByTestId('replay-filter-sprint').click();
+  await expect(page.getByTestId('meetings').getByTestId('session-link')).toHaveText([
+    /Sprint Qualifying/,
+    /Sprint/,
+  ]);
+  await page.getByTestId('replay-filter-stored').click();
+  await expect(cards).toHaveCount(1);
+  await expect(page.getByTestId('meetings').getByTestId('replay-download')).toHaveAttribute(
+    'href',
+    /\/api\/replays\/a2\/download$/,
+  );
+
+  await page.getByTestId('replay-filter-all').click();
+  await page.getByTestId('replay-search').fill('bahr');
+  await expect(cards).toHaveCount(2);
+  await page.getByTestId('replay-search').fill('nowhere');
+  await expect(page.getByText('Nothing matches.')).toBeVisible();
+});
