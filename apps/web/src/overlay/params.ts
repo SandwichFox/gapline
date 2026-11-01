@@ -1,6 +1,8 @@
 // Stream overlays are configured entirely in their URL: OBS's browser source has its own storage,
 // so nothing set in the app reaches it. These read and write those URLs.
 
+import { LANGUAGES, type Language } from '../i18n/languages';
+
 export const WIDGETS = [
   'leaderboard',
   'session',
@@ -39,7 +41,7 @@ export interface OverlayOptions {
   /** For the app look: the corners of the app's panels. */
   radius?: number;
   accent: string;
-  lang: 'en' | 'de';
+  lang: Language;
   /** Everything larger or smaller, for canvases other than 1080p. */
   scale: number;
   /** Highlighted drivers (TLAs). */
@@ -245,7 +247,7 @@ export function parseOverlay(search: URLSearchParams | string): OverlayOptions {
     look: oneOf(p.get('look'), ['broadcast', 'f1tv', 'app'] as const, d.look),
     radius: radius === null ? undefined : num(radius, 0, 28, 8),
     accent: accent && /^[0-9a-f]{6}$/i.test(accent) ? `#${accent.toLowerCase()}` : d.accent,
-    lang: oneOf(p.get('lang'), ['en', 'de'] as const, d.lang),
+    lang: oneOf(p.get('lang'), LANGUAGES, d.lang),
     scale: num(p.get('scale'), 0.5, 3, d.scale),
     favorites: tlas(p.get('fav')),
     rows: Math.round(num(p.get('rows'), 1, 22, d.rows)),

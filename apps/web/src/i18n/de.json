@@ -698,7 +698,7 @@
     "hidePanel": "Panel ausblenden: {{name}}",
     "showPanel": "Panel einblenden: {{name}}",
     "preferences": "Einstellungen",
-    "language": "Sprache wechseln (English / Deutsch)",
+    "language": "Sprache: {{name}}",
     "theme": "Dunkles / helles Design wechseln",
     "speedUnit": "Geschwindigkeiten in {{unit}}",
     "tempUnit": "Temperaturen in {{unit}}",

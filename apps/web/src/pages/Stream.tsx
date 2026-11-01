@@ -28,6 +28,8 @@ import {
   type Preset,
   type Widget,
 } from '../overlay/params';
+import { LanguageFlag } from '../components/LanguageFlag';
+import { isLanguage, LANGUAGE_NAMES, LANGUAGES } from '../i18n/languages';
 
 /** Browser source sizes that fit each widget at scale 1. */
 const SIZES: Record<Widget | 'full', [number, number]> = {
@@ -90,7 +92,9 @@ export function Stream() {
   const settings = useSettings();
   const key = settings.overlayKey || overlayKey();
   // Until something is chosen, the overlays speak the app's language.
-  const saved = parseOverlay(settings.overlayPrefs || `lang=${i18n.language.startsWith('de') ? 'de' : 'en'}`);
+  const saved = parseOverlay(
+    settings.overlayPrefs || `lang=${isLanguage(i18n.language) ? i18n.language : 'en'}`,
+  );
   // The app look takes the app's design as it is now; the broadcast look keeps its own accent.
   const o: OverlayOptions = {
     ...saved,
@@ -486,14 +490,31 @@ function LookCard({ o, update }: { o: OverlayOptions; update: (patch: Partial<Ov
         <p className="text-xs text-ink-3">{t('stream.appNote')}</p>
       )}
       <Row label={t('stream.language')}>
-        <Seg
-          value={o.lang}
-          options={[
-            ['en', 'English'],
-            ['de', 'Deutsch'],
-          ]}
-          onChange={(lang) => update({ lang })}
-        />
+        <div
+          role="radiogroup"
+          aria-label={t('stream.language')}
+          data-testid="overlay-language"
+          className="flex flex-wrap gap-1"
+        >
+          {LANGUAGES.map((l) => (
+            <button
+              key={l}
+              type="button"
+              role="radio"
+              aria-checked={o.lang === l}
+              aria-label={LANGUAGE_NAMES[l]}
+              title={LANGUAGE_NAMES[l]}
+              onClick={() => update({ lang: l })}
+              className={`rounded-md p-1.5 transition ${
+                o.lang === l
+                  ? 'bg-surface-3 ring-2 ring-ink-1'
+                  : 'opacity-60 hover:bg-surface-2 hover:opacity-100'
+              }`}
+            >
+              <LanguageFlag lang={l} className="block h-4 w-6" />
+            </button>
+          ))}
+        </div>
       </Row>
       <Row label={t('stream.scale')}>
         <Slider

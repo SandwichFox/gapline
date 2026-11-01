@@ -698,7 +698,7 @@
     "hidePanel": "Hide panel: {{name}}",
     "showPanel": "Show panel: {{name}}",
     "preferences": "Preferences",
-    "language": "Switch language (English / Deutsch)",
+    "language": "Language: {{name}}",
     "theme": "Switch dark / light theme",
     "speedUnit": "Show speeds in {{unit}}",
     "tempUnit": "Show temperatures in {{unit}}",

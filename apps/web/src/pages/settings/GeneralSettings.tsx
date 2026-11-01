@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../../lib/settings';
 import { Choice, Row, Rows } from './controls';
+import { Globe } from 'lucide-react';
+import { LanguageFlag } from '../../components/LanguageFlag';
+import { LANGUAGE_NAMES, LANGUAGES } from '../../i18n/languages';
 
 /** Language, where the app opens, times and units. */
 export function GeneralSettings() {
@@ -8,17 +11,35 @@ export function GeneralSettings() {
   const s = useSettings();
   return (
     <Rows>
-      <Row label={t('settings.language')}>
-        <Choice
-          label={t('settings.language')}
-          value={s.language}
-          options={[
-            ['auto', t('settings.auto')],
-            ['en', 'English'],
-            ['de', 'Deutsch'],
-          ]}
-          onChange={(language) => s.set({ language })}
-        />
+      <Row label={t('settings.language')} wide>
+        <div
+          role="radiogroup"
+          aria-label={t('settings.language')}
+          data-testid="language"
+          className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+        >
+          {(['auto', ...LANGUAGES] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              role="radio"
+              aria-checked={s.language === l}
+              onClick={() => s.set({ language: l })}
+              className={`flex items-center gap-2.5 rounded-panel border py-2 pr-3.5 pl-3 text-left text-sm font-semibold transition-colors ${
+                s.language === l
+                  ? 'border-ink-1 bg-surface-3 text-ink-1'
+                  : 'border-line bg-surface-2 text-ink-2 hover:border-ink-3 hover:text-ink-1'
+              }`}
+            >
+              {l === 'auto' ? (
+                <Globe size={18} className="shrink-0 text-ink-3" aria-hidden />
+              ) : (
+                <LanguageFlag lang={l} className="h-4 w-6 shrink-0" />
+              )}
+              {l === 'auto' ? t('settings.auto') : LANGUAGE_NAMES[l]}
+            </button>
+          ))}
+        </div>
       </Row>
       <Row label={t('settings.openOn')} hint={t('settings.openHint')}>
         <Choice
