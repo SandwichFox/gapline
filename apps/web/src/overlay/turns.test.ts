@@ -17,11 +17,11 @@ describe('which widget on a spot shows', () => {
   });
 
   it('automatically: an event takes over at once', () => {
-    // The battle showing, a pit stop comes.
+    // A timed lap showing, the lap is done.
     expect(nextTurn([A, E], 0, 1_000, ROTATE)).toBe(1);
     // The background showing, a close fight starts: at once too.
     expect(nextTurn([B, A], 0, 1_000, ROTATE)).toBe(1);
-    // A little more urgent (a message fading in): once the one showing has had its moment.
+    // A little more urgent (a pair asked for): once the one showing has had its moment.
     expect(nextTurn([B, N], 0, 1_000, ROTATE)).toBe(0);
     expect(nextTurn([B, N], 0, DWELL_MS, ROTATE)).toBe(1);
     // The result beats everything.

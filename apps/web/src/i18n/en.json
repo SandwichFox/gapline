@@ -168,7 +168,7 @@
     "keyText": "Overlay URLs carry a key that ties them to this browser. If one got into the wrong hands, make a new key; the old URLs stop following.",
     "newKey": "New key",
     "messagesHint": "Messages show only while there is one; the preview stays empty in between.",
-    "open": "Open the overlay builder",
+    "open": "Open the overlay manager",
     "edge": "Distance from the edge",
     "widgetSize": "{{widget}} size",
     "pairAuto": "Automatic: the leading fight within a second",
@@ -735,8 +735,7 @@
       "Sprint": "Sprint",
       "Qualifying": "Qualifying",
       "Race": "Race"
-    },
-    "forecast": "Forecast"
+    }
   },
   "standings": {
     "title": "Standings",
