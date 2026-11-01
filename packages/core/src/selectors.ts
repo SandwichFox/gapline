@@ -4,7 +4,7 @@ import { asList, at } from './merge';
 import { kindOfInfo, isQualiLike, isRaceLike, trackLocalToUtc } from './session';
 import type { F1State } from './state';
 import { referencePace } from './strategy/pace';
-import { parseClock, parseLapTime, parseUtc } from './time';
+import { parseClock, parseUtc } from './time';
 import type { RaceControlMessage, Stint, TimedValue, TimingSector } from './types';
 
 export type CellColor = 'purple' | 'green' | 'yellow' | 'none';
@@ -372,20 +372,6 @@ export function selectStints(state: F1State): Record<string, StintView[]> {
     });
   }
   return out;
-}
-
-/** Lap time in ms for every completed lap of a driver (undefined where unknown). */
-export function selectLapTimes(state: F1State, num: string): { lap: number; ms?: number }[] {
-  return (state.derived.laps[num] ?? []).map((l) => ({ lap: l.lap, ms: l.time }));
-}
-
-export function parseSpeed(v: string | undefined): number | undefined {
-  const n = Number(v);
-  return v && Number.isFinite(n) ? n : undefined;
-}
-
-export function bestLapMs(state: F1State, num: string): number | undefined {
-  return parseLapTime(state.topics.TimingData?.Lines?.[num]?.BestLapTime?.Value);
 }
 
 /** Marshal sectors currently under yellow, from race control messages ('double' for double yellow). */

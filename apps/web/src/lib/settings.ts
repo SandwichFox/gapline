@@ -60,7 +60,7 @@ export interface Settings extends Appearance {
   reminderLeadMin: number;
   /** Ties stream overlays to this browser's dashboard (see overlayKey()); empty until first used. */
   overlayKey: string;
-  /** The stream overlay builder's choices, as an overlay query string. */
+  /** The overlay manager's choices, as an overlay query string. */
   overlayPrefs: string;
   set(patch: Partial<Omit<Settings, 'set' | 'toggleFavorite' | 'toggleColumn'>>): void;
   toggleFavorite(tla: string): void;

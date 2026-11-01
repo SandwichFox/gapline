@@ -165,7 +165,6 @@ export class LiveService extends EventEmitter implements LiveSource {
   private reconnectTimer?: NodeJS.Timeout;
   private sessionCheck?: NodeJS.Timeout;
   private staticKey?: number;
-  private sessionInfo?: SessionInfo;
 
   constructor(
     private readonly config: Config,
@@ -262,7 +261,6 @@ export class LiveService extends EventEmitter implements LiveSource {
 
   private async onSnapshot(events: FeedEvent[]): Promise<void> {
     const info = events.find((e) => e.topic === 'SessionInfo')?.data as SessionInfo | undefined;
-    if (info) this.sessionInfo = info;
     const t = events[0]?.t;
     if (t !== undefined) this.skew.observe(t);
     if (!this.timeline || this.timeline.meta?.key !== info?.Key) await this.rotate(info);
