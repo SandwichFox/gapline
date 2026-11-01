@@ -97,9 +97,11 @@ test('the settings offer the browser extension for this dashboard', async ({ pag
     .click();
   const box = page.getByTestId('extension');
   await expect(box.locator('code')).toHaveText(baseURL!);
-  // Chrome, Edge and Brave: a zip with the background as a service worker.
+  // Chrome, Edge and Brave: its page on the Chrome Web Store, and a zip with the background as a
+  // service worker for Developer mode.
+  const listed = (await (await page.request.get('/downloads/extension.json')).json()).chromeWebStore;
   const chrome = box.getByRole('link', { name: 'Chrome, Edge, Brave' });
-  await expect(chrome).toHaveAttribute('href', '/downloads/f1-dash-extension-chrome.zip');
+  await expect(chrome).toHaveAttribute('href', listed ?? '/downloads/f1-dash-extension-chrome.zip');
   const chromeZip = await page.request.get('/downloads/f1-dash-extension-chrome.zip');
   expect(JSON.parse(unzip(await chromeZip.body(), 'manifest.json')).background).toEqual({
     service_worker: 'background.js',

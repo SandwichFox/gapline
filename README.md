@@ -207,7 +207,7 @@ F1 only issues a new token when you sign in on formula1.com: browsing there keep
 **Automatically, with the browser extension** (Chrome, Edge, Brave and Firefox on a computer): it watches formula1.com's login cookie and sends each new token to your dashboard, and its icon gets a red “!” when the dashboard's token runs out within a day.
 
 1. On the Settings page, under **F1 TV token**, pick your browser.
-2. Chrome, Edge or Brave: once the extension is on the Chrome Web Store, **Add to Chrome** opens it there; click **Add to Chrome** (Edge first asks to allow extensions from other stores). Otherwise, or in Developer mode: unzip the download, open `chrome://extensions` (`edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder.
+2. Chrome, Edge or Brave: **Add to Chrome** opens it on the [Chrome Web Store](https://chromewebstore.google.com/detail/f1-dash-token/lnedmafcoiemelkmjdplhbppfefhkdcn); click **Add to Chrome** there (Edge first asks to allow extensions from other stores). For Developer mode instead: unzip the download, open `chrome://extensions` (`edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder.
 3. Firefox (140 or newer): **Add to Firefox** installs Mozilla's signed build; confirm with **Continue to Installation** and **Add**. Firefox notes that it sends authentication information: that's the token, to your dashboard. If Firefox won't install from the page (it may want HTTPS), save the file and use **Install Add-on From File** in `about:addons`.
 4. Its settings open: enter the dashboard's address and the admin token, then **Connect**.
 
