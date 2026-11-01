@@ -1105,7 +1105,16 @@
       "gLong": "g longitudinal (frenagem negativa)",
       "gLat": "g lateral",
       "elevation": "Altitude"
-    }
+    },
+    "fastestLap": "Volta mais rápida",
+    "bestPace": "Melhor ritmo",
+    "median": "volta mediana",
+    "steadiest": "Mais constante",
+    "spread": "meia dispersão das voltas centrais",
+    "lapsShown": "Voltas",
+    "ofDrivers_one": "de {{count}} piloto",
+    "ofDrivers_other": "de {{count}} pilotos",
+    "topSpeed": "máx. {{v}} km/h"
   },
   "season": {
     "title": "Temporada",
@@ -1122,7 +1131,6 @@
     "first": "1º",
     "second": "2º",
     "third": "3º",
-    "matrixNote": "Resultados dos Grandes Prêmios; ouro, prata e bronze para o pódio, verde para os pontos, vermelho para abandonos e desclassificações.",
     "withSprints": "Incluir sprints",
     "analysis": "Análise do campeonato",
     "evolution": "Posição após cada etapa",
@@ -1149,7 +1157,20 @@
       "fastestLaps": "Voltas mais rápidas",
       "sprintWins": "Vitórias em sprints",
       "avgFinish": "Posição média classificada em Grandes Prêmios"
-    }
+    },
+    "leader": "Líder",
+    "mostWins": "Mais vitórias",
+    "mostPoles": "Mais poles",
+    "winners": "Vencedores",
+    "progress": "Temporada",
+    "raced": "Grandes Prêmios disputados",
+    "date": "Data",
+    "winner": "Vencedor",
+    "team": "Equipe",
+    "inPoints": "Pontos",
+    "out": "Abandono ou desclassificação",
+    "fewer": "Menos",
+    "more": "Mais"
   },
   "appearance": {
     "accent": "Cor de destaque",

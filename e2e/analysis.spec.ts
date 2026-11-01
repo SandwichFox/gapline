@@ -11,6 +11,21 @@ test('lap times: evolution, consistency and the fastest laps', async ({ page }) 
   await expect(analysis.getByTestId('fastest-laps').locator('tbody tr')).toHaveCount(10);
   await analysis.getByRole('button', { name: 'All' }).click();
   await expect(analysis.getByTestId('box-row')).toHaveCount(10);
+  // The figures: the session's fastest lap, as in the table.
+  await expect(analysis.getByTestId('lap-figures')).toContainText(/Fastest lap\s*1:28\.836\s*RIV · lap 14/);
+});
+
+test('the session header: the weekend’s other sessions a click away, its replay and summary', async ({
+  page,
+}) => {
+  await page.goto('/analysis/laps?year=2026&session=demo-race');
+  const header = page.getByTestId('analysis-header');
+  await expect(header).toContainText('Demo Grand Prix (synthetic)');
+  await expect(header.getByRole('link', { name: 'Replay' })).toHaveAttribute('href', '/replays/demo-race');
+  await expect(header.getByRole('link', { name: 'Summary' })).toHaveAttribute('href', '/summary/demo-race');
+  await header.getByRole('button', { name: 'Qualifying' }).click();
+  await expect(page).toHaveURL(/session=demo-quali/);
+  await expect(header.getByRole('button', { name: 'Qualifying' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('telemetry: several laps over the lap distance', async ({ page }) => {
@@ -18,6 +33,10 @@ test('telemetry: several laps over the lap distance', async ({ page }) => {
   const analysis = page.getByTestId('telemetry-analysis');
   await expect(analysis.getByTestId('telemetry-pick')).toHaveCount(2);
   await expect(analysis.getByTestId('telemetry-speed')).toBeVisible();
+  // Each lap with its time, the second with its gap to the first, both with their top speed.
+  const info = analysis.getByTestId('telemetry-lap-info');
+  await expect(info.nth(0)).toContainText(/1:28\.836\s*reference\s*top \d+ km\/h/);
+  await expect(info.nth(1)).toContainText(/1:28\.897\s*\+0\.061/);
   await analysis.getByRole('button', { name: 'Add a lap' }).click();
   await expect(analysis.getByTestId('telemetry-pick')).toHaveCount(3);
   for (const channel of ['delta', 'rpm', 'gLong', 'gLat'])

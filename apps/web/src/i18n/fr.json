@@ -1105,7 +1105,16 @@
       "gLong": "g longitudinal (freinage négatif)",
       "gLat": "g latéral",
       "elevation": "Altitude"
-    }
+    },
+    "fastestLap": "Meilleur tour",
+    "bestPace": "Meilleur rythme",
+    "median": "tour médian",
+    "steadiest": "Le plus régulier",
+    "spread": "demi-écart des tours centraux",
+    "lapsShown": "Tours",
+    "ofDrivers_one": "de {{count}} pilote",
+    "ofDrivers_other": "de {{count}} pilotes",
+    "topSpeed": "pointe {{v}} km/h"
   },
   "season": {
     "title": "Saison",
@@ -1122,7 +1131,6 @@
     "first": "1er",
     "second": "2e",
     "third": "3e",
-    "matrixNote": "Résultats des Grands Prix ; or, argent et bronze pour le podium, vert pour les points, rouge pour les abandons et disqualifications.",
     "withSprints": "Inclure les sprints",
     "analysis": "Analyse du championnat",
     "evolution": "Position après chaque manche",
@@ -1149,7 +1157,20 @@
       "fastestLaps": "Meilleurs tours",
       "sprintWins": "Victoires en sprint",
       "avgFinish": "Place moyenne classée en Grand Prix"
-    }
+    },
+    "leader": "Leader",
+    "mostWins": "Le plus de victoires",
+    "mostPoles": "Le plus de poles",
+    "winners": "Vainqueurs",
+    "progress": "Saison",
+    "raced": "Grands Prix courus",
+    "date": "Date",
+    "winner": "Vainqueur",
+    "team": "Écurie",
+    "inPoints": "Points",
+    "out": "Abandon ou disqualification",
+    "fewer": "Moins",
+    "more": "Plus"
   },
   "appearance": {
     "accent": "Couleur d’accent",

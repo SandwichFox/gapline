@@ -14,14 +14,30 @@ test('the Grands Prix: pole, sprint and podium, with links to the results', asyn
   await page.goto(`/season?year=${YEAR}`);
   const rows = page.getByTestId('season-gp').locator('tbody tr');
   await expect(rows).toHaveCount(4);
-  await expect(rows.nth(0)).toContainText('NOR');
-  await expect(rows.nth(1)).toContainText(/Saudi Arabian Grand Prix\s*LEC\s*VER\s*VER\s*VER\s*LEC\s*NOR/);
+  await expect(rows.nth(0)).toContainText('Lando Norris');
+  // Winner and team, pole, sprint winner, then second and third.
+  await expect(rows.nth(1)).toContainText(
+    /Saudi Arabian Grand Prix.*Max Verstappen\s*Red Bull\s*LEC\s*VER\s*LEC\s*NOR/,
+  );
   await expect(rows.nth(0).getByRole('link', { name: 'Bahrain Grand Prix' })).toHaveAttribute(
     'href',
     `/results/${YEAR}/1`,
   );
   // The round still to come has no result to link to.
   await expect(rows.nth(3).getByRole('link')).toHaveCount(0);
+});
+
+test('the season’s figures: the leader, the most wins and poles, the winners, how far along', async ({
+  page,
+}) => {
+  await page.goto(`/season?year=${YEAR}`);
+  const figures = page.getByTestId('season-figures');
+  await expect(figures).toContainText('Max Verstappen · 66 pts');
+  // Three winners with a win each; Leclerc alone with two poles.
+  await expect(figures).toContainText(/Most wins\s*1\s*VER, LEC, NOR/);
+  await expect(figures).toContainText(/Most poles\s*2\s*Charles Leclerc/);
+  await expect(figures).toContainText(/Winners\s*3/);
+  await expect(figures).toContainText('3 / 4');
 });
 
 test('the results matrix in championship order, with retirements', async ({ page }) => {
