@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet } from 'react-router';
+import { Outlet } from 'react-router';
 import { applyLanguage } from '../i18n';
 import { applyAppearance } from '../lib/appearance';
 import { useFullscreen } from '../lib/fullscreen';
@@ -20,6 +20,7 @@ import { useAppearance } from '../lib/use-appearance';
 import { useToast } from '../lib/toast';
 import { GlobalShortcuts } from './GlobalShortcuts';
 import { SiteHeader, type PageLink } from './SiteHeader';
+import { TabBar } from './TabBar';
 import { TokenBanner } from './TokenBanner';
 import { applyTheme } from '../lib/themes';
 
@@ -40,14 +41,14 @@ export function AppShell() {
   usePushPrefsSync();
 
   const links: PageLink[] = [
-    { to: '/home', label: t('nav.home'), icon: <House size={18} /> },
-    { to: '/', label: t('nav.live'), icon: <Radio size={18} />, end: true },
-    { to: '/replays', label: t('nav.replays'), icon: <History size={18} /> },
-    { to: '/schedule', label: t('nav.schedule'), icon: <CalendarDays size={18} /> },
-    { to: '/standings', label: t('nav.standings'), icon: <Trophy size={18} /> },
-    { to: '/season', label: t('nav.season'), icon: <Flag size={18} /> },
-    { to: '/analysis', label: t('nav.analysis'), icon: <ChartSpline size={18} /> },
-    { to: '/settings', label: t('nav.settings'), icon: <SettingsIcon size={18} /> },
+    { to: '/home', label: t('nav.home'), icon: <House size={20} /> },
+    { to: '/', label: t('nav.live'), icon: <Radio size={20} />, end: true },
+    { to: '/replays', label: t('nav.replays'), icon: <History size={20} /> },
+    { to: '/schedule', label: t('nav.schedule'), icon: <CalendarDays size={20} /> },
+    { to: '/standings', label: t('nav.standings'), icon: <Trophy size={20} /> },
+    { to: '/season', label: t('nav.season'), icon: <Flag size={20} /> },
+    { to: '/analysis', label: t('nav.analysis'), icon: <ChartSpline size={20} /> },
+    { to: '/settings', label: t('nav.settings'), icon: <SettingsIcon size={20} /> },
   ];
 
   return (
@@ -64,31 +65,7 @@ export function AppShell() {
         </Suspense>
       </main>
       {/* On narrower screens the pages are in a tab bar docked at the bottom, like the F1 app's. */}
-      <nav
-        hidden={fullscreen}
-        aria-label={t('nav.pages')}
-        className="tab-bar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface-1 pb-[env(safe-area-inset-bottom)] lg:hidden"
-      >
-        <div className="mx-auto flex max-w-4xl">
-          {links.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              end={l.end}
-              aria-label={l.label}
-              title={l.label}
-              className={({ isActive }) =>
-                `relative flex min-w-0 flex-1 flex-col items-center gap-1 px-1 pt-3 pb-2.5 text-[0.6875rem] leading-none ${
-                  isActive ? 'font-semibold text-ink-1' : 'text-ink-3 hover:text-ink-1'
-                }`
-              }
-            >
-              {l.icon}
-              <span className="max-sm:hidden">{l.label}</span>
-            </NavLink>
-          ))}
-        </div>
-      </nav>
+      <TabBar links={links} hidden={fullscreen} />
       <GlobalShortcuts />
       {toast ? (
         <div

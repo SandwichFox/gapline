@@ -45,13 +45,35 @@ test('the tab bar fits a phone, and the site header stays one slim line', async 
     const box = (await tabs.boundingBox())!;
     expect(box.x, `${width}`).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width, `${width}`).toBeLessThanOrEqual(width);
-    for (const name of ['Home', 'Live', 'Replays', 'Schedule', 'Standings', 'Season', 'Analysis', 'Settings'])
+    // The four most used with their names, and More for the rest.
+    for (const name of ['Home', 'Live', 'Replays', 'Schedule'])
       await expect(tabs.getByRole('link', { name })).toBeInViewport();
+    await expect(tabs.getByRole('button', { name: 'More' })).toBeInViewport();
+    await expect(tabs.getByRole('link', { name: 'Standings' })).toBeHidden();
     // The mark at the top, the pages only at the bottom.
     await expect(header.getByRole('link', { name: /^F1 Dash/ })).toBeInViewport();
     await expect(header.getByRole('navigation')).toBeHidden();
     expect((await header.boundingBox())!.height, `${width}`).toBeLessThanOrEqual(64);
   }
+});
+
+test('on a phone, More opens the other pages as a sheet from the bottom', async ({ page }) => {
+  await page.goto('/home');
+  const tabs = page.getByRole('navigation', { name: 'Pages' });
+  await tabs.getByRole('button', { name: 'More' }).click();
+  const sheet = page.getByRole('dialog', { name: 'More' });
+  for (const name of ['Standings', 'Season', 'Analysis', 'Settings', 'Stream overlay'])
+    await expect(sheet.getByRole('link', { name })).toBeInViewport();
+  await sheet.getByRole('link', { name: 'Season' }).click();
+  await expect(page).toHaveURL(/\/season/);
+  await expect(sheet).toHaveCount(0);
+  // More stands for the page shown from it.
+  await expect(tabs.getByRole('button', { name: 'More' })).toHaveAttribute('aria-current', 'page');
+  // Escape shuts it too.
+  await tabs.getByRole('button', { name: 'More' }).click();
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
 });
 
 test('layout presets are a menu on a phone', async ({ page }) => {

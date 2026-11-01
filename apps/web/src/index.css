@@ -319,7 +319,7 @@ h1,
  * They are carbon with faint diagonal stripes, dark on light pages too.
  */
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) :is(.site-header, .session-bar, .tab-bar) {
+  :root:not([data-theme='dark']) :is(.site-header, .session-bar, .tab-bar, .tab-sheet) {
     color-scheme: dark;
     --page: #15151e;
     --surface-1: #1f1f27;
@@ -331,7 +331,7 @@ h1,
     --border: #303037;
   }
 }
-:root[data-theme='light'] :is(.site-header, .session-bar, .tab-bar) {
+:root[data-theme='light'] :is(.site-header, .session-bar, .tab-bar, .tab-sheet) {
   color-scheme: dark;
   --page: #15151e;
   --surface-1: #1f1f27;
@@ -422,13 +422,13 @@ h1,
 }
 
 /* The tab of the page shown (phones): bold, its icon in F1 red, under a red line. */
-.tab-bar a[aria-current='page'] {
+.tab-bar :is(a, button)[aria-current='page'] {
   color: var(--ink-1);
 }
-.tab-bar a[aria-current='page'] svg {
+.tab-bar :is(a, button)[aria-current='page'] svg {
   color: var(--accent);
 }
-.tab-bar a[aria-current='page']::before {
+.tab-bar :is(a, button)[aria-current='page']::before {
   content: '';
   position: absolute;
   inset: 0 22% auto;
