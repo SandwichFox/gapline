@@ -1,7 +1,15 @@
 // Track geometry: MultiViewer outlines share the coordinate system of car positions (y up),
 // so both go through the same transform: flip y for the screen, then rotate.
 
-import { cumulativeDistance, type GameCircuitFit, type GameTrack, type SessionInfo } from '@f1dash/core';
+import {
+  cumulativeDistance,
+  indexAt,
+  measure,
+  type GameCircuitFit,
+  type GameTrack,
+  type Measured,
+  type SessionInfo,
+} from '@f1dash/core';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { api } from './api';
@@ -155,6 +163,8 @@ export interface Geometry {
   /** Start/finish line: a short mark across the track at the outline's first point. */
   startFinish: [[number, number], [number, number]];
   corners: { label: string; x: number; y: number }[];
+  /** The outline measured from the line: places on the lap (fractions) to its points. */
+  measured: Measured;
 }
 
 export function buildGeometry(c: Circuit): Geometry {
@@ -226,6 +236,7 @@ export function buildGeometry(c: Circuit): Geometry {
       [p[0] + nx, p[1] + ny],
     ],
     corners,
+    measured: measure(c),
   };
 }
 
@@ -246,4 +257,32 @@ export function sectorPaths(g: Geometry): { number: number; points: [number, num
     }
     return { number: s.number, points };
   });
+}
+
+/** The track's points from one place on the lap to another (fractions from the line), across it too. */
+export function lapSpan(g: Geometry, from: number, to: number): [number, number][] {
+  const n = g.track.length;
+  const a = indexAt(g.measured, from);
+  const b = indexAt(g.measured, to);
+  const out: [number, number][] = [];
+  for (let i = a; ; i = (i + 1) % n) {
+    out.push(g.track[i]!);
+    if (i === b || out.length > n) break;
+  }
+  return out;
+}
+
+/** A short mark across the track at a place on the lap, `half` either side of it. */
+export function crossMark(g: Geometry, at: number, half: number): [[number, number], [number, number]] {
+  const n = g.track.length;
+  const i = indexAt(g.measured, at);
+  const p = g.track[i]!;
+  const a = g.track[(i - 1 + n) % n]!;
+  const b = g.track[(i + 1) % n]!;
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const [nx, ny] = [(-(b[1] - a[1]) / len) * half, ((b[0] - a[0]) / len) * half];
+  return [
+    [p[0] - nx, p[1] - ny],
+    [p[0] + nx, p[1] + ny],
+  ];
 }

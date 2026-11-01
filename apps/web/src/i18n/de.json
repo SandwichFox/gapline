@@ -518,7 +518,16 @@
       "yellow": "langsamer"
     },
     "miniApprox": "ungefähr",
-    "miniApproxTitle": "Für diese Strecke gibt es keine genauen Positionen der Mini-Sektoren; sie sind über die Strecke verteilt."
+    "miniApproxTitle": "Für diese Strecke gibt es keine genauen Positionen der Mini-Sektoren; sie sind über die Strecke verteilt.",
+    "zones": {
+      "drs": "DRS-Zonen",
+      "straight": "Straight Mode",
+      "detection": "Erkennung",
+      "activation": "Overtake-Aktivierung",
+      "approxTitle": "Orte wie berichtet, nicht gemessen: {{note}}",
+      "hide": "Ausblenden",
+      "show": "{{what}} zeigen"
+    }
   },
   "charts": {
     "laps": "Rundenzeiten",

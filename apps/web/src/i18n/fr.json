@@ -518,7 +518,16 @@
       "yellow": "plus lent"
     },
     "miniApprox": "approx.",
-    "miniApproxTitle": "Les données du circuit n’ont pas la position exacte des mini-secteurs ; ils sont répartis le long de la piste."
+    "miniApproxTitle": "Les données du circuit n’ont pas la position exacte des mini-secteurs ; ils sont répartis le long de la piste.",
+    "zones": {
+      "drs": "Zones DRS",
+      "straight": "Straight Mode",
+      "detection": "Détection",
+      "activation": "Activation de l’Overtake",
+      "approxTitle": "Emplacements tels que publiés, non mesurés : {{note}}",
+      "hide": "Masquer",
+      "show": "Afficher {{what}}"
+    }
   },
   "charts": {
     "laps": "Temps au tour",

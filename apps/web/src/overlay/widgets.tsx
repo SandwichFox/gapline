@@ -396,7 +396,12 @@ function MapWidget({ o }: { o: OverlayOptions }) {
   // The circuit itself over the stream, without a panel behind it.
   return (
     <section className="ov-map" data-testid="ov-map">
-      <TrackMap labels={o.labels} highlight={player ? [...o.favorites, player] : o.favorites} maxFps={30} />
+      <TrackMap
+        labels={o.labels}
+        highlight={player ? [...o.favorites, player] : o.favorites}
+        maxFps={30}
+        zones={false}
+      />
     </section>
   );
 }
