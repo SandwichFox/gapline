@@ -1,8 +1,9 @@
 import { parseGmtOffset } from '@f1dash/core';
 import i18n from '../i18n';
+import { isLanguage, LOCALES } from '../i18n/languages';
 
 export function locale(): string {
-  return i18n.language === 'de' ? 'de-DE' : 'en-GB';
+  return isLanguage(i18n.language) ? LOCALES[i18n.language] : LOCALES.en;
 }
 
 // Making an Intl formatter is slow and using one is fast, and the timing formats the same few

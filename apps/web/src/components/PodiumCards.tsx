@@ -9,9 +9,6 @@ const ORDER = ['sm:order-2', 'sm:order-1', 'sm:order-3'];
 
 export function PodiumCards({ rows, testId }: { rows: StandingRow[]; testId?: string }) {
   const { t, i18n } = useTranslation();
-  const german = i18n.language.startsWith('de');
-  const english = new Intl.PluralRules('en', { type: 'ordinal' });
-  const suffix = { one: 'st', two: 'nd', few: 'rd', other: 'th', zero: 'th', many: 'th' } as const;
   return (
     <ol className="grid gap-3 sm:grid-cols-3" data-testid={testId}>
       {rows.slice(0, 3).map((r, i) => {
@@ -33,9 +30,7 @@ export function PodiumCards({ rows, testId }: { rows: StandingRow[]; testId?: st
             ) : null}
             <span className="font-display text-3xl leading-none font-black">
               {pos}
-              <sup className="ml-0.5 align-super text-sm font-bold">
-                {german ? '.' : suffix[english.select(pos)]}
-              </sup>
+              <sup className="ml-0.5 align-super text-sm font-bold">{ordinalSuffix(i18n.language, pos)}</sup>
             </span>
             <span className="mt-2 leading-tight">
               {rest.length ? <span className="block text-sm">{first}</span> : null}
@@ -52,4 +47,23 @@ export function PodiumCards({ rows, testId }: { rows: StandingRow[]; testId?: st
       })}
     </ol>
   );
+}
+
+const english = new Intl.PluralRules('en', { type: 'ordinal' });
+const SUFFIX = { one: 'st', two: 'nd', few: 'rd', other: 'th', zero: 'th', many: 'th' } as const;
+
+/** What follows a place in the language: 1st, 1., 1er, 1º. */
+function ordinalSuffix(language: string, pos: number): string {
+  switch (language.split('-')[0]) {
+    case 'de':
+      return '.';
+    case 'fr':
+      return pos === 1 ? 'er' : 'e';
+    case 'es':
+    case 'it':
+    case 'pt':
+      return 'º';
+    default:
+      return SUFFIX[english.select(pos)];
+  }
 }

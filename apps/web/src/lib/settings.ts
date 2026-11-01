@@ -5,6 +5,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_APPEARANCE, type Appearance } from './appearance';
 import type { ThemeId } from './themes';
+import type { Language } from '../i18n/languages';
 
 export type ColumnId =
   | 'gap'
@@ -32,7 +33,7 @@ export type MomentFilter = 'all' | 'passes' | 'pits' | 'fastest' | 'control';
 export interface Settings extends Appearance {
   /** Dark, light, the system's choice, or a colour theme (themes.ts). */
   theme: ThemeId;
-  language: 'auto' | 'en' | 'de';
+  language: 'auto' | Language;
   timeZone: 'local' | 'track';
   speedUnit: 'kmh' | 'mph';
   tempUnit: 'c' | 'f';

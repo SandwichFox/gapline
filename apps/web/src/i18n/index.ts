@@ -1,22 +1,23 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { useSettings } from '../lib/settings';
+import { isLanguage, pickLanguage, type Language } from './languages';
 
-export const LANGUAGES = ['en', 'de'] as const;
-export type Language = (typeof LANGUAGES)[number];
+export { LANGUAGES, LANGUAGE_NAMES, type Language } from './languages';
 
 export function browserLanguage(): Language {
-  const langs = typeof navigator === 'undefined' ? [] : navigator.languages;
-  return langs.some((l) => l.toLowerCase().startsWith('de')) && !langs[0]?.toLowerCase().startsWith('en')
-    ? 'de'
-    : 'en';
+  return pickLanguage(typeof navigator === 'undefined' ? [] : navigator.languages);
 }
 
-// Each language is a chunk of its own, loaded when it is used: German has every English key (see
-// i18n.test.ts), so no other language is needed alongside.
+// Each language is a chunk of its own, loaded when it is used: every one has every English key
+// (see i18n.test.ts), so no other language is needed alongside.
 const LOAD: Record<Language, () => Promise<{ default: object }>> = {
   en: () => import('./en.json'),
   de: () => import('./de.json'),
+  es: () => import('./es.json'),
+  fr: () => import('./fr.json'),
+  it: () => import('./it.json'),
+  pt: () => import('./pt.json'),
 };
 
 async function load(lng: Language): Promise<void> {
@@ -28,8 +29,10 @@ async function load(lng: Language): Promise<void> {
 function openingLanguage(): Language {
   // (Unit tests run without a page.)
   if (typeof location === 'undefined') return 'en';
-  if (location.pathname.startsWith('/overlay'))
-    return new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+  if (location.pathname.startsWith('/overlay')) {
+    const lang = new URLSearchParams(location.search).get('lang');
+    return isLanguage(lang) ? lang : 'en';
+  }
   const setting = useSettings.getState().language;
   return setting === 'auto' ? browserLanguage() : setting;
 }

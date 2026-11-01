@@ -9,7 +9,6 @@ test('the summary of a race: the result with open penalties added, and the rest'
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/replays/demo-race?lap=19');
-  await page.getByRole('radio', { name: 'English' }).count();
   await page.getByTestId('replay-summary').click();
   await expect(page).toHaveURL(/\/summary\/demo-race$/);
   const summary = page.getByTestId('summary');

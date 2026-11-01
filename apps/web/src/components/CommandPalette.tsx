@@ -13,6 +13,7 @@ import { useUi } from '../lib/ui';
 import { PANELS } from '../panels/registry';
 import { replayActions, SPEEDS } from './ReplayControls';
 import { baseTheme } from '../lib/themes';
+import { LANGUAGE_NAMES, LANGUAGES } from '../i18n/languages';
 
 export function CommandPalette({
   open,
@@ -187,12 +188,15 @@ export function CommandPalette({
         </Command.Group>
 
         <Command.Group heading={t('palette.preferences')}>
-          <Command.Item
-            value="language english deutsch sprache"
-            onSelect={run(() => settings.set({ language: i18n.language === 'de' ? 'en' : 'de' }))}
-          >
-            {t('palette.language')}
-          </Command.Item>
+          {LANGUAGES.filter((l) => l !== i18n.language).map((l) => (
+            <Command.Item
+              key={l}
+              value={`language sprache idioma langue lingua ${LANGUAGE_NAMES[l]}`}
+              onSelect={run(() => settings.set({ language: l }))}
+            >
+              {t('palette.language', { name: LANGUAGE_NAMES[l] })}
+            </Command.Item>
+          ))}
           <Command.Item
             value="theme dark light"
             onSelect={run(() =>
