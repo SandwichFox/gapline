@@ -127,6 +127,7 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 
 - Every session from 2018 on with an F1 TV token (from F1's own archive), every session from 2023 on without one (via OpenF1), your own recordings, and races back to 1996 replayed lap by lap (via Jolpica).
 - Play, pause, speeds from 0.5× to 16×, ±10 s and lap stepping, and a scrubber marked with laps, SC/VSC/red periods and notable messages.
+- **Key moments** in a strip under the player: in a race every pass for a place, pit stop (with its time and the places before and after) and retirement, each new fastest lap, the safety cars, red flags and penalties; in qualifying each new fastest lap. One click jumps there (a pass from the start of its lap, a stop as the car comes in), `<` and `>` step through them, and a menu shows one kind only.
 - Shareable links that open at a lap or a moment, with your drivers and layout.
 - Download any stored session as a file.
 
@@ -389,7 +390,7 @@ All settings are environment variables; `.env.example` lists them with comments.
 | `?`        | Help             | `←` / `→`         | ±10 s (`Shift`: ±1 min) |
 | `1`–`6`    | Layout presets   | `,` / `.`         | Previous / next lap     |
 | `7`–`9`    | Your own layouts | `[` / `]`         | Speed                   |
-| `f`        | Full screen      |                   |                         |
+| `f`        | Full screen      | `<` / `>`         | Previous / next moment  |
 | `Esc`      | Close            |                   |                         |
 
 ## Development

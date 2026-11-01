@@ -26,6 +26,9 @@ export interface DelayPreset {
   delayMs: number;
 }
 
+/** Which of a replay's key moments show: all, or one kind. */
+export type MomentFilter = 'all' | 'passes' | 'pits' | 'fastest' | 'control';
+
 export interface Settings extends Appearance {
   /** Dark, light, the system's choice, or a colour theme (themes.ts). */
   theme: ThemeId;
@@ -62,6 +65,9 @@ export interface Settings extends Appearance {
   overlayKey: string;
   /** The overlay manager's choices, as an overlay query string. */
   overlayPrefs: string;
+  /** Replays: the key moments strip under the player, and which of them it shows. */
+  replayMoments: boolean;
+  momentFilter: MomentFilter;
   set(patch: Partial<Omit<Settings, 'set' | 'toggleFavorite' | 'toggleColumn'>>): void;
   toggleFavorite(tla: string): void;
   toggleColumn(id: ColumnId): void;
@@ -108,6 +114,8 @@ export const useSettings = create<Settings>()(
       reminderLeadMin: 15,
       overlayKey: '',
       overlayPrefs: '',
+      replayMoments: true,
+      momentFilter: 'all',
       set: (patch) => set(patch),
       toggleFavorite: (tla) => {
         const favs = get().favorites;

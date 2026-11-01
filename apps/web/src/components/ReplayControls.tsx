@@ -1,5 +1,14 @@
 import { formatClock, type Markers } from '@f1dash/core';
-import { ChevronsLeft, ChevronsRight, Link2, Pause, Play, RotateCcw, RotateCw } from 'lucide-react';
+import {
+  ChevronsLeft,
+  ChevronsRight,
+  Link2,
+  ListVideo,
+  Pause,
+  Play,
+  RotateCcw,
+  RotateCw,
+} from 'lucide-react';
 import {
   useEffect,
   useMemo,
@@ -11,8 +20,10 @@ import {
 import { useTranslation } from 'react-i18next';
 import { connection } from '../lib/connection';
 import { usePlaybackNow } from '../lib/hooks';
+import { useSettings } from '../lib/settings';
 import { copyShareLink } from '../lib/share';
 import { playbackNow, useSession } from '../lib/store';
+import { seekMoment } from './KeyMoments';
 import { PillSelect } from './PillSelect';
 
 export const SPEEDS = [0.5, 1, 2, 4, 8, 16] as const;
@@ -70,6 +81,8 @@ export function ReplayControls() {
   const range = useSession((s) => s.range);
   const markers = useSession((s) => s.markers);
   const totalLaps = useSession((s) => s.state.topics.LapCount?.TotalLaps);
+  const moments = useSession((s) => s.markers?.moments?.length ?? 0);
+  const momentsShown = useSettings((s) => s.replayMoments);
   const now = usePlaybackNow(250);
 
   useEffect(() => {
@@ -100,6 +113,12 @@ export function ReplayControls() {
             return true;
           case ']':
             replayActions.speed(1);
+            return true;
+          case '<':
+            seekMoment(-1);
+            return true;
+          case '>':
+            seekMoment(1);
             return true;
         }
         return false;
@@ -178,6 +197,16 @@ export function ReplayControls() {
         <IconButton label={t('share.copyMoment')} onClick={() => void copyShareLink()}>
           <Link2 size={15} />
         </IconButton>
+        {moments ? (
+          <IconButton
+            label={t(momentsShown ? 'moments.hide' : 'moments.showStrip')}
+            pressed={momentsShown}
+            testId="moments-toggle"
+            onClick={() => useSettings.getState().set({ replayMoments: !momentsShown })}
+          >
+            <ListVideo size={15} />
+          </IconButton>
+        ) : null}
       </div>
       <div className="flex items-baseline justify-between gap-3 text-sm whitespace-nowrap tabular max-sm:col-span-2 xl:order-3">
         {lap !== undefined ? (
@@ -203,10 +232,14 @@ export function ReplayControls() {
 function IconButton({
   label,
   onClick,
+  pressed,
+  testId,
   children,
 }: {
   label: string;
   onClick: () => void;
+  pressed?: boolean;
+  testId?: string;
   children: ReactNode;
 }) {
   return (
@@ -214,8 +247,10 @@ function IconButton({
       type="button"
       title={label}
       aria-label={label}
+      aria-pressed={pressed}
+      data-testid={testId}
       onClick={onClick}
-      className="flex size-8 items-center justify-center rounded-md text-ink-2 hover:bg-surface-2 hover:text-ink-1"
+      className={`flex size-8 items-center justify-center rounded-md hover:bg-surface-2 hover:text-ink-1 ${pressed ? 'text-ink-1' : 'text-ink-2'}`}
     >
       {children}
     </button>

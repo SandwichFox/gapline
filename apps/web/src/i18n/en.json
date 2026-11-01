@@ -462,6 +462,36 @@
     "partial": "This is a partial recording made by this server.",
     "downloadFull": "Download the full session"
   },
+  "moments": {
+    "title": "Key moments",
+    "showStrip": "Show key moments (< and >)",
+    "hide": "Hide key moments",
+    "filter": "Which moments",
+    "show": {
+      "all": "All moments",
+      "passes": "Passes",
+      "pits": "Pit stops",
+      "fastest": "Fastest laps",
+      "control": "Race control"
+    },
+    "prev": "Previous moment (<)",
+    "next": "Next moment (>)",
+    "lap": "L{{lap}}",
+    "overtake": "{{a}} passes {{b}} for P{{place}}",
+    "pit": "{{a}} pits",
+    "stop": "{{stop}} s",
+    "fastest": "{{a}} fastest lap {{time}}",
+    "retired": "{{a}} out",
+    "penalty": {
+      "time": "{{seconds}} s penalty",
+      "driveThrough": "drive-through",
+      "stopGo": "{{seconds}} s stop-and-go"
+    },
+    "sc": "Safety car",
+    "vsc": "Virtual safety car",
+    "red": "Red flag",
+    "chequered": "Chequered flag"
+  },
   "map": {
     "unavailable": "No track map for this session",
     "noPositions": "Live car positions need an F1 TV token. Replays include them.",
@@ -689,6 +719,7 @@
     "seek60": "Back / forward 1 minute",
     "lap": "Previous / next lap",
     "speed": "Slower / faster",
+    "moment": "Previous / next key moment",
     "replayNote": "Playback shortcuts work in replays.",
     "userPresets": "Your first three saved layouts",
     "fullscreen": "Fullscreen on/off"
