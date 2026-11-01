@@ -1,5 +1,6 @@
 // WebSocket protocol between server and dashboard.
 
+import type { Moment } from './moments';
 import type { SessionMeta } from './session';
 import type { F1State } from './state';
 import type { CarBatch, PosBatch } from './telemetry';
@@ -39,6 +40,8 @@ export interface Markers {
   sessionStatus: { t: number; status: string }[];
   /** Notable race control messages (red flags, safety cars, penalties). */
   notes: { t: number; kind: 'red' | 'sc' | 'vsc' | 'penalty' | 'chequered'; text: string }[];
+  /** The session's key moments, to jump to. */
+  moments?: Moment[];
 }
 
 export interface TelemetrySnapshot {

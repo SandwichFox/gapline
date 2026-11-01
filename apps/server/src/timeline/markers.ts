@@ -1,4 +1,4 @@
-import { asList, parseUtc, type F1State, type Markers } from '@f1dash/core';
+import { asList, keyMoments, parseUtc, type F1State, type Markers } from '@f1dash/core';
 
 /** Markers for a whole session, from its final state. */
 export function computeMarkers(head: F1State): Markers {
@@ -29,5 +29,6 @@ export function computeMarkers(head: F1State): Markers {
     trackStatus: d.trackStatusLog.map(({ t, status }) => ({ t, status })),
     sessionStatus: d.sessionStatusLog,
     notes: notes.sort((a, b) => a.t - b.t),
+    moments: keyMoments(head),
   };
 }

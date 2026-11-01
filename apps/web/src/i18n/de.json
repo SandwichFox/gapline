@@ -462,6 +462,36 @@
     "partial": "Dies ist eine unvollständige Aufzeichnung dieses Servers.",
     "downloadFull": "Komplette Session herunterladen"
   },
+  "moments": {
+    "title": "Schlüsselmomente",
+    "showStrip": "Schlüsselmomente zeigen (< und >)",
+    "hide": "Schlüsselmomente ausblenden",
+    "filter": "Welche Momente",
+    "show": {
+      "all": "Alle Momente",
+      "passes": "Überholmanöver",
+      "pits": "Boxenstopps",
+      "fastest": "Schnellste Runden",
+      "control": "Rennleitung"
+    },
+    "prev": "Vorheriger Moment (<)",
+    "next": "Nächster Moment (>)",
+    "lap": "R{{lap}}",
+    "overtake": "{{a}} überholt {{b}}, P{{place}}",
+    "pit": "{{a}} an der Box",
+    "stop": "{{stop}} s",
+    "fastest": "{{a}} schnellste Runde {{time}}",
+    "retired": "{{a}} ausgeschieden",
+    "penalty": {
+      "time": "{{seconds}} s Strafe",
+      "driveThrough": "Durchfahrtsstrafe",
+      "stopGo": "{{seconds}} s Stop-and-Go"
+    },
+    "sc": "Safety-Car",
+    "vsc": "Virtuelles Safety-Car",
+    "red": "Rote Flagge",
+    "chequered": "Zielflagge"
+  },
   "map": {
     "unavailable": "Keine Streckenkarte für diese Session",
     "noPositions": "Live-Fahrzeugpositionen brauchen ein F1-TV-Token. In Wiederholungen sind sie enthalten.",
@@ -689,6 +719,7 @@
     "seek60": "1 Minute zurück / vor",
     "lap": "Vorherige / nächste Runde",
     "speed": "Langsamer / schneller",
+    "moment": "Vorheriger / nächster Schlüsselmoment",
     "replayNote": "Wiedergabe-Kürzel gelten in Wiederholungen.",
     "userPresets": "Deine ersten drei gespeicherten Layouts",
     "fullscreen": "Vollbild an/aus"

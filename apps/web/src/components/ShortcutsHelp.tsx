@@ -14,6 +14,7 @@ const SHORTCUTS: [string, string][] = [
   ['Shift ← / →', 'shortcuts.seek60'],
   [', / .', 'shortcuts.lap'],
   ['[ / ]', 'shortcuts.speed'],
+  ['< / >', 'shortcuts.moment'],
 ];
 
 export function ShortcutsHelp({ onClose }: { onClose: () => void }) {

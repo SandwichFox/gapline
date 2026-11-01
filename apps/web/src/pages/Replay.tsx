@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Dashboard } from '../components/Dashboard';
+import { KeyMoments } from '../components/KeyMoments';
 import { ReplayControls, replayActions } from '../components/ReplayControls';
 import { TopBar } from '../components/TopBar';
 import { prepareReplay, replayDownloadUrl, useReplayStatus } from '../lib/api';
@@ -137,7 +138,12 @@ export function Replay() {
           </a>
         </>
       }
-      player={<ReplayControls />}
+      player={
+        <>
+          <ReplayControls />
+          <KeyMoments />
+        </>
+      }
       footer={
         status.data?.partial ? (
           <div

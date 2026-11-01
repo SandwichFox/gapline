@@ -1963,6 +1963,14 @@ h1,
   transform: rotate(-45deg);
 }
 
+/* A replay's key moments: a row that scrolls along, with a thin bar to drag. */
+.moments-strip {
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+  mask-image: linear-gradient(to right, transparent, #000 0.75rem, #000 calc(100% - 0.75rem), transparent);
+  padding-inline: 0.75rem;
+}
+
 /* The settings' sections down the side: chips in a row on narrow screens, a list on wide ones. */
 .settings-side-nav {
   display: flex;

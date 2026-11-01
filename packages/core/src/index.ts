@@ -22,3 +22,4 @@ export * from './season';
 export * from './radiotext';
 export * from './summary';
 export * from './title';
+export * from './moments';
