@@ -5,6 +5,7 @@ import { BoxPlot, type BoxRow } from '../../components/BoxPlot';
 import { Card } from '../../components/Card';
 import { LineChart, type Series } from '../../components/LineChart';
 import { Chip } from '../../components/Panel';
+import { StatTile, StatTiles } from '../../components/StatTiles';
 import { dashedAmong } from '../../lib/focus';
 
 const CUTOFFS = [0, 1.05, 1.07, 1.1];
@@ -71,60 +72,103 @@ export function LapTimes({ data }: { data: SessionLaps }) {
   const toggle = (num: string) =>
     setPicked(picked.includes(num) ? picked.filter((n) => n !== num) : [...picked, num]);
 
-  if (!drivers.length) return <p className="mt-4 text-ink-3">{t('analysis.noLaps')}</p>;
+  // The figures of the drivers chosen: the session's fastest lap, then the best and steadiest pace.
+  const top = fastest[0];
+  const topDriver = top ? byNum.get(top.num) : undefined;
+  const steadiest = [...boxes].sort((a, b) => a.stats.q3 - a.stats.q1 - (b.stats.q3 - b.stats.q1))[0];
+  const lapCount = shown.reduce((n, d) => n + (filtered.get(d.num)?.length ?? 0), 0);
+
+  if (!drivers.length) return <p className="text-ink-3">{t('analysis.noLaps')}</p>;
   return (
-    <div className="mt-4 flex flex-col gap-4" data-testid="lap-analysis">
-      <div className="flex flex-wrap items-center gap-1">
-        {drivers.map((d) => (
-          <button
-            key={d.num}
-            type="button"
-            aria-pressed={picked.includes(d.num)}
-            onClick={() => toggle(d.num)}
-            className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold ${
-              picked.includes(d.num) ? 'bg-surface-3 text-ink-1' : 'text-ink-3 hover:bg-surface-2'
-            }`}
-          >
-            <span className="h-3 w-1 rounded-sm" style={{ background: d.color }} />
-            {d.tla}
-          </button>
-        ))}
-        <span className="ml-2 flex gap-1">
-          <Chip onClick={() => setPicked(drivers.slice(0, 5).map((d) => d.num))}>{t('analysis.top5')}</Chip>
-          <Chip onClick={() => setPicked(drivers.map((d) => d.num))}>{t('analysis.all')}</Chip>
-        </span>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
-        <label className="flex items-center gap-1.5">
-          <input type="checkbox" checked={includePit} onChange={() => setIncludePit(!includePit)} />
-          {t('analysis.includePit')}
-        </label>
-        <label className="flex items-center gap-1.5">
-          <input
-            type="checkbox"
-            checked={includeNeutral}
-            onChange={() => setIncludeNeutral(!includeNeutral)}
+    <div className="flex flex-col gap-4" data-testid="lap-analysis">
+      <StatTiles testId="lap-figures">
+        {top ? (
+          <StatTile
+            label={t('analysis.fastestLap')}
+            value={<span className="text-t-purple">{fmt(top.ms)}</span>}
+            sub={`${topDriver?.tla ?? top.num} · ${t('summary.onLap', { lap: top.lap })}`}
+            color={topDriver?.color}
           />
-          {t('analysis.includeNeutral')}
-        </label>
-        <label className="flex items-center gap-1.5">
-          {t('analysis.cutoff')}
-          <select
-            value={cutoff}
-            onChange={(e) => setCutoff(Number(e.target.value))}
-            className="rounded-md border border-line bg-surface-2 px-1.5 py-0.5"
-          >
-            {CUTOFFS.map((c) => (
-              <option key={c} value={c}>
-                {c ? `${Math.round(c * 100)} %` : t('analysis.cutoffOff')}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex items-center gap-1.5">
-          <input type="checkbox" checked={!clock} onChange={() => setClock(!clock)} />
-          {t('analysis.seconds')}
-        </label>
+        ) : null}
+        {boxes[0] ? (
+          <StatTile
+            label={t('analysis.bestPace')}
+            value={fmt(boxes[0].stats.median * 1000)}
+            sub={`${boxes[0].label} · ${t('analysis.median')}`}
+            color={boxes[0].color}
+          />
+        ) : null}
+        {steadiest ? (
+          <StatTile
+            label={t('analysis.steadiest')}
+            value={`±${((steadiest.stats.q3 - steadiest.stats.q1) / 2).toFixed(3)}`}
+            sub={`${steadiest.label} · ${t('analysis.spread')}`}
+            color={steadiest.color}
+          />
+        ) : null}
+        <StatTile
+          label={t('analysis.lapsShown')}
+          value={lapCount}
+          sub={t('analysis.ofDrivers', { count: shown.length })}
+        />
+      </StatTiles>
+
+      <div
+        className="flex flex-col gap-3 rounded-panel border border-line bg-surface-1 p-3"
+        data-testid="lap-filters"
+      >
+        <div className="flex flex-wrap items-center gap-1">
+          {drivers.map((d) => (
+            <button
+              key={d.num}
+              type="button"
+              aria-pressed={picked.includes(d.num)}
+              onClick={() => toggle(d.num)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+                picked.includes(d.num) ? 'bg-surface-3 text-ink-1' : 'text-ink-3 hover:bg-surface-2'
+              }`}
+            >
+              <span className="h-3 w-1 rounded-sm" style={{ background: d.color }} />
+              {d.tla}
+            </button>
+          ))}
+          <span className="ml-2 flex gap-1">
+            <Chip onClick={() => setPicked(drivers.slice(0, 5).map((d) => d.num))}>{t('analysis.top5')}</Chip>
+            <Chip onClick={() => setPicked(drivers.map((d) => d.num))}>{t('analysis.all')}</Chip>
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
+          <label className="flex items-center gap-1.5">
+            <input type="checkbox" checked={includePit} onChange={() => setIncludePit(!includePit)} />
+            {t('analysis.includePit')}
+          </label>
+          <label className="flex items-center gap-1.5">
+            <input
+              type="checkbox"
+              checked={includeNeutral}
+              onChange={() => setIncludeNeutral(!includeNeutral)}
+            />
+            {t('analysis.includeNeutral')}
+          </label>
+          <label className="flex items-center gap-1.5">
+            {t('analysis.cutoff')}
+            <select
+              value={cutoff}
+              onChange={(e) => setCutoff(Number(e.target.value))}
+              className="pill-select rounded-full px-2.5 py-0.5"
+            >
+              {CUTOFFS.map((c) => (
+                <option key={c} value={c}>
+                  {c ? `${Math.round(c * 100)} %` : t('analysis.cutoffOff')}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-1.5">
+            <input type="checkbox" checked={!clock} onChange={() => setClock(!clock)} />
+            {t('analysis.seconds')}
+          </label>
+        </div>
       </div>
 
       <Card title={t('analysis.evolution')}>

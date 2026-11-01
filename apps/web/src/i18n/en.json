@@ -1105,7 +1105,16 @@
       "gLong": "Longitudinal g (braking negative)",
       "gLat": "Lateral g",
       "elevation": "Elevation"
-    }
+    },
+    "fastestLap": "Fastest lap",
+    "bestPace": "Best pace",
+    "median": "median lap",
+    "steadiest": "Most consistent",
+    "spread": "half the middle laps' spread",
+    "lapsShown": "Laps",
+    "ofDrivers_one": "of {{count}} driver",
+    "ofDrivers_other": "of {{count}} drivers",
+    "topSpeed": "top {{v}} km/h"
   },
   "season": {
     "title": "Season",
@@ -1122,7 +1131,6 @@
     "first": "1st",
     "second": "2nd",
     "third": "3rd",
-    "matrixNote": "Grand Prix results; gold, silver, bronze for the podium, green for points, red for retirements and disqualifications.",
     "withSprints": "Include sprints",
     "analysis": "Championship analysis",
     "evolution": "Position after each round",
@@ -1149,7 +1157,20 @@
       "fastestLaps": "Fastest laps",
       "sprintWins": "Sprint wins",
       "avgFinish": "Average classified Grand Prix finish"
-    }
+    },
+    "leader": "Leader",
+    "mostWins": "Most wins",
+    "mostPoles": "Most poles",
+    "winners": "Winners",
+    "progress": "Season",
+    "raced": "Grands Prix raced",
+    "date": "Date",
+    "winner": "Winner",
+    "team": "Team",
+    "inPoints": "Points",
+    "out": "Retired or disqualified",
+    "fewer": "Fewer",
+    "more": "More"
   },
   "appearance": {
     "accent": "Accent colour",

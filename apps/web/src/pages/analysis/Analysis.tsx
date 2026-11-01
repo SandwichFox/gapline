@@ -3,17 +3,19 @@
 
 import type { CatalogEntry, CatalogMeeting } from '@f1dash/core';
 import { useQueryClient } from '@tanstack/react-query';
+import { FileText, Play } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useSearchParams } from 'react-router';
+import { PillLink } from '../../components/PageSection';
+import { PillSelect } from '../../components/PillSelect';
+import { TopBar } from '../../components/TopBar';
 import { ApiError, prepareReplay, useCatalog, useReplayStatus, useSessionLaps } from '../../lib/api';
-import { formatDate } from '../../lib/format';
+import { formatDate, place } from '../../lib/format';
 import { FidelityBadge } from '../Replays';
 import { YearSelect } from '../Schedule';
 import { LapTimes } from './LapTimes';
 import { TelemetryAnalysis } from './TelemetryAnalysis';
-import { PillSelect } from '../../components/PillSelect';
-import { TopBar } from '../../components/TopBar';
 
 export function Analysis({ tab }: { tab: 'laps' | 'telemetry' }) {
   const { t } = useTranslation();
@@ -39,42 +41,132 @@ export function Analysis({ tab }: { tab: 'laps' | 'telemetry' }) {
   return (
     <div className="page" data-testid="analysis">
       <TopBar title={t('analysis.title')} className="mb-4">
-        <nav className="seg flex rounded-md bg-surface-2 p-1 text-sm">
+        <YearSelect year={year} onChange={(y) => setParams({ year: String(y) })} from={1996} />
+      </TopBar>
+      <div className="flex flex-col gap-6">
+        <SessionHeader
+          meetings={catalog.data?.meetings ?? []}
+          value={id}
+          laps={laps.data !== undefined}
+          onChange={(session) => set({ session })}
+        />
+        <nav className="seg flex border-b border-line text-sm md:text-base">
           {tabs.map((x) => (
             <NavLink
               key={x.to}
               to={{ pathname: `/analysis/${x.to}`, search: params.toString() }}
-              className={({ isActive }) =>
-                `rounded px-3 py-1 ${isActive ? 'bg-ink-1 text-page' : 'text-ink-2 hover:text-ink-1'}`
-              }
+              className="py-2.5"
             >
               {x.label}
             </NavLink>
           ))}
         </nav>
-        <SessionSelect
-          meetings={catalog.data?.meetings ?? []}
-          value={id}
-          onChange={(session) => set({ session })}
-        />
-        <YearSelect year={year} onChange={(y) => setParams({ year: String(y) })} from={1996} />
-      </TopBar>
-      {catalog.isLoading || laps.isLoading ? (
-        <p className="mt-4 text-ink-3">{t('common.loading')}</p>
-      ) : notStored && id ? (
-        <Download id={id} entry={entry} />
-      ) : laps.error ? (
-        <p className="mt-4 text-s-critical">{t('common.error', { message: laps.error.message })}</p>
-      ) : laps.data ? (
-        tab === 'laps' ? (
-          <LapTimes key={id} data={laps.data} />
+        {catalog.isLoading || laps.isLoading ? (
+          <p className="text-ink-3">{t('common.loading')}</p>
+        ) : notStored && id ? (
+          <Download id={id} entry={entry} />
+        ) : laps.error ? (
+          <p className="text-s-critical">{t('common.error', { message: laps.error.message })}</p>
+        ) : laps.data ? (
+          tab === 'laps' ? (
+            <LapTimes key={id} data={laps.data} />
+          ) : (
+            <TelemetryAnalysis key={id} data={laps.data} session={id!} />
+          )
         ) : (
-          <TelemetryAnalysis key={id} data={laps.data} session={id!} />
-        )
-      ) : (
-        <p className="mt-4 text-ink-3">{t('analysis.pick')}</p>
-      )}
+          <p className="text-ink-3">{t('analysis.pick')}</p>
+        )}
+      </div>
     </div>
+  );
+}
+
+/**
+ * The session analysed, as the replays' latest weekend: the Grand Prix big, its other sessions a
+ * click away, any other session from the menu, and its replay and summary.
+ */
+function SessionHeader({
+  meetings,
+  value,
+  laps,
+  onChange,
+}: {
+  meetings: CatalogMeeting[];
+  value?: string;
+  /** Its laps are on the server: a summary can be made. */
+  laps: boolean;
+  onChange: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const meeting = meetings.find((m) => m.sessions.some((s) => s.id === value));
+  const current = meeting?.sessions.find((s) => s.id === value);
+  const name = (s: CatalogEntry) => t(`schedule.session.${s.sessionName}`, { defaultValue: s.sessionName });
+  return (
+    <section
+      className="relative overflow-hidden rounded-panel border border-line bg-surface-1 p-5 md:p-6"
+      data-testid="analysis-header"
+    >
+      <div aria-hidden className="speed-lines pointer-events-none absolute inset-y-0 right-0 w-1/2" />
+      <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start">
+        <div className="min-w-0 flex-1">
+          <div className="font-wide text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">
+            {meeting?.round
+              ? t('replays.round', { round: meeting.round })
+              : meeting
+                ? t('replays.testing')
+                : ''}
+            {current?.start
+              ? ` · ${formatDate(current.start, { day: '2-digit', month: 'short', year: 'numeric' })}`
+              : ''}
+          </div>
+          <h2 className="mt-1.5 font-display text-3xl leading-none font-extrabold md:text-4xl">
+            {meeting?.name ?? t('analysis.pick')}
+          </h2>
+          {meeting ? (
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-ink-2">
+              {current ? <span className="font-semibold text-ink-1">{name(current)}</span> : null}
+              {current ? <FidelityBadge fidelity={current.fidelity} /> : null}
+              <span>{place(meeting.circuit, meeting.location, meeting.country)}</span>
+            </p>
+          ) : null}
+        </div>
+        <SessionSelect meetings={meetings} value={value} onChange={onChange} />
+      </div>
+      {meeting ? (
+        <div className="relative mt-5 flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('analysis.session')}>
+            {meeting.sessions
+              .filter((s) => s.replayable)
+              .map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  aria-pressed={s.id === value}
+                  onClick={() => onChange(s.id)}
+                  data-testid="analysis-weekend-session"
+                  className={`rounded-full px-3 py-1.5 text-sm font-semibold ${
+                    s.id === value ? 'bg-ink-1 text-page' : 'bg-surface-2 text-ink-2 hover:text-ink-1'
+                  }`}
+                >
+                  {name(s)}
+                </button>
+              ))}
+          </div>
+          {current ? (
+            <span className="flex flex-wrap gap-2 lg:ml-auto">
+              <PillLink to={`/replays/${current.id}`}>
+                <Play size={14} /> {t('header.replay')}
+              </PillLink>
+              {laps ? (
+                <PillLink to={`/summary/${current.id}`}>
+                  <FileText size={14} /> {t('summary.link')}
+                </PillLink>
+              ) : null}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
   );
 }
 
@@ -88,44 +180,31 @@ function SessionSelect({
   onChange: (id: string) => void;
 }) {
   const { t } = useTranslation();
-  const current = meetings.flatMap((m) => m.sessions).find((s) => s.id === value);
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <PillSelect
-        value={value ?? ''}
-        onChange={(e) => onChange(e.target.value)}
-        aria-label={t('analysis.session')}
-        data-testid="analysis-session"
-        className="max-w-full min-w-0"
-        selectClassName="max-w-full truncate text-sm"
-      >
-        {value ? null : <option value="">{t('analysis.pick')}</option>}
-        {meetings.map((m) =>
-          m.sessions.some((s) => s.replayable) ? (
-            <optgroup key={m.key} label={m.name}>
-              {m.sessions
-                .filter((s) => s.replayable)
-                .map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {m.name} · {s.sessionName}
-                    {s.prepared ? ' ✓' : ''}
-                  </option>
-                ))}
-            </optgroup>
-          ) : null,
-        )}
-      </PillSelect>
-      {current ? (
-        <>
-          <FidelityBadge fidelity={current.fidelity} />
-          <span className="text-xs text-ink-3">
-            {current.start
-              ? formatDate(current.start, { day: '2-digit', month: 'short', year: 'numeric' })
-              : ''}
-          </span>
-        </>
-      ) : null}
-    </div>
+    <PillSelect
+      value={value ?? ''}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={t('analysis.session')}
+      data-testid="analysis-session"
+      className="max-w-full min-w-0 lg:max-w-sm"
+      selectClassName="max-w-full truncate text-sm"
+    >
+      {value ? null : <option value="">{t('analysis.pick')}</option>}
+      {meetings.map((m) =>
+        m.sessions.some((s) => s.replayable) ? (
+          <optgroup key={m.key} label={m.name}>
+            {m.sessions
+              .filter((s) => s.replayable)
+              .map((s) => (
+                <option key={s.id} value={s.id}>
+                  {m.name} · {s.sessionName}
+                  {s.prepared ? ' ✓' : ''}
+                </option>
+              ))}
+          </optgroup>
+        ) : null,
+      )}
+    </PillSelect>
   );
 }
 
@@ -134,7 +213,7 @@ function Download({ id, entry }: { id: string; entry?: CatalogEntry }) {
   const { t } = useTranslation();
   const [started, setStarted] = useState(false);
   return (
-    <div className="mt-4 rounded-panel border border-line bg-surface-1 p-4 text-sm">
+    <div className="rounded-panel border border-line bg-surface-1 p-4 text-sm">
       <p className="mb-3 text-ink-2">
         {t('analysis.notStored', { name: entry ? `${entry.meetingName} · ${entry.sessionName}` : id })}
       </p>
@@ -148,7 +227,7 @@ function Download({ id, entry }: { id: string; entry?: CatalogEntry }) {
             setStarted(true);
             void prepareReplay(id);
           }}
-          className="rounded-md bg-ink-1 px-3 py-1.5 text-page"
+          className="rounded-full bg-accent px-4 py-1.5 font-bold text-white"
         >
           {t('analysis.download')}
         </button>

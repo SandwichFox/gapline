@@ -148,10 +148,10 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 <summary><b>Analysis, practice and qualifying</b>: lap times, telemetry, long runs, the cut-off</summary>
 
 - **Session summary:** a session in one page once it is over (Summary on a replay, or on Live after the flag): the result, a race's with the time penalties not served added; the fastest lap; who moved most from the grid; the penalties and whether they were served; every car's tyres; and the last team radio with its words. Copy as text puts the gist into a chat.
-- **Lap times:** every lap of a session over the race, consistency as box plots and the fastest laps, without pit laps and outliers (105/107/110 %).
-- **Telemetry:** up to six laps over the distance with the running gap, speed, throttle, brake, gear, revs, longitudinal and lateral g and the elevation.
+- **Analysis page:** the session up top with its Grand Prix, the weekend's other sessions a click away and its replay and summary. **Lap times:** the fastest lap, the best and steadiest pace at a glance, every lap over the race, consistency as box plots and the fastest laps, without pit laps and outliers (105/107/110 %).
+- **Telemetry:** up to six laps, each with its time, gap and top speed, over the distance in one panel: the running gap, speed, throttle, brake, gear, revs, longitudinal and lateral g and the elevation.
 - **Title fight** (on Standings): who can still win the championship with the points left, whether it is decided, and where the leader and each rival must finish for it to be decided at the next race; and whether the constructors' title is still open.
-- **Season:** every Grand Prix's pole, sprint and podium, every driver's results round by round, and how often each finished where; the standings with positions after every round, share of the points and sortable statistics.
+- **Season:** its figures at a glance (the leader, the most wins and poles, how many winners, how far along), every Grand Prix's winner and team, pole, sprint and podium, every driver's results round by round, and how often each finished where; the standings with positions after every round, share of the points and sortable statistics.
 - **Lap comparison:** any two laps over the distance, with the running gap, speed, throttle, brake and gear, and a map coloured by who was faster where.
 - **Long runs** in practice: race-pace stints with pace and degradation per compound.
 - **Qualifying cut-off:** the projected order once the laps in progress are done, who is in danger, and what each car needs to get through. Theoretical best laps in the panel and as an optional tower column.

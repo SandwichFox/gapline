@@ -13,7 +13,6 @@ import {
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card } from '../../components/Card';
 import { LineChart, type Series } from '../../components/LineChart';
 import { useLapTelemetries } from '../../lib/api';
 import { dashedAmong } from '../../lib/focus';
@@ -58,10 +57,13 @@ export function TelemetryAnalysis({ data, session }: { data: SessionLaps; sessio
     tla: byNum.get(p.driver)?.tla ?? p.driver,
   }));
   const set = (i: number, p: Pick) => setPicks(picks.map((x, k) => (k === i ? p : x)));
+  // Each lap's time, its gap to the reference (the first) and its top speed once its trace is in.
+  const times = resolved.map((p) => data.laps[p.driver]?.find((l) => l.lap === p.lap)?.time);
+  const top = traces.map((tr) => (tr ? Math.max(...tr.points.map((x) => x.speed)) : undefined));
 
   return (
-    <div className="mt-4 flex flex-col gap-4" data-testid="telemetry-analysis">
-      <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-4" data-testid="telemetry-analysis">
+      <div className="flex flex-col gap-2 rounded-panel border border-line bg-surface-1 p-3">
         {picks.map((p, i) => (
           <div key={i} className="flex flex-wrap items-center gap-2 text-sm" data-testid="telemetry-pick">
             <span
@@ -76,7 +78,7 @@ export function TelemetryAnalysis({ data, session }: { data: SessionLaps; sessio
               value={p.driver}
               aria-label={t('analysis.driverN', { n: i + 1 })}
               onChange={(e) => set(i, { driver: e.target.value })}
-              className="rounded-md border border-line bg-surface-2 px-1.5 py-0.5"
+              className="pill-select rounded-full px-3 py-1 font-bold"
             >
               {drivers.map((d) => (
                 <option key={d.num} value={d.num}>
@@ -90,7 +92,21 @@ export function TelemetryAnalysis({ data, session }: { data: SessionLaps; sessio
               lap={resolved[i]!.lap}
               onChange={(lap) => set(i, { ...p, lap })}
             />
-            {i === 0 ? <span className="text-xs text-ink-3">{t('analysis.reference')}</span> : null}
+            <span className="flex items-baseline gap-3 tabular" data-testid="telemetry-lap-info">
+              {times[i] !== undefined ? <span className="font-bold">{formatLapTime(times[i])}</span> : null}
+              {i === 0 ? (
+                <span className="text-xs text-ink-3">{t('analysis.reference')}</span>
+              ) : times[i] !== undefined && times[0] !== undefined ? (
+                <span className={times[i]! <= times[0]! ? 'text-t-green' : 'text-ink-2'}>
+                  {`${times[i]! - times[0]! >= 0 ? '+' : '−'}${(Math.abs(times[i]! - times[0]!) / 1000).toFixed(3)}`}
+                </span>
+              ) : null}
+              {top[i] !== undefined ? (
+                <span className="text-xs text-ink-3">
+                  {t('analysis.topSpeed', { v: Math.round(top[i]!) })}
+                </span>
+              ) : null}
+            </span>
             {picks.length > 1 ? (
               <button
                 type="button"
@@ -110,7 +126,7 @@ export function TelemetryAnalysis({ data, session }: { data: SessionLaps; sessio
               const next = drivers.find((d) => !picks.some((p) => p.driver === d.num)) ?? drivers[0];
               if (next) setPicks([...picks, { driver: next.num }]);
             }}
-            className="inline-flex w-fit items-center gap-1 rounded-md bg-surface-2 px-2 py-0.5 text-sm text-ink-2 hover:text-ink-1"
+            className="inline-flex w-fit items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-sm font-semibold text-ink-2 hover:text-ink-1"
           >
             <Plus size={14} />
             {t('analysis.addLap')}
@@ -148,7 +164,7 @@ function LapSelect({
       value={lap ?? ''}
       aria-label={t('analysis.lapOf', { tla: driver.tla })}
       onChange={(e) => onChange(Number(e.target.value))}
-      className="rounded-md border border-line bg-surface-2 px-1.5 py-0.5 tabular"
+      className="pill-select rounded-full px-3 py-1 tabular"
     >
       {laps.map((l) => (
         <option key={l.lap} value={l.lap}>
@@ -264,10 +280,14 @@ function Charts({
         ]
       : []),
   ];
+  // One panel, the channels one under the other on the same distance, so a corner lines up down it.
   return (
-    <div className="flex flex-col gap-3">
-      {charts.map((c) => (
-        <Card key={c.key} title={t(`analysis.channel.${c.key}`)}>
+    <section className="rounded-panel border border-line bg-surface-1 p-4">
+      {charts.map((c, i) => (
+        <div key={c.key} className={i ? 'mt-3 border-t border-line pt-3' : ''}>
+          <h3 className="mb-1 font-wide text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">
+            {t(`analysis.channel.${c.key}`)}
+          </h3>
           <LineChart
             {...common}
             height={c.height}
@@ -277,8 +297,8 @@ function Charts({
             ariaLabel={t(`analysis.channel.${c.key}`)}
             testId={`telemetry-${c.key}`}
           />
-        </Card>
+        </div>
       ))}
-    </div>
+    </section>
   );
 }

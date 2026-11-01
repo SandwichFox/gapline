@@ -1105,7 +1105,16 @@
       "gLong": "Längs-g (Bremsen negativ)",
       "gLat": "Quer-g",
       "elevation": "Höhe"
-    }
+    },
+    "fastestLap": "Schnellste Runde",
+    "bestPace": "Bestes Tempo",
+    "median": "Median-Runde",
+    "steadiest": "Am konstantesten",
+    "spread": "halbe Streuung der mittleren Runden",
+    "lapsShown": "Runden",
+    "ofDrivers_one": "von {{count}} Fahrer",
+    "ofDrivers_other": "von {{count}} Fahrern",
+    "topSpeed": "max. {{v}} km/h"
   },
   "season": {
     "title": "Saison",
@@ -1122,7 +1131,6 @@
     "first": "1.",
     "second": "2.",
     "third": "3.",
-    "matrixNote": "Ergebnisse der Grands Prix; Gold, Silber, Bronze fürs Podium, grün für Punkte, rot für Ausfälle und Disqualifikationen.",
     "withSprints": "Sprints mitzählen",
     "analysis": "WM-Auswertung",
     "evolution": "Platz nach jedem Lauf",
@@ -1149,7 +1157,20 @@
       "fastestLaps": "Schnellste Runden",
       "sprintWins": "Sprint-Siege",
       "avgFinish": "Durchschnittliche Grand-Prix-Platzierung (gewertet)"
-    }
+    },
+    "leader": "Führend",
+    "mostWins": "Meiste Siege",
+    "mostPoles": "Meiste Poles",
+    "winners": "Sieger",
+    "progress": "Saison",
+    "raced": "Grands Prix gefahren",
+    "date": "Datum",
+    "winner": "Sieger",
+    "team": "Team",
+    "inPoints": "Punkte",
+    "out": "Ausgefallen oder disqualifiziert",
+    "fewer": "Weniger",
+    "more": "Mehr"
   },
   "appearance": {
     "accent": "Akzentfarbe",

@@ -1105,7 +1105,16 @@
       "gLong": "g longitudinal (frenada negativa)",
       "gLat": "g lateral",
       "elevation": "Altitud"
-    }
+    },
+    "fastestLap": "Vuelta rápida",
+    "bestPace": "Mejor ritmo",
+    "median": "vuelta mediana",
+    "steadiest": "Más regular",
+    "spread": "media dispersión de las vueltas centrales",
+    "lapsShown": "Vueltas",
+    "ofDrivers_one": "de {{count}} piloto",
+    "ofDrivers_other": "de {{count}} pilotos",
+    "topSpeed": "punta {{v}} km/h"
   },
   "season": {
     "title": "Temporada",
@@ -1122,7 +1131,6 @@
     "first": "1.º",
     "second": "2.º",
     "third": "3.º",
-    "matrixNote": "Resultados de los Grandes Premios; oro, plata y bronce para el podio, verde para los puntos, rojo para abandonos y descalificaciones.",
     "withSprints": "Incluir sprints",
     "analysis": "Análisis del campeonato",
     "evolution": "Posición tras cada ronda",
@@ -1149,7 +1157,20 @@
       "fastestLaps": "Vueltas rápidas",
       "sprintWins": "Victorias en sprints",
       "avgFinish": "Posición media clasificada en Grandes Premios"
-    }
+    },
+    "leader": "Líder",
+    "mostWins": "Más victorias",
+    "mostPoles": "Más poles",
+    "winners": "Ganadores",
+    "progress": "Temporada",
+    "raced": "Grandes Premios disputados",
+    "date": "Fecha",
+    "winner": "Ganador",
+    "team": "Equipo",
+    "inPoints": "Puntos",
+    "out": "Abandono o descalificación",
+    "fewer": "Menos",
+    "more": "Más"
   },
   "appearance": {
     "accent": "Color de acento",

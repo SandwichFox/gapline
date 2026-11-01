@@ -1105,7 +1105,16 @@
       "gLong": "g longitudinale (frenata negativa)",
       "gLat": "g laterale",
       "elevation": "Altitudine"
-    }
+    },
+    "fastestLap": "Giro più veloce",
+    "bestPace": "Miglior passo",
+    "median": "giro mediano",
+    "steadiest": "Più costante",
+    "spread": "metà dispersione dei giri centrali",
+    "lapsShown": "Giri",
+    "ofDrivers_one": "di {{count}} pilota",
+    "ofDrivers_other": "di {{count}} piloti",
+    "topSpeed": "punta {{v}} km/h"
   },
   "season": {
     "title": "Stagione",
@@ -1122,7 +1131,6 @@
     "first": "1º",
     "second": "2º",
     "third": "3º",
-    "matrixNote": "Risultati dei Gran Premi; oro, argento e bronzo per il podio, verde per i punti, rosso per ritiri e squalifiche.",
     "withSprints": "Includi le sprint",
     "analysis": "Analisi del campionato",
     "evolution": "Posizione dopo ogni round",
@@ -1149,7 +1157,20 @@
       "fastestLaps": "Giri più veloci",
       "sprintWins": "Vittorie nelle sprint",
       "avgFinish": "Piazzamento medio classificato nei Gran Premi"
-    }
+    },
+    "leader": "Leader",
+    "mostWins": "Più vittorie",
+    "mostPoles": "Più pole",
+    "winners": "Vincitori",
+    "progress": "Stagione",
+    "raced": "Gran Premi disputati",
+    "date": "Data",
+    "winner": "Vincitore",
+    "team": "Team",
+    "inPoints": "Punti",
+    "out": "Ritiro o squalifica",
+    "fewer": "Meno",
+    "more": "Più"
   },
   "appearance": {
     "accent": "Colore d’accento",
