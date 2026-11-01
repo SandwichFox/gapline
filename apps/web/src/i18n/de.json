@@ -117,7 +117,8 @@
       "pits": "Boxenstopps",
       "championship": "Weltmeisterschaft",
       "telemetry": "Telemetrie",
-      "grid": "Startaufstellung und erste Runde"
+      "grid": "Startaufstellung und erste Runde",
+      "title": "Titelkampf"
     },
     "widgetText": {
       "lap": "Die laufenden Runden von bis zu drei Autos gegen die schnellste der Session, mit den Sektorzeiten, wie bei F1 TV.",
@@ -131,7 +132,8 @@
       "pits": "Jeder Stopp im Rennen, sobald er passiert: das Auto, wie lange es stand, die Reifen davor und danach und die verlorenen oder gewonnenen Plätze.",
       "championship": "Die Fahrer- oder Teamwertung, wenn das Rennen jetzt endete: die Punkte, was das Rennen bringt, und die Plätze, die sich ändern.",
       "telemetry": "Tempo, Gang, Gas und Bremse und die Drehzahl eines Autos, wie die Onboard-Grafik.",
-      "grid": "Die Startaufstellung paarweise vor dem Rennen, danach, wer in der ersten Runde am meisten gewonnen und verloren hat."
+      "grid": "Die Startaufstellung paarweise vor dem Rennen, danach, wer in der ersten Runde am meisten gewonnen und verloren hat.",
+      "title": "Wer Weltmeister wäre, wenn das Rennen jetzt endete, nach F1s Live-Prognose, oder wer es noch werden kann und wie weit zurück."
     },
     "rows": "Autos",
     "allCars": "Alle",
@@ -207,7 +209,8 @@
     "example": "Beispiel",
     "live": "Live",
     "exampleNote": "Vorschau: ein Beispiel aus dem erfundenen Demo-Rennen.",
-    "liveNote": "Vorschau: was dein Dashboard gerade abspielt."
+    "liveNote": "Vorschau: was dein Dashboard gerade abspielt.",
+    "titleHint": "Live in Rennen und Sprints; dazwischen nach dem WM-Stand."
   },
   "overlay": {
     "noTime": "Keine Zeit",
@@ -1257,5 +1260,26 @@
     "copy": "Als Text kopieren",
     "stops_one": "{{count}} Stopp",
     "stops_other": "{{count}} Stopps"
+  },
+  "title": {
+    "heading": "Titelkampf",
+    "left": "Noch {{races}} Grands Prix und {{sprints}} Sprints: bis zu {{points}} Punkte für einen Fahrer.",
+    "champion": "{{name}} ist Weltmeister",
+    "uncatchable": "{{lead}} Punkte vorn, {{points}} sind noch zu holen.",
+    "behind": "{{points}} zurück, kann {{max}} erreichen",
+    "leads": "führt",
+    "clinchAt": "{{name}} ist beim {{round}} Weltmeister, wenn er so ins Ziel kommt:",
+    "place": "P{{place}}",
+    "outOfPoints": "außerhalb der Punkte",
+    "whatever": "egal, was die anderen machen",
+    "rivalAtBest": "{{code}} {{place}} oder schlechter",
+    "countback": "Bei Punktgleichheit entscheiden die meisten Siege.",
+    "teamChampion": "{{name}} sind Weltmeister.",
+    "teamsOpen": "noch offen zwischen {{names}}.",
+    "live": "Wenn das Rennen jetzt endete",
+    "overlay": "Titelkampf",
+    "would": "wäre Weltmeister",
+    "still": "Noch im Rennen",
+    "leftRaces": "Noch {{races}} Grands Prix: bis zu {{points}} Punkte für einen Fahrer."
   }
 }

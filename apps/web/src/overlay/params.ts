@@ -14,6 +14,7 @@ export const WIDGETS = [
   'championship',
   'telemetry',
   'grid',
+  'title',
 ] as const;
 export type Widget = (typeof WIDGETS)[number];
 
@@ -139,6 +140,7 @@ const WIDGET_KEYS: Record<Widget, (keyof OverlayOptions)[]> = {
   championship: ['standings', 'top', 'favorites'],
   telemetry: ['driver', 'favorites'],
   grid: ['favorites'],
+  title: ['favorites'],
 };
 
 /**

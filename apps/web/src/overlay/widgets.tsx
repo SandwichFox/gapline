@@ -4,6 +4,9 @@
 import {
   CAR,
   drsState,
+  pointsLeft,
+  titleEntries,
+  titleFight,
   startingGrid,
   bestSectors,
   classifyWithPenalties,
@@ -39,7 +42,7 @@ import { FLAG_STYLE, messageKind } from '../components/RaceControl';
 import { TrackMap } from '../components/TrackMap';
 import { STATUS_COLOR } from '../components/TrackStatusPill';
 import { compoundColor, compoundLetter, knownCompound } from '../components/TyreBadge';
-import { useRadioTranscripts } from '../lib/api';
+import { useRadioTranscripts, useSchedule, useStandings } from '../lib/api';
 import { formatNumber, formatTemp } from '../lib/format';
 import { usePlaybackNow } from '../lib/hooks';
 import { useSession } from '../lib/store';
@@ -74,6 +77,8 @@ export function OverlayWidget({ widget, o }: { widget: Widget; o: OverlayOptions
       return <TelemetryWidget o={o} />;
     case 'grid':
       return <GridWidget o={o} />;
+    case 'title':
+      return <TitleWidget o={o} />;
   }
 }
 
@@ -995,6 +1000,83 @@ function GridWidget({ o }: { o: OverlayOptions }) {
         {list(t('overlay.gained'), up, 'up')}
         {list(t('overlay.lost'), down, 'down')}
       </div>
+    </section>
+  );
+}
+
+/**
+ * The title fight, as the TV shows it when the championship can be decided: in a race from F1's
+ * prediction, if the race ended now; otherwise from the standings. Who is (or would be) champion,
+ * or who can still win it and how far behind.
+ */
+function TitleWidget({ o }: { o: OverlayOptions }) {
+  const { t } = useTranslation();
+  const prediction = useSession((s) => s.state.topics.ChampionshipPrediction);
+  const drivers = useSession((s) => s.state.topics.DriverList);
+  const start = useSession((s) => s.session?.start);
+  const meeting = useSession((s) => s.session?.meetingName);
+  const year = start ? new Date(start).getUTCFullYear() : new Date().getUTCFullYear();
+  const standings = useStandings(year).data;
+  const schedule = useSchedule(year).data;
+  if (!standings?.round || !schedule) return null;
+  const live = Object.values(prediction?.Drivers ?? {}).filter(
+    (d) => d.RacingNumber && d.PredictedPoints !== undefined,
+  );
+  // Live, the points are after this race: what is left comes after it.
+  const thisRound = live.length
+    ? (schedule.rounds.find((r) => r.name === meeting)?.round ?? standings.round + 1)
+    : standings.round;
+  const wins = new Map(standings.drivers.map((r) => [r.code, r.wins]));
+  const entries = live.length
+    ? live.map((d) => {
+        const info = drivers?.[d.RacingNumber!];
+        return {
+          name: info?.LastName ?? info?.Tla ?? d.RacingNumber!,
+          code: info?.Tla,
+          color: teamColor(info?.TeamColour),
+          points: d.PredictedPoints!,
+          wins: wins.get(info?.Tla) ?? 0,
+        };
+      })
+    : titleEntries(standings.drivers).map((e) => ({ ...e, name: e.name.split(' ').pop() ?? e.name }));
+  const fight = titleFight(entries, pointsLeft(schedule.rounds, Math.max(thisRound, standings.round)));
+  const fav = (code?: string) => Boolean(code && o.favorites.includes(code));
+  return (
+    <section
+      className={panel(o, 'ov-title')}
+      data-testid="ov-title"
+      data-live={live.length ? '' : undefined}
+      // On a shared spot: a title decided live is worth watching.
+      data-urgency={live.length && fight.champion ? URGENCY.active : URGENCY.background}
+    >
+      <header className="ov-results-head">
+        <Mark className="ov-mark" />
+        <b>{t('title.overlay')}</b>
+        {live.length ? <span className="ov-results-note">{t('title.live')}</span> : null}
+      </header>
+      {fight.champion ? (
+        <div className="ov-title-champion" data-testid="ov-title-champion">
+          <span className="ov-team" style={{ background: fight.champion.color }} />
+          <b>{fight.champion.name}</b>
+          <span>{live.length ? t('title.would') : t('title.champion', { name: '' }).trim()}</span>
+        </div>
+      ) : (
+        <ol className="ov-title-rows">
+          {fight.contenders.slice(0, 4).map((c, i) => (
+            <li
+              key={c.name}
+              className={`ov-title-row ${fav(c.code) ? 'ov-fav' : ''}`}
+              data-testid="ov-title-row"
+            >
+              <span className="ov-res-pos">{i + 1}</span>
+              <span className="ov-team" style={{ background: c.color }} />
+              <b className="ov-res-name">{c.name}</b>
+              <span className="ov-res-gap">{c.points}</span>
+              <span className="ov-champ-gain">{c.behind ? `−${c.behind}` : ''}</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }
