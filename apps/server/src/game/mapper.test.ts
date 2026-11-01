@@ -10,7 +10,7 @@ import {
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path_ from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Timeline } from '../timeline/timeline';
 import { diff, GameSession, tlaOf, type GameSessionOptions, type RealCircuit } from './mapper';
 import { decodePacket } from './packets';
@@ -267,15 +267,64 @@ describe('the map of a game session', () => {
         session: { tracks, circuit: async () => real },
       });
       expect(first.events.some((e) => e.topic === 'GameTrack')).toBe(true);
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      // The store writes in the background: wait for the fitted track to be on disk (a file read
+      // while it is written fails to parse, and is tried again), not a fixed while, which a busy
+      // machine can outlast.
+      await vi.waitFor(
+        async () => {
+          const [file] = await fs.readdir(dir);
+          const saved = JSON.parse(await fs.readFile(path_.join(dir, file!), 'utf8')) as GameTrack;
+          expect(saved.Circuit?.Key).toBe(55);
+        },
+        { timeout: 5_000, interval: 20 },
+      );
       const next = await raceAsync({ sim: { path, laps: 1, uid: 2n }, session: { tracks } });
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      const atStart = next.tl.head.topics.GameTrack;
-      expect(atStart?.Circuit?.Key).toBe(55);
+      // Likewise its loading for the next session at the track.
+      await vi.waitFor(() => expect(next.tl.head.topics.GameTrack?.Circuit?.Key).toBe(55), {
+        timeout: 5_000,
+        interval: 20,
+      });
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }
   });
+  it('keeps the earlier fit when the lap is learned before the stored track loads', async () => {
+    const dir = await fs.mkdtemp(path_.join(os.tmpdir(), 'f1dash-tracks-'));
+    const saved = async () => {
+      const [file] = await fs.readdir(dir);
+      return JSON.parse(await fs.readFile(path_.join(dir, file!), 'utf8')) as GameTrack;
+    };
+    try {
+      await raceAsync({
+        sim: { path, laps: 1 },
+        session: { tracks: new TrackStore(dir), circuit: async () => real },
+      });
+      await vi.waitFor(async () => expect((await saved()).Circuit?.Key).toBe(55), {
+        timeout: 5_000,
+        interval: 20,
+      });
+      // A disk slower than the lap: the next session learns the whole lap (and stores it) first.
+      class SlowStore extends TrackStore {
+        override async load(trackId: number, length: number) {
+          await new Promise((resolve) => setTimeout(resolve, 1_000));
+          return super.load(trackId, length);
+        }
+      }
+      const next = await raceAsync({
+        sim: { path, laps: 1, uid: 2n },
+        session: { tracks: new SlowStore(dir) },
+      });
+      expect(next.events.some((e) => e.topic === 'GameTrack' && !(e.data as GameTrack).Circuit)).toBe(true);
+      // The fitted track still arrives once loaded, and the stored one keeps its fit.
+      await vi.waitFor(() => expect(next.tl.head.topics.GameTrack?.Circuit?.Key).toBe(55), {
+        timeout: 5_000,
+        interval: 20,
+      });
+      expect((await saved()).Circuit?.Key).toBe(55);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  }, 20_000);
 });
 
 describe('helpers', () => {
