@@ -97,9 +97,17 @@ export class TrackStore {
     }
   }
 
+  /**
+   * Stores a track. One without a fit to the real circuit keeps the fit already stored: the game
+   * draws a track the same way every time, so a fit, once made, holds for every session there.
+   */
   async save(track: GameTrack): Promise<void> {
     if (track.TrackId === undefined || !track.Length) return;
+    const fit = track.Circuit ?? (await this.load(track.TrackId, track.Length))?.Circuit;
     await fs.mkdir(this.dir, { recursive: true });
-    await fs.writeFile(this.file(track.TrackId, track.Length), JSON.stringify(track));
+    await fs.writeFile(
+      this.file(track.TrackId, track.Length),
+      JSON.stringify(fit ? { ...track, Circuit: fit } : track),
+    );
   }
 }

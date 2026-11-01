@@ -357,10 +357,14 @@ export class GameSession {
     void this.loadTrack(s.trackId, s.trackLength);
   }
 
-  /** The track as known from earlier sessions, and the real circuit to fit if it isn't fitted yet. */
+  /**
+   * The track as known from earlier sessions, and the real circuit to fit if it isn't fitted yet.
+   * A stored track that is fitted is taken even if this session learned its own first (a disk
+   * slower than a lap), as long as that one isn't fitted.
+   */
   private async loadTrack(trackId: number, length: number): Promise<void> {
     const stored = await this.opts.tracks?.load(trackId, length);
-    if (stored && !this.track) {
+    if (stored && (!this.track || (stored.Circuit && !this.fit))) {
       this.track = stored;
       this.trackSent = stored.Coverage ?? 1;
       this.fit = stored.Circuit;
