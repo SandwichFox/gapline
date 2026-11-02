@@ -201,7 +201,7 @@ function ExtensionSetup() {
       <div className="flex flex-wrap gap-2">
         <ExtensionDownload
           browser="chrome"
-          file="f1-dash-extension-chrome.zip"
+          file="gapline-extension-chrome.zip"
           store={store}
           action={t(store ? 'settings.extensionAddTo' : 'settings.extensionDownloadFor')}
           label={t('settings.extensionForChrome')}
@@ -209,7 +209,7 @@ function ExtensionSetup() {
         />
         <ExtensionDownload
           browser="firefox"
-          file={offer?.firefox ?? 'f1-dash-extension-firefox.zip'}
+          file={offer?.firefox ?? 'gapline-extension-firefox.zip'}
           action={t(signed ? 'settings.extensionAddTo' : 'settings.extensionDownloadFor')}
           label={t('settings.extensionForFirefox')}
           install={signed}
@@ -222,7 +222,7 @@ function ExtensionSetup() {
             <span>
               {t('settings.extensionChromeStore')}{' '}
               <a
-                href="/downloads/f1-dash-extension-chrome.zip"
+                href="/downloads/gapline-extension-chrome.zip"
                 download
                 className="text-accent hover:underline"
               >

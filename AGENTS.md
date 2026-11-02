@@ -99,6 +99,6 @@ has explicitly requested a different delivery workflow.
   or the Chrome Web Store; both reject previously uploaded versions.
 - Follow `apps/extension/store/README.md` for Chrome Web Store packaging and listing details.
 - Follow `apps/extension/signed/README.md` for Firefox signing. Store Mozilla-signed builds
-  as `apps/extension/signed/f1-dash-extension-firefox-<version>.xpi`.
+  as `apps/extension/signed/gapline-extension-firefox-<version>.xpi`.
 - The dashboard offers a signed `.xpi` only when it matches the current version's build
   exactly. Extension changes fall back to the unsigned zip until the new build is signed.

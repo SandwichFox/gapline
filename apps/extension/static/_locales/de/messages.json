@@ -1,9 +1,9 @@
 {
   "name": {
-    "message": "F1 Dash Token"
+    "message": "Gapline Token"
   },
   "description": {
-    "message": "Schickt dein F1-TV-Token an dein F1 Dash, sobald du dich auf formula1.com anmeldest."
+    "message": "Schickt dein F1-TV-Token an dein Gapline, sobald du dich auf formula1.com anmeldest."
   },
   "heading": {
     "message": "F1-TV-Token"
@@ -95,10 +95,10 @@
     "message": "Das Dashboard hat das Token nicht angenommen."
   },
   "badge_ok": {
-    "message": "F1 Dash: Das Token ist aktuell"
+    "message": "Gapline: Das Token ist aktuell"
   },
   "badge_renew": {
-    "message": "F1 Dash: Für ein neues Token auf formula1.com neu anmelden"
+    "message": "Gapline: Für ein neues Token auf formula1.com neu anmelden"
   },
   "setup_heading": {
     "message": "Dein Dashboard"

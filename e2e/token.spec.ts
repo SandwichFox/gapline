@@ -101,8 +101,8 @@ test('the settings offer the browser extension for this dashboard', async ({ pag
   // service worker for Developer mode.
   const listed = (await (await page.request.get('/downloads/extension.json')).json()).chromeWebStore;
   const chrome = box.getByRole('link', { name: 'Chrome, Edge, Brave' });
-  await expect(chrome).toHaveAttribute('href', listed ?? '/downloads/f1-dash-extension-chrome.zip');
-  const chromeZip = await page.request.get('/downloads/f1-dash-extension-chrome.zip');
+  await expect(chrome).toHaveAttribute('href', listed ?? '/downloads/gapline-extension-chrome.zip');
+  const chromeZip = await page.request.get('/downloads/gapline-extension-chrome.zip');
   expect(JSON.parse(unzip(await chromeZip.body(), 'manifest.json')).background).toEqual({
     service_worker: 'background.js',
   });
@@ -130,7 +130,7 @@ test('the settings offer the browser extension for this dashboard', async ({ pag
   await expect(box).toContainText('Needs Firefox 140 or newer');
   await expect(box).toContainText('authentication information');
   // The source with its build steps, which addons.mozilla.org asks for, is there without a link.
-  const source = (await page.request.get('/downloads/f1-dash-extension-source.zip')).body();
+  const source = (await page.request.get('/downloads/gapline-extension-source.zip')).body();
   expect(unzip(await source, 'README.md')).toContain('pnpm build');
   expect(unzip(await source, 'apps/extension/build.mjs')).toContain('esbuild');
 });
@@ -157,7 +157,7 @@ test('once on the Chrome Web Store, the settings offer to add it to Chrome from 
   // The zip stays, for Developer mode.
   await expect(box.getByRole('link', { name: 'the zip' })).toHaveAttribute(
     'href',
-    '/downloads/f1-dash-extension-chrome.zip',
+    '/downloads/gapline-extension-chrome.zip',
   );
 });
 

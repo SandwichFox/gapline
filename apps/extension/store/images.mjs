@@ -23,7 +23,7 @@ const server = spawn(process.execPath, [path.join(root, 'e2e/serve.mjs'), String
   stdio: 'ignore',
   detached: true,
 });
-const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-store-'));
+const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-store-'));
 try {
   for (let i = 0; ; i++) {
     if (
@@ -96,7 +96,7 @@ try {
       align-items:center;justify-content:center;gap:18px;background:#15151e;color:#fff;
       font:700 34px/1 system-ui,sans-serif">
     <svg viewBox="${viewBox}" width="120"><path d="${d}" transform="${transform}" fill="#e10600" fill-rule="evenodd"/></svg>
-    <div>F1 Dash token</div>
+    <div>Gapline token</div>
     <div style="font-weight:500;font-size:17px;color:#b9b9c6">Your F1 TV token, to your own dashboard</div>
   </body>`);
   await page.screenshot({ path: path.join(out, 'promo-small.jpg'), type: 'jpeg', quality: 92 });

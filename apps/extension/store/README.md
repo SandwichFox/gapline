@@ -23,7 +23,7 @@ Everything the listing asks for is in this folder:
 1. Register at the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole)
    (a one-time fee of US$5; it asks for 2-step verification on the Google account). Say that you
    are not a trader, unless you sell things.
-2. `pnpm build`, then **New item** and upload `apps/extension/dist/f1-dash-extension-chrome.zip`.
+2. `pnpm build`, then **New item** and upload `apps/extension/dist/gapline-extension-chrome.zip`.
 3. **Store listing:** fill it in from `listing.md`, with the images from this folder.
 4. **Privacy:** the single purpose, the permission reasons and the data answers from `listing.md`,
    and the privacy policy's public address.
