@@ -73,7 +73,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     adminToken: env.ADMIN_TOKEN || undefined,
     liveTransport: transport as LiveTransport,
     liveSource: env.LIVE_SOURCE ?? 'f1',
-    pushSubject: env.PUSH_SUBJECT || 'https://github.com/sandwichfox/f1-dash',
+    pushSubject: env.PUSH_SUBJECT || 'https://github.com/sandwichfox/gapline',
     reminders: env.REMINDERS !== 'off',
     simulateSpeed: Number(env.SIMULATE_SPEED ?? 1),
     logLevel: env.LOG_LEVEL ?? 'info',
