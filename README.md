@@ -34,17 +34,6 @@
 
 ![The live dashboard: timing tower, track map and race control](docs/screenshots/dashboard.webp)
 
-<details>
-<summary><b>Kurzfassung auf Deutsch</b></summary>
-
-Selbst gehostetes F1-Dashboard mit Live-Timing, Rennleitung (auch auf Deutsch), Streckenkarte, Boxenfunk als Text und auf Deutsch, Telemetrie, Analyse-Seiten und Wiederholungen vergangener Rennen. Das **Wheel of Doom** zeigt, wo ein Fahrer nach einem Boxenstopp wieder einsetzen würde und ob ein Undercut oder Overcut eine Position bringt. Im **F1-25-Modus** zeigt das Dashboard deine eigenen Rennen im Spiel, aus dessen UDP-Telemetrie.
-
-Start mit `docker compose pull && docker compose up -d` (einmalig vorher `docker login ghcr.io`, siehe [Docker](#docker-recommended)), dann `http://localhost:3000` öffnen. Die Oberfläche gibt es auf Deutsch, Englisch, Spanisch, Französisch, Italienisch und Portugiesisch.
-
-Mit einem F1-TV-Token (Access reicht) kommen Live-Fahrzeugdaten und volle Wiederholungen ab 2018 dazu; das Token gilt etwa vier Tage. Ein neues Token gibt F1 nur bei einer neuen Anmeldung auf formula1.com aus. Die Browser-Erweiterung aus den Einstellungen schickt es dann von selbst ans Dashboard; ohne sie gibt es ein Lesezeichen, das man auf formula1.com anklickt.
-
-</details>
-
 ## Quick start
 
 ### Docker (recommended)
