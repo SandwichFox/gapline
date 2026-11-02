@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="apps/web/public/favicon.svg" alt="F1 Dash logo" width="96" height="96">
+</p>
+
 <h1 align="center">F1 Dash</h1>
 
 <p align="center">
@@ -6,18 +10,18 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/Node.js-%3E%3D22.12-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22.12 or newer"></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/pnpm-10.28.0-F69220?logo=pnpm&logoColor=white" alt="pnpm 10.28.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-E10600?style=for-the-badge&labelColor=27272A" alt="License: MIT"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/Node.js-%3E%3D22.12-18181B?style=for-the-badge&labelColor=27272A&logo=nodedotjs&logoColor=5FA04E" alt="Node.js 22.12 or newer"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/pnpm-10.28.0-18181B?style=for-the-badge&labelColor=27272A&logo=pnpm&logoColor=F69220" alt="pnpm 10.28.0"></a>
 </p>
 
 <p align="center">
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-007ACC?logo=typescript&logoColor=white" alt="TypeScript"></a>
-  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-20232a?logo=react&logoColor=61DAFB" alt="React"></a>
-  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white" alt="Vite"></a>
-  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?logo=tailwindcss&logoColor=white" alt="Tailwind CSS"></a>
-  <a href="https://fastify.dev/"><img src="https://img.shields.io/badge/Fastify-000000?logo=fastify&logoColor=white" alt="Fastify"></a>
-  <a href="#docker-recommended"><img src="https://img.shields.io/badge/Docker-0db7ed?logo=docker&logoColor=white" alt="Docker deployment"></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-18181B?style=for-the-badge&logo=typescript&logoColor=60A5FA" alt="TypeScript"></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-18181B?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React"></a>
+  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-18181B?style=for-the-badge&logo=vite&logoColor=A78BFA" alt="Vite"></a>
+  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS-18181B?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8" alt="Tailwind CSS"></a>
+  <a href="https://fastify.dev/"><img src="https://img.shields.io/badge/Fastify-18181B?style=for-the-badge&logo=fastify&logoColor=FFFFFF" alt="Fastify"></a>
+  <a href="#docker-recommended"><img src="https://img.shields.io/badge/Docker-18181B?style=for-the-badge&logo=docker&logoColor=60A5FA" alt="Docker deployment"></a>
 </p>
 
 <p align="center">
