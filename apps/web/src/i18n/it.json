@@ -62,6 +62,7 @@
   "header": {
     "live": "Live",
     "replay": "Replay",
+    "ended": "Terminata",
     "noSession": "Nessuna sessione",
     "part": "Parte",
     "lap": "Giro",

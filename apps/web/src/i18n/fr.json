@@ -62,6 +62,7 @@
   "header": {
     "live": "En direct",
     "replay": "Replay",
+    "ended": "Terminée",
     "noSession": "Aucune session",
     "part": "Partie",
     "lap": "Tour",

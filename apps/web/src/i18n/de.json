@@ -62,6 +62,7 @@
   "header": {
     "live": "Live",
     "replay": "Wiederholung",
+    "ended": "Beendet",
     "noSession": "Keine Session",
     "part": "Abschnitt",
     "lap": "Runde",
