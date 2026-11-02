@@ -10,14 +10,14 @@ function readPush(event) {
   try {
     return event.data ? event.data.json() : {};
   } catch {
-    return { title: 'F1 Dash', body: event.data ? event.data.text() : '' };
+    return { title: 'Gapline', body: event.data ? event.data.text() : '' };
   }
 }
 
 self.addEventListener('push', (event) => {
   const data = readPush(event);
   event.waitUntil(
-    self.registration.showNotification(data.title || 'F1 Dash', {
+    self.registration.showNotification(data.title || 'Gapline', {
       body: data.body || '',
       tag: data.tag,
       renotify: Boolean(data.tag),

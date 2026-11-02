@@ -162,7 +162,7 @@ test('once on the Chrome Web Store, the settings offer to add it to Chrome from 
 });
 
 test('the browser extension sends each new F1 TV token to the dashboard', async ({ request, baseURL }) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-extension-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-extension-'));
   const browser = await chromium.launchPersistentContext(dir, {
     channel: 'chromium',
     args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],

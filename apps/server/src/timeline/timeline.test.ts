@@ -1,4 +1,4 @@
-import { applyEvents, createState, type FeedEvent } from '@f1dash/core';
+import { applyEvents, createState, type FeedEvent } from '@gapline/core';
 import { describe, expect, it } from 'vitest';
 import { PlaybackCursor } from './cursor';
 import { Timeline } from './timeline';

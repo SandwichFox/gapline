@@ -14,7 +14,7 @@ const P = '2026/2026-10-25_United_States_Grand_Prix/2026-10-25_Race/TeamRadio/VE
 describe('team radio routes', () => {
   let dir: string;
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-radio-http-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-radio-http-'));
   });
   afterEach(() => fs.rm(dir, { recursive: true, force: true }));
 

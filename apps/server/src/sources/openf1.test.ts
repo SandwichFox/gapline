@@ -1,4 +1,4 @@
-import { applyEvents, createState, selectDriverRows, selectRaceControl, type FeedEvent } from '@f1dash/core';
+import { applyEvents, createState, selectDriverRows, selectRaceControl, type FeedEvent } from '@gapline/core';
 import { describe, expect, it } from 'vitest';
 import { openf1Events, TrackStatusMachine, type OpenF1Bundle } from './openf1';
 

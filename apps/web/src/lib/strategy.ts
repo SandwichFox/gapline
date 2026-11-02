@@ -15,7 +15,7 @@ import {
   type PitLoss,
   type PitLossMode,
   type WheelCar,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { useMemo } from 'react';
 import { useCircuit } from './circuit';
 import { useSession } from './store';

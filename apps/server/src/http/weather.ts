@@ -1,6 +1,6 @@
 // Weather forecasts for a weekend's sessions, and the weather now at the live session's circuit.
 
-import { FORECAST_HORIZON_DAYS, forecastAt, type RoundWeather, type ScheduleRound } from '@f1dash/core';
+import { FORECAST_HORIZON_DAYS, forecastAt, type RoundWeather, type ScheduleRound } from '@gapline/core';
 import type { FastifyInstance } from 'fastify';
 import type { LiveSource } from '../live/live-service';
 import type { Jolpica } from '../sources/jolpica';

@@ -1,7 +1,7 @@
 // Reminders before sessions start, for the devices that asked for them: the timetable comes from
 // Jolpica; every 30 seconds the reminders whose time has come are sent.
 
-import type { ScheduleSession } from '@f1dash/core';
+import type { ScheduleSession } from '@gapline/core';
 import type { Logger } from '../log';
 import { reminderText } from './messages';
 import type { PushService } from './service';

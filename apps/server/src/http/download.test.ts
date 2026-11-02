@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import Fastify from 'fastify';
-import type { SessionMeta } from '@f1dash/core';
+import type { SessionMeta } from '@gapline/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { LiveSource } from '../live/live-service';
 import { SessionStore, writeEvents } from '../timeline/store';
@@ -21,7 +21,7 @@ describe('GET /api/replays/:id/download', () => {
   let dir: string;
   let store: SessionStore;
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-dl-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-dl-'));
     store = new SessionStore(dir);
   });
   afterEach(() => fs.rm(dir, { recursive: true, force: true }));
@@ -46,7 +46,7 @@ describe('GET /api/replays/:id/download', () => {
     expect(res.headers['content-type']).toBe('application/gzip');
     expect(res.headers['content-encoding']).toBeUndefined();
     expect(res.headers['content-disposition']).toBe(
-      'attachment; filename="f1dash_2026_united-states-grand-prix_race_11396_f1-archive.ndjson.gz"',
+      'attachment; filename="gapline_2026_united-states-grand-prix_race_11396_f1-archive.ndjson.gz"',
     );
     const first = JSON.parse(gunzipSync(res.rawPayload).toString('utf8').split('\n')[0]!);
     expect(first).toMatchObject({ topic: 'SessionInfo' });

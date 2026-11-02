@@ -8,8 +8,8 @@ import {
   type FeedEvent,
   type PosSample,
   type SessionMeta,
-} from '@f1dash/core';
-import { sessionKind } from '@f1dash/core';
+} from '@gapline/core';
+import { sessionKind } from '@gapline/core';
 import { RateLimiter, sleep, type DiskCache } from '../cache/disk-cache';
 import { httpFetch, HttpError } from '../http';
 import { STATIC_BASE } from '../radio/clips';

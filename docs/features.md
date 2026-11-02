@@ -108,4 +108,4 @@ See the [strategy guide](strategy.md) for the Wheel of Doom, pit windows and sce
   </tr>
 </table>
 
-<sub>All screenshots show the made-up demo race that ships with F1 Dash (fictional drivers and teams).</sub>
+<sub>All screenshots show the made-up demo race that ships with Gapline (fictional drivers and teams).</sub>

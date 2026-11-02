@@ -1,4 +1,4 @@
-import type { DriverRow } from '@f1dash/core';
+import type { DriverRow } from '@gapline/core';
 import { Star } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';

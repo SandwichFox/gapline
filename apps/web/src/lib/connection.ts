@@ -1,7 +1,7 @@
 // The WebSocket to the server. One connection per tab; it rejoins its session after reconnects.
 // A dashboard publishes what it plays under this browser's overlay key; a stream overlay follows it.
 
-import type { ClientMessage, ServerMessage } from '@f1dash/core';
+import type { ClientMessage, ServerMessage } from '@gapline/core';
 import { overlayKey } from './settings';
 import { playbackNow, useSession } from './store';
 

@@ -1,6 +1,6 @@
 // Downloading and converting sessions into stored timelines, one job per session.
 
-import type { PrepareStatus } from '@f1dash/core';
+import type { PrepareStatus } from '@gapline/core';
 import type { Logger } from '../log';
 import { pickSource } from '../timeline/replays';
 import { writeEvents, type SessionStore } from '../timeline/store';

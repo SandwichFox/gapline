@@ -1,4 +1,4 @@
-import type { StandingRow } from '@f1dash/core';
+import type { StandingRow } from '@gapline/core';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { ChampionshipCharts } from '../components/ChampionshipCharts';

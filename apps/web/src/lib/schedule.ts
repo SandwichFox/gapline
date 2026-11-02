@@ -1,6 +1,6 @@
 // Where the season stands: the next session, the last race, the time until a session.
 
-import { FORECAST_HORIZON_DAYS, type ScheduleRound, type ScheduleSession } from '@f1dash/core';
+import { FORECAST_HORIZON_DAYS, type ScheduleRound, type ScheduleSession } from '@gapline/core';
 
 /** How long a session is taken to last; the race longer than the rest. */
 export const sessionLength = (s: ScheduleSession) => (s.kind === 'race' ? 2 * 3600_000 : 3600_000);

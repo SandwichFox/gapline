@@ -1,6 +1,6 @@
 // User preferences, persisted per browser.
 
-import type { AlertKind, ScheduleSession } from '@f1dash/core';
+import type { AlertKind, ScheduleSession } from '@gapline/core';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_APPEARANCE, type Appearance } from './appearance';

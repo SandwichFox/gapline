@@ -909,7 +909,7 @@
     "adminWrong": "Il token di amministrazione è sbagliato.",
     "tokenEnv": "Per cambiare il token qui, avvia il server con ADMIN_TOKEN. Altrimenti imposta F1TV_TOKEN e riavvia.",
     "about": "Informazioni",
-    "disclaimer": "F1 Dash è un progetto non ufficiale e non è associato alle società della Formula 1. F1, FORMULA ONE, FORMULA 1 e i marchi correlati sono marchi di Formula One Licensing B.V. Solo per uso personale.",
+    "disclaimer": "Gapline è un progetto non ufficiale e non è associato alle società della Formula 1. F1, FORMULA ONE, FORMULA 1 e i marchi correlati sono marchi di Formula One Licensing B.V. Solo per uso personale.",
     "credits": "Live timing della F1, OpenF1, Jolpica (successore di Ergast), dati dei circuiti di MultiViewer.",
     "rememberAdmin": "Ricorda il token di amministrazione in questo browser",
     "extensionTitle": "Rinnova automaticamente con l’estensione del browser",
@@ -926,7 +926,7 @@
     "extensionConnect": "Poi, nelle impostazioni dell’estensione, inserisci il tuo token di amministrazione e questo indirizzo:",
     "bookmarkTitle": "Oppure rinnova con un segnalibro (anche su telefono o in Safari)",
     "bookmarkStep1": "Trascina questo link nella barra dei segnalibri:",
-    "bookmarkName": "F1 Dash: prendi il token",
+    "bookmarkName": "Gapline: prendi il token",
     "bookmarkStep2": "Accedi su www.formula1.com e fai clic lì sul segnalibro.",
     "bookmarkStep3": "Una nuova scheda apre queste impostazioni e salva il token. Se il token di amministrazione è memorizzato, non serve altro.",
     "bookmarkDrag": "Trascina il link nella barra dei segnalibri; funziona su www.formula1.com.",
@@ -953,9 +953,9 @@
   },
   "bookmarklet": {
     "site": "Questo segnalibro funziona su www.formula1.com. Aprilo, accedi e fai clic lì sul segnalibro.",
-    "cookie": "Nessun accesso a F1 TV trovato. Accedi su formula1.com e riprova. Se non funziona ancora, il tuo browser non permette alle pagine di leggere il cookie di accesso; copia invece il token con gli strumenti per sviluppatori (vedi le impostazioni di F1 Dash).",
+    "cookie": "Nessun accesso a F1 TV trovato. Accedi su formula1.com e riprova. Se non funziona ancora, il tuo browser non permette alle pagine di leggere il cookie di accesso; copia invece il token con gli strumenti per sviluppatori (vedi le impostazioni di Gapline).",
     "popup": "Il tuo browser ha bloccato la nuova scheda. Consenti i pop-up per www.formula1.com e fai di nuovo clic sul segnalibro.",
-    "timeout": "F1 Dash su {{origin}} non ha risposto. Il server è in funzione lì?"
+    "timeout": "Gapline su {{origin}} non ha risposto. Il server è in funzione lì?"
   },
   "stops": {
     "whatIf": "Se ci fosse una",
@@ -1030,7 +1030,7 @@
   "push": {
     "title": "Notifiche",
     "needsHttps": "Le notifiche e l’installazione dell’app richiedono HTTPS (o localhost). Apri la dashboard in HTTPS per attivarle.",
-    "homeScreen": "Su iPhone e iPad: tocca Condividi → Aggiungi alla schermata Home, poi apri F1 Dash dalla schermata Home e attiva lì le notifiche.",
+    "homeScreen": "Su iPhone e iPad: tocca Condividi → Aggiungi alla schermata Home, poi apri Gapline dalla schermata Home e attiva lì le notifiche.",
     "denied": "Le notifiche sono bloccate per questo sito. Consentile nelle impostazioni del sito del browser.",
     "failed": "Non ha funzionato: {{error}}",
     "enable": "Attiva",
@@ -1309,13 +1309,13 @@
     },
     "relay": {
       "title": "Server altrove? Invia tramite la connessione web",
-      "intro": "Se il gioco non raggiunge questo server via UDP (è su internet, o in un container senza la porta UDP), un piccolo script sul tuo PC da gioco prende la telemetria del gioco e la invia a F1 Dash tramite la stessa connessione di questa pagina.",
+      "intro": "Se il gioco non raggiunge questo server via UDP (è su internet, o in un container senza la porta UDP), un piccolo script sul tuo PC da gioco prende la telemetria del gioco e la invia a Gapline tramite la stessa connessione di questa pagina.",
       "off": "Il relay richiede un token di amministrazione: imposta ADMIN_TOKEN sul server.",
       "step1": "Scarica lo script del relay con il tuo token di amministrazione (lo script contiene una chiave propria, non il token di amministrazione).",
       "step2": "Sul PC da gioco (Windows), clic destro sul file: \"Esegui con PowerShell\". Lascia la finestra aperta mentre giochi.",
       "step3": "In F1 25, imposta UDP IP Address su 127.0.0.1 e UDP Port su 20777. La dashboard si apre appena inizia una sessione.",
       "download": "Scarica lo script del relay",
-      "downloaded": "Salvato come f1dash-relay.ps1. Tienilo per te: la sua chiave permette a chiunque di inviare qui dati di gioco.",
+      "downloaded": "Salvato come gapline-relay.ps1. Tienilo per te: la sua chiave permette a chiunque di inviare qui dati di gioco.",
       "rotate": "Nuova chiave",
       "rotateTitle": "Gli script scaricati prima smettono di funzionare",
       "rotated": "Nuova chiave creata. Scarica di nuovo lo script; le copie vecchie non si connettono più.",

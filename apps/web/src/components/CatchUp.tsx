@@ -1,4 +1,4 @@
-import { keyMoments, visibleMoments } from '@f1dash/core';
+import { keyMoments, visibleMoments } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { connection } from '../lib/connection';

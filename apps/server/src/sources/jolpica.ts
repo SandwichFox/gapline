@@ -1,7 +1,7 @@
 // Jolpica (the Ergast successor): schedule, standings, results, and lap-by-lap timing for races
 // back to 1996, converted into a low-fidelity timeline (no sectors, telemetry or radio).
 
-import { formatLapTime, parseLapTime, type FeedEvent, type SessionMeta } from '@f1dash/core';
+import { formatLapTime, parseLapTime, type FeedEvent, type SessionMeta } from '@gapline/core';
 import { RateLimiter, type DiskCache } from '../cache/disk-cache';
 import { fetchJson } from '../http';
 

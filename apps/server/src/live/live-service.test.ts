@@ -1,4 +1,4 @@
-import type { LiveStatus } from '@f1dash/core';
+import type { LiveStatus } from '@gapline/core';
 import { describe, expect, it } from 'vitest';
 import { Timeline } from '../timeline/timeline';
 import { currentSessionKey, onAir } from './live-service';

@@ -1,7 +1,7 @@
 // The start page: the next session with a countdown, the last race, the championship and the
 // sessions stored on this server. The app opens here unless something is live (see App.tsx).
 
-import type { ScheduleRound } from '@f1dash/core';
+import type { ScheduleRound } from '@gapline/core';
 import { Gamepad2, Play, Radio } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';

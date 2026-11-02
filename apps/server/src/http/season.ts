@@ -1,7 +1,7 @@
 // A season's results round by round, from Jolpica (results, sprints, qualifying and the calendar;
 // about a dozen cached requests per season).
 
-import type { ResultOutcome, SeasonResponse, SeasonResult, SeasonRound } from '@f1dash/core';
+import type { ResultOutcome, SeasonResponse, SeasonResult, SeasonRound } from '@gapline/core';
 import type { FastifyInstance } from 'fastify';
 import {
   teamColourOf,

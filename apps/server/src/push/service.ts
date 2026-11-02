@@ -1,7 +1,7 @@
 // Sends notifications for live sessions: watches the live timeline, turns changes into alerts, and
 // delivers them to each subscription that wants them, after that device's broadcast delay.
 
-import { detectAlerts, SESSION_ALERTS, type Alert, type F1State } from '@f1dash/core';
+import { detectAlerts, SESSION_ALERTS, type Alert, type F1State } from '@gapline/core';
 import webpush from 'web-push';
 import { proxyUrlFor } from '../http';
 import type { LiveSource } from '../live/live-service';

@@ -1,6 +1,6 @@
 // Plays a short, made-up F1 25 race into a server as UDP packets, the way the game sends them, to try
 // game mode without the game. Nothing in it is real data.
-//   pnpm --filter @f1dash/server game:demo [host:port] [--laps 8] [--lap-ms 30000] [--rate 20]
+//   pnpm --filter @gapline/server game:demo [host:port] [--laps 8] [--lap-ms 30000] [--rate 20]
 
 import dgram from 'node:dgram';
 import { parseArgs } from 'node:util';

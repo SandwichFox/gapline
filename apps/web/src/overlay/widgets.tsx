@@ -33,7 +33,7 @@ import {
   type F1State,
   type RcMessage,
   type SessionHeader,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { AlertTriangle, Flag, Info, Radio, ShieldAlert, Timer } from 'lucide-react';
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';

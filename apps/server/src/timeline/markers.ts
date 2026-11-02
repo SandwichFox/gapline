@@ -1,4 +1,4 @@
-import { asList, keyMoments, parseUtc, sessionMessages, type F1State, type Markers } from '@f1dash/core';
+import { asList, keyMoments, parseUtc, sessionMessages, type F1State, type Markers } from '@gapline/core';
 
 /** Markers for a whole session, from its final state. */
 export function computeMarkers(head: F1State): Markers {

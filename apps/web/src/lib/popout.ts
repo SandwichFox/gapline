@@ -56,10 +56,10 @@ export const usePopouts = create<PopoutState>()((set, get) => ({
     const win =
       mode === 'pip' && window.documentPictureInPicture
         ? await window.documentPictureInPicture.requestWindow({ width: 560, height: 460 })
-        : window.open('', `f1dash-${id}`, 'popup,width=680,height=560');
+        : window.open('', `gapline-${id}`, 'popup,width=680,height=560');
     if (!win) return;
     const doc = win.document;
-    doc.title = `${title} · F1 Dash`;
+    doc.title = `${title} · Gapline`;
     adoptStyles(doc);
     doc.body.innerHTML = '';
     doc.body.style.margin = '0';

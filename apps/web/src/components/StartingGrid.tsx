@@ -1,4 +1,4 @@
-import { isRaceLike, kindOfInfo, selectDriverRows, startingGrid, type DriverRow } from '@f1dash/core';
+import { isRaceLike, kindOfInfo, selectDriverRows, startingGrid, type DriverRow } from '@gapline/core';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '../lib/store';

@@ -5,7 +5,7 @@ import {
   selectSessionEnd,
   selectWeather,
   weatherCondition,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveWeather } from '../lib/api';

@@ -1,7 +1,7 @@
 // Analysis of any session on the server: lap times and telemetry, like f1cosmos' "Lap Records" and
 // "Telemetry" pages. Sessions that aren't stored yet can be downloaded from here.
 
-import type { CatalogEntry, CatalogMeeting } from '@f1dash/core';
+import type { CatalogEntry, CatalogMeeting } from '@gapline/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { FileText, Play } from 'lucide-react';
 import { useState } from 'react';

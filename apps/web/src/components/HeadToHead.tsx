@@ -1,4 +1,4 @@
-import { formatLapTime, referencePace, selectDriverRows, type DriverRow } from '@f1dash/core';
+import { formatLapTime, referencePace, selectDriverRows, type DriverRow } from '@gapline/core';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dashedSet } from '../lib/focus';

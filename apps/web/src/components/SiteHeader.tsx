@@ -45,7 +45,7 @@ export function SiteHeader({ links }: { links: PageLink[] }) {
 function Brand() {
   const { t } = useTranslation();
   const connection = useSession((s) => s.connection);
-  const label = `F1 Dash · ${t(`connection.${connection}`)}`;
+  const label = `Gapline · ${t(`connection.${connection}`)}`;
   return (
     <Link to="/home" title={label} aria-label={label} className="flex shrink-0 items-center gap-2.5">
       <Mark className="h-6 w-[2.56rem] text-accent" />

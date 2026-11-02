@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import type { ClientMessage, FeedEvent, ServerMessage } from '@f1dash/core';
+import type { ClientMessage, FeedEvent, ServerMessage } from '@gapline/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WebSocket } from 'ws';
 import type { LiveSource } from '../live/live-service';

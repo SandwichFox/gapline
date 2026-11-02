@@ -1,7 +1,7 @@
 // Web push on this device: the service worker, the browser's push subscription, and the
 // preferences the server filters notifications by.
 
-import type { AlertKind, ScheduleSession } from '@f1dash/core';
+import type { AlertKind, ScheduleSession } from '@gapline/core';
 import { useEffect } from 'react';
 import i18n from '../i18n';
 import { api } from './api';

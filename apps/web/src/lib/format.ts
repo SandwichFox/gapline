@@ -1,4 +1,4 @@
-import { parseGmtOffset } from '@f1dash/core';
+import { parseGmtOffset } from '@gapline/core';
 import i18n from '../i18n';
 import { isLanguage, LOCALES } from '../i18n/languages';
 

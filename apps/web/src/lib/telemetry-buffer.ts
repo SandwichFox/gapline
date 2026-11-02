@@ -1,7 +1,7 @@
 // Recent telemetry per driver, kept outside React state (it updates several times per second).
 // Components read it on animation frames or subscribe to `version` for coarser updates.
 
-import type { CarBatch, CarSample, PosBatch, PosSample } from '@f1dash/core';
+import type { CarBatch, CarSample, PosBatch, PosSample } from '@gapline/core';
 
 const CAR_KEEP_MS = 90_000;
 const POS_KEEP_MS = 20_000;

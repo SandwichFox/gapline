@@ -1,7 +1,7 @@
 // Where the qualifying cut-off will end up: every car's best time in this part, the expected time
 // of push laps in progress, the projected order with the elimination line, and the theoretical best.
 
-import { formatLapTime, projectQualifying, selectDriverRows, theoreticalBest } from '@f1dash/core';
+import { formatLapTime, projectQualifying, selectDriverRows, theoreticalBest } from '@gapline/core';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';

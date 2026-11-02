@@ -1,4 +1,4 @@
-import { selectDriverRows } from '@f1dash/core';
+import { selectDriverRows } from '@gapline/core';
 import { X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';

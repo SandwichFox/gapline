@@ -1,5 +1,5 @@
 services:
-  f1-dash:
+  gapline:
     # Published for amd64 and arm64. `docker compose up --build` builds it from source instead.
     image: ghcr.io/sandwichfox/f1-dash:latest
     build: .

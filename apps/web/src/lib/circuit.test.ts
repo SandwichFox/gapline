@@ -1,4 +1,4 @@
-import type { GameCircuitFit } from '@f1dash/core';
+import type { GameCircuitFit } from '@gapline/core';
 import { describe, expect, it } from 'vitest';
 import { buildGeometry, fittedCircuit, type Circuit } from './circuit';
 

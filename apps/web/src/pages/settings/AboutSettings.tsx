@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useServerStatus } from '../../lib/api';
 import { Row, Rows, StatusLine } from './controls';
 
-/** Where the data comes from right now, and what F1 Dash is. */
+/** Where the data comes from right now, and what Gapline is. */
 export function AboutSettings() {
   const { t } = useTranslation();
   const { data } = useServerStatus();
@@ -34,7 +34,7 @@ export function AboutSettings() {
           </div>
         </Row>
       ) : null}
-      <Row label="F1 Dash" hint={t('settings.disclaimer')} />
+      <Row label="Gapline" hint={t('settings.disclaimer')} />
       <Row label={t('settings.dataCredits')} hint={t('settings.credits')} />
     </Rows>
   );

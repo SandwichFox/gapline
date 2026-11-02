@@ -2,7 +2,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { ALERT_KINDS, MAX_DELAY_MS, SCHEDULE_KINDS, type AlertKind } from '@f1dash/core';
+import { ALERT_KINDS, MAX_DELAY_MS, SCHEDULE_KINDS, type AlertKind } from '@gapline/core';
 import webpush from 'web-push';
 import { z } from 'zod';
 

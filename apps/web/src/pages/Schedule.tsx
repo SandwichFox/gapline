@@ -3,7 +3,7 @@ import { useSettings } from '../lib/settings';
 // weekends still to come as cards with their sessions (and the forecast once it is out), then the
 // weekends done with their podium, the latest first.
 
-import type { ScheduleRound, SeasonResponse } from '@f1dash/core';
+import type { ScheduleRound, SeasonResponse } from '@gapline/core';
 import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';

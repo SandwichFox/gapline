@@ -1,4 +1,4 @@
-import { selectWeather, weatherCondition } from '@f1dash/core';
+import { selectWeather, weatherCondition } from '@gapline/core';
 import { ArrowUp, CloudRain, Droplets, Gauge, Sun, Thermometer, Wind } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';

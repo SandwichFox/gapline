@@ -8,7 +8,7 @@ import { generateDemo } from '../cli/generate-demo';
 import type { LiveSource } from '../live/live-service';
 import { silentLogger } from '../log';
 import { Timeline } from '../timeline/timeline';
-import type { Alert } from '@f1dash/core';
+import type { Alert } from '@gapline/core';
 import { alertText } from './messages';
 import { PushService, type PushPayload, type PushSender } from './service';
 import webpush from 'web-push';
@@ -22,7 +22,7 @@ const sub = (name: string) => ({
 describe('PushService', () => {
   let dir: string;
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-push-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-push-'));
     vi.useFakeTimers();
   });
   afterEach(async () => {

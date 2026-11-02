@@ -1,6 +1,6 @@
 // Generates a synthetic, clearly fictional race ("Demo Grand Prix") in the live feed's format, for
 // demos without network access and for end-to-end tests. Nothing in it is real data.
-//   pnpm --filter @f1dash/server demo [dataDir]
+//   pnpm --filter @gapline/server demo [dataDir]
 
 import {
   formatLapTime,
@@ -8,7 +8,7 @@ import {
   type FeedEvent,
   type PosSample,
   type SessionMeta,
-} from '@f1dash/core';
+} from '@gapline/core';
 import path from 'node:path';
 import { TranscriptStore } from '../radio/transcripts';
 import { SessionStore, writeEvents } from '../timeline/store';

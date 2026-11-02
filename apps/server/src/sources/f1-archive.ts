@@ -9,7 +9,7 @@ import {
   trackLocalToUtc,
   type FeedEvent,
   type SessionMeta,
-} from '@f1dash/core';
+} from '@gapline/core';
 import type { DiskCache } from '../cache/disk-cache';
 import { httpFetch, HttpError } from '../http';
 import { STATIC_BASE } from '../radio/clips';

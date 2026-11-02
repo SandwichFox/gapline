@@ -58,7 +58,7 @@ export function proxyAgentFor(url: string, env: NodeJS.ProcessEnv = process.env)
   return proxy ? new HttpsProxyAgent(proxy) : undefined;
 }
 
-export const USER_AGENT = 'f1-dash/0.1 (+https://github.com/sandwichfox/f1-dash)';
+export const USER_AGENT = 'gapline/0.1 (+https://github.com/sandwichfox/f1-dash)';
 
 export class HttpError extends Error {
   constructor(

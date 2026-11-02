@@ -2,7 +2,7 @@ import dgram from 'node:dgram';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { selectHeader } from '@f1dash/core';
+import { selectHeader } from '@gapline/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { silentLogger } from '../log';
 import { ReplayService } from '../timeline/replays';
@@ -21,7 +21,7 @@ describe('the game source', () => {
   let source: GameSource;
 
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-game-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-game-'));
     store = new SessionStore(dir);
     source = new GameSource(
       { host: '127.0.0.1', port: 0 },

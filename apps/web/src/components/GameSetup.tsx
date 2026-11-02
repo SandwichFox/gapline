@@ -145,7 +145,7 @@ function Relay({ status }: { status?: GameStatus }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'f1dash-relay.ps1';
+      a.download = 'gapline-relay.ps1';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       return t('game.relay.downloaded');

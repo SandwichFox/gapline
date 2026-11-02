@@ -82,7 +82,7 @@ const source = [
           private: true,
           packageManager: 'pnpm@10.28.0',
           engines: { node: '>=22.12' },
-          scripts: { build: 'pnpm --filter @f1dash/extension build' },
+          scripts: { build: 'pnpm --filter @gapline/extension build' },
         },
         null,
         2,

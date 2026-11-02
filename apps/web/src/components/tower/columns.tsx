@@ -8,7 +8,7 @@ import {
   type QualiProjection,
   type TheoreticalBest,
   type TyreInfo,
-} from '@f1dash/core';
+} from '@gapline/core';
 import type { TFunction } from 'i18next';
 import type { CSSProperties, ReactNode } from 'react';
 import { formatNumber, formatSpeed } from '../../lib/format';

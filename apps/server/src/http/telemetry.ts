@@ -1,7 +1,7 @@
 // Telemetry of one completed lap, for comparing laps in the browser. The live stream only carries
 // the last seconds of telemetry, so earlier laps are fetched here on demand.
 
-import { lapWindow, upperBound } from '@f1dash/core';
+import { lapWindow, upperBound } from '@gapline/core';
 import type { FastifyInstance } from 'fastify';
 import type { LiveSource } from '../live/live-service';
 import type { ReplayService } from '../timeline/replays';

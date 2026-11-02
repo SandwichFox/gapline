@@ -1,5 +1,5 @@
 {
-  "name": "@f1dash/server",
+  "name": "@gapline/server",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
@@ -15,7 +15,7 @@
     "game:replay": "tsx src/cli/game-replay.ts"
   },
   "dependencies": {
-    "@f1dash/core": "workspace:*",
+    "@gapline/core": "workspace:*",
     "@fastify/compress": "^9.3.0",
     "@fastify/static": "^10.1.7",
     "@fastify/websocket": "^11.3.4",

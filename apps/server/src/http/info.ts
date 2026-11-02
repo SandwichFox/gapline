@@ -1,6 +1,6 @@
 // Season information from Jolpica: calendar, standings and results.
 
-import type { ResultRow, ResultsResponse, ScheduleResponse, StandingsResponse } from '@f1dash/core';
+import type { ResultRow, ResultsResponse, ScheduleResponse, StandingsResponse } from '@gapline/core';
 import type { FastifyInstance } from 'fastify';
 import { teamColourOf, tla, type Jolpica, type JolpicaResult } from '../sources/jolpica';
 import { scheduleRound } from '../sources/schedule';

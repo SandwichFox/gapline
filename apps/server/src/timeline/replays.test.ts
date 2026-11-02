@@ -2,14 +2,14 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { metaFromSessionInfo, type FeedEvent } from '@f1dash/core';
+import { metaFromSessionInfo, type FeedEvent } from '@gapline/core';
 import { silentLogger } from '../log';
 import { ReplayService } from './replays';
 import { SessionStore, writeEvents } from './store';
 
 describe('replays', () => {
   it('builds the demo sessions in memory where they are not stored', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-replays-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-replays-'));
     try {
       // The downloader knows no such session, as on a real server.
       const replays = new ReplayService(new SessionStore(dir), silentLogger, 3, (id) =>
@@ -28,7 +28,7 @@ describe('replays', () => {
   });
 
   it('replays a recording from the session’s own start, not a rehearsal the day before', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-replays-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-replays-'));
     try {
       const start = Date.UTC(2026, 10, 1, 20, 0, 0);
       const info = {

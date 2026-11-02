@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import type { FeedEvent } from '@f1dash/core';
+import type { FeedEvent } from '@gapline/core';
 import { describe, expect, it } from 'vitest';
 import type { LiveSource } from '../live/live-service';
 import type { ReplayService } from '../timeline/replays';

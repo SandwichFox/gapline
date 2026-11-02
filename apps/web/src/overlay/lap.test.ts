@@ -1,4 +1,4 @@
-import type { InProgressLap, LapRecord } from '@f1dash/core';
+import type { InProgressLap, LapRecord } from '@gapline/core';
 import { describe, expect, it } from 'vitest';
 import {
   autoCars,

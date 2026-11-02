@@ -7,7 +7,7 @@ import {
   trackStatusKey,
   type SegmentColor,
   type TrackZones,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { buildGeometry, crossMark, lapSpan, pathOf, sectorPaths, useSessionCircuit } from '../lib/circuit';

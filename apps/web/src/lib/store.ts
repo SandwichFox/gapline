@@ -10,7 +10,7 @@ import {
   type Markers,
   type ServerMessage,
   type SessionMeta,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { TelemetryBuffer } from './telemetry-buffer';
 
 export interface PlaybackClock {

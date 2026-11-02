@@ -1,7 +1,7 @@
 // Race-pace runs in practice: every steady stint of five laps or more, with pace and degradation,
 // filterable by compound, and the lap times over the run.
 
-import { formatLapTime, selectDriverRows, selectLongRuns, type LongRun } from '@f1dash/core';
+import { formatLapTime, selectDriverRows, selectLongRuns, type LongRun } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '../lib/store';

@@ -5,7 +5,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import type { GameTrack } from '@f1dash/core';
+import type { GameTrack } from '@gapline/core';
 
 const BIN_M = 5;
 

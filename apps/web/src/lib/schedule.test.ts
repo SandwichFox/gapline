@@ -1,4 +1,4 @@
-import type { ScheduleRound } from '@f1dash/core';
+import type { ScheduleRound } from '@gapline/core';
 import { describe, expect, it } from 'vitest';
 import { lastRace, nextSession, splitDuration } from './schedule';
 

@@ -63,7 +63,7 @@ telemetry application has not taken the same port.
 
 Docker must publish `20777:20777/udp`. If the server cannot be reached by UDP, use the
 [remote relay](game-telemetry.md#server-somewhere-else-the-relay). To isolate dashboard behavior from game configuration,
-run `pnpm --filter @f1dash/server game:demo` against a local running server.
+run `pnpm --filter @gapline/server game:demo` against a local running server.
 
 ## Firefox offers a zip instead of an installable extension
 

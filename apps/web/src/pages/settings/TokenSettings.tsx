@@ -1,4 +1,4 @@
-import { newestToken, tokenStatus } from '@f1dash/core';
+import { newestToken, tokenStatus } from '@gapline/core';
 import { Bookmark, Copy, Download, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';

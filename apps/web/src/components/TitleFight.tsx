@@ -9,7 +9,7 @@ import {
   titleFight,
   type ScheduleResponse,
   type StandingsResponse,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 

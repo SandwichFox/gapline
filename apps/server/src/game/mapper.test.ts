@@ -6,7 +6,7 @@ import {
   type FeedEvent,
   type GameTrack,
   type SessionMeta,
-} from '@f1dash/core';
+} from '@gapline/core';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path_ from 'node:path';
@@ -259,7 +259,7 @@ describe('the map of a game session', () => {
   });
 
   it('comes from the last session at the track, fitted already', async () => {
-    const dir = await fs.mkdtemp(path_.join(os.tmpdir(), 'f1dash-tracks-'));
+    const dir = await fs.mkdtemp(path_.join(os.tmpdir(), 'gapline-tracks-'));
     try {
       const tracks = new TrackStore(dir);
       const first = await raceAsync({
@@ -289,7 +289,7 @@ describe('the map of a game session', () => {
     }
   });
   it('keeps the earlier fit when the lap is learned before the stored track loads', async () => {
-    const dir = await fs.mkdtemp(path_.join(os.tmpdir(), 'f1dash-tracks-'));
+    const dir = await fs.mkdtemp(path_.join(os.tmpdir(), 'gapline-tracks-'));
     const saved = async () => {
       const [file] = await fs.readdir(dir);
       return JSON.parse(await fs.readFile(path_.join(dir, file!), 'utf8')) as GameTrack;

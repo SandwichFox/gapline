@@ -1,4 +1,4 @@
-// F1 Dash's mark: a heavy italic D, for Dash, led by three speed lines, slanted like the site's
+// Gapline's mark: a heavy italic D (from its days as F1 Dash), led by three speed lines, slanted like the site's
 // headlines. scripts/icons.mjs draws the favicon and the app's and the extension's icons from the
 // same path; apps/extension/src/page.ts has a copy.
 

@@ -1,4 +1,4 @@
-import { trackStatusKey } from '@f1dash/core';
+import { trackStatusKey } from '@gapline/core';
 import { useTranslation } from 'react-i18next';
 
 export const STATUS_COLOR: Record<string, string> = {

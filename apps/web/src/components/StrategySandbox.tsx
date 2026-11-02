@@ -8,7 +8,7 @@ import {
   type PlannedStop,
   type RacePlanInput,
   type RacePlanResult,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStrategy } from '../lib/strategy';

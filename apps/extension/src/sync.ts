@@ -2,7 +2,7 @@
 // formula1.com and, when it outlives the dashboard's, sends it there with the admin token. F1 only
 // issues a new token when you sign in, so when the dashboard's runs low it says to sign in again.
 
-import { newestToken, tokenStatus, type TokenStatus } from '@f1dash/core/token';
+import { newestToken, tokenStatus, type TokenStatus } from '@gapline/core/token';
 
 export interface Settings {
   /** The dashboard's origin, such as http://localhost:3000. */

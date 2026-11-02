@@ -32,7 +32,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-/** F1 Dash's mark, as the dashboard's (apps/web/src/components/Mark.tsx). */
+/** Gapline's mark, as the dashboard's (apps/web/src/components/Mark.tsx). */
 function mark(): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');

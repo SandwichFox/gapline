@@ -1,4 +1,4 @@
-import { formatClock, type Markers } from '@f1dash/core';
+import { formatClock, type Markers } from '@gapline/core';
 import {
   ChevronsLeft,
   ChevronsRight,

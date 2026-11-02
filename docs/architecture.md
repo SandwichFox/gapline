@@ -1,6 +1,6 @@
 # Architecture
 
-F1 Dash uses a shared event model so live timing, recorded sessions, downloaded replays
+Gapline uses a shared event model so live timing, recorded sessions, downloaded replays
 and F1 25 game telemetry can use the same dashboard and strategy calculations.
 
 ## From a source to the dashboard

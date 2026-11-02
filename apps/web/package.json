@@ -1,5 +1,5 @@
 {
-  "name": "@f1dash/web",
+  "name": "@gapline/web",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
@@ -11,7 +11,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@f1dash/core": "workspace:*",
+    "@gapline/core": "workspace:*",
     "@fontsource-variable/saira": "^5.3.0",
     "@fontsource/titillium-web": "^5.3.0",
     "@tanstack/react-query": "^5.104.5",

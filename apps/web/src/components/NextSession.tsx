@@ -1,6 +1,6 @@
 // The next session: when, the weather, a countdown and the rest of its weekend (Home, Schedule).
 
-import type { ScheduleRound, ScheduleSession } from '@f1dash/core';
+import type { ScheduleRound, ScheduleSession } from '@gapline/core';
 import { Bell, BellRing, CalendarDays, Radio } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useRoundWeather } from '../lib/api';

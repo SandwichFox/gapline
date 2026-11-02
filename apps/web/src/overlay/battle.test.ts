@@ -1,4 +1,4 @@
-import type { DriverRow, LapRecord } from '@f1dash/core';
+import type { DriverRow, LapRecord } from '@gapline/core';
 import { describe, expect, it } from 'vitest';
 import { pickBattle } from './battle';
 

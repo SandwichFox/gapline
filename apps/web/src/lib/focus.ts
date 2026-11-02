@@ -1,4 +1,4 @@
-import { selectDriverRows, type DriverRow, type F1State } from '@f1dash/core';
+import { selectDriverRows, type DriverRow, type F1State } from '@gapline/core';
 import { useMemo } from 'react';
 import { useSettings } from './settings';
 import { useSession } from './store';

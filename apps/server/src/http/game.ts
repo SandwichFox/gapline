@@ -3,7 +3,7 @@
 // anyone send game data).
 
 import type { FastifyInstance } from 'fastify';
-import { isGameSession, type SessionMeta } from '@f1dash/core';
+import { isGameSession, type SessionMeta } from '@gapline/core';
 import type { GameSource } from '../game/game-source';
 import { RELAY_PATH, type RelayKey } from '../game/relay';
 import { relayScript } from '../game/relay-script';
@@ -47,7 +47,7 @@ export function registerGame(
     const url = `${req.protocol === 'https' ? 'wss' : 'ws'}://${req.host}${RELAY_PATH}`;
     return reply
       .header('content-type', 'text/plain; charset=utf-8')
-      .header('content-disposition', 'attachment; filename="f1dash-relay.ps1"')
+      .header('content-disposition', 'attachment; filename="gapline-relay.ps1"')
       .header('cache-control', 'no-store')
       .send(relayScript({ url, key: relay.value }));
   });

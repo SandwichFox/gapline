@@ -25,7 +25,7 @@ test('the relay script for a server the game cannot reach, for the admin', async
   const download = page.waitForEvent('download');
   await relay.getByTestId('relay-download').click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe('f1dash-relay.ps1');
+  expect(file.suggestedFilename()).toBe('gapline-relay.ps1');
   const script = await fs.readFile((await file.path())!, 'utf8');
   expect(script).toMatch(/\$Server = 'ws:\/\/localhost:\d+\/ws\/game'/);
   expect(script).toMatch(/\$Key = '[\w-]{24}'/);

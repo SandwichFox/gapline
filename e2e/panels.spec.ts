@@ -48,7 +48,7 @@ test('a stored replay can be downloaded', async ({ page, request }) => {
   const res = await request.get('/api/replays/demo-race/download');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-disposition']).toMatch(
-    /^attachment; filename="f1dash_2026_.*demo-race.*\.ndjson\.gz"$/,
+    /^attachment; filename="gapline_2026_.*demo-race.*\.ndjson\.gz"$/,
   );
   const first = JSON.parse(
     gunzipSync(await res.body())

@@ -1,7 +1,7 @@
 // Which fight the battle widget shows: two cars asked for, one car's closest fight, or by itself
 // the highest-placed fight within a second (the player's and the favourites' first).
 
-import { closingRate, DRS_MS, parseGap, type DriverRow, type LapRecord } from '@f1dash/core';
+import { closingRate, DRS_MS, parseGap, type DriverRow, type LapRecord } from '@gapline/core';
 
 /** How close a car's nearest rival must be for its fight to show when one car is asked for. */
 export const WATCH_MS = 3000;

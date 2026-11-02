@@ -9,7 +9,7 @@ import { ensureModels, isModelId, modelFiles } from './models';
 describe('models', () => {
   let dir: string;
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-models-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-models-'));
   });
   afterEach(() => fs.rm(dir, { recursive: true, force: true }));
 

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { checkDocuments } from './check-docs.mjs';
 
 async function fixture(t, files) {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'f1dash-docs-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'gapline-docs-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const [file, content] of Object.entries(files)) {
     await mkdir(path.dirname(path.join(root, file)), { recursive: true });

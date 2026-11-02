@@ -1,4 +1,4 @@
-# Working on F1 Dash
+# Working on Gapline
 
 This is the shared repository guide for coding agents. `CLAUDE.md` imports this file.
 See `README.md` for features, configuration and user guides.
@@ -7,7 +7,7 @@ and `docs/troubleshooting.md` for common problems.
 
 ## Project structure
 
-F1 Dash is a self-hosted Formula 1 dashboard for live timing, replays, strategy, stream
+Gapline is a self-hosted Formula 1 dashboard for live timing, replays, strategy, stream
 overlays and F1 25 game telemetry. It is a TypeScript/ESM pnpm workspace.
 
 - `packages/core`: shared feed types, delta merging, reducer, selectors, strategy maths and

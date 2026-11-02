@@ -1,4 +1,4 @@
-import { applyEvents, createState, selectDriverRows } from '@f1dash/core';
+import { applyEvents, createState, selectDriverRows } from '@gapline/core';
 import { describe, expect, it } from 'vitest';
 import { lapModeEvents, parseJolpicaSessionId, type JolpicaRace } from './jolpica';
 

@@ -12,7 +12,7 @@ const jwt = `e30.${Buffer.from(JSON.stringify({ exp: 2_000_000_000 })).toString(
 describe('the admin API', () => {
   let dir: string;
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-admin-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-admin-'));
   });
   afterEach(() => fs.rm(dir, { recursive: true, force: true }));
 

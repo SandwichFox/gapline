@@ -1,5 +1,5 @@
 {
-  "name": "f1-dash",
+  "name": "gapline",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -8,9 +8,9 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @f1dash/server --filter @f1dash/web dev",
-    "build": "pnpm --filter @f1dash/extension build && pnpm --filter @f1dash/web build && pnpm --filter @f1dash/server build",
-    "start": "pnpm --filter @f1dash/server start",
+    "dev": "pnpm --parallel --filter @gapline/server --filter @gapline/web dev",
+    "build": "pnpm --filter @gapline/extension build && pnpm --filter @gapline/web build && pnpm --filter @gapline/server build",
+    "start": "pnpm --filter @gapline/server start",
     "test": "vitest run && node --test scripts/check-docs.test.mjs",
     "test:watch": "vitest",
     "typecheck": "pnpm -r typecheck && tsc -p e2e/tsconfig.json",
@@ -18,7 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "e2e": "playwright test",
-    "demo": "pnpm --filter @f1dash/server demo",
+    "demo": "pnpm --filter @gapline/server demo",
     "icons": "node scripts/icons.mjs",
     "docs:check": "node scripts/check-docs.mjs"
   },

@@ -7,7 +7,7 @@ import {
   selectDriverRows,
   selectTyreInfo,
   theoreticalBest,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlaybackNow } from '../lib/hooks';

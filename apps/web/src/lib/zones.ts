@@ -2,7 +2,7 @@
 // where it has it (DRS, to 2025), else for 2026 the Straight Mode zones and Overtake points
 // published per circuit (see PUBLISHED_2026 in the core).
 
-import { published2026, resolvePublished, type SessionInfo, type TrackZones } from '@f1dash/core';
+import { published2026, resolvePublished, type SessionInfo, type TrackZones } from '@gapline/core';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { api } from './api';
