@@ -48,6 +48,7 @@ Run from the repository root:
 
 ```sh
 pnpm format:check
+pnpm docs:check
 pnpm lint
 pnpm typecheck
 pnpm test
@@ -67,6 +68,11 @@ pnpm exec playwright test e2e/game.spec.ts
 ```
 
 Format only the files you changed with `pnpm exec prettier --write <files>`.
+`pnpm docs:check` checks repository-local links, images and Markdown heading anchors in
+tracked and new, unignored Markdown files, including HTML links and images. External URLs
+are skipped so private links and third-party availability do not affect CI. Formatting is
+covered separately by `pnpm format:check`. The checker's regression tests run with `pnpm test`.
+
 See [troubleshooting](docs/troubleshooting.md) if setup or checks fail.
 
 ## Describe and share the work

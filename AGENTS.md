@@ -62,6 +62,7 @@ Run these checks from the repository root before pushing finished work:
 
 ```sh
 pnpm format:check
+pnpm docs:check
 pnpm lint
 pnpm typecheck
 pnpm test
