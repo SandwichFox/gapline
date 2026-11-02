@@ -6,6 +6,12 @@
 </p>
 
 <p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/Node.js-%3E%3D22.12-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22.12 or newer"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/pnpm-10.28.0-F69220?logo=pnpm&logoColor=white" alt="pnpm 10.28.0"></a>
+</p>
+
+<p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#features">Features</a> ·
   <a href="#guides">Guides</a> ·
