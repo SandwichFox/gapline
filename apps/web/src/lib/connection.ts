@@ -49,16 +49,20 @@ class Connection {
   }
 
   private connect(): void {
+    // An explicit open can reconnect before the scheduled retry fires.
+    clearTimeout(this.timer);
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     const ws = new WebSocket(`${proto}://${location.host}/ws`);
     this.ws = ws;
     useSession.getState().setConnection('connecting');
     ws.onopen = () => {
+      if (this.ws !== ws) return;
       this.retry = 500;
       useSession.getState().setConnection('open');
       if (this.join) this.sendJoin(ws, this.resumeJoin(this.join));
     };
     ws.onmessage = (e) => {
+      if (this.ws !== ws) return;
       try {
         useSession.getState().handle(JSON.parse(e.data as string) as ServerMessage);
       } catch (err) {

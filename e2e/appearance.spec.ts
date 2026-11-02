@@ -12,7 +12,7 @@ test("the F1 design's fonts and colours, and the options", async ({ page }) => {
     'font-family',
     /^"F1 Display", "Saira Variable"/,
   );
-  expect(await page.evaluate(() => document.fonts.check("600 16px 'Titillium Web'"))).toBe(true);
+  await expect.poll(() => page.evaluate(() => document.fonts.check("600 16px 'Titillium Web'"))).toBe(true);
   await expect(panel).toHaveCSS('background-color', 'rgb(31, 31, 39)');
   await expect(panel).toHaveCSS('border-radius', '8px');
   await expect(page.locator('.app-backdrop')).toHaveCount(0);

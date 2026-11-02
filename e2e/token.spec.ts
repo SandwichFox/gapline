@@ -170,6 +170,17 @@ test('the browser extension sends each new F1 TV token to the dashboard', async 
   const expiry = async () => (await (await request.get('/api/status')).json()).token.expiresAt;
   try {
     const worker = browser.serviceWorkers()[0] ?? (await browser.waitForEvent('serviceworker'));
+    // Extension UI uses the OS language, independently of Playwright's page locale.
+    const message = (key: string, substitutions: string[] = []) =>
+      worker.evaluate(
+        ({ key, substitutions }) =>
+          (
+            globalThis as unknown as {
+              chrome: { i18n: { getMessage(key: string, substitutions: string[]): string } };
+            }
+          ).chrome.i18n.getMessage(key, substitutions),
+        { key, substitutions },
+      );
     const badge = () =>
       worker.evaluate(() =>
         (globalThis as unknown as { chrome: ExtensionApi }).chrome.action.getBadgeText({}),
@@ -178,16 +189,16 @@ test('the browser extension sends each new F1 TV token to the dashboard', async 
     // Installed, it opens its settings: the dashboard's address and the admin token.
     await expect.poll(() => browser.pages().some((p) => p.url().endsWith('/options.html'))).toBe(true);
     const options = browser.pages().find((p) => p.url().endsWith('/options.html'))!;
-    await expect(options.getByText('Not set up yet')).toBeVisible();
-    await options.getByLabel('Address').fill(baseURL!);
-    await options.getByLabel('Admin token (ADMIN_TOKEN on the server)').fill('wrong');
-    await options.getByRole('button', { name: 'Connect' }).click();
-    await expect(options.getByTestId('setup')).toContainText('The admin token is wrong.');
-    await options.getByLabel('Admin token (ADMIN_TOKEN on the server)').fill('e2e-admin');
-    await options.getByRole('button', { name: 'Connect' }).click();
-    await expect(options.getByTestId('setup')).toContainText(`Connected: new tokens go to ${baseURL}`);
-    await expect(options.getByTestId('dashboard-token')).toContainText('No token');
-    await expect(options.getByTestId('browser-token')).toContainText('Not signed in');
+    await expect(options.getByText(await message('problem_setup_below'))).toBeVisible();
+    await options.getByLabel(await message('setup_address')).fill(baseURL!);
+    await options.getByLabel(await message('setup_admin')).fill('wrong');
+    await options.getByRole('button', { name: await message('setup_connect') }).click();
+    await expect(options.getByTestId('setup')).toContainText(await message('problem_adminWrong'));
+    await options.getByLabel(await message('setup_admin')).fill('e2e-admin');
+    await options.getByRole('button', { name: await message('setup_connect') }).click();
+    await expect(options.getByTestId('setup')).toContainText(await message('setup_connected', [baseURL!]));
+    await expect(options.getByTestId('dashboard-token')).toContainText(await message('token_none'));
+    await expect(options.getByTestId('browser-token')).toContainText(await message('signed_out'));
     await expect.poll(badge).toBe('!');
 
     // Signing in on formula1.com: the token goes to the dashboard at once. It runs out in a few
@@ -195,15 +206,17 @@ test('the browser extension sends each new F1 TV token to the dashboard', async 
     const soon = Date.now() + 3 * 3600_000;
     await browser.addCookies([session(jwt(soon))]);
     await expect.poll(expiry).toBe(Math.floor(soon / 1000) * 1000);
-    await expect(options.getByTestId('status')).toContainText('Time for a new token');
+    await expect(options.getByTestId('status')).toContainText(await message('renew'));
     await expect.poll(badge).toBe('!');
 
     // Signing in again: the new token replaces it, and all is well.
     const later = Date.now() + 4 * 86400_000;
     await browser.addCookies([session(jwt(later))]);
     await expect.poll(expiry).toBe(Math.floor(later / 1000) * 1000);
-    await expect(options.getByTestId('dashboard-token')).toContainText('Valid until');
-    await expect(options.getByTestId('status')).not.toContainText('Time for a new token');
+    await expect(options.getByTestId('dashboard-token')).toContainText(
+      (await message('token_valid', [''])).trim(),
+    );
+    await expect(options.getByTestId('status')).not.toContainText(await message('renew'));
     await expect.poll(badge).toBe('');
   } finally {
     await browser.close();
