@@ -1,0 +1,111 @@
+# Features and screenshots
+
+[Back to README](../README.md#guides)
+
+## Live timing
+
+- Timing tower for race, qualifying and practice: gaps and intervals, last and best laps, sectors and mini-sectors coloured purple/green/yellow, tyres and tyre age, pit stops, positions gained, knockout zone in qualifying.
+- Tower views for laps, sectors with speed traps, tyres (stint, age, best lap of the stint, last stop), the car (speed, revs, gear, throttle, brake for every car at once), the starting grid and qualifying.
+- Race control feed with filters (flags, SC/VSC, stewards, track limits, DRS/overtake, blue flags), search, an optional chime, and the messages in German if you like.
+- Track status, extrapolated session clock, when the session ends, lap counter, and weather with the forecast for the session.
+- Track map with the start/finish line, the chosen driver's mini-sectors, yellow-flagged marshal sectors, SC/VSC/red colouring and live car positions (car positions need an F1 TV token).
+- Where the cars may open their wings, on the track map: to 2025 the DRS zones and their detection points, read from where the cars actually opened them in that session (so they appear once a lap or two has been driven); from 2026 the Straight Mode zones and the Overtake Mode's detection and activation points as published for each circuit (F1's circuit guides and race-week reports), placed by the corners and marked approximate. Circuits without reliable reports (so far Canada, Austria, Bahrain, Mexico, Brazil, Las Vegas, Qatar and Abu Dhabi) show none. A switch on the map hides them.
+- **Team radio as text:** every clip written down and translated into German on your own server ([setup guide](team-radio.md)), with playback.
+- Pit stops with average lane and stationary times, overall and per team; a driver panel, the starting grid with places gained, tyre strategy chart, lap time / position / gap charts, car telemetry, championship prediction.
+- Every session the server sees is recorded, so it can be replayed straight afterwards.
+
+## Replays
+
+- Every session from 2018 on with an F1 TV token (from F1's own archive), every session from 2023 on without one (via OpenF1), your own recordings, and races back to 1996 replayed lap by lap (via Jolpica).
+- The replays page puts the latest weekend up front, its race (or latest session) one click away with its summary, then every weekend of the season as a card, the latest first, to search by name or country and narrow down to races, sprints, qualifying, practice or the sessions already on this server.
+- Play, pause, speeds from 0.5× to 16×, ±10 s and lap stepping, and a scrubber marked with laps, SC/VSC/red periods and notable messages.
+- **Key moments** in a strip under the player: in a race every pass for a place, pit stop (with its time and the places before and after) and retirement, each new fastest lap, the safety cars, red flags and penalties; in qualifying each new fastest lap. One click jumps there (a pass from the start of its lap, a stop as the car comes in), `<` and `>` step through them, and a menu shows one kind only.
+- **What did I miss?** on Live and Replay: a five- or ten-minute briefing of known passes, stops, penalties, retirements and flags, with current battles. Click an event to watch it; in Live, return to your saved broadcast delay. The briefing follows the playback cursor, including its delay.
+- **Spoiler-free mode**, on Home, Replays, the replay player and in General settings: hides home results, calendar podiums, result/analysis/championship pages and future replay markers. A session summary becomes available after its replay reaches the end. Race push alerts are muted for this device while the mode is on; reminders remain active.
+- **Continue watching:** this browser remembers the last position of up to 100 sessions; Home and Replays offer unfinished sessions. Explicit timestamp/lap links override saved progress, and the replay player can restart a session.
+- Shareable links that open at a lap or a moment, with your drivers and layout.
+- Download any stored session as a file.
+
+## Analysis, practice and qualifying
+
+- **Session summary:** a session in one page once it is over (Summary on a replay, or on Live after the flag): the result, a race's with the time penalties not served added; the fastest lap; who moved most from the grid; the penalties and whether they were served; every car's tyres; and the last team radio with its words. Copy as text puts the gist into a chat.
+- **Analysis page:** the session up top with its Grand Prix, the weekend's other sessions a click away and its replay and summary. **Lap times:** the fastest lap, the best and steadiest pace at a glance, every lap over the race, consistency as box plots and the fastest laps, without pit laps and outliers (105/107/110 %).
+- **Telemetry:** up to six laps, each with its time, gap and top speed, over the distance in one panel: the running gap, speed, throttle, brake, gear, revs, longitudinal and lateral g and the elevation.
+- **Title fight** (on Standings): who can still win the championship with the points left, whether it is decided, and where the leader and each rival must finish for it to be decided at the next race; and whether the constructors' title is still open.
+- **Season:** its figures at a glance (the leader, the most wins and poles, how many winners, how far along), every Grand Prix's winner and team, pole, sprint and podium, every driver's results round by round, and how often each finished where; the standings with positions after every round, share of the points and sortable statistics.
+- **Lap comparison:** any two laps over the distance, with the running gap, speed, throttle, brake and gear, and a map coloured by who was faster where.
+- **Long runs** in practice: race-pace stints with pace and degradation per compound.
+- **Qualifying cut-off:** the projected order once the laps in progress are done, who is in danger, and what each car needs to get through. Theoretical best laps in the panel and as an optional tower column.
+
+## F1 25 game mode
+
+- Point the game's UDP telemetry at the server and the dashboard shows the session you drive: timing, gaps, sectors, tyres and pit stops, race control in F1's words (penalties, flags, safety car, incidents), car telemetry and the track map: the real circuit with its corner numbers, fitted onto the game's coordinates.
+- A **car status** panel for your car (or any other): fuel, battery and deploy mode, wear and temperatures of each tyre, brake temperatures, damage and power unit wear.
+- Your car is selected and marked **You** in the timing, the stream overlay and the map.
+- Every game session is recorded and can be replayed, like a real race. F1's live timing stays one switch away.
+- [Setting it up](game-telemetry.md)
+
+## Quality of life
+
+- Drag-and-drop panel layout with Race, Quali, Strategy, Minimal, Practice and F1 25 presets, your own named layouts, and full screen.
+- Pop any panel out into its own window or an always-on-top picture-in-picture window next to your stream.
+- **Stream overlay for OBS:** a leaderboard, a session bar with laps and flags, race control messages with team radio subtitles, the track map, lap cards that run up to three cars' timed laps against the session's fastest with their sector times, the battle for a place with the gap and whether it is closing, every car's tyres and stops, each pit stop as it happens, the championship if the race ended now, the title fight (who would be champion if the race ended now), one car's telemetry, the starting grid and the first lap's movers, and the classification once the session is over (with time penalties applied), as see-through browser sources that follow what your dashboard plays. They come as TV graphics (the timing tower, the safety car in yellow across the top, race control banners in the flag's colour), as F1 TV's 2025 graphics (the tower with P1's number on red, the tyre as a coloured letter, a tab for a car in the pits) or like the app. ([Setting it up](overlays.md))
+- Command palette (`Ctrl/⌘ K`) and [keyboard shortcuts](features.md#keyboard-shortcuts) (`?`).
+- **Install as an app and get push notifications** for red flags, safety cars, rain, penalties, pit stops, undercut chances and the top three at the chequered flag, filtered to your favourite drivers and delayed by your broadcast delay so they don't spoil the TV picture (needs HTTPS, [setup guide](notifications.md)).
+- Broadcast sync: align the live data with your TV using the session clock, the race start or a line crossing, and save presets per stream.
+- **The F1 design**, after formula1.com: its colours (F1 carbon, its warm white and F1 red) and type, Titillium Web for text and Saira standing in for the Formula1 headline face (used instead where it is installed on your device; it is licensed, so the app doesn't ship it); headings in capitals, tabs underlined in red, grey filter chips, capsule buttons and menus, and its tables. Its layout too: the pages use the whole width under a site header with the pages in it (in a tab bar at the bottom on phones and tablets, like the F1 app's: every page with its name on a tablet; on a phone Home, Live, Replays and Schedule, and More, which opens the rest as a sheet from the bottom; Live wears a red dot while a session is on); the session is a strip across the page under it, with its numbers, the layout tools and the replay player; and a page has its title as a big heading with its controls. Dark, light or system, or a colour theme (Midnight, Carbon, Night race, Paddock, Racing green, High Contrast OLED Mode); accent colour; compact or comfortable density; text size; corners; panel spacing.
+- English, German, Spanish, French, Italian and (Brazilian) Portuguese, picked from your browser's languages or in Settings; your local time zone or track time; km/h or mph, °C or °F. Race control and team radio translations, and push notification texts, are in German or English only.
+- **Start page:** the next session with a countdown, its weather and a reminder, your latest sessions as a row of cards, the last race's top three in a results table with its replay, and the season as on formula1.com: the top three drivers or teams as cards in their team's colours and the first six in a table. The app opens there, or on Live while a session is on or F1 25 is sending (Settings → Open the app on).
+- Schedule as on formula1.com: the next session with its countdown and forecast, the weekends to come as cards with their sessions (sprint weekends marked), and the weekends done with their podium in the team colours, the latest first. Reminders before sessions start, standings, and results per round.
+
+## Strategy
+
+See the [strategy guide](strategy.md) for the Wheel of Doom, pit windows and scenario planning.
+
+## Keyboard shortcuts
+
+| Keys       | Action           | Keys (in replays) | Action                  |
+| ---------- | ---------------- | ----------------- | ----------------------- |
+| `Ctrl/⌘ K` | Command palette  | `Space`           | Play / pause            |
+| `?`        | Help             | `←` / `→`         | ±10 s (`Shift`: ±1 min) |
+| `1`–`6`    | Layout presets   | `,` / `.`         | Previous / next lap     |
+| `7`–`9`    | Your own layouts | `[` / `]`         | Speed                   |
+| `f`        | Full screen      | `<` / `>`         | Previous / next moment  |
+| `Esc`      | Close            |                   |                         |
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="screenshots/strategy.webp" alt="Strategy layout with the Wheel of Doom and the undercut calculator"><br>
+      <b>Strategy:</b> the Wheel of Doom shows where a driver would rejoin after a stop now; undercut, overcut and cheap-stop calculators next to it.
+    </td>
+    <td width="50%" valign="top">
+      <img src="screenshots/game.webp" alt="F1 25 game mode with the real Zandvoort map and the car status panel"><br>
+      <b>F1 25 game mode:</b> your own race from the game's telemetry, on the real circuit map, with fuel, battery, tyres and damage of your car.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="screenshots/overlay.webp" alt="Stream overlay in the style of F1 TV's 2025 graphics: the timing tower and three lap cards with their sector times"><br>
+      <b>Stream overlay for OBS:</b> see-through widgets in the style of the F1 TV graphics, lap cards with sector times for up to three cars included, that follow what your dashboard plays, live or replay.
+    </td>
+    <td width="50%" valign="top">
+      <img src="screenshots/analysis.webp" alt="Lap time analysis with lap evolution, box plots and fastest laps"><br>
+      <b>Analysis:</b> lap times, consistency and fastest laps; telemetry of up to six laps; the season at a glance.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="screenshots/light.webp" alt="The start page with the light theme"><br>
+      <b>Your look:</b> the F1 design in dark or light (here the start page) or a colour theme, accent colour, density, text size and more.
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="screenshots/phone.webp" alt="The dashboard on a phone" width="230"><br>
+      <b>On your phone:</b> install it as an app, with push notifications for red flags, safety cars and more.
+    </td>
+  </tr>
+</table>
+
+<sub>All screenshots show the made-up demo race that ships with F1 Dash (fictional drivers and teams).</sub>

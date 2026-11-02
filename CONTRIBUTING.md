@@ -1,0 +1,81 @@
+# Contributing to F1 Dash
+
+Start with the [README](README.md) for setup and features, and the
+[architecture guide](docs/architecture.md) to find the code involved in your change.
+Coding agents should also follow [AGENTS.md](AGENTS.md).
+
+## Set up a development environment
+
+Use Node.js 22.12+ and the pnpm version pinned in `package.json`. From the repository root:
+
+```sh
+corepack enable
+pnpm install --frozen-lockfile
+pnpm demo
+LIVE_SOURCE=simulate:demo-race pnpm dev
+```
+
+Open `http://localhost:5173`. Vite proxies API and WebSocket requests to the server on
+port 3000. The demo uses fictional drivers and teams and needs no F1 TV subscription.
+See [.env.example](.env.example) for optional configuration.
+
+For game telemetry development, leave the server running and send a synthetic race:
+
+```sh
+pnpm --filter @f1dash/server game:demo
+```
+
+Switch the dashboard's Live page to F1 25 to view it.
+
+## Make a focused change
+
+Describe the behavior you want to change and keep unrelated cleanup separate. Follow the
+patterns in nearby code. Put reusable timing and strategy logic in `packages/core`; keep
+external data-source conversion in `apps/server` and presentation in `apps/web`.
+
+Add regression coverage for behavior changes. Unit tests live beside the implementation;
+end-to-end tests live in `e2e`. Use synthetic data where possible so tests do not depend on
+an active race, a subscription or an external service.
+
+For dashboard text, update all six files in `apps/web/src/i18n`: `en`, `de`, `es`, `fr`,
+`it` and `pt`. For configuration or user-visible behavior, update `.env.example` and the
+relevant README section. Extension releases have additional
+[Chrome](apps/extension/store/README.md) and [Firefox](apps/extension/signed/README.md) steps.
+
+## Validate the change
+
+Run from the repository root:
+
+```sh
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm exec playwright install chromium  # first-time browser setup
+pnpm e2e
+```
+
+Playwright starts its own server on port 3100 and recreates `e2e/.data` with demo sessions.
+Build first, and keep that port free. Never put personal recordings in `e2e/.data`.
+
+For a quicker feedback loop, pass a test path to Vitest or Playwright:
+
+```sh
+pnpm exec vitest run packages/core/src/time.test.ts
+pnpm exec playwright test e2e/game.spec.ts
+```
+
+Format only the files you changed with `pnpm exec prettier --write <files>`.
+See [troubleshooting](docs/troubleshooting.md) if setup or checks fail.
+
+## Describe and share the work
+
+A useful pull request explains the problem, the resulting behavior and how it was
+validated. Include screenshots for visual changes when useful, and call out migration
+steps or limitations. State which checks were not run and why.
+
+For a bug report, include the commit or image tag, installation method, browser, session
+and playback mode, reproduction steps, expected behavior and actual behavior. A demo
+reproduction is especially helpful. Remove credentials and personal information from
+logs, captures, URLs and screenshots before sharing them.
