@@ -6,7 +6,7 @@
 
 <p align="center">
   A self-hosted Formula 1 dashboard: live timing, replays of past races, strategy tools,<br>
-  stream overlays, and your own races in the <b>F1 25</b> game. In English, German, Spanish, French, Italian and Portuguese.
+  stream overlays, and your own races in the <b>F1 25</b> game.
 </p>
 
 <p align="center">
