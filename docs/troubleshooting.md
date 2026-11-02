@@ -24,8 +24,7 @@ Run `pnpm dev` from the repository root; it starts both processes. Open port 517
 the Vite app and check the server output for startup errors on port 3000. Check whether
 another process already owns either port. Vite needs to proxy both `/api` and `/ws`.
 
-For a production installation, build with `pnpm build` before `pnpm start` and open port
-3000. In Docker, the host port is the left side of the mapping in
+For a production installation, build with `pnpm build` before `pnpm start` and open port 3000. In Docker, the host port is the left side of the mapping in
 [docker-compose.yml](../docker-compose.yml); changing `PORT` in `.env` does not override
 Compose's fixed container port.
 
