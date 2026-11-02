@@ -578,7 +578,7 @@ h1,
 /* The app's mark, where the broadcast has its logo. */
 .ov-mark {
   flex-shrink: 0;
-  width: 1.92rem;
+  width: auto;
   height: 1.125rem;
   color: var(--accent);
 }
@@ -1717,7 +1717,6 @@ h1,
   padding: 1.125rem 0.75rem 0.75rem;
 }
 :root[data-look='f1tv'] .ov-board-head .ov-mark {
-  width: 4.05rem;
   height: 2.375rem;
   color: #fff;
 }
