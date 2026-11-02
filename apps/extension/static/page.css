@@ -47,7 +47,8 @@ header {
   gap: 0.6rem;
 }
 .mark {
-  width: 1.92rem;
+  flex-shrink: 0;
+  width: auto;
   height: 1.125rem;
   fill: var(--accent);
 }

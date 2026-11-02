@@ -48,7 +48,7 @@ function Brand() {
   const label = `Gapline · ${t(`connection.${connection}`)}`;
   return (
     <Link to="/home" title={label} aria-label={label} className="flex shrink-0 items-center gap-2.5">
-      <Mark className="h-6 w-[2.56rem] text-accent" />
+      <Mark className="h-6 w-auto shrink-0 text-accent" />
       <span
         data-testid="connection"
         data-state={connection}
