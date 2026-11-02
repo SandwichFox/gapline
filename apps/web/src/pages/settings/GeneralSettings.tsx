@@ -1,3 +1,4 @@
+import { SpoilerControl } from '../../components/SpoilerControl';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../../lib/settings';
 import { Choice, Row, Rows } from './controls';
@@ -11,6 +12,9 @@ export function GeneralSettings() {
   const s = useSettings();
   return (
     <Rows>
+      <Row label={t('spoiler.label')} hint={t('spoiler.hint')}>
+        <SpoilerControl />
+      </Row>
       <Row label={t('settings.language')} wide>
         <div
           role="radiogroup"

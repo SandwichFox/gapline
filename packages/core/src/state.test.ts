@@ -195,3 +195,13 @@ describe('applyEvent', () => {
     expect(a.topics.TimingData?.Lines?.['63']?.NumberOfLaps).toBe(28);
   });
 });
+
+it('keeps the first retirement report time until a correction clears it', () => {
+  const retired = applyEvents(createState(), [
+    ev(1, 'TimingData', { Lines: { '1': { Retired: true } } }),
+    ev(2, 'TimingData', { Lines: { '1': { Retired: true } } }),
+  ]);
+  expect(retired.derived.retiredAt?.['1']).toBe(at(1));
+  const corrected = applyEvents(retired, [ev(3, 'TimingData', { Lines: { '1': { Retired: false } } })]);
+  expect(corrected.derived.retiredAt?.['1']).toBeUndefined();
+});

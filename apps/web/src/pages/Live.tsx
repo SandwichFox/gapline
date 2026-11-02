@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Timer } from 'lucide-react';
+import { CatchUp } from '../components/CatchUp';
 import { Dashboard } from '../components/Dashboard';
 import { GameSetup } from '../components/GameSetup';
 import { openBroadcastSync } from '../components/GlobalShortcuts';
@@ -75,6 +76,7 @@ export function Live() {
 
   return (
     <Dashboard
+      player={<CatchUp />}
       headerRight={
         <>
           {status.data?.game ? <SourceSwitch source={source} /> : null}

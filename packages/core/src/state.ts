@@ -65,6 +65,8 @@ export interface Derived {
   /** Timing-point crossing times per driver, keyed by `lap * 3 + point` (0 = S1, 1 = S2, 2 = line). */
   points: Record<string, Record<number, number>>;
   pitStops: Record<string, PitStopRecord[]>;
+  /** First timing update that reported a retirement. Optional for older snapshots. */
+  retiredAt?: Record<string, number>;
   trackStatusLog: { t: number; status: string; message?: string }[];
   sessionStatusLog: { t: number; status: string }[];
   lapStarts: { lap: number; t: number }[];
@@ -189,6 +191,7 @@ function onTimingData(
   let inProgress = d.inProgress;
   let points = d.points;
   let pitStops = d.pitStops;
+  let retiredAt = d.retiredAt ?? {};
   const trackStatus = s.topics.TrackStatus?.Status;
   // Pit lane visits before the start (reconnaissance laps), under a red flag or after the flag
   // are not pit stops.
@@ -201,6 +204,11 @@ function onTimingData(
     const prevLine = before?.Lines?.[drv];
     const line = s.topics.TimingData?.Lines?.[drv];
     if (!line) continue;
+    if (line.Retired && retiredAt[drv] === undefined) retiredAt = { ...retiredAt, [drv]: t };
+    if (line.Retired === false && retiredAt[drv] !== undefined) {
+      retiredAt = { ...retiredAt };
+      delete retiredAt[drv];
+    }
 
     let ip: InProgressLap = inProgress[drv] ?? {
       lap: (line.NumberOfLaps ?? 0) + 1,
@@ -332,9 +340,15 @@ function onTimingData(
     }
   }
 
-  if (laps === d.laps && inProgress === d.inProgress && points === d.points && pitStops === d.pitStops)
+  if (
+    laps === d.laps &&
+    inProgress === d.inProgress &&
+    points === d.points &&
+    pitStops === d.pitStops &&
+    retiredAt === d.retiredAt
+  )
     return s;
-  return withDerived(s, { laps, inProgress, points, pitStops });
+  return withDerived(s, { laps, inProgress, points, pitStops, retiredAt });
 }
 
 function onTimingAppData(s: F1State, before: TimingAppData | undefined, patch: TimingAppData): F1State {

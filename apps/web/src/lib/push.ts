@@ -55,7 +55,7 @@ export interface PushPrefs {
 export function currentPrefs(): PushPrefs {
   const s = useSettings.getState();
   return {
-    kinds: s.pushKinds,
+    kinds: s.spoilerFree ? [] : s.pushKinds,
     drivers: s.pushFavoritesOnly ? s.favorites : [],
     lang: i18n.language?.startsWith('de') ? 'de' : 'en',
     delayMs: Math.round(s.liveDelayMs),
@@ -123,6 +123,7 @@ export async function sendTest(): Promise<void> {
 /** Keeps the server's copy of the preferences in step with the settings while push is on. */
 export function usePushPrefsSync(): void {
   const enabled = useSettings((s) => s.pushEnabled);
+  const spoilerFree = useSettings((s) => s.spoilerFree);
   const kinds = useSettings((s) => s.pushKinds);
   const favoritesOnly = useSettings((s) => s.pushFavoritesOnly);
   const favorites = useSettings((s) => s.favorites);
@@ -138,5 +139,5 @@ export function usePushPrefsSync(): void {
         .catch(() => {});
     }, 1000);
     return () => clearTimeout(timer);
-  }, [enabled, kinds, favoritesOnly, favorites, delay, language, reminderKinds, reminderLead]);
+  }, [spoilerFree, enabled, kinds, favoritesOnly, favorites, delay, language, reminderKinds, reminderLead]);
 }

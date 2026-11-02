@@ -116,7 +116,7 @@ function Overlay() {
  */
 function Opening() {
   const location = useLocation();
-  const openOn = useSettings((s) => s.openOn);
+  const openOn = useSettings((s) => (s.spoilerFree ? 'home' : s.openOn));
   const status = useServerStatus();
   // Decided once: a session ending or the game pausing doesn't take Live away while watching.
   const [shown, setShown] = useState<'live' | 'home'>();

@@ -1,3 +1,4 @@
+import { useSettings } from '../lib/settings';
 // The season's calendar, as formula1.com's: the next session with its countdown, then the
 // weekends still to come as cards with their sessions (and the forecast once it is out), then the
 // weekends done with their podium, the latest first.
@@ -191,6 +192,7 @@ function FinishedRound({
   season?: SeasonResponse;
 }) {
   const { t } = useTranslation();
+  const spoilerFree = useSettings((s) => s.spoilerFree);
   const result = season?.rounds.find((x) => x.round === r.round);
   const driver = (id: string) => season?.drivers.find((d) => d.id === id);
   const color = (id: string) => {
@@ -204,7 +206,9 @@ function FinishedRound({
     >
       <RoundHead round={r} />
       <div className="mt-auto border-t border-line px-4 py-3">
-        {result?.podium.length ? (
+        {spoilerFree ? (
+          <p className="text-sm text-ink-3">{t('spoiler.hidden')}</p>
+        ) : result?.podium.length ? (
           <ol className="flex flex-col gap-1.5" data-testid="round-podium">
             {result.podium.slice(0, 3).map((id, i) => {
               const d = driver(id);

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { StrategySandbox } from '../components/StrategySandbox';
 import { Battles } from '../components/Battles';
 import { CarStatus } from '../components/CarStatus';
 import { ChampionshipPrediction } from '../components/ChampionshipPrediction';
@@ -44,6 +45,7 @@ export const PANELS: Record<PanelId, PanelDef> = {
   pits: { title: 'panels.pits', render: () => <PitStops />, minW: 3, minH: 4 },
   wheel: { title: 'panels.wheel', render: () => <WheelOfDoom />, fill: true, minW: 3, minH: 10 },
   undercut: { title: 'panels.undercut', render: () => <Undercut />, minW: 3, minH: 6 },
+  sandbox: { title: 'panels.sandbox', render: () => <StrategySandbox />, minW: 6, minH: 12 },
   battles: { title: 'panels.battles', render: () => <Battles />, minW: 2, minH: 4 },
   h2h: { title: 'panels.h2h', render: () => <HeadToHead />, minW: 3, minH: 8 },
   stopBoard: {

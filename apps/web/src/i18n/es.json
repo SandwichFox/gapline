@@ -282,7 +282,8 @@
     "qualiProjection": "Corte de clasificación",
     "driver": "Piloto",
     "grid": "Parrilla de salida",
-    "carStatus": "Estado del coche"
+    "carStatus": "Estado del coche",
+    "sandbox": "Simulador de estrategia"
   },
   "tyre": {
     "soft": "Blando",
@@ -1364,5 +1365,59 @@
     "would": "sería campeón",
     "still": "Aún en la lucha",
     "leftRaces": "Quedan {{races}} Grandes Premios: hasta {{points}} puntos para un piloto."
+  },
+  "spoiler": {
+    "label": "Modo sin spoilers",
+    "hidden": "Los resultados y el campeonato están ocultos en el modo sin spoilers.",
+    "hint": "Oculta resultados y momentos futuros en la aplicación. Las alertas de carrera se silencian en este dispositivo; los recordatorios siguen activos.",
+    "continue": "Seguir viendo",
+    "restart": "Reiniciar repetición"
+  },
+  "briefing": {
+    "title": "¿Qué me he perdido?",
+    "window": "Repasar",
+    "minutes": "{{n}} minutos",
+    "hint": "Solo eventos ya conocidos en tu posición de reproducción. Selecciona un evento para verlo.",
+    "empty": "No hay eventos destacados en este intervalo.",
+    "battles": "Batallas actuales",
+    "return": "Volver al directo con retraso"
+  },
+  "uncertainty": {
+    "explanation": "Los intervalos muestran sensibilidad a cambios plausibles de los datos, no confianza estadística. Positivo significa por delante tras ambas paradas.",
+    "pit": "Pérdida en boxes: {{source}} · variación por coche ±{{s}} s.",
+    "scale": "Variación de supuestos",
+    "sources": "Las mediciones usan intervalos menores; los entrenamientos, valores manuales y predeterminados usan intervalos mayores. Consulta las fuentes en los datos de abajo.",
+    "close": "Ventaja incierta"
+  },
+  "sandbox": {
+    "start": "Empezar desde esta vuelta",
+    "reset": "Restablecer a la vuelta actual",
+    "anchor": "Fijado en la vuelta {{lap}}",
+    "hint": "Estimaciones en pista libre desde el inicio de la vuelta actual de carrera. Futuras paradas con bandera verde; ajusta cada pérdida para SC/VSC. Sin tráfico, cambios meteorológicos, inventario de neumáticos ni caída brusca de rendimiento.",
+    "unavailable": "Selecciona una carrera o sprint con vueltas restantes.",
+    "futureAnchor": "Este escenario usa datos posteriores a tu reproducción. Restablécelo para usar esta vuelta.",
+    "sources": "Ritmo inicial: {{pace}} · degradación actual: {{deg}} · pérdida en boxes: {{pit}}. Los cambios sustituyen estos valores iniciales.",
+    "pace": "Ritmo actual (s)",
+    "deg": "Degradación actual (s/vuelta)",
+    "finishLap": "Última vuelta",
+    "penalty": "Penalización de tiempo (s)",
+    "stay": "Seguir en pista",
+    "one": "Una parada",
+    "two": "Dos paradas",
+    "stop": "Parada {{n}}",
+    "stopLap": "Parar antes de la vuelta",
+    "pitLoss": "Pérdida en boxes (s)",
+    "total": "Tiempo hasta la meta: {{s}} s",
+    "delta": "Frente a seguir en pista: {{s}} s",
+    "rule": "No se confirman dos compuestos de seco. Este plan podría incumplir la regla de neumáticos.",
+    "fastest": "Plan válido más rápido",
+    "invalid": "Elige vueltas de parada distintas y crecientes dentro de la carrera restante.",
+    "chart": "Tiempo acumulado frente a seguir en pista; negativo es más rápido.",
+    "lap": "Vuelta",
+    "compounds": "Supuestos por compuesto",
+    "compoundHint": "Las ganancias con neumáticos nuevos usan observaciones disponibles o valores predeterminados. La degradación y el calentamiento parten de valores editables predeterminados. Las ganancias se refieren al ritmo actual fijado.",
+    "gainMs": "Ganancia con nuevos (s)",
+    "degMs": "Degradación (s/vuelta)",
+    "warmupMs": "Calentamiento (s)"
   }
 }

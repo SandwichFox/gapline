@@ -2,7 +2,15 @@
 // race control did, in the order they happened. One click jumps there; the one last passed is
 // marked and kept in view.
 
-import { formatClock, isRaceLike, kindOfInfo, type Moment, type MomentKind } from '@f1dash/core';
+import {
+  formatClock,
+  keyMoments,
+  visibleMoments,
+  isRaceLike,
+  kindOfInfo,
+  type Moment,
+  type MomentKind,
+} from '@f1dash/core';
 import {
   ChevronsUp,
   Flag,
@@ -78,7 +86,12 @@ const RESTART_MS = 3_000;
 
 /** Jump to the next (1) or previous (−1) moment the filter lets through. */
 export function seekMoment(delta: 1 | -1) {
-  const list = filterMoments(useSession.getState().markers?.moments, useSettings.getState().momentFilter);
+  const session = useSession.getState();
+  const settings = useSettings.getState();
+  const moments = settings.spoilerFree
+    ? visibleMoments(keyMoments(session.state), Math.min(playbackNow(), session.state.t))
+    : session.markers?.moments;
+  const list = filterMoments(moments, settings.momentFilter);
   const now = playbackNow();
   const i = currentMoment(list, now);
   // Back: to the one passed last, or, just after it, to the one before (as a player's back button).
@@ -97,7 +110,13 @@ export function KeyMoments() {
   const now = usePlaybackNow(500);
   const strip = useRef<HTMLDivElement>(null);
 
-  const all = markers?.moments;
+  const spoilerFree = useSettings((s) => s.spoilerFree);
+  const state = useSession((s) => s.state);
+  const known = useMemo(() => (spoilerFree ? keyMoments(state) : []), [state, spoilerFree]);
+  const all = useMemo(
+    () => (spoilerFree ? visibleMoments(known, Math.min(now, state.t)) : markers?.moments),
+    [spoilerFree, known, now, state.t, markers],
+  );
   const list = useMemo(() => filterMoments(all, filter), [all, filter]);
   const groups = useMemo(() => new Set((all ?? []).map((m) => GROUP[m.kind])), [all]);
   const current = currentMoment(list, now);
