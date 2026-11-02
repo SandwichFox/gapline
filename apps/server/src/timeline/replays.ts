@@ -1,6 +1,6 @@
 // Loads stored sessions into timelines for replay, picking the best available source.
 
-import type { FeedEvent, SessionMeta, SourceName } from '@f1dash/core';
+import { trimToRun, type FeedEvent, type SessionMeta, type SourceName } from '@f1dash/core';
 import { DEMO_PRACTICE_ID, DEMO_QUALI_ID, generatePractice, generateQualifying } from '../cli/demo-sessions';
 import { DEMO_ID, generateDemo } from '../cli/generate-demo';
 import type { Logger } from '../log';
@@ -21,6 +21,15 @@ export function pickSource(stored: StoredSession): SourceName | undefined {
 }
 
 export type Preparer = (id: string) => Promise<void>;
+
+/**
+ * A stored session's events without what the feed carried besides it (a rehearsal the day before,
+ * another session's start, hours after the end): see trimToRun.
+ */
+export function sessionEvents(events: FeedEvent[], meta: SessionMeta | undefined): FeedEvent[] {
+  const start = meta?.start ? Date.parse(meta.start) : NaN;
+  return trimToRun(events, Number.isFinite(start) ? start : undefined);
+}
 
 /**
  * The made-up demo sessions, which the overlay manager shows its examples from: built in memory
@@ -79,7 +88,7 @@ export class ReplayService {
     const source = stored && pickSource(stored);
     if (!stored || !source) throw new NotFoundError(`session ${id} is not available`);
     const started = performance.now();
-    const events = await readEvents(this.store.eventsFile(id, source));
+    const events = sessionEvents(await readEvents(this.store.eventsFile(id, source)), stored.meta);
     const tl = new Timeline();
     tl.meta = stored.meta;
     tl.appendAll(events);

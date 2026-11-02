@@ -4,7 +4,7 @@
 import { EventEmitter } from 'node:events';
 import type { FeedEvent, LiveStatus } from '@f1dash/core';
 import type { Logger } from '../log';
-import { pickSource } from '../timeline/replays';
+import { pickSource, sessionEvents } from '../timeline/replays';
 import { readEvents, type SessionStore } from '../timeline/store';
 import { Timeline } from '../timeline/timeline';
 import type { LiveSource } from './live-service';
@@ -49,7 +49,7 @@ export class SimulatedLive extends EventEmitter implements LiveSource {
     const stored = await this.store.readMeta(this.sessionId);
     const source = stored && pickSource(stored);
     if (!stored || !source) throw new Error(`session ${this.sessionId} is not stored`);
-    this.events = await readEvents(this.store.eventsFile(this.sessionId, source));
+    this.events = sessionEvents(await readEvents(this.store.eventsFile(this.sessionId, source)), stored.meta);
     const probe = new Timeline();
     probe.appendAll(this.events);
     const started = probe.head.derived.sessionStatusLog.find((s) => s.status === 'Started')?.t;

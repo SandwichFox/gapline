@@ -115,7 +115,10 @@ export function applyEvent(state: F1State, ev: FeedEvent): F1State {
   if (!isTopicName(ev.topic)) return state;
   const topic = ev.topic;
   const prev = state.topics[topic];
-  const next = ev.full ? merge(undefined, ev.data) : merge(prev, ev.data);
+  // A subscribe snapshot, or a message F1 marks as a keyframe (`_kf`), is the topic's whole state:
+  // F1 sends one when it resets a topic, e.g. an empty timing table before a session.
+  const whole = Boolean(ev.full) || isKeyframe(ev.data);
+  const next = whole ? merge(undefined, ev.data) : merge(prev, ev.data);
   let s: F1State = {
     t: Math.max(state.t, ev.t),
     topics: { ...state.topics, [topic]: next },
@@ -124,7 +127,7 @@ export function applyEvent(state: F1State, ev: FeedEvent): F1State {
 
   switch (topic) {
     case 'TimingData':
-      s = onTimingData(s, state.topics.TimingData, ev.data as TimingData, ev.t, Boolean(ev.full));
+      s = onTimingData(s, state.topics.TimingData, ev.data as TimingData, ev.t, whole);
       break;
     case 'TimingAppData':
       s = onTimingAppData(s, state.topics.TimingAppData, ev.data as TimingAppData);
@@ -156,6 +159,11 @@ export function applyEvent(state: F1State, ev: FeedEvent): F1State {
       break;
   }
   return s;
+}
+
+/** F1 marks a message that holds the topic's whole state with `_kf`. */
+export function isKeyframe(data: unknown): boolean {
+  return typeof data === 'object' && data !== null && (data as { _kf?: unknown })._kf === true;
 }
 
 function withDerived(s: F1State, patch: Partial<Derived>): F1State {

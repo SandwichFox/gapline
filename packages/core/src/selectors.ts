@@ -3,6 +3,7 @@
 import { asList, at } from './merge';
 import { kindOfInfo, isQualiLike, isRaceLike, trackLocalToUtc } from './session';
 import type { F1State } from './state';
+import { sessionMessages } from './sessionrun';
 import { referencePace } from './strategy/pace';
 import { parseClock, parseUtc } from './time';
 import type { RaceControlMessage, Stint, TimedValue, TimingSector } from './types';
@@ -294,8 +295,8 @@ export interface RcMessage extends RaceControlMessage {
 
 /** Race control messages, newest first. */
 export function selectRaceControl(state: F1State): RcMessage[] {
-  return asList(state.topics.RaceControlMessages?.Messages)
-    .map((m, id) => ({ ...m, id, t: parseUtc(m.Utc) }))
+  return sessionMessages(state)
+    .map(({ m, id }) => ({ ...m, id, t: parseUtc(m.Utc) }))
     .reverse();
 }
 
@@ -377,8 +378,8 @@ export function selectStints(state: F1State): Record<string, StintView[]> {
 /** Marshal sectors currently under yellow, from race control messages ('double' for double yellow). */
 export function selectYellowSectors(state: F1State): Map<number, 'yellow' | 'double'> {
   const out = new Map<number, 'yellow' | 'double'>();
-  for (const m of asList(state.topics.RaceControlMessages?.Messages)) {
-    const flag = m?.Flag?.toUpperCase();
+  for (const { m } of sessionMessages(state)) {
+    const flag = m.Flag?.toUpperCase();
     if (!flag) continue;
     if (m.Scope === 'Sector' && m.Sector) {
       if (flag === 'YELLOW') out.set(m.Sector, 'yellow');
