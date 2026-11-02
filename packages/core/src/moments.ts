@@ -2,8 +2,8 @@
 // stops, each new fastest lap, and what race control did that changed the session (flags, safety
 // cars, penalties). Built from the session's final state.
 
-import { asList } from './merge';
 import { isRaceLike, kindOfInfo } from './session';
+import { sessionMessages } from './sessionrun';
 import type { F1State, LapRecord } from './state';
 import { parsePenalty } from './strategy/penalties';
 import { formatLapTime, parseUtc } from './time';
@@ -128,15 +128,15 @@ export function keyMoments(state: F1State): Moment[] {
   }
 
   // Race control: flags, safety cars, and the penalties given.
-  for (const m of asList(state.topics.RaceControlMessages?.Messages)) {
-    const t = parseUtc(m?.Utc);
+  for (const { m } of sessionMessages(state)) {
+    const t = parseUtc(m.Utc);
     if (t === undefined) continue;
-    const up = (m?.Message ?? '').toUpperCase();
-    const at = { t: t - LEAD_MS.message, lap: m?.Lap };
+    const up = (m.Message ?? '').toUpperCase();
+    const at = { t: t - LEAD_MS.message, lap: m.Lap };
     const flag: MomentKind | undefined =
-      m?.Flag === 'RED'
+      m.Flag === 'RED'
         ? 'red'
-        : m?.Flag === 'CHEQUERED'
+        : m.Flag === 'CHEQUERED'
           ? 'chequered'
           : /\b(VSC|VIRTUAL SAFETY CAR) DEPLOYED\b/.test(up)
             ? 'vsc'
@@ -150,7 +150,7 @@ export function keyMoments(state: F1State): Moment[] {
         out.push({ kind: flag, ...at, cars: [] });
       continue;
     }
-    const p = parsePenalty(m?.Message);
+    const p = parsePenalty(m.Message);
     if (p && !p.served)
       out.push({
         kind: 'penalty',

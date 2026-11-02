@@ -172,6 +172,21 @@ describe('applyEvent', () => {
     expect(s.derived.laps['63']![0]!.trackStatus).toBe('4');
   });
 
+  it('takes a message F1 marks as a keyframe as the topic’s whole state', () => {
+    // As F1 reset the timing before the 2026 Mexico City race: an empty table, not an update.
+    const s = applyEvents(createState(), [
+      ...snapshot,
+      ev(60, 'TimingData', { Lines: {}, Withheld: false, _kf: true }),
+      ev(61, 'PitLaneTimeCollection', { PitTimes: {}, _kf: true }),
+    ]);
+    expect(s.topics.TimingData).toEqual({ Lines: {}, Withheld: false });
+    expect(s.topics.PitLaneTimeCollection).toEqual({ PitTimes: {} });
+    // Other topics are untouched, and updates merge again afterwards.
+    expect(s.topics.TimingAppData?.Lines?.['63']?.GridPos).toBe('5');
+    const next = applyEvents(s, [ev(62, 'TimingData', { Lines: { '63': { NumberOfLaps: 1 } } })]);
+    expect(next.topics.TimingData?.Lines).toEqual({ '63': { NumberOfLaps: 1 } });
+  });
+
   it('leaves earlier states untouched', () => {
     const a = applyEvents(createState(), snapshot);
     const b = applyEvents(a, lap29);

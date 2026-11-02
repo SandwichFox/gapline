@@ -2,7 +2,8 @@
 //
 // The feed sends a full state once and then partial updates. Updates address array elements with
 // object keys holding the index (`{"Messages": {"71": {...}}}`), may remove keys via
-// `{"_deleted": ["44"]}`, and carry a `_kf` marker that is not data. Merging never mutates its
+// `{"_deleted": ["44"]}`, and carry a `_kf` marker that is not data (applyEvent reads it: a
+// keyframe is the topic's whole state, not merged). Merging never mutates its
 // inputs: changed paths are copied, untouched branches are shared, so old states stay valid
 // (keyframes and React selectors rely on that).
 
