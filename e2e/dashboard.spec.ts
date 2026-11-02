@@ -96,8 +96,7 @@ test('lap comparison opens from the driver panel', async ({ page }) => {
   await expect(panel.getByTestId('compare-summary')).toContainText('RIV');
   const speed = panel.getByTestId('compare-speed').locator('svg[role=img]');
   await expect(speed).toBeVisible();
-  const box = (await speed.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await speed.hover();
   await expect(panel.getByTestId('compare-readout')).toContainText('km/h');
 });
 
