@@ -10,7 +10,9 @@ import {
 } from 'lucide-react';
 import { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
+import { SpoilerNotice } from './SpoilerControl';
+import { useReplayProgress } from '../lib/replay-progress';
 import { applyLanguage } from '../i18n';
 import { applyAppearance } from '../lib/appearance';
 import { useFullscreen } from '../lib/fullscreen';
@@ -26,6 +28,14 @@ import { applyTheme } from '../lib/themes';
 
 export function AppShell() {
   const { t } = useTranslation();
+  const spoilerFree = useSettings((s) => s.spoilerFree);
+  const { pathname } = useLocation();
+  const id = decodeURIComponent(pathname.split('/')[2] ?? '');
+  const finished = useReplayProgress((s) => (id ? s.entries[id]?.complete : false));
+  const hidden =
+    spoilerFree &&
+    (/^\/(standings|season|results|analysis)(\/|$)/.test(pathname) ||
+      (pathname.startsWith('/summary/') && !finished));
   const theme = useSettings((s) => s.theme);
   const language = useSettings((s) => s.language);
   const toast = useToast((s) => s.message);
@@ -61,7 +71,13 @@ export function AppShell() {
       >
         {/* The pages load as chunks of their own (see App). */}
         <Suspense fallback={null}>
-          <Outlet />
+          {hidden ? (
+            <div className="page">
+              <SpoilerNotice />
+            </div>
+          ) : (
+            <Outlet />
+          )}
         </Suspense>
       </main>
       {/* On narrower screens the pages are in a tab bar docked at the bottom, like the F1 app's. */}

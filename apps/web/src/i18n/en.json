@@ -282,7 +282,8 @@
     "qualiProjection": "Qualifying cut-off",
     "driver": "Driver",
     "grid": "Starting grid",
-    "carStatus": "Car status"
+    "carStatus": "Car status",
+    "sandbox": "Strategy sandbox"
   },
   "tyre": {
     "soft": "Soft",
@@ -1364,5 +1365,59 @@
     "would": "would be champion",
     "still": "Still in it",
     "leftRaces": "{{races}} Grands Prix left: up to {{points}} points for a driver."
+  },
+  "spoiler": {
+    "label": "Spoiler-free mode",
+    "hidden": "Results and championship information are hidden while spoiler-free mode is on.",
+    "hint": "Hide results and future moments across the app. Race push alerts are muted on this device; session reminders remain active.",
+    "continue": "Continue watching",
+    "restart": "Restart replay"
+  },
+  "briefing": {
+    "title": "What did I miss?",
+    "window": "Look back",
+    "minutes": "{{n}} minutes",
+    "hint": "Only events already known at your playback position. Select an event to watch it.",
+    "empty": "No key events in this window.",
+    "battles": "Battles developing now",
+    "return": "Return to delayed live"
+  },
+  "uncertainty": {
+    "explanation": "Ranges show sensitivity to plausible input changes, not statistical confidence. Positive means ahead after both stops.",
+    "pit": "Pit loss: {{source}} · stop variation ±{{s}} s per car.",
+    "scale": "Assumption spread",
+    "sources": "Measured inputs use smaller spreads; practice, manual and fallback inputs use wider ones. Expand inputs below for each source.",
+    "close": "Advantage uncertain"
+  },
+  "sandbox": {
+    "start": "Start from this lap",
+    "reset": "Reset from current lap",
+    "anchor": "Frozen at lap {{lap}}",
+    "hint": "Free-air estimates from the start of the current race lap. Future stops assume green flags; edit each pit loss for SC/VSC scenarios. No traffic, weather changes, tyre inventory or tyre cliff model.",
+    "unavailable": "Select a race or sprint with laps remaining.",
+    "futureAnchor": "This scenario uses data from later than your current playback position. Reset it to use this lap.",
+    "sources": "Initial pace: {{pace}} · current degradation: {{deg}} · pit loss: {{pit}}. Edits override these initial values.",
+    "pace": "Current pace (s)",
+    "deg": "Current degradation (s/lap)",
+    "finishLap": "Final lap",
+    "penalty": "Time penalty (s)",
+    "stay": "Stay out",
+    "one": "One stop",
+    "two": "Two stops",
+    "stop": "Stop {{n}}",
+    "stopLap": "Pit before lap",
+    "pitLoss": "Pit loss (s)",
+    "total": "Time to finish: {{s}} s",
+    "delta": "Versus staying out: {{s}} s",
+    "rule": "Two dry compounds not confirmed. This plan may not satisfy the race tyre rule.",
+    "fastest": "Fastest eligible plan",
+    "invalid": "Use distinct stop laps in increasing order within the remaining race.",
+    "chart": "Cumulative time versus staying out; negative is faster.",
+    "lap": "Lap",
+    "compounds": "Compound assumptions",
+    "compoundHint": "Fresh gains use observations when available, otherwise defaults. Fresh degradation and warm-up start as editable defaults. Gains are relative to the frozen current pace.",
+    "gainMs": "Fresh gain (s)",
+    "degMs": "Degradation (s/lap)",
+    "warmupMs": "Warm-up (s)"
   }
 }

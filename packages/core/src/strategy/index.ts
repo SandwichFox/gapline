@@ -7,3 +7,5 @@ export * from './battles';
 export * from './penalties';
 export * from './pitwindow';
 export * from './stopcosts';
+export * from './uncertainty';
+export * from './raceplan';

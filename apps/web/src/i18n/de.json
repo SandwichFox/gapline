@@ -282,7 +282,8 @@
     "qualiProjection": "Quali-Cut-off",
     "driver": "Fahrer",
     "grid": "Startaufstellung",
-    "carStatus": "Fahrzeugstatus"
+    "carStatus": "Fahrzeugstatus",
+    "sandbox": "Strategie-Simulation"
   },
   "tyre": {
     "soft": "Soft",
@@ -1364,5 +1365,59 @@
     "would": "wäre Weltmeister",
     "still": "Noch im Rennen",
     "leftRaces": "Noch {{races}} Grands Prix: bis zu {{points}} Punkte für einen Fahrer."
+  },
+  "spoiler": {
+    "label": "Spoilerfreier Modus",
+    "hidden": "Ergebnisse und WM-Informationen sind im spoilerfreien Modus ausgeblendet.",
+    "hint": "Ergebnisse und zukünftige Momente in der App ausblenden. Renn-Pushmeldungen auf diesem Gerät sind stumm; Sitzungserinnerungen bleiben aktiv.",
+    "continue": "Weiterschauen",
+    "restart": "Wiederholung neu starten"
+  },
+  "briefing": {
+    "title": "Was habe ich verpasst?",
+    "window": "Rückblick",
+    "minutes": "{{n}} Minuten",
+    "hint": "Nur Ereignisse, die an deiner Wiedergabeposition bereits bekannt sind. Wähle ein Ereignis, um es anzusehen.",
+    "empty": "Keine wichtigen Ereignisse in diesem Zeitraum.",
+    "battles": "Aktuelle Zweikämpfe",
+    "return": "Zurück zum verzögerten Livebild"
+  },
+  "uncertainty": {
+    "explanation": "Die Bereiche zeigen die Empfindlichkeit gegenüber plausiblen Eingabeänderungen, keine statistische Sicherheit. Positiv bedeutet: nach beiden Stopps vorne.",
+    "pit": "Boxenverlust: {{source}} · Streuung je Auto ±{{s}} s.",
+    "scale": "Streuung der Annahmen",
+    "sources": "Messwerte haben kleinere Bereiche; Training, manuelle Werte und Standardwerte größere. Die Quellen stehen unten bei den Eingaben.",
+    "close": "Vorteil unsicher"
+  },
+  "sandbox": {
+    "start": "Ab dieser Runde starten",
+    "reset": "Auf aktuelle Runde zurücksetzen",
+    "anchor": "Auf Runde {{lap}} eingefroren",
+    "hint": "Schätzung bei freier Fahrt ab Beginn der aktuellen Rennrunde. Künftige Stopps unter Grün; Boxenverlust für SC/VSC anpassen. Ohne Verkehr, Wetterwechsel, Reifenvorrat oder plötzlichen Reifenabbau.",
+    "unavailable": "Wähle ein Rennen oder einen Sprint mit verbleibenden Runden.",
+    "futureAnchor": "Dieses Szenario nutzt spätere Daten als deine Wiedergabeposition. Setze es auf diese Runde zurück.",
+    "sources": "Anfangspace: {{pace}} · aktueller Abbau: {{deg}} · Boxenverlust: {{pit}}. Änderungen ersetzen diese Anfangswerte.",
+    "pace": "Aktuelle Pace (s)",
+    "deg": "Aktueller Abbau (s/Runde)",
+    "finishLap": "Letzte Runde",
+    "penalty": "Zeitstrafe (s)",
+    "stay": "Durchfahren",
+    "one": "Ein Stopp",
+    "two": "Zwei Stopps",
+    "stop": "Stopp {{n}}",
+    "stopLap": "Stopp vor Runde",
+    "pitLoss": "Boxenverlust (s)",
+    "total": "Zeit bis ins Ziel: {{s}} s",
+    "delta": "Gegenüber Durchfahren: {{s}} s",
+    "rule": "Zwei Trockenmischungen nicht bestätigt. Dieser Plan erfüllt möglicherweise die Reifenregel nicht.",
+    "fastest": "Schnellster zulässiger Plan",
+    "invalid": "Verschiedene, aufsteigende Stopprunden innerhalb des verbleibenden Rennens wählen.",
+    "chart": "Kumulierte Zeit gegenüber Durchfahren; negativ ist schneller.",
+    "lap": "Runde",
+    "compounds": "Annahmen zu Mischungen",
+    "compoundHint": "Frische-Reifen-Vorteile nutzen verfügbare Messwerte, sonst Standardwerte. Abbau und Aufwärmen beginnen als änderbare Standardwerte. Vorteile beziehen sich auf die eingefrorene aktuelle Pace.",
+    "gainMs": "Frische-Vorteil (s)",
+    "degMs": "Abbau (s/Runde)",
+    "warmupMs": "Aufwärmen (s)"
   }
 }

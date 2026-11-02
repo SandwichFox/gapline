@@ -130,6 +130,9 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 - The replays page puts the latest weekend up front, its race (or latest session) one click away with its summary, then every weekend of the season as a card, the latest first, to search by name or country and narrow down to races, sprints, qualifying, practice or the sessions already on this server.
 - Play, pause, speeds from 0.5× to 16×, ±10 s and lap stepping, and a scrubber marked with laps, SC/VSC/red periods and notable messages.
 - **Key moments** in a strip under the player: in a race every pass for a place, pit stop (with its time and the places before and after) and retirement, each new fastest lap, the safety cars, red flags and penalties; in qualifying each new fastest lap. One click jumps there (a pass from the start of its lap, a stop as the car comes in), `<` and `>` step through them, and a menu shows one kind only.
+- **What did I miss?** on Live and Replay: a five- or ten-minute briefing of known passes, stops, penalties, retirements and flags, with current battles. Click an event to watch it; in Live, return to your saved broadcast delay. The briefing follows the playback cursor, including its delay.
+- **Spoiler-free mode**, on Home, Replays, the replay player and in General settings: hides home results, calendar podiums, result/analysis/championship pages and future replay markers. A session summary becomes available after its replay reaches the end. Race push alerts are muted for this device while the mode is on; reminders remain active.
+- **Continue watching:** this browser remembers the last position of up to 100 sessions; Home and Replays offer unfinished sessions. Explicit timestamp/lap links override saved progress, and the replay player can restart a session.
 - Shareable links that open at a lap or a moment, with your drivers and layout.
 - Download any stored session as a file.
 
@@ -141,6 +144,8 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 - **Wheel of Doom:** the field laid out around one lap of time, with a ghost showing where the chosen driver would rejoin after a stop now. It flags traffic at the rejoin point, switches pit loss automatically between green, VSC and SC, and adds open time penalties from race control. ([How it works](#how-the-wheel-of-doom-works))
 - **Undercut / overcut calculator** against any rival, with every model input visible and editable, plus an undercut threat indicator for the car behind and a **pit window** for the next stop. Until a stint has enough laps, tyre degradation comes from this weekend's practice long runs.
 - **Cheap stop:** for every car, where it rejoins after a stop now versus under green flags, live under SC/VSC and as a what-if otherwise.
+- **Strategy sensitivity:** undercut/overcut margins include ranges based on the input sources and independent stop variation. A range crossing zero marks the advantage uncertain. The spread is adjustable; these are sensitivity scenarios, not calibrated confidence intervals.
+- **Strategy sandbox**, in the Strategy layout or the panel menu: freeze inputs at any race/replay lap and compare staying out, one stop and two stops through the finish, with a cumulative gap chart. Edit stop laps, compounds, each stop's pit loss, pace, degradation, warm-up and penalties. It checks observed/planned dry compound use (wet use and sprints are exempt); future stops start with green-flag loss. This is a free-air model without traffic, future weather, tyre inventory or a tyre-cliff model.
 - Battle tracker: cars within DRS range, trains, closing rates and laps until DRS. Head-to-head driver comparison.
 
 </details>

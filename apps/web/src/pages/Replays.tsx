@@ -7,6 +7,7 @@ import { Database, Download, FileText, Gamepad2, Play, Radio, Search } from 'luc
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
+import { ContinueWatching, SpoilerControl } from '../components/SpoilerControl';
 import { PillLink, Section } from '../components/PageSection';
 import { PillSelect } from '../components/PillSelect';
 import { TopBar } from '../components/TopBar';
@@ -95,6 +96,8 @@ export function Replays() {
       </TopBar>
 
       <div className="flex flex-col gap-12">
+        <SpoilerControl />
+        <ContinueWatching />
         <div className="flex flex-col gap-3 empty:hidden">
           {data?.sources.openf1 === 'locked' ? (
             <p

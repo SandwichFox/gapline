@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keyMoments } from './moments';
+import { keyMoments, visibleMoments } from './moments';
 import { createState, type F1State, type LapRecord } from './state';
 
 const T0 = Date.UTC(2026, 9, 25, 20);
@@ -41,7 +41,14 @@ describe('keyMoments', () => {
     const m = keyMoments(race({ '1': [1, 1, 2, 2], '2': [2, 2, 1, 1], '3': [3, 3, 3, 3] }));
     const passes = m.filter((x) => x.kind === 'overtake');
     expect(passes).toEqual([
-      { kind: 'overtake', t: T0 + 2 * LAP + 2, lap: 3, cars: ['BBB', 'AAA'], data: { place: 1 } },
+      {
+        kind: 'overtake',
+        t: T0 + 2 * LAP + 2,
+        knownAt: T0 + 3 * LAP + 2,
+        lap: 3,
+        cars: ['BBB', 'AAA'],
+        data: { place: 1 },
+      },
     ]);
   });
 
@@ -61,6 +68,7 @@ describe('keyMoments', () => {
     expect(m.find((x) => x.kind === 'pit')).toEqual({
       kind: 'pit',
       t: T0 + 3 * LAP - 28_000,
+      knownAt: T0 + 4 * LAP + 1,
       lap: 3,
       cars: ['AAA'],
       data: { stop: '2.4', from: 1, to: 3 },
@@ -71,7 +79,14 @@ describe('keyMoments', () => {
     const s = race({ '1': [1, 1, 1], '2': [2, 2] });
     s.topics.TimingData = { Lines: { '2': { Retired: true } } } as F1State['topics']['TimingData'];
     expect(keyMoments(s).filter((x) => x.kind === 'retired')).toEqual([
-      { kind: 'retired', t: T0 + 2 * LAP + 2, lap: 3, cars: ['BBB'], data: { from: 2 } },
+      {
+        kind: 'retired',
+        t: T0 + 2 * LAP + 2,
+        knownAt: T0 + 2 * LAP + 2,
+        lap: 3,
+        cars: ['BBB'],
+        data: { from: 2 },
+      },
     ]);
   });
 
@@ -129,5 +144,34 @@ describe('keyMoments', () => {
     ]);
     // A little before the message.
     expect(m[0]!.t).toBe(T0 + 10 * 60_000 - 3_000);
+  });
+});
+
+describe('viewer-visible moments', () => {
+  it('does not reveal a pass at its earlier replay jump point', () => {
+    const moments = keyMoments(race({ '1': [1, 1, 2], '2': [2, 2, 1] }));
+    const pass = moments.find((m) => m.kind === 'overtake')!;
+    expect(visibleMoments(moments, pass.t)).not.toContain(pass);
+    expect(visibleMoments(moments, pass.knownAt!)).toContain(pass);
+    expect(visibleMoments(moments, pass.knownAt! + 60001, 60000)).not.toContain(pass);
+  });
+  it('waits until the out-lap position is known before revealing full stop details', () => {
+    const s = race(
+      { '1': [1, 1, 2, 2] },
+      { pitStops: { '1': [{ lap: 3, inT: T0 + 250000, outT: T0 + 270000 }] } },
+    );
+    const pit = keyMoments(s).find((m) => m.kind === 'pit')!;
+    expect(visibleMoments([pit], T0 + 280000)).toEqual([]);
+    expect(visibleMoments([pit], T0 + 360001)).toEqual([pit]);
+  });
+  it('uses the actual retirement report, not the last completed lap', () => {
+    const s = race({ '1': [1, 1] }, { retiredAt: { '1': T0 + 240000 } });
+    s.topics.TimingData = { Lines: { '1': { Retired: true } } } as F1State['topics']['TimingData'];
+    const moments = keyMoments(s);
+    expect(visibleMoments(moments, T0 + 200000)).toEqual([]);
+    expect(visibleMoments(moments, T0 + 240000)[0]?.kind).toBe('retired');
+  });
+  it('hides older markers with no known-at timestamp', () => {
+    expect(visibleMoments([{ kind: 'red', t: 100, cars: [] }], 200)).toEqual([]);
   });
 });

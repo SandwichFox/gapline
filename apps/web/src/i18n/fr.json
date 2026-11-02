@@ -282,7 +282,8 @@
     "qualiProjection": "Limite de qualification",
     "driver": "Pilote",
     "grid": "Grille de départ",
-    "carStatus": "État de la voiture"
+    "carStatus": "État de la voiture",
+    "sandbox": "Simulation de stratégie"
   },
   "tyre": {
     "soft": "Tendre",
@@ -1364,5 +1365,59 @@
     "would": "serait champion",
     "still": "Encore en lice",
     "leftRaces": "Il reste {{races}} Grands Prix : jusqu’à {{points}} points pour un pilote."
+  },
+  "spoiler": {
+    "label": "Mode sans spoilers",
+    "hidden": "Les résultats et le championnat sont masqués en mode sans spoilers.",
+    "hint": "Masquer les résultats et les moments futurs dans l’application. Les alertes de course sont coupées sur cet appareil ; les rappels restent actifs.",
+    "continue": "Continuer la lecture",
+    "restart": "Recommencer la rediffusion"
+  },
+  "briefing": {
+    "title": "Qu’ai-je manqué ?",
+    "window": "Retour sur",
+    "minutes": "{{n}} minutes",
+    "hint": "Uniquement les événements déjà connus à votre position de lecture. Sélectionnez-en un pour le revoir.",
+    "empty": "Aucun événement marquant sur cette période.",
+    "battles": "Batailles en cours",
+    "return": "Retour au direct décalé"
+  },
+  "uncertainty": {
+    "explanation": "Les plages montrent la sensibilité aux variations plausibles des entrées, pas une confiance statistique. Positif signifie devant après les deux arrêts.",
+    "pit": "Perte aux stands : {{source}} · variation par voiture ±{{s}} s.",
+    "scale": "Amplitude des hypothèses",
+    "sources": "Les mesures ont des plages plus étroites ; les essais, valeurs manuelles et valeurs par défaut ont des plages plus larges. Consultez les sources dans les entrées ci-dessous.",
+    "close": "Avantage incertain"
+  },
+  "sandbox": {
+    "start": "Partir de ce tour",
+    "reset": "Réinitialiser au tour actuel",
+    "anchor": "Figé au tour {{lap}}",
+    "hint": "Estimations en piste libre depuis le début du tour actuel de la course. Arrêts futurs sous drapeau vert ; ajustez chaque perte pour SC/VSC. Sans trafic, changement météo, stock de pneus ni chute brutale de performance.",
+    "unavailable": "Sélectionnez une course ou un sprint avec des tours restants.",
+    "futureAnchor": "Ce scénario utilise des données postérieures à votre lecture. Réinitialisez-le pour utiliser ce tour.",
+    "sources": "Rythme initial : {{pace}} · dégradation actuelle : {{deg}} · perte aux stands : {{pit}}. Les modifications remplacent ces valeurs initiales.",
+    "pace": "Rythme actuel (s)",
+    "deg": "Dégradation actuelle (s/tour)",
+    "finishLap": "Dernier tour",
+    "penalty": "Pénalité de temps (s)",
+    "stay": "Rester en piste",
+    "one": "Un arrêt",
+    "two": "Deux arrêts",
+    "stop": "Arrêt {{n}}",
+    "stopLap": "Arrêt avant le tour",
+    "pitLoss": "Perte aux stands (s)",
+    "total": "Temps jusqu’à l’arrivée : {{s}} s",
+    "delta": "Par rapport à rester en piste : {{s}} s",
+    "rule": "Deux gommes sèches non confirmées. Ce plan peut ne pas respecter la règle des pneus.",
+    "fastest": "Plan admissible le plus rapide",
+    "invalid": "Choisissez des tours d’arrêt distincts et croissants dans les tours restants.",
+    "chart": "Temps cumulé par rapport à rester en piste ; négatif signifie plus rapide.",
+    "lap": "Tour",
+    "compounds": "Hypothèses par gomme",
+    "compoundHint": "Les gains sur pneus neufs utilisent les observations disponibles, sinon des valeurs par défaut. Dégradation et chauffe sont initialement des valeurs par défaut modifiables. Les gains sont relatifs au rythme actuel figé.",
+    "gainMs": "Gain pneus neufs (s)",
+    "degMs": "Dégradation (s/tour)",
+    "warmupMs": "Chauffe (s)"
   }
 }

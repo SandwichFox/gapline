@@ -6,6 +6,8 @@ import { Gamepad2, Play, Radio } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { ContinueWatching, SpoilerControl, SpoilerNotice } from '../components/SpoilerControl';
+import { useSettings } from '../lib/settings';
 import { NextSessionHero } from '../components/NextSession';
 import { MoreLink, PillLink, Section } from '../components/PageSection';
 import { PodiumCards } from '../components/PodiumCards';
@@ -17,6 +19,7 @@ import { lastRace, nextSession } from '../lib/schedule';
 
 export function Home() {
   const { t } = useTranslation();
+  const spoilerFree = useSettings((s) => s.spoilerFree);
   const year = new Date().getFullYear();
   const now = useWallNow(1000);
   const status = useServerStatus().data;
@@ -68,9 +71,17 @@ export function Home() {
           <p className="text-s-critical">{t('common.error', { message: schedule.error.message })}</p>
         ) : null}
       </div>
+      <SpoilerControl />
+      <ContinueWatching />
       <Sessions year={year} />
-      <LastRace year={year} round={lastRace(rounds, now)} loading={schedule.isPending} />
-      <Season year={year} />
+      {spoilerFree ? (
+        <SpoilerNotice />
+      ) : (
+        <>
+          <LastRace year={year} round={lastRace(rounds, now)} loading={schedule.isPending} />
+          <Season year={year} />
+        </>
+      )}
     </div>
   );
 }

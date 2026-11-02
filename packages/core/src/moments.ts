@@ -15,6 +15,8 @@ export interface Moment {
   kind: MomentKind;
   /** Where to jump to (F1 clock, ms): a little before it happens, so it can be watched. */
   t: number;
+  /** When all details became known; never use the earlier jump time to reveal a result. */
+  knownAt?: number;
   lap?: number;
   /** The cars it is about (codes), the one it is about first: who passed, then who was passed. */
   cars: string[];
@@ -46,6 +48,7 @@ export function keyMoments(state: F1State): Moment[] {
         out.push({
           kind: 'pit',
           t: s.inT - LEAD_MS.pit,
+          knownAt: Math.max(s.outT ?? s.inT, (laps[num] ?? []).find((l) => l.lap === s.lap + 1)?.t ?? s.inT),
           lap: s.lap,
           cars: [code(num)],
           data: {
@@ -67,6 +70,7 @@ export function keyMoments(state: F1State): Moment[] {
       out.push({
         kind: 'retired',
         t,
+        knownAt: state.derived.retiredAt?.[num] ?? Math.max(state.t, t),
         lap: (last?.lap ?? 0) + 1,
         cars: [code(num)],
         ...(last?.position !== undefined ? { data: { from: last.position } } : {}),
@@ -100,6 +104,7 @@ export function keyMoments(state: F1State): Moment[] {
           kind: 'overtake',
           // From the lap's start: the pass is somewhere on it.
           t: before.get(num)!.t,
+          knownAt: Math.max(rec.t, passed[1].t),
           lap,
           cars: [code(num), code(passed[0])],
           data: { place: rec.position! },
@@ -121,6 +126,7 @@ export function keyMoments(state: F1State): Moment[] {
     out.push({
       kind: 'fastest',
       t: rec.t - rec.time!,
+      knownAt: rec.t,
       lap: rec.lap,
       cars: [code(num)],
       data: { time: formatLapTime(rec.time!) },
@@ -132,7 +138,7 @@ export function keyMoments(state: F1State): Moment[] {
     const t = parseUtc(m.Utc);
     if (t === undefined) continue;
     const up = (m.Message ?? '').toUpperCase();
-    const at = { t: t - LEAD_MS.message, lap: m.Lap };
+    const at = { t: t - LEAD_MS.message, knownAt: t, lap: m.Lap };
     const flag: MomentKind | undefined =
       m.Flag === 'RED'
         ? 'red'
@@ -161,4 +167,9 @@ export function keyMoments(state: F1State): Moment[] {
   }
 
   return out.sort((a, b) => a.t - b.t);
+}
+
+/** Only facts already available at the viewer's cursor, optionally within a recent window. */
+export function visibleMoments(moments: readonly Moment[], now: number, windowMs = Infinity): Moment[] {
+  return moments.filter((m) => m.knownAt !== undefined && m.knownAt <= now && m.knownAt >= now - windowMs);
 }

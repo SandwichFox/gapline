@@ -68,6 +68,7 @@ export interface Settings extends Appearance {
   overlayPrefs: string;
   /** Replays: the key moments strip under the player, and which of them it shows. */
   replayMoments: boolean;
+  spoilerFree: boolean;
   momentFilter: MomentFilter;
   /** The track map's DRS / Straight Mode zones and their detection points. */
   mapZones: boolean;
@@ -118,6 +119,7 @@ export const useSettings = create<Settings>()(
       overlayKey: '',
       overlayPrefs: '',
       replayMoments: true,
+      spoilerFree: false,
       momentFilter: 'all',
       mapZones: true,
       set: (patch) => set(patch),

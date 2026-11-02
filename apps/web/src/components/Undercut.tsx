@@ -2,6 +2,10 @@
 
 import {
   DEFAULT_FRESH_GAIN,
+  assumptionSpread,
+  exchangeRange,
+  type CarSpread,
+  type ExchangeRange,
   fitDegradation,
   observedFreshGain,
   optimalStop,
@@ -39,6 +43,7 @@ export function Undercut() {
   const { rows, gaps, driver, pitLoss, penaltyMs, lapsLeft } = useStrategy();
   const session = useSession((s) => s.session);
   const [loadingPractice, setLoadingPractice] = useState(false);
+  const [sensitivity, setSensitivity] = useState(1);
   const practice = useMeetingLongRuns(
     session?.kind === 'race' || session?.kind === 'sprint' ? session.meetingKey : undefined,
     session?.year,
@@ -132,11 +137,30 @@ export function Undercut() {
   const attacker = rivalAhead ? me : them;
   const defender = rivalAhead ? them : me;
 
+  const spread = (other: boolean): CarSpread => ({
+    paceMs: assumptionSpread(model.source(other ? 'rivalPace' : 'myPace'), 'paceMs') * sensitivity,
+    degMs: assumptionSpread(model.source(other ? 'rivalDeg' : 'myDeg'), 'degMs') * sensitivity,
+    freshGainMs: assumptionSpread(model.source('freshGain'), 'freshGainMs') * sensitivity,
+    freshDegMs: assumptionSpread(model.source('freshDeg'), 'freshDegMs') * sensitivity,
+    warmupMs: assumptionSpread(model.source('warmup'), 'warmupMs') * sensitivity,
+  });
+  const pitSpreadMs =
+    { observed: 500, circuit: 1000, override: 1000, default: 2000 }[pitLoss.source] * sensitivity;
   const run = (kind: 'undercut' | 'overcut') =>
     gap === undefined
       ? []
       : [1, 2, 3].map((k) =>
-          simulateExchange({ attacker, defender, gapMs: gap, pitLossMs: pitLoss.ms, k, kind }),
+          exchangeRange({
+            attacker,
+            defender,
+            gapMs: gap,
+            pitLossMs: pitLoss.ms,
+            k,
+            kind,
+            attackerSpread: spread(!rivalAhead),
+            defenderSpread: spread(rivalAhead),
+            pitSpreadMs,
+          }),
         );
   const undercut = run('undercut');
   const overcut = run('overcut');
@@ -244,6 +268,30 @@ export function Undercut() {
         </tbody>
       </table>
 
+      <div className="rounded-md border border-line p-2 text-xs" data-testid="strategy-uncertainty">
+        <p>{t('uncertainty.explanation')}</p>
+        <p className="mt-1 text-ink-3">
+          {t('uncertainty.pit', {
+            source: t(`wheel.source.${pitLoss.source}`),
+            s: (pitSpreadMs / 1000).toFixed(1),
+          })}
+        </p>
+        <label className="mt-2 flex items-center gap-2">
+          {t('uncertainty.scale')}
+          <select
+            value={sensitivity}
+            onChange={(e) => setSensitivity(Number(e.target.value))}
+            className="rounded bg-surface-2 p-1"
+          >
+            {[0.5, 1, 2].map((n) => (
+              <option key={n} value={n}>
+                {n}×
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="mt-1 text-ink-3">{t('uncertainty.sources')}</p>
+      </div>
       {threat && behind ? (
         <p className="text-xs">
           <span className="text-ink-3">{t('undercut.threat', { tla: behind.tla })}</span>{' '}
@@ -377,17 +425,25 @@ function PitWindowLine({
   );
 }
 
-function Verdict({ ex, invert, label }: { ex?: Exchange; invert?: boolean; label?: string }) {
+function Verdict({ ex, invert, label }: { ex?: Exchange | ExchangeRange; invert?: boolean; label?: string }) {
   const { t } = useTranslation();
   if (!ex) return <span className="text-ink-3">–</span>;
   // From the chosen driver's point of view when they are the defender.
   const margin = invert ? -ex.marginMs : ex.marginMs;
-  const verdict = margin > 500 ? 'yes' : margin < -500 ? 'no' : 'close';
+  const range = 'lowMs' in ex ? (invert ? [-ex.highMs, -ex.lowMs] : [ex.lowMs, ex.highMs]) : undefined;
+  const uncertain = range && range[0]! <= 0 && range[1]! >= 0;
+  const verdict = uncertain ? 'close' : margin > 500 ? 'yes' : margin < -500 ? 'no' : 'close';
   const icon = verdict === 'yes' ? '✓' : verdict === 'close' ? '≈' : '✗';
   const cls = verdict === 'yes' ? 'text-t-green' : verdict === 'close' ? 'text-s-warning' : 'text-ink-3';
   return (
     <span className={`font-semibold ${cls}`} title={t(`undercut.verdict.${verdict}`)}>
       {label ?? `${icon} ${margin > 0 ? '+' : ''}${(margin / 1000).toFixed(1)} s`}
+      {range ? (
+        <span className="block text-[0.625rem] font-normal" title={t('uncertainty.explanation')}>
+          {(range[0]! / 1000).toFixed(1)} … {(range[1]! / 1000).toFixed(1)} s
+          {uncertain ? <span className="block">{t('uncertainty.close')}</span> : null}
+        </span>
+      ) : null}
     </span>
   );
 }

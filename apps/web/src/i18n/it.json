@@ -282,7 +282,8 @@
     "qualiProjection": "Soglia in qualifica",
     "driver": "Pilota",
     "grid": "Griglia di partenza",
-    "carStatus": "Stato della vettura"
+    "carStatus": "Stato della vettura",
+    "sandbox": "Simulatore di strategia"
   },
   "tyre": {
     "soft": "Morbida",
@@ -1364,5 +1365,59 @@
     "would": "sarebbe campione",
     "still": "Ancora in corsa",
     "leftRaces": "Mancano {{races}} Gran Premi: fino a {{points}} punti per un pilota."
+  },
+  "spoiler": {
+    "label": "Modalità senza spoiler",
+    "hidden": "Risultati e informazioni sul campionato sono nascosti in modalità senza spoiler.",
+    "hint": "Nasconde risultati e momenti futuri nell’app. Gli avvisi di gara sono silenziati su questo dispositivo; i promemoria restano attivi.",
+    "continue": "Continua a guardare",
+    "restart": "Riavvia replay"
+  },
+  "briefing": {
+    "title": "Cosa mi sono perso?",
+    "window": "Riepilogo degli ultimi",
+    "minutes": "{{n}} minuti",
+    "hint": "Solo eventi già noti alla posizione di riproduzione. Seleziona un evento per rivederlo.",
+    "empty": "Nessun evento importante in questo intervallo.",
+    "battles": "Battaglie in corso",
+    "return": "Torna alla diretta ritardata"
+  },
+  "uncertainty": {
+    "explanation": "Gli intervalli mostrano la sensibilità a variazioni plausibili degli input, non la confidenza statistica. Positivo significa davanti dopo entrambe le soste.",
+    "pit": "Perdita ai box: {{source}} · variazione per auto ±{{s}} s.",
+    "scale": "Ampiezza delle ipotesi",
+    "sources": "Le misurazioni usano intervalli più stretti; prove libere, valori manuali e predefiniti usano intervalli più ampi. Le fonti sono negli input qui sotto.",
+    "close": "Vantaggio incerto"
+  },
+  "sandbox": {
+    "start": "Parti da questo giro",
+    "reset": "Ripristina dal giro attuale",
+    "anchor": "Fissato al giro {{lap}}",
+    "hint": "Stime a pista libera dall’inizio del giro attuale della gara. Soste future in bandiera verde; modifica ogni perdita per SC/VSC. Senza traffico, cambi meteo, disponibilità gomme o crollo improvviso delle prestazioni.",
+    "unavailable": "Seleziona una gara o sprint con giri rimanenti.",
+    "futureAnchor": "Questo scenario usa dati successivi alla riproduzione attuale. Ripristinalo per usare questo giro.",
+    "sources": "Passo iniziale: {{pace}} · degrado attuale: {{deg}} · perdita ai box: {{pit}}. Le modifiche sostituiscono questi valori iniziali.",
+    "pace": "Passo attuale (s)",
+    "deg": "Degrado attuale (s/giro)",
+    "finishLap": "Ultimo giro",
+    "penalty": "Penalità di tempo (s)",
+    "stay": "Resta in pista",
+    "one": "Una sosta",
+    "two": "Due soste",
+    "stop": "Sosta {{n}}",
+    "stopLap": "Sosta prima del giro",
+    "pitLoss": "Perdita ai box (s)",
+    "total": "Tempo al traguardo: {{s}} s",
+    "delta": "Rispetto a restare in pista: {{s}} s",
+    "rule": "Due mescole da asciutto non confermate. Questo piano potrebbe non rispettare la regola gomme.",
+    "fastest": "Piano ammissibile più veloce",
+    "invalid": "Scegli giri di sosta distinti e crescenti entro la gara rimanente.",
+    "chart": "Tempo cumulativo rispetto a restare in pista; negativo è più veloce.",
+    "lap": "Giro",
+    "compounds": "Ipotesi per mescola",
+    "compoundHint": "I guadagni con gomme nuove usano osservazioni disponibili, altrimenti valori predefiniti. Degrado e riscaldamento partono da valori predefiniti modificabili. I guadagni sono relativi al passo attuale fissato.",
+    "gainMs": "Guadagno gomme nuove (s)",
+    "degMs": "Degrado (s/giro)",
+    "warmupMs": "Riscaldamento (s)"
   }
 }

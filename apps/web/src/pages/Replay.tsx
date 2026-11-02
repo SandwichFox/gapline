@@ -3,6 +3,10 @@ import { Download } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
+import { CatchUp } from '../components/CatchUp';
+import { SpoilerControl } from '../components/SpoilerControl';
+import { progressEntry, resumeTime, useReplayProgress } from '../lib/replay-progress';
+import { playbackNow } from '../lib/store';
 import { Dashboard } from '../components/Dashboard';
 import { KeyMoments } from '../components/KeyMoments';
 import { ReplayControls, replayActions } from '../components/ReplayControls';
@@ -35,14 +39,15 @@ export function Replay() {
 
   useEffect(() => {
     if (state !== 'ready') return;
-    const tParam = Number(params.get('t'));
+    const tParam = resumeTime(params, useReplayProgress.getState().entries[id]);
+    appliedLap.current = false;
     const speed = Number(params.get('speed'));
     // A fresh join, also after a full download replaced a partial recording.
     connection.close();
     connection.open({
       type: 'join-replay',
       sessionId: id,
-      ...(Number.isFinite(tParam) && tParam > 0 ? { t: tParam } : {}),
+      ...(tParam !== undefined && tParam > 0 ? { t: tParam } : {}),
       ...(speed > 0 ? { speed } : {}),
     });
     // Only on entering the page / becoming ready; URL edits while playing should not reload.
@@ -57,7 +62,27 @@ export function Replay() {
     replayActions.seekToLap(lap);
   }, [markers, params]);
 
-  useEffect(() => () => connection.close(), []);
+  useEffect(() => {
+    const save = () => {
+      const s = useSession.getState();
+      if (s.mode !== 'replay' || s.session?.id !== id || !s.range || !s.clock.t) return;
+      const entry = progressEntry(
+        playbackNow(),
+        s.range.start,
+        s.range.end,
+        `${s.session.meetingName} – ${s.session.sessionName}`,
+      );
+      if (entry) useReplayProgress.getState().save(id, entry);
+    };
+    const timer = setInterval(save, 5000);
+    window.addEventListener('pagehide', save);
+    return () => {
+      save();
+      clearInterval(timer);
+      window.removeEventListener('pagehide', save);
+      connection.close();
+    };
+  }, [id]);
 
   if (status.isLoading || (state === 'missing' && !status.data))
     return <Notice>{t('common.loading')}</Notice>;
@@ -140,8 +165,22 @@ export function Replay() {
       }
       player={
         <>
+          <div className="flex flex-wrap items-center gap-4 pb-2">
+            <SpoilerControl />
+            <button
+              type="button"
+              className="text-xs underline"
+              onClick={() => {
+                const start = useSession.getState().range?.start;
+                if (start !== undefined) connection.send({ type: 'seek', t: start });
+              }}
+            >
+              {t('spoiler.restart')}
+            </button>
+          </div>
           <ReplayControls />
           <KeyMoments />
+          <CatchUp />
         </>
       }
       footer={

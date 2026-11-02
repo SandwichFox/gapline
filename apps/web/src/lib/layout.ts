@@ -15,6 +15,7 @@ export const PANEL_IDS = [
   'pits',
   'wheel',
   'undercut',
+  'sandbox',
   'battles',
   'h2h',
   'championship',
@@ -92,6 +93,7 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
     p('tyres', 5, 28, 7, 14),
     p('charts', 0, 42, 6, 11),
     p('raceControl', 6, 42, 6, 11),
+    p('sandbox', 0, 53, 12, 24),
   ],
   // F1 25 sessions: the player's car next to the timing.
   game: [

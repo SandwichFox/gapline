@@ -84,6 +84,16 @@ export function ReplayControls() {
   const moments = useSession((s) => s.markers?.moments?.length ?? 0);
   const momentsShown = useSettings((s) => s.replayMoments);
   const now = usePlaybackNow(250);
+  const spoilerFree = useSettings((s) => s.spoilerFree);
+  const safeMarkers =
+    spoilerFree && markers
+      ? {
+          ...markers,
+          laps: markers.laps.filter((m) => m.t <= now),
+          notes: markers.notes.filter((m) => m.t <= now),
+          trackStatus: markers.trackStatus.filter((m) => m.t <= now),
+        }
+      : markers;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -223,7 +233,7 @@ export function ReplayControls() {
         </span>
       </div>
       <div className="col-span-2 xl:order-2 xl:min-w-0 xl:flex-1">
-        <Scrubber start={range.start} end={range.end} sessionStart={start} now={now} markers={markers} />
+        <Scrubber start={range.start} end={range.end} sessionStart={start} now={now} markers={safeMarkers} />
       </div>
     </div>
   );
@@ -290,6 +300,8 @@ function Scrubber({
   const ref = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<number>();
   const [drag, setDrag] = useState<number>();
+  const spoilerFree = useSettings((s) => s.spoilerFree);
+  const bandEnd = spoilerFree ? now : end;
   const span = Math.max(1, end - start);
   const pct = (time: number) => `${((Math.min(Math.max(time, start), end) - start) / span) * 100}%`;
 
@@ -298,10 +310,10 @@ function Scrubber({
     const list = markers?.trackStatus ?? [];
     list.forEach((s, i) => {
       if (!BAND_COLOR[s.status]) return;
-      out.push({ from: s.t, to: list[i + 1]?.t ?? end, status: s.status });
+      out.push({ from: s.t, to: list[i + 1]?.t ?? bandEnd, status: s.status });
     });
     return out;
-  }, [markers, end]);
+  }, [markers, bandEnd]);
 
   const laps = markers?.laps ?? [];
   const labelEvery = laps.length > 40 ? 10 : 5;
