@@ -1,0 +1,33 @@
+# F1 25 game mode
+
+[Back to README](../README.md#guides)
+
+The server listens for the telemetry of EA's **F1 25** (UDP, port 20777). On the Live page, switch from **F1** to **F1 25** in the top bar; until a session comes in, it shows how to set up the game and whether anything arrives.
+
+1. In the game: **Settings → Telemetry Settings**.
+2. **UDP Telemetry** On, **UDP Broadcast Mode** Off, **UDP Port** 20777, **UDP Send Rate** 20 Hz or more, **UDP Format** 2025.
+3. **UDP IP Address:** `127.0.0.1` if the game runs on the same PC as the server; otherwise the server's address on your network (the setup card lists it). PlayStation and Xbox work the same way, with the server's network address.
+4. Start practice, qualifying or a race. The dashboard opens by itself, with your car selected.
+
+<p align="center"><img src="screenshots/game-setup.webp" alt="The F1 25 setup card: the in-game settings and whether anything arrives" width="480"></p>
+
+- **Docker:** the port is published as `20777:20777/udp` in `docker-compose.yml`. Inside the container the server only sees its own address, so use the one of the machine Docker runs on.
+- **Firewall:** let UDP port 20777 in on the server (on Windows, allow Node.js on private networks when asked). Keep it to your home network and don't forward it from your router: anything that reaches the port can start a game session on the server. `GAME_TELEMETRY=off` turns the listener off.
+- **Other telemetry apps:** only one program can receive on a port. If you also use SimHub or a wheel's dashboard, let that app forward the telemetry to the server, or give F1 Dash another port with `GAME_UDP_PORT`.
+- **Track map:** the game doesn't send the track's layout, only where the cars are. So the server fits the real circuit (the outline used for F1's own sessions, with corner numbers) onto the game's coordinates once the cars have driven about a third of a lap, and keeps the fit for the next time at that track (`DATA_DIR/game/tracks`). Without the internet, and at tracks with no real counterpart (Hanoi, the short layouts), the map is learned from where the cars drive and appears once they have driven most of a lap.
+- **Limits:** the server follows one game at a time: if another game sends too, it is ignored until the first one has stopped for a few seconds. Online, the car status of other players only shows if their telemetry is public. Push notifications and team radio are for F1's live timing only.
+- **Something looks wrong?** Run the server with `GAME_CAPTURE=data/capture.bin`, drive the session, and send the file with an issue: `pnpm --filter @f1dash/server game:replay data/capture.bin` plays it back into a server.
+- **Without the game:** `pnpm --filter @f1dash/server game:demo` sends a short made-up race to `127.0.0.1:20777` (options: `host:port`, `--laps`, `--lap-ms`, `--rate`).
+
+The game's UDP format is documented by EA in the "F1 25 UDP Specification". The F1 25 game is a trademark of Electronic Arts; F1 Dash is not affiliated with it.
+
+## Server somewhere else: the relay
+
+If the game can't reach the server with UDP (it runs on the internet, or in a container without the UDP port), a small script on the gaming PC takes the game's telemetry and sends it to F1 Dash over the web connection, the same HTTPS/WebSocket connection the dashboard uses. Browsers can't receive UDP themselves, so it takes this helper; Windows has everything it needs.
+
+1. Set `ADMIN_TOKEN` on the server: the script carries a key that lets anyone send game data, so only the admin can download it.
+2. On the Live page, switch to **F1 25**, open **Server somewhere else?** in the setup card, enter the admin token and download `f1dash-relay.ps1`.
+3. On the gaming PC, right-click the file: **Run with PowerShell**, and leave the window open while you play. (From a terminal: `powershell -ExecutionPolicy Bypass -File .\f1dash-relay.ps1`.)
+4. In the game, set UDP IP Address `127.0.0.1` and UDP Port `20777`.
+
+The script only passes on the packets F1 Dash reads, about 2 Mbit/s of upload at a 20 Hz send rate. With `-Lan` it also takes telemetry from a console sending to the gaming PC. **New key** in the setup card (or `GAME_RELAY_KEY`) replaces the key; scripts downloaded before stop working.
