@@ -62,6 +62,7 @@
   "header": {
     "live": "Ao vivo",
     "replay": "Replay",
+    "ended": "Terminada",
     "noSession": "Sem sessão",
     "part": "Parte",
     "lap": "Volta",

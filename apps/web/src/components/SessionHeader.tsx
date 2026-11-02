@@ -13,7 +13,7 @@ import { formatTemp, formatTimeOfDay } from '../lib/format';
 import { useIsGame } from '../lib/game';
 import { usePlaybackNow } from '../lib/hooks';
 import { useSettings } from '../lib/settings';
-import { useSession } from '../lib/store';
+import { selectSessionEnded, useSession } from '../lib/store';
 import { BarDivider, TopBar } from './TopBar';
 import { TrackStatusPill } from './TrackStatusPill';
 import { WeatherIcon } from './WeatherIcon';
@@ -26,6 +26,8 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
   const mode = useSession((s) => s.mode);
+  // A finished session on Live is no longer live, and its track status no longer says anything.
+  const ended = useSession((s) => s.mode === 'live' && selectSessionEnded(s));
   const tempUnit = useSettings((s) => s.tempUnit);
   const timeZone = useSettings((s) => s.timeZone);
   const now = usePlaybackNow(500);
@@ -43,7 +45,14 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
     <TopBar testId="session-header" bar>
       <div className="min-w-0 max-md:flex-1">
         <div className="flex items-center gap-2">
-          {mode === 'live' ? (
+          {mode === 'live' && ended ? (
+            <span
+              data-testid="ended-badge"
+              className="rounded bg-surface-3 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-ink-2 uppercase"
+            >
+              {t('header.ended')}
+            </span>
+          ) : mode === 'live' ? (
             <span className="inline-flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-white uppercase">
               <span className="size-1.5 animate-pulse rounded-full bg-white" />
               {t('header.live')}
@@ -73,7 +82,7 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
           screens they get a line of their own. */}
       <BarDivider from="lg" />
       <div className="bar-scroll scroll-thin flex items-center gap-x-5 overflow-x-auto max-lg:order-1 max-lg:w-full lg:min-w-0 lg:flex-1">
-        <TrackStatusPill code={h.trackStatus} />
+        {ended ? null : <TrackStatusPill code={h.trackStatus} />}
 
         <Stat label={h.qualiPart ? t('header.part') : t('header.lap')}>
           {h.qualiPart ? (

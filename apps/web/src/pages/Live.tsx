@@ -12,7 +12,7 @@ import { connection } from '../lib/connection';
 import { chooseLiveSource, useGameStatus } from '../lib/game';
 import { useSettings } from '../lib/settings';
 import { useShareParams } from '../lib/share';
-import { useSession } from '../lib/store';
+import { selectSessionEnded, useSession } from '../lib/store';
 
 /** A session F1's live timing shows this long before it starts has not begun (ms). */
 const EARLY_MS = 60 * 60_000;
@@ -34,6 +34,8 @@ export function Live() {
   const over = useSession((s) =>
     ['Finished', 'Finalised', 'Ends'].includes(s.state.topics.SessionStatus?.Status ?? ''),
   );
+  // Catching up and lining up with the TV only make sense while F1's session runs.
+  const ended = useSession((s) => source === 'f1' && selectSessionEnded(s));
   // F1 now and then runs a test on a session's timing before it starts (a medical car exercise,
   // say), and leaves its live timing there: what that shows is not the session.
   const early = session?.start !== undefined && Date.parse(session.start) - Date.now() > EARLY_MS;
@@ -76,20 +78,22 @@ export function Live() {
 
   return (
     <Dashboard
-      player={<CatchUp />}
+      player={ended ? undefined : <CatchUp />}
       headerRight={
         <>
           {status.data?.game ? <SourceSwitch source={source} /> : null}
-          <button
-            type="button"
-            onClick={openBroadcastSync}
-            data-testid="sync-button"
-            title={t('sync.title')}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs whitespace-nowrap text-ink-2 hover:bg-surface-2"
-          >
-            <Timer size={13} />
-            {liveDelayMs ? t('header.delay', { s: (liveDelayMs / 1000).toFixed(1) }) : t('sync.button')}
-          </button>
+          {ended ? null : (
+            <button
+              type="button"
+              onClick={openBroadcastSync}
+              data-testid="sync-button"
+              title={t('sync.title')}
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs whitespace-nowrap text-ink-2 hover:bg-surface-2"
+            >
+              <Timer size={13} />
+              {liveDelayMs ? t('header.delay', { s: (liveDelayMs / 1000).toFixed(1) }) : t('sync.button')}
+            </button>
+          )}
         </>
       }
       footer={

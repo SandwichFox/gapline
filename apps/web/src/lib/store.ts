@@ -131,3 +131,15 @@ export function playbackNow(clock: PlaybackClock = useSession.getState().clock):
   if (!clock.playing) return clock.t;
   return clock.t + (performance.now() - clock.at) * clock.speed;
 }
+
+/**
+ * The session is over for good: F1 has archived it or closed its timing. Live then shows what is
+ * left of it, so what belongs to a running session (the live badge, the track status) goes.
+ */
+export function selectSessionEnded(s: SessionState): boolean {
+  const topics = s.state.topics;
+  return (
+    topics.SessionInfo?.ArchiveStatus?.Status === 'Complete' ||
+    ['Finalised', 'Ends'].includes(topics.SessionStatus?.Status ?? '')
+  );
+}
