@@ -1,4 +1,4 @@
-import type { ResultRow } from '@f1dash/core';
+import type { ResultRow } from '@gapline/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';

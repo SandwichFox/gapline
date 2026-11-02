@@ -1,4 +1,4 @@
-import { selectDriverRows } from '@f1dash/core';
+import { selectDriverRows } from '@gapline/core';
 import { Command } from 'cmdk';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

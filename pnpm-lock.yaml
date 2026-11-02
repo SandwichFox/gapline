@@ -50,7 +50,7 @@ importers:
 
   apps/extension:
     dependencies:
-      '@f1dash/core':
+      '@gapline/core':
         specifier: workspace:*
         version: link:../../packages/core
     devDependencies:
@@ -63,9 +63,6 @@ importers:
 
   apps/server:
     dependencies:
-      '@f1dash/core':
-        specifier: workspace:*
-        version: link:../../packages/core
       '@fastify/compress':
         specifier: ^9.3.0
         version: 9.3.0
@@ -75,6 +72,9 @@ importers:
       '@fastify/websocket':
         specifier: ^11.3.4
         version: 11.3.4
+      '@gapline/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       fastify:
         specifier: ^5.12.7
         version: 5.12.7
@@ -109,15 +109,15 @@ importers:
 
   apps/web:
     dependencies:
-      '@f1dash/core':
-        specifier: workspace:*
-        version: link:../../packages/core
       '@fontsource-variable/saira':
         specifier: ^5.3.0
         version: 5.3.0
       '@fontsource/titillium-web':
         specifier: ^5.3.0
         version: 5.3.0
+      '@gapline/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@tanstack/react-query':
         specifier: ^5.104.5
         version: 5.104.5(@types/react@19.3.0)(react@19.3.1)

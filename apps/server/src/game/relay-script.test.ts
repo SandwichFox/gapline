@@ -28,7 +28,7 @@ describe('the relay script', () => {
     expect(twice).toEqual([]);
   });
 
-  it('only sends the packets F1 Dash reads', () => {
+  it('only sends the packets Gapline reads', () => {
     expect(RELAYED_PACKETS).toEqual([0, 1, 2, 3, 4, 6, 7, 8, 10, 11]);
   });
 });

@@ -13,7 +13,7 @@ import {
   type PosBatch,
   type PosSample,
   type SessionMeta,
-} from '@f1dash/core';
+} from '@gapline/core';
 
 export interface Keyframe {
   /** Number of events applied to produce `state`. */

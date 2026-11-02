@@ -909,7 +909,7 @@
     "adminWrong": "The admin token is wrong.",
     "tokenEnv": "To change the token here, start the server with ADMIN_TOKEN set. Otherwise set F1TV_TOKEN and restart.",
     "about": "About",
-    "disclaimer": "F1 Dash is an unofficial project and is not associated with Formula 1 companies. F1, FORMULA ONE, FORMULA 1 and related marks are trademarks of Formula One Licensing B.V. For personal use only.",
+    "disclaimer": "Gapline is an unofficial project and is not associated with Formula 1 companies. F1, FORMULA ONE, FORMULA 1 and related marks are trademarks of Formula One Licensing B.V. For personal use only.",
     "credits": "F1 live timing, OpenF1, Jolpica (Ergast successor), MultiViewer circuit data.",
     "rememberAdmin": "Remember the admin token in this browser",
     "extensionTitle": "Renew automatically with the browser extension",
@@ -926,7 +926,7 @@
     "extensionConnect": "Then, in the extension's settings, enter your admin token and this address:",
     "bookmarkTitle": "Or renew with a bookmark (also on a phone or in Safari)",
     "bookmarkStep1": "Drag this link to your bookmarks bar:",
-    "bookmarkName": "F1 Dash: get token",
+    "bookmarkName": "Gapline: get token",
     "bookmarkStep2": "Log in at www.formula1.com and click the bookmark there.",
     "bookmarkStep3": "A new tab opens these settings and saves the token. If the admin token is remembered, no further input is needed.",
     "bookmarkDrag": "Drag the link to your bookmarks bar; it works on www.formula1.com.",
@@ -953,9 +953,9 @@
   },
   "bookmarklet": {
     "site": "This bookmark works on www.formula1.com. Open it, log in and click the bookmark there.",
-    "cookie": "No F1 TV login found. Log in at formula1.com and try again. If it still fails, your browser does not let pages read the login cookie; copy the token with the developer tools instead (see the F1 Dash settings).",
+    "cookie": "No F1 TV login found. Log in at formula1.com and try again. If it still fails, your browser does not let pages read the login cookie; copy the token with the developer tools instead (see the Gapline settings).",
     "popup": "Your browser blocked the new tab. Allow pop-ups for www.formula1.com and click the bookmark again.",
-    "timeout": "F1 Dash at {{origin}} did not answer. Is the server running there?"
+    "timeout": "Gapline at {{origin}} did not answer. Is the server running there?"
   },
   "stops": {
     "whatIf": "If there were a",
@@ -1030,7 +1030,7 @@
   "push": {
     "title": "Notifications",
     "needsHttps": "Notifications and installing the app need HTTPS (or localhost). Open the dashboard over HTTPS to turn them on.",
-    "homeScreen": "On iPhone and iPad: tap Share → Add to Home Screen, then open F1 Dash from the home screen and turn notifications on there.",
+    "homeScreen": "On iPhone and iPad: tap Share → Add to Home Screen, then open Gapline from the home screen and turn notifications on there.",
     "denied": "Notifications are blocked for this site. Allow them in the browser’s site settings.",
     "failed": "That didn’t work: {{error}}",
     "enable": "Turn on",
@@ -1309,13 +1309,13 @@
     },
     "relay": {
       "title": "Server somewhere else? Send over the web connection",
-      "intro": "If the game can't reach this server with UDP (it runs on the internet, or in a container without the UDP port), a small script on your gaming PC takes the game's telemetry and sends it to F1 Dash over the same connection as this page.",
+      "intro": "If the game can't reach this server with UDP (it runs on the internet, or in a container without the UDP port), a small script on your gaming PC takes the game's telemetry and sends it to Gapline over the same connection as this page.",
       "off": "The relay needs an admin token: set ADMIN_TOKEN on the server.",
       "step1": "Download the relay script with your admin token (the script holds a key of its own, not the admin token).",
       "step2": "On the gaming PC (Windows), right-click the file: \"Run with PowerShell\". Leave the window open while you play.",
       "step3": "In F1 25, set UDP IP Address 127.0.0.1 and UDP Port 20777. The dashboard opens once a session starts.",
       "download": "Download relay script",
-      "downloaded": "Saved as f1dash-relay.ps1. Keep it to yourself: its key lets anyone send game data here.",
+      "downloaded": "Saved as gapline-relay.ps1. Keep it to yourself: its key lets anyone send game data here.",
       "rotate": "New key",
       "rotateTitle": "Scripts downloaded before stop working",
       "rotated": "New key made. Download the script again; older copies no longer connect.",

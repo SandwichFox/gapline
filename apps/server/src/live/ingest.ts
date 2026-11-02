@@ -1,7 +1,7 @@
 // Conversion of SignalR hub payloads into timeline events.
 
 import { inflateRawSync } from 'node:zlib';
-import { carDataToBatch, isTopicName, parseUtc, positionToBatch, type FeedEvent } from '@f1dash/core';
+import { carDataToBatch, isTopicName, parseUtc, positionToBatch, type FeedEvent } from '@gapline/core';
 
 /** `.z` topics carry base64 of raw-deflated JSON. */
 export function decodeZ(data: unknown): unknown {

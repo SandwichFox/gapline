@@ -1,4 +1,4 @@
-// Draws F1 Dash's icons from its mark (apps/web/src/components/Mark.tsx): the favicon, the app's
+// Draws Gapline's icons from its mark (apps/web/src/components/Mark.tsx): the favicon, the app's
 // icons for home screens, the notifications' badge, and the browser extension's. Run `pnpm icons`
 // after changing the mark; `pnpm icons badge` draws only the files whose name has "badge" in it.
 

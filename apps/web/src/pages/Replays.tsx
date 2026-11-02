@@ -2,7 +2,7 @@
 // its race a click away, then every weekend of the season, the latest first, to search and narrow
 // down to one kind of session or those already on this server; the F1 25 sessions besides.
 
-import type { CatalogEntry, CatalogMeeting, Fidelity, SessionKind } from '@f1dash/core';
+import type { CatalogEntry, CatalogMeeting, Fidelity, SessionKind } from '@gapline/core';
 import { Database, Download, FileText, Gamepad2, Play, Radio, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -8,7 +8,7 @@ import {
   type Fidelity,
   type SessionMeta,
   type SourceName,
-} from '@f1dash/core';
+} from '@gapline/core';
 import type { Logger } from '../log';
 import type { SessionStore, StoredSession } from '../timeline/store';
 import { archiveSessionMeta, type F1Archive } from './f1-archive';

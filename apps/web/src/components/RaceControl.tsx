@@ -1,4 +1,4 @@
-import { selectRaceControl, translateRc, type RcMessage } from '@f1dash/core';
+import { selectRaceControl, translateRc, type RcMessage } from '@gapline/core';
 import { AlertTriangle, Car, Flag, Gauge, Info, Search, ShieldAlert } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -6,7 +6,7 @@ import { Check, Copy, Play } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
-import { radioNames, type SessionMeta, type SessionSummary } from '@f1dash/core';
+import { radioNames, type SessionMeta, type SessionSummary } from '@gapline/core';
 import { Card } from '../components/Card';
 import { Empty } from '../components/Panel';
 import { TopBar } from '../components/TopBar';

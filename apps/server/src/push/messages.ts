@@ -1,6 +1,6 @@
 // Notification texts in English and German.
 
-import { translateRc, translateRcReason, type Alert, type AlertKind } from '@f1dash/core';
+import { translateRc, translateRcReason, type Alert, type AlertKind } from '@gapline/core';
 
 type Lang = 'en' | 'de';
 type Text = (d: Alert['data']) => { title: string; body: string };
@@ -69,8 +69,8 @@ export function alertText(alert: Alert, lang: Lang): { title: string; body: stri
 
 export function testText(lang: Lang): { title: string; body: string } {
   return lang === 'de'
-    ? { title: 'F1 Dash', body: 'Benachrichtigungen funktionieren.' }
-    : { title: 'F1 Dash', body: 'Notifications are working.' };
+    ? { title: 'Gapline', body: 'Benachrichtigungen funktionieren.' }
+    : { title: 'Gapline', body: 'Notifications are working.' };
 }
 
 const SESSION_DE: Record<string, string> = {

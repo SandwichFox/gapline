@@ -15,7 +15,7 @@ import {
   type GameTrack,
   type PosSample,
   type SessionMeta,
-} from '@f1dash/core';
+} from '@gapline/core';
 import {
   ACTUAL_COMPOUND,
   OUT,

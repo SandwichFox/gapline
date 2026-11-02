@@ -9,7 +9,7 @@ import {
   type LapTrace,
   type MultiComparison,
   type SessionLaps,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';

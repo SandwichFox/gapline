@@ -1,4 +1,4 @@
-import { SCHEDULE_KINDS, type AlertKind } from '@f1dash/core';
+import { SCHEDULE_KINDS, type AlertKind } from '@gapline/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {

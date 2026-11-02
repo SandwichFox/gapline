@@ -1,4 +1,4 @@
-import { formatLapTime, pitStopStats, selectDriverRows, type DriverRow, type PitStat } from '@f1dash/core';
+import { formatLapTime, pitStopStats, selectDriverRows, type DriverRow, type PitStat } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatTimeOfDay } from '../lib/format';

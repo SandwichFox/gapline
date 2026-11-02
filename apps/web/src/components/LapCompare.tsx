@@ -9,7 +9,7 @@ import {
   type DriverRow,
   type LapComparison,
   type LapRecord,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { ArrowLeftRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -1,10 +1,10 @@
 // Converts a raw capture of the SignalR feed ({"recv": ms, "msg": hubRecord} per line) into a
 // stored recording, as if the server had recorded it live.
-//   pnpm --filter @f1dash/server import-capture <capture.ndjson> [dataDir]
+//   pnpm --filter @gapline/server import-capture <capture.ndjson> [dataDir]
 
 import fs from 'node:fs';
 import readline from 'node:readline';
-import { metaFromSessionInfo, parseUtc, type FeedEvent, type SessionInfo } from '@f1dash/core';
+import { metaFromSessionInfo, parseUtc, type FeedEvent, type SessionInfo } from '@gapline/core';
 import type { HubRecord } from '../live/signalr';
 import { feedToEvents, subscribeResultToEvents } from '../live/ingest';
 import { SessionStore, writeEvents } from '../timeline/store';

@@ -909,7 +909,7 @@
     "adminWrong": "Le jeton d’administration est incorrect.",
     "tokenEnv": "Pour changer le jeton ici, démarrez le serveur avec ADMIN_TOKEN. Sinon, définissez F1TV_TOKEN et redémarrez.",
     "about": "À propos",
-    "disclaimer": "F1 Dash est un projet non officiel, sans lien avec les sociétés de la Formule 1. F1, FORMULA ONE, FORMULA 1 et les marques associées sont des marques de Formula One Licensing B.V. Usage personnel uniquement.",
+    "disclaimer": "Gapline est un projet non officiel, sans lien avec les sociétés de la Formule 1. F1, FORMULA ONE, FORMULA 1 et les marques associées sont des marques de Formula One Licensing B.V. Usage personnel uniquement.",
     "credits": "Chronométrage en direct de la F1, OpenF1, Jolpica (successeur d’Ergast), données de circuits MultiViewer.",
     "rememberAdmin": "Mémoriser le jeton d’administration dans ce navigateur",
     "extensionTitle": "Renouveler automatiquement avec l’extension du navigateur",
@@ -926,7 +926,7 @@
     "extensionConnect": "Ensuite, dans les réglages de l’extension, saisissez votre jeton d’administration et cette adresse :",
     "bookmarkTitle": "Ou renouveler avec un favori (aussi sur téléphone ou dans Safari)",
     "bookmarkStep1": "Faites glisser ce lien dans votre barre de favoris :",
-    "bookmarkName": "F1 Dash : récupérer le jeton",
+    "bookmarkName": "Gapline : récupérer le jeton",
     "bookmarkStep2": "Connectez-vous sur www.formula1.com et cliquez sur le favori là-bas.",
     "bookmarkStep3": "Un nouvel onglet ouvre ces réglages et enregistre le jeton. Si le jeton d’administration est mémorisé, rien d’autre n’est nécessaire.",
     "bookmarkDrag": "Faites glisser le lien dans votre barre de favoris ; il fonctionne sur www.formula1.com.",
@@ -953,9 +953,9 @@
   },
   "bookmarklet": {
     "site": "Ce favori fonctionne sur www.formula1.com. Ouvrez-le, connectez-vous et cliquez sur le favori là-bas.",
-    "cookie": "Aucune connexion F1 TV trouvée. Connectez-vous sur formula1.com et réessayez. Si cela échoue encore, votre navigateur ne laisse pas les pages lire le cookie de connexion ; copiez plutôt le jeton avec les outils de développement (voir les réglages de F1 Dash).",
+    "cookie": "Aucune connexion F1 TV trouvée. Connectez-vous sur formula1.com et réessayez. Si cela échoue encore, votre navigateur ne laisse pas les pages lire le cookie de connexion ; copiez plutôt le jeton avec les outils de développement (voir les réglages de Gapline).",
     "popup": "Votre navigateur a bloqué le nouvel onglet. Autorisez les fenêtres pop-up pour www.formula1.com et cliquez de nouveau sur le favori.",
-    "timeout": "F1 Dash sur {{origin}} n’a pas répondu. Le serveur tourne-t-il là-bas ?"
+    "timeout": "Gapline sur {{origin}} n’a pas répondu. Le serveur tourne-t-il là-bas ?"
   },
   "stops": {
     "whatIf": "S’il y avait une",
@@ -1030,7 +1030,7 @@
   "push": {
     "title": "Notifications",
     "needsHttps": "Les notifications et l’installation de l’app nécessitent HTTPS (ou localhost). Ouvrez le tableau de bord en HTTPS pour les activer.",
-    "homeScreen": "Sur iPhone et iPad : touchez Partager → Sur l’écran d’accueil, puis ouvrez F1 Dash depuis l’écran d’accueil et activez-y les notifications.",
+    "homeScreen": "Sur iPhone et iPad : touchez Partager → Sur l’écran d’accueil, puis ouvrez Gapline depuis l’écran d’accueil et activez-y les notifications.",
     "denied": "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du site du navigateur.",
     "failed": "Cela n’a pas marché : {{error}}",
     "enable": "Activer",
@@ -1309,13 +1309,13 @@
     },
     "relay": {
       "title": "Serveur ailleurs ? Envoyer par la connexion web",
-      "intro": "Si le jeu ne peut pas joindre ce serveur en UDP (il est sur internet, ou dans un conteneur sans le port UDP), un petit script sur votre PC de jeu récupère la télémétrie du jeu et l’envoie à F1 Dash par la même connexion que cette page.",
+      "intro": "Si le jeu ne peut pas joindre ce serveur en UDP (il est sur internet, ou dans un conteneur sans le port UDP), un petit script sur votre PC de jeu récupère la télémétrie du jeu et l’envoie à Gapline par la même connexion que cette page.",
       "off": "Le relais nécessite un jeton d’administration : définissez ADMIN_TOKEN sur le serveur.",
       "step1": "Téléchargez le script du relais avec votre jeton d’administration (le script contient sa propre clé, pas le jeton d’administration).",
       "step2": "Sur le PC de jeu (Windows), clic droit sur le fichier : « Exécuter avec PowerShell ». Laissez la fenêtre ouverte pendant que vous jouez.",
       "step3": "Dans F1 25, réglez UDP IP Address sur 127.0.0.1 et UDP Port sur 20777. Le tableau de bord s’ouvre dès qu’une session commence.",
       "download": "Télécharger le script du relais",
-      "downloaded": "Enregistré sous f1dash-relay.ps1. Gardez-le pour vous : sa clé permet à n’importe qui d’envoyer des données de jeu ici.",
+      "downloaded": "Enregistré sous gapline-relay.ps1. Gardez-le pour vous : sa clé permet à n’importe qui d’envoyer des données de jeu ici.",
       "rotate": "Nouvelle clé",
       "rotateTitle": "Les scripts téléchargés avant cessent de fonctionner",
       "rotated": "Nouvelle clé créée. Téléchargez de nouveau le script ; les anciennes copies ne se connectent plus.",

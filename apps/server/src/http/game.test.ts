@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
-import type { SessionMeta } from '@f1dash/core';
+import type { SessionMeta } from '@gapline/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { GameSource } from '../game/game-source';
 import { RelayKey } from '../game/relay';
@@ -21,7 +21,7 @@ describe('the game API', () => {
   let dir: string;
   let store: SessionStore;
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-gameapi-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-gameapi-'));
     store = new SessionStore(dir);
   });
   afterEach(() => fs.rm(dir, { recursive: true, force: true }));
@@ -108,7 +108,7 @@ describe('the game API', () => {
       expect((await post(app, '/api/game/relay-script', 'wrong')).statusCode).toBe(401);
       const res = await post(app, '/api/game/relay-script', 'admin');
       expect(res.statusCode).toBe(200);
-      expect(res.headers['content-disposition']).toBe('attachment; filename="f1dash-relay.ps1"');
+      expect(res.headers['content-disposition']).toBe('attachment; filename="gapline-relay.ps1"');
       expect(res.body).toContain("$Server = 'wss://dash.example.com/ws/game'");
       expect(res.body).toContain(`$Key = '${key.value}'`);
     });

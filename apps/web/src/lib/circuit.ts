@@ -9,7 +9,7 @@ import {
   type GameTrack,
   type Measured,
   type SessionInfo,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { api } from './api';

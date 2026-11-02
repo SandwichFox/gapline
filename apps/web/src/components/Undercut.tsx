@@ -15,7 +15,7 @@ import {
   type DriverRow,
   type Exchange,
   type PitWindow,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { prepareReplay, useMeetingLongRuns } from '../lib/api';

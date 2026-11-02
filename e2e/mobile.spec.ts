@@ -88,7 +88,7 @@ test('the tab bar fits a phone, and the site header stays one slim line', async 
     await expect(tabs.getByRole('button', { name: 'More' })).toBeInViewport();
     await expect(tabs.getByRole('link', { name: 'Standings' })).toBeHidden();
     // The mark at the top, the pages only at the bottom.
-    await expect(header.getByRole('link', { name: /^F1 Dash/ })).toBeInViewport();
+    await expect(header.getByRole('link', { name: /^Gapline/ })).toBeInViewport();
     await expect(header.getByRole('navigation')).toBeHidden();
     expect((await header.boundingBox())!.height, `${width}`).toBeLessThanOrEqual(64);
   }

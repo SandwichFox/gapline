@@ -1,4 +1,4 @@
-import { formatLapTime, selectStints, type DriverRow } from '@f1dash/core';
+import { formatLapTime, selectStints, type DriverRow } from '@gapline/core';
 import { GitCompareArrows } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';

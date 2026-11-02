@@ -2,7 +2,7 @@
 // Used for development, demos and end-to-end tests (LIVE_SOURCE=simulate:<session id>).
 
 import { EventEmitter } from 'node:events';
-import type { FeedEvent, LiveStatus } from '@f1dash/core';
+import type { FeedEvent, LiveStatus } from '@gapline/core';
 import type { Logger } from '../log';
 import { pickSource, sessionEvents } from '../timeline/replays';
 import { readEvents, type SessionStore } from '../timeline/store';

@@ -9,7 +9,7 @@ import {
   type SeasonResponse,
   type SeasonResult,
   type SeasonStats,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';

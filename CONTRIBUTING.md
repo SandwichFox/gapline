@@ -1,4 +1,4 @@
-# Contributing to F1 Dash
+# Contributing to Gapline
 
 Start with the [README](README.md) for setup and features, and the
 [architecture guide](docs/architecture.md) to find the code involved in your change.
@@ -22,7 +22,7 @@ See [.env.example](.env.example) for optional configuration.
 For game telemetry development, leave the server running and send a synthetic race:
 
 ```sh
-pnpm --filter @f1dash/server game:demo
+pnpm --filter @gapline/server game:demo
 ```
 
 Switch the dashboard's Live page to F1 25 to view it.

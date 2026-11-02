@@ -10,7 +10,7 @@ import {
   type FeedEvent,
   type LiveStatus,
   type SessionInfo,
-} from '@f1dash/core';
+} from '@gapline/core';
 import type { TokenStore } from '../auth/f1tv-token';
 import type { Config } from '../config';
 import type { Logger } from '../log';

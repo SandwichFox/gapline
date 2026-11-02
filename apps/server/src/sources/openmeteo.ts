@@ -1,7 +1,7 @@
 // Weather forecasts from Open-Meteo (https://open-meteo.com, free, no key, CC BY 4.0). Requests
 // are cached for half an hour; the free service limits requests per day and IP.
 
-import type { ForecastHour } from '@f1dash/core';
+import type { ForecastHour } from '@gapline/core';
 import type { DiskCache } from '../cache/disk-cache';
 
 const BASE = process.env.OPEN_METEO_URL ?? 'https://api.open-meteo.com/v1/forecast';

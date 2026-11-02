@@ -1,5 +1,5 @@
 {
-  "name": "@f1dash/radio-ml",
+  "name": "@gapline/radio-ml",
   "version": "0.1.0",
   "private": true,
   "description": "Speech recognition and translation for team radio, loaded by the server at run time. Kept outside the pnpm workspace so development and CI stay without its native packages; install with `npm --prefix apps/server/radio-ml ci`.",

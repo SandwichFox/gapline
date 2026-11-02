@@ -9,7 +9,7 @@ import {
   type SessionMeta,
   type SessionSummary,
   type TrackZones,
-} from '@f1dash/core';
+} from '@gapline/core';
 import type { DiskCache } from '../cache/disk-cache';
 import { getCircuit } from '../sources/multiviewer';
 import type { FastifyInstance } from 'fastify';

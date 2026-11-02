@@ -1,7 +1,7 @@
 // The top three of a championship as formula1.com shows them: a card each in the team's colour,
 // the position large, the name, the team and the points; the leader in the middle on wide screens.
 
-import type { StandingRow } from '@f1dash/core';
+import type { StandingRow } from '@gapline/core';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 

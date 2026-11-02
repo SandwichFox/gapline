@@ -13,7 +13,7 @@ test('the pages are in the site header, the session in a strip under it', async 
   const top = (await header.boundingBox())!;
   expect(top.y).toBe(0);
   expect(top.width).toBe(view.width);
-  await expect(header.getByRole('link', { name: /^F1 Dash/ })).toHaveAttribute('href', '/home');
+  await expect(header.getByRole('link', { name: /^Gapline/ })).toHaveAttribute('href', '/home');
   await expect(nav.getByRole('link', { name: 'Replays' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('navigation', { name: 'Pages' })).toHaveCount(1);
 

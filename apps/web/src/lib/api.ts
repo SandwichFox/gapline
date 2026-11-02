@@ -17,7 +17,7 @@ import type {
   SessionSummary,
   StandingsResponse,
   TokenStatus,
-} from '@f1dash/core';
+} from '@gapline/core';
 
 export class ApiError extends Error {
   constructor(

@@ -1,7 +1,7 @@
 // Calibrates the live data delay to a TV or stream: the user acts at a moment they see on screen,
 // and the delay becomes the time between that moment in the data and now at the live edge.
 
-import { parseClock, parseUtc, selectDriverRows } from '@f1dash/core';
+import { parseClock, parseUtc, selectDriverRows } from '@gapline/core';
 import { Minus, Plus, Save, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

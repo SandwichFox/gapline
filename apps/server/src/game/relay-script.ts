@@ -3,7 +3,7 @@
 // ASCII with CRLF line ends (5.1 reads scripts without a byte order mark as the ANSI code page).
 // PowerShell's variable names ignore case: $Name and $name are one variable.
 
-/** The game's packets F1 Dash reads (packet ids), the only ones the relay sends on. */
+/** The game's packets Gapline reads (packet ids), the only ones the relay sends on. */
 export const RELAYED_PACKETS = [0, 1, 2, 3, 4, 6, 7, 8, 10, 11];
 
 /** A value in a single-quoted PowerShell string; PowerShell also takes typographic quotes as quotes. */
@@ -12,13 +12,13 @@ function quoted(value: string): string {
 }
 
 export function relayScript(o: { url: string; key: string }): string {
-  const lines = String.raw`# F1 Dash relay: sends the telemetry of F1 25 on this PC to F1 Dash over the web connection.
+  const lines = String.raw`# Gapline relay: sends the telemetry of F1 25 on this PC to Gapline over the web connection.
 #
 # Start it with a right-click on the file: "Run with PowerShell". In the game, set
 # Settings > Telemetry Settings: UDP Telemetry On, UDP IP Address 127.0.0.1, UDP Port 20777,
 # UDP Format 2025. Leave this window open while you play.
 #
-# Keep this file to yourself: the key in it lets anyone send game data to your F1 Dash.
+# Keep this file to yourself: the key in it lets anyone send game data to your Gapline.
 # -Lan also takes telemetry from other devices on your network (a console sending to this PC).
 
 param(
@@ -28,11 +28,11 @@ param(
 
 $Server = ${quoted(o.url)}
 $Key = ${quoted(o.key)}
-# The packets F1 Dash reads (packet ids); the others are not sent.
+# The packets Gapline reads (packet ids); the others are not sent.
 $PacketIds = @(${RELAYED_PACKETS.join(', ')})
 
 $ErrorActionPreference = 'Stop'
-$Host.UI.RawUI.WindowTitle = 'F1 Dash relay'
+$Host.UI.RawUI.WindowTitle = 'Gapline relay'
 [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor [System.Net.SecurityProtocolType]::Tls12
 
 function Stop-Relay([string]$Message) {
@@ -52,7 +52,7 @@ if ($Lan) { $address = [System.Net.IPAddress]::Any }
 try {
   $udp = [System.Net.Sockets.UdpClient]::new([System.Net.IPEndPoint]::new($address, $Port))
 } catch {
-  Stop-Relay "UDP port $Port is in use. Is another telemetry app, or F1 Dash itself, running on this PC?"
+  Stop-Relay "UDP port $Port is in use. Is another telemetry app, or Gapline itself, running on this PC?"
 }
 $udp.Client.ReceiveBufferSize = 1048576
 $relayed = [System.Collections.Generic.HashSet[int]]::new()
@@ -63,7 +63,7 @@ $text = [System.Net.WebSockets.WebSocketMessageType]::Text
 $open = [System.Net.WebSockets.WebSocketState]::Open
 $readable = [System.Net.Sockets.SelectMode]::SelectRead
 
-Write-Host "F1 Dash relay: UDP $($address):$Port -> $Server"
+Write-Host "Gapline relay: UDP $($address):$Port -> $Server"
 $wait = 2
 while ($true) {
   $ws = [System.Net.WebSockets.ClientWebSocket]::new()
@@ -73,7 +73,7 @@ while ($true) {
     $ws.SendAsync([System.ArraySegment[byte]]::new($keyBytes), $text, $true, $none).Wait()
     $answer = $ws.ReceiveAsync([System.ArraySegment[byte]]::new([byte[]]::new(16)), $none)
     if (-not $answer.Wait(10000) -or $answer.Result.MessageType -ne $text) {
-      Stop-Relay 'F1 Dash did not take the key. Download the relay script again from the F1 25 setup in F1 Dash.'
+      Stop-Relay 'Gapline did not take the key. Download the relay script again from the F1 25 setup in Gapline.'
     }
     Write-Host 'Connected. Start a session in F1 25.' -ForegroundColor Green
     $wait = 2
@@ -90,12 +90,12 @@ while ($true) {
       }
       $now = [DateTime]::UtcNow
       if (($now - $since).TotalSeconds -ge 5) {
-        Write-Host ('{0:HH:mm:ss}  {1} packets/s to F1 Dash' -f (Get-Date), [int]($sent / ($now - $since).TotalSeconds))
+        Write-Host ('{0:HH:mm:ss}  {1} packets/s to Gapline' -f (Get-Date), [int]($sent / ($now - $since).TotalSeconds))
         $sent = 0
         $since = $now
       }
     }
-    throw 'The connection to F1 Dash closed.'
+    throw 'The connection to Gapline closed.'
   } catch {
     Write-Host "$(Get-Reason $_) Trying again in $wait s." -ForegroundColor Yellow
     Start-Sleep -Seconds $wait

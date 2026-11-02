@@ -8,7 +8,7 @@ import {
   type SeasonResponse,
   type SeasonStats,
   type StandingsBy,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dashedAmong } from '../lib/focus';

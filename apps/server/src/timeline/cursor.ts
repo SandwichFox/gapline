@@ -1,8 +1,8 @@
 // A per-client playback position over a timeline. Live is a cursor at (now − delay) on a growing
 // timeline; replay is a cursor that advances with wall time × speed. Both send the same messages.
 
-import type { Capabilities, CarBatch, PosBatch, ServerMessage, SessionMeta } from '@f1dash/core';
-import { isGameSession, upperBound } from '@f1dash/core';
+import type { Capabilities, CarBatch, PosBatch, ServerMessage, SessionMeta } from '@gapline/core';
+import { isGameSession, upperBound } from '@gapline/core';
 import { computeMarkers } from './markers';
 import type { Timeline } from './timeline';
 

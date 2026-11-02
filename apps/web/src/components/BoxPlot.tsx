@@ -1,7 +1,7 @@
 // Horizontal box plots, one row per entry: box from the first to the third quartile, median line,
 // whiskers to the furthest values within 1.5 interquartile ranges, and outliers as dots.
 
-import type { BoxStats } from '@f1dash/core';
+import type { BoxStats } from '@gapline/core';
 import { useElementWidth } from '../lib/hooks';
 import { niceTicks } from './LineChart';
 

@@ -10,7 +10,7 @@ const jwt = (exp: number) =>
 describe('TokenStore', () => {
   let dir: string;
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-token-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-token-'));
   });
   afterEach(() => fs.rm(dir, { recursive: true, force: true }));
 

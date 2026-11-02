@@ -20,7 +20,7 @@ describe('a game relay', () => {
   let url: string;
 
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-relay-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-relay-'));
     game = new GameSource(
       { host: '127.0.0.1', port: 0 },
       new SessionStore(dir),

@@ -11,7 +11,7 @@ import {
   splitSentences,
   type RadioTranscribeStatus,
   type RadioTranscriptItem,
-} from '@f1dash/core';
+} from '@gapline/core';
 import type { LiveSource } from '../live/live-service';
 import type { Logger } from '../log';
 import { isRadioPath, type RadioClips } from './clips';

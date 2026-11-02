@@ -7,7 +7,7 @@ import {
   type DriverRow,
   type SegmentColor,
   type TyreInfo,
-} from '@f1dash/core';
+} from '@gapline/core';
 import { Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatNumber, formatSpeed } from '../../lib/format';

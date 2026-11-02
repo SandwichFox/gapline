@@ -1,4 +1,4 @@
-import { teamColor } from '@f1dash/core';
+import { teamColor } from '@gapline/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '../lib/store';

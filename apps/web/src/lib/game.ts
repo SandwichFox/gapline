@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { isGameSession, type SessionMeta } from '@f1dash/core';
+import { isGameSession, type SessionMeta } from '@gapline/core';
 import { api } from './api';
 import { PRESET_IDS, useLayout } from './layout';
 import { useSettings } from './settings';

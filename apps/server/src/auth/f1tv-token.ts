@@ -3,7 +3,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { extractToken, tokenStatus, type TokenStatus } from '@f1dash/core';
+import { extractToken, tokenStatus, type TokenStatus } from '@gapline/core';
 
 export { extractToken, tokenStatus, type TokenStatus };
 

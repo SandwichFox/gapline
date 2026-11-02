@@ -1,7 +1,7 @@
 // Practice long runs of a whole meeting, so a race can start its strategy model from the tyre
 // degradation seen in practice.
 
-import { longRunsByCompound, selectLongRuns, type LongRun, type MeetingLongRuns } from '@f1dash/core';
+import { longRunsByCompound, selectLongRuns, type LongRun, type MeetingLongRuns } from '@gapline/core';
 import type { FastifyInstance } from 'fastify';
 import type { Logger } from '../log';
 import type { Catalog } from '../sources/catalog';

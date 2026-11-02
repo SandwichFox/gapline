@@ -1,4 +1,4 @@
-import { CAR, drsState, selectDriverRows, type CarSample } from '@f1dash/core';
+import { CAR, drsState, selectDriverRows, type CarSample } from '@gapline/core';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dashedSet } from '../lib/focus';

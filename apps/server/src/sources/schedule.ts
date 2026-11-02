@@ -1,6 +1,6 @@
 // The season's timetable from Jolpica, in the shape the API and the reminders use.
 
-import type { ScheduleRound, ScheduleSession } from '@f1dash/core';
+import type { ScheduleRound, ScheduleSession } from '@gapline/core';
 import type { UpcomingSession } from '../push/reminders';
 import type { Jolpica, JolpicaRace, JolpicaSession } from './jolpica';
 

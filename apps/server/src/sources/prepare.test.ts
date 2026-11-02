@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import type { FeedEvent, SessionMeta } from '@f1dash/core';
+import type { FeedEvent, SessionMeta } from '@gapline/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { silentLogger } from '../log';
 import { readEvents, SessionStore } from '../timeline/store';
@@ -29,7 +29,7 @@ describe('Preparer', () => {
   let dir: string;
   let store: SessionStore;
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-prepare-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-prepare-'));
     store = new SessionStore(dir);
   });
   afterEach(() => fs.rm(dir, { recursive: true, force: true }));

@@ -2,7 +2,7 @@
 
 import { createReadStream } from 'node:fs';
 import fs from 'node:fs/promises';
-import type { SessionMeta, SourceName } from '@f1dash/core';
+import type { SessionMeta, SourceName } from '@gapline/core';
 import type { FastifyInstance } from 'fastify';
 import type { LiveSource } from '../live/live-service';
 import { pickSource } from '../timeline/replays';
@@ -19,7 +19,7 @@ const slug = (s: string | undefined) =>
 
 export function downloadName(meta: SessionMeta, source: SourceName): string {
   const parts = [
-    'f1dash',
+    'gapline',
     String(meta.year),
     slug(meta.meetingName),
     slug(meta.sessionName),

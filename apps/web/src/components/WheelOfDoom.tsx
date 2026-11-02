@@ -1,7 +1,7 @@
 // The Wheel of Doom: the field laid out around one lap of time, and where the chosen driver would
 // rejoin after a pit stop right now.
 
-import { predictRejoin, type DriverRow, type WheelCar } from '@f1dash/core';
+import { predictRejoin, type DriverRow, type WheelCar } from '@gapline/core';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

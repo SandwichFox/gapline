@@ -2,7 +2,7 @@
 // stop now compared with a stop under green flags. Under green flags it shows the same as a
 // what-if for a VSC or a safety car.
 
-import { stopCosts, type PitLossMode } from '@f1dash/core';
+import { stopCosts, type PitLossMode } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStrategy } from '../lib/strategy';

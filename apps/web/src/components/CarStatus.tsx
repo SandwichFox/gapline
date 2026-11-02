@@ -1,7 +1,7 @@
 // Game sessions: what the car itself reports, for the selected car (the player's by default): fuel,
 // battery, tyres and brakes corner by corner, damage and power unit wear.
 
-import { selectDriverRows, type GameCar } from '@f1dash/core';
+import { selectDriverRows, type GameCar } from '@gapline/core';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatTemp } from '../lib/format';

@@ -1,4 +1,4 @@
-import { formatLapTime, trackStatusSeverity } from '@f1dash/core';
+import { formatLapTime, trackStatusSeverity } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dashedSet, useFocusDrivers } from '../lib/focus';

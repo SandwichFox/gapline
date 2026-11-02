@@ -48,10 +48,10 @@ export function GlobalShortcuts() {
     };
     const onSync = () => setSync(true);
     window.addEventListener('keydown', onKey);
-    window.addEventListener('f1dash:sync', onSync);
+    window.addEventListener('gapline:sync', onSync);
     return () => {
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener('f1dash:sync', onSync);
+      window.removeEventListener('gapline:sync', onSync);
     };
   }, []);
 
@@ -72,4 +72,4 @@ export function GlobalShortcuts() {
   );
 }
 
-export const openBroadcastSync = () => window.dispatchEvent(new Event('f1dash:sync'));
+export const openBroadcastSync = () => window.dispatchEvent(new Event('gapline:sync'));

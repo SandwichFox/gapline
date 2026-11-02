@@ -2,7 +2,7 @@
 // long-run and qualifying panels can be tried and tested without network access. Nothing in them
 // is real data.
 
-import { formatLapTime, type FeedEvent, type SessionMeta } from '@f1dash/core';
+import { formatLapTime, type FeedEvent, type SessionMeta } from '@gapline/core';
 import { DEMO_CIRCUIT_KEY, DEMO_MEETING_KEY, DRIVERS, rng } from './demo-data';
 
 export const DEMO_PRACTICE_ID = 'demo-practice';

@@ -1,5 +1,5 @@
 // The messages a dashboard or an overlay may send over the WebSocket, as the schema the server
-// checks them against. Apart from the rest of core (`@f1dash/core/messages`), so that the web app,
+// checks them against. Apart from the rest of core (`@gapline/core/messages`), so that the web app,
 // which only needs their type, doesn't ship zod.
 
 import { z } from 'zod';

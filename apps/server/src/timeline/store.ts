@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import readline from 'node:readline';
 import { constants as zc, createGunzip, createGzip, type Gzip } from 'node:zlib';
-import type { FeedEvent, SessionMeta, SourceName } from '@f1dash/core';
+import type { FeedEvent, SessionMeta, SourceName } from '@gapline/core';
 
 export interface SourceInfo {
   /** Covers the whole session (recordings: saw the start and the end). */

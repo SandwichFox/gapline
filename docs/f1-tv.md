@@ -43,7 +43,7 @@ Chrome installs extensions with one click only from the Chrome Web Store. Publis
 
 </details>
 
-**With one click, with a bookmark** (any browser, also on a phone): the Settings page offers an “F1 Dash: get token” bookmark.
+**With one click, with a bookmark** (any browser, also on a phone): the Settings page offers an “Gapline: get token” bookmark.
 
 - Drag it to your bookmarks bar, log in at www.formula1.com and click it there. It opens the dashboard's settings in a new tab and hands over the login cookie with `postMessage`, so the token never appears in a URL or the browser history. If an old login cookie lingers next to the new one, the newer token wins.
 - If you tick “Remember the admin token”, the token is saved without further input. A token saved this way also replaces an older `F1TV_TOKEN` after a restart.

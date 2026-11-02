@@ -10,7 +10,7 @@ import {
   kindOfInfo,
   type Moment,
   type MomentKind,
-} from '@f1dash/core';
+} from '@gapline/core';
 import {
   ChevronsUp,
   Flag,

@@ -2,7 +2,7 @@
 // the time of a lap just done for a few seconds after the line. Out-laps, in-laps and cool-downs,
 // and cars in the pits, are no lap times to watch.
 
-import type { InProgressLap, LapRecord } from '@f1dash/core';
+import type { InProgressLap, LapRecord } from '@gapline/core';
 
 /** How much slower than the session's best a sector may be on a lap that is pushed. */
 export const PACE = 1.1;

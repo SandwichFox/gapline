@@ -1,6 +1,6 @@
 // Loads stored sessions into timelines for replay, picking the best available source.
 
-import { trimToRun, type FeedEvent, type SessionMeta, type SourceName } from '@f1dash/core';
+import { trimToRun, type FeedEvent, type SessionMeta, type SourceName } from '@gapline/core';
 import { DEMO_PRACTICE_ID, DEMO_QUALI_ID, generatePractice, generateQualifying } from '../cli/demo-sessions';
 import { DEMO_ID, generateDemo } from '../cli/generate-demo';
 import type { Logger } from '../log';

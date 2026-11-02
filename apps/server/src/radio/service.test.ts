@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import type { F1State } from '@f1dash/core';
+import type { F1State } from '@gapline/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LiveSource } from '../live/live-service';
 import { silentLogger } from '../log';
@@ -25,7 +25,7 @@ describe('RadioService', () => {
   let dir: string;
   let engine: RadioEngineLike & { calls: string[] };
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'f1dash-radio-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-radio-'));
     const heard: Record<string, string> = {
       GAS: 'Okay, collision with Gaussley. (engine noise)',
       NOR: 'Copy mate. Turn 12 is fine.',

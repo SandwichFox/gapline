@@ -1,4 +1,4 @@
-import { boxStats, fastestLaps, filterLaps, formatLapTime, type SessionLaps } from '@f1dash/core';
+import { boxStats, fastestLaps, filterLaps, formatLapTime, type SessionLaps } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BoxPlot, type BoxRow } from '../../components/BoxPlot';

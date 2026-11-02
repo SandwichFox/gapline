@@ -1,4 +1,4 @@
-import { applyEvents, createState, selectDriverRows, type FeedEvent, type TimingData } from '@f1dash/core';
+import { applyEvents, createState, selectDriverRows, type FeedEvent, type TimingData } from '@gapline/core';
 import { describe, expect, it } from 'vitest';
 import { generateDemo } from './generate-demo';
 

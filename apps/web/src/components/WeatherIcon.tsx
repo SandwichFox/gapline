@@ -1,4 +1,4 @@
-import { weatherCondition, type ForecastHour, type WeatherCondition } from '@f1dash/core';
+import { weatherCondition, type ForecastHour, type WeatherCondition } from '@gapline/core';
 import {
   Cloud,
   CloudDrizzle,

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="apps/web/public/favicon.svg" alt="F1 Dash logo" width="96" height="96">
+  <img src="apps/web/public/favicon.svg" alt="Gapline logo" width="96" height="96">
 </p>
 
-<h1 align="center">F1 Dash</h1>
+<h1 align="center">Gapline</h1>
 
 <p align="center">
   A self-hosted Formula 1 dashboard: live timing, replays of past races, strategy tools,<br>
@@ -147,7 +147,7 @@ and `NO_PROXY`. For HTTPS access to the dashboard, see the
 
 ## Development
 
-F1 Dash is a TypeScript pnpm workspace: shared state and strategy in `packages/core`, a
+Gapline is a TypeScript pnpm workspace: shared state and strategy in `packages/core`, a
 Fastify/WebSocket server in `apps/server`, a React/Vite dashboard in `apps/web`, and the
 token browser extension in `apps/extension`.
 
@@ -155,14 +155,14 @@ token browser extension in `apps/extension`.
 - [Architecture](docs/architecture.md): event timelines, playback and code navigation.
 - [Agent instructions](AGENTS.md): repository workflow for coding assistants.
 
-`pnpm --filter @f1dash/server import-capture <file>` converts a raw SignalR capture into a stored recording.
+`pnpm --filter @gapline/server import-capture <file>` converts a raw SignalR capture into a stored recording.
 
 ## License
 
-F1 Dash's code is released under the [MIT License](LICENSE).
+Gapline's code is released under the [MIT License](LICENSE).
 
 The licence covers this project's own code only. The data it shows (timing, telemetry, radio, circuit outlines, forecasts) comes from the sources listed under [Data sources](#data-sources) and stays under their terms.
 
 ## Disclaimer
 
-F1 Dash is an unofficial project and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V. The F1 25 game is a trademark of Electronic Arts. Data belongs to its respective owners and is meant for personal, non-commercial use.
+Gapline is an unofficial project and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V. The F1 25 game is a trademark of Electronic Arts. Data belongs to its respective owners and is meant for personal, non-commercial use.

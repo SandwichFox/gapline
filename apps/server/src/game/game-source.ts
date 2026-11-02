@@ -8,7 +8,7 @@ import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { FeedEvent, LiveStatus, SessionMeta } from '@f1dash/core';
+import type { FeedEvent, LiveStatus, SessionMeta } from '@gapline/core';
 import { Recorder, type LiveSource } from '../live/live-service';
 import type { DiskCache } from '../cache/disk-cache';
 import type { Logger } from '../log';

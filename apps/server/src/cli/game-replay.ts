@@ -1,6 +1,6 @@
 // Plays a capture of the game's packets (GAME_CAPTURE=<file>) back into a server, in real time or
 // faster, to look into a real session again.
-//   pnpm --filter @f1dash/server game:replay <file> [host:port] [--speed 4]
+//   pnpm --filter @gapline/server game:replay <file> [host:port] [--speed 4]
 
 import dgram from 'node:dgram';
 import fs from 'node:fs/promises';
