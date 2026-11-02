@@ -1,7 +1,7 @@
 services:
   gapline:
     # Published for amd64 and arm64. `docker compose up --build` builds it from source instead.
-    image: ghcr.io/sandwichfox/f1-dash:latest
+    image: ghcr.io/sandwichfox/gapline:latest
     build: .
     restart: unless-stopped
     ports:

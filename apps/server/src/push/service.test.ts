@@ -126,7 +126,7 @@ describe('PushService', () => {
       },
       JSON.stringify({ title: 'Safety car', body: 'Safety car deployed.', tag: 't', url: '/' }),
       {
-        vapidDetails: { subject: 'https://github.com/sandwichfox/f1-dash', ...keys },
+        vapidDetails: { subject: 'https://github.com/sandwichfox/gapline', ...keys },
         TTL: 300,
         urgency: 'high',
       },

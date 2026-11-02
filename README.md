@@ -38,7 +38,7 @@
 
 ### Docker (recommended)
 
-The image is published as `ghcr.io/sandwichfox/f1-dash` for amd64 and arm64 (Raspberry Pi, ARM-based NAS, Apple Silicon). The package is private, so log in once on the machine that runs it:
+The image is published as `ghcr.io/sandwichfox/gapline` for amd64 and arm64 (Raspberry Pi, ARM-based NAS, Apple Silicon). The package is private, so log in once on the machine that runs it:
 
 1. Create a GitHub token (classic) with the `read:packages` scope: GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic).
 2. Run `docker login ghcr.io -u SandwichFox` and enter the token as the password.
@@ -56,6 +56,7 @@ Open <http://localhost:3000>.
 - Recordings, downloaded replays and caches are kept in `./data`; the container sets the folder's permissions itself.
 - To use another port, change the left side of `ports` in `docker-compose.yml`.
 - To update, run `docker compose pull && docker compose up -d` again. To build the image from source instead, use `docker compose up -d --build`.
+- Installs from before the rename to Gapline use `ghcr.io/sandwichfox/f1-dash`, which no longer gets updates: change `image:` in your `docker-compose.yml` to `ghcr.io/sandwichfox/gapline:latest`.
 
 ### From source
 
