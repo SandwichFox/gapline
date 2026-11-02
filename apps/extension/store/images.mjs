@@ -8,7 +8,7 @@ import path from 'node:path';
 import { chromium } from '@playwright/test';
 
 const root = path.resolve(import.meta.dirname, '../../..');
-const extension = path.join(root, 'apps/extension/dist/chrome');
+const built = path.join(root, 'apps/extension/dist/chrome');
 const out = import.meta.dirname;
 const port = 3290;
 const dashboard = `http://localhost:${port}`;
@@ -36,10 +36,17 @@ try {
     if (i > 100) throw new Error('the dashboard did not start');
     await new Promise((r) => setTimeout(r, 300));
   }
-  const browser = await chromium.launchPersistentContext(dir, {
+  // The listing is in English, but Chromium shows extensions in the system's language (on macOS it
+  // ignores --lang). A copy with English as its only language shows English everywhere.
+  const extension = path.join(dir, 'extension');
+  await fs.cp(built, extension, { recursive: true });
+  for (const locale of await fs.readdir(path.join(extension, '_locales')))
+    if (locale !== 'en') await fs.rm(path.join(extension, '_locales', locale), { recursive: true });
+  const browser = await chromium.launchPersistentContext(path.join(dir, 'profile'), {
     channel: 'chromium',
     viewport: { width: 1280, height: 800 },
     colorScheme: 'dark',
+    locale: 'en-GB',
     args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
   });
   const worker = browser.serviceWorkers()[0] ?? (await browser.waitForEvent('serviceworker'));
