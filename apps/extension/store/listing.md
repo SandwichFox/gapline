@@ -2,9 +2,9 @@
 
 ## Store listing
 
-**Name** (from the extension): F1 Dash token
+**Name** (from the extension): Gapline token
 
-**Summary** (from the extension): Sends your F1 TV token to your F1 Dash whenever you sign in on
+**Summary** (from the extension): Sends your F1 TV token to your Gapline whenever you sign in on
 formula1.com.
 
 **Category:** Productivity › Tools
@@ -13,9 +13,9 @@ formula1.com.
 
 **Description:**
 
-> For people who run their own F1 Dash, the self-hosted dashboard for Formula 1 live timing.
+> For people who run their own Gapline, the self-hosted dashboard for Formula 1 live timing.
 >
-> F1 Dash needs your F1 TV token to show live car positions on the track map and car telemetry. F1
+> Gapline needs your F1 TV token to show live car positions on the track map and car telemetry. F1
 > only issues a token when you sign in on formula1.com, and it runs out after a few days. This
 > extension hands each new one to your dashboard by itself:
 >
@@ -33,10 +33,10 @@ formula1.com.
 
 **German description:**
 
-> Für alle, die ihr eigenes F1 Dash betreiben, das selbst gehostete Dashboard für das Live-Timing
+> Für alle, die ihr eigenes Gapline betreiben, das selbst gehostete Dashboard für das Live-Timing
 > der Formel 1.
 >
-> F1 Dash braucht dein F1-TV-Token, um die Autos live auf der Streckenkarte zu zeigen und ihre
+> Gapline braucht dein F1-TV-Token, um die Autos live auf der Streckenkarte zu zeigen und ihre
 > Telemetrie. F1 stellt ein Token nur aus, wenn du dich auf formula1.com anmeldest, und es läuft
 > nach ein paar Tagen ab. Diese Erweiterung gibt jedes neue von selbst an dein Dashboard weiter:
 >
@@ -59,7 +59,7 @@ formula1.com.
 ## Privacy practices
 
 **Single purpose:** Hands the user's F1 TV token from their sign-in on formula1.com to the user's own
-F1 Dash server, so that it can show Formula 1 live timing with car positions.
+Gapline server, so that it can show Formula 1 live timing with car positions.
 
 **Permission justifications:**
 

@@ -1,6 +1,6 @@
-# F1 Dash token: privacy policy
+# Gapline token: privacy policy
 
-F1 Dash token is a browser extension for people who run their own F1 Dash server (a dashboard for
+Gapline token is a browser extension for people who run their own Gapline server (a dashboard for
 Formula 1 live timing). It hands that server the user's F1 TV token, so the server can show live
 car positions and telemetry.
 
@@ -12,7 +12,7 @@ the user's F1 password: the user signs in on F1's own website.
 
 ## Where it goes
 
-To one place only: the address of the F1 Dash server the user enters in the extension's settings,
+To one place only: the address of the Gapline server the user enters in the extension's settings,
 together with that server's admin token, which the user enters too. That server is the user's own.
 Nothing goes to the extension's author or to anyone else. There is no analytics, no tracking and no
 advertising.

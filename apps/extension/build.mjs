@@ -28,6 +28,7 @@ const manifests = {
     background: { scripts: ['background.js'] },
     browser_specific_settings: {
       gecko: {
+        // Mozilla knows the add-on by this id from before the rename to Gapline; it stays.
         id: 'token@f1-dash',
         strict_min_version: '140.0',
         data_collection_permissions: { required: ['authenticationInfo'] },
@@ -65,7 +66,7 @@ for (const [browser, manifest] of Object.entries(manifests)) {
     await fs.writeFile(file, f.data);
   }
   built[browser] = files;
-  zips[`f1-dash-extension-${browser}.zip`] = zip(files);
+  zips[`gapline-extension-${browser}.zip`] = zip(files);
 }
 
 // The source, laid out as in the repository, with a workspace of just these two packages.
@@ -78,7 +79,7 @@ const source = [
     data: Buffer.from(
       JSON.stringify(
         {
-          name: 'f1-dash-extension-source',
+          name: 'gapline-extension-source',
           private: true,
           packageManager: 'pnpm@10.28.0',
           engines: { node: '>=22.12' },
@@ -96,22 +97,22 @@ const source = [
     ),
   },
 ].filter((f) => !f.name.endsWith('.test.ts'));
-zips['f1-dash-extension-source.zip'] = zip(source.sort((a, b) => (a.name < b.name ? -1 : 1)));
+zips['gapline-extension-source.zip'] = zip(source.sort((a, b) => (a.name < b.name ? -1 : 1)));
 
 // Mozilla's signed build of this version (see signed/README.md), offered instead of the zip when
 // it is exactly this build: Firefox installs it from the dashboard's page.
-const signedFile = `signed/f1-dash-extension-firefox-${version}.xpi`;
+const signedFile = `signed/gapline-extension-firefox-${version}.xpi`;
 const signed = (await exists(signedFile)) ? await fs.readFile(signedFile) : undefined;
 const signedOk = signed !== undefined && isSignedBuildOf(unzip(signed), built.firefox);
 if (signed && !signedOk)
   console.warn(`${signedFile} is not this build of ${version}; the dashboard offers the unsigned zip`);
-if (signedOk) zips['f1-dash-extension-firefox.xpi'] = signed;
+if (signedOk) zips['gapline-extension-firefox.xpi'] = signed;
 // What the dashboard's settings offer: for Firefox the signed build or the zip, for Chrome its
 // page on the Chrome Web Store (which installs it) where there is one, besides the zip.
 zips['extension.json'] = Buffer.from(
   JSON.stringify({
     version,
-    firefox: signedOk ? 'f1-dash-extension-firefox.xpi' : 'f1-dash-extension-firefox.zip',
+    firefox: signedOk ? 'gapline-extension-firefox.xpi' : 'gapline-extension-firefox.zip',
     signed: signedOk,
     ...(chromeWebStore ? { chromeWebStore } : {}),
   }),

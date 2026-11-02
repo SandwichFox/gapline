@@ -1,4 +1,4 @@
-# F1 Dash token: building from source
+# Gapline token: building from source
 
 The extension is written by hand in TypeScript (`apps/extension/src`, plus
 `packages/core/src/token.ts`) and bundled with esbuild into one script for the background and one
@@ -27,14 +27,14 @@ pnpm build         # runs apps/extension/build.mjs
 ```
 
 The Firefox build is then in `apps/extension/dist/firefox`: the same files as the uploaded zip,
-which is also there, byte for byte, as `apps/extension/dist/f1-dash-extension-firefox.zip`. The
+which is also there, byte for byte, as `apps/extension/dist/gapline-extension-firefox.zip`. The
 build script, `apps/extension/build.mjs`, bundles the two scripts, writes the manifest and zips the
 result.
 
 ## What it does
 
 It reads the `login-session` cookie on formula1.com (the user's own sign-in, which holds their
-F1 TV token) and sends the token to the address of the user's own F1 Dash server, entered in its
+F1 TV token) and sends the token to the address of the user's own Gapline server, entered in its
 settings with that server's admin token. It sends nothing anywhere else.
 
 - `apps/extension/src/background.ts` watches the cookie and checks the dashboard every hour
