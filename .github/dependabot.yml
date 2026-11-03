@@ -1,7 +1,7 @@
 # Weekly update pull requests; CI tests each one. Minor and patch updates come grouped, one pull
 # request per ecosystem, so that only major updates arrive one by one. Versions are proposed once
-# they are ten days old: the pnpm Dependabot runs refuses releases younger than about a week (its
-# a bad release time to be pulled.
+# they are ten days old: the pnpm Dependabot runs refuses releases younger than about a week, and
+# the wait gives a bad release time to be pulled.
 version: 2
 updates:
   - package-ecosystem: npm
