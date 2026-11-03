@@ -1,6 +1,6 @@
 # Weekly update pull requests; CI tests each one. Minor and patch updates come grouped, one pull
 # request per ecosystem, so that only major updates arrive one by one. Versions are proposed once
-# they are a week old: pnpm refuses brand-new releases (its minimum release age), and a week gives
+# they are ten days old: the pnpm Dependabot runs refuses releases younger than about a week (its
 # a bad release time to be pulled.
 version: 2
 updates:
@@ -9,7 +9,7 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 7
+      default-days: 10
     open-pull-requests-limit: 5
     groups:
       npm-minor:
@@ -21,7 +21,7 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 7
+      default-days: 10
     groups:
       radio-ml-minor:
         update-types: [minor, patch]
@@ -31,7 +31,7 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 7
+      default-days: 10
     groups:
       actions:
         patterns: ['*']
@@ -41,7 +41,7 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 7
+      default-days: 10
     ignore:
       # The image stays on Node.js 22, the version the project supports.
       - dependency-name: node
