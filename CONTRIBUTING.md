@@ -42,6 +42,11 @@ For dashboard text, update all six files in `apps/web/src/i18n`: `en`, `de`, `es
 relevant README section. Extension releases have additional
 [Chrome](apps/extension/store/README.md) and [Firefox](apps/extension/signed/README.md) steps.
 
+After a visible design change, run `pnpm build` and then `pnpm screenshots` to retake the
+documentation screenshots from the demo data, or name some: `pnpm screenshots dashboard`.
+`game.webp` and `game-setup.webp` are not retaken: the game shot's real track map needs a
+session of the game.
+
 ## Validate the change
 
 Run from the repository root:

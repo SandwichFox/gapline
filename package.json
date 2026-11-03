@@ -20,6 +20,7 @@
     "e2e": "playwright test",
     "demo": "pnpm --filter @gapline/server demo",
     "icons": "node scripts/icons.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "docs:check": "node scripts/check-docs.mjs"
   },
   "devDependencies": {
