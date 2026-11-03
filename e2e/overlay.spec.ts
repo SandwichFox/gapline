@@ -48,7 +48,7 @@ test('the overlay follows the dashboard: its replay, pauses and jumps', async ({
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   await expect(page.getByTestId('replay-lap')).toContainText('5');
   const key = await page.evaluate(
-    () => JSON.parse(localStorage.getItem('f1dash.settings')!).state.overlayKey as string,
+    () => JSON.parse(localStorage.getItem('gapline.settings')!).state.overlayKey as string,
   );
   expect(key).toMatch(/^[A-Za-z0-9_-]{24}$/);
 
@@ -268,7 +268,9 @@ async function qualiAt(page: Page, t: number): Promise<string> {
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   await page.getByRole('button', { name: 'Pause (space)' }).click();
   await expect(page.getByRole('button', { name: 'Play (space)' })).toBeVisible();
-  return page.evaluate(() => JSON.parse(localStorage.getItem('f1dash.settings')!).state.overlayKey as string);
+  return page.evaluate(
+    () => JSON.parse(localStorage.getItem('gapline.settings')!).state.overlayKey as string,
+  );
 }
 
 // BRE's last Q1 lap ends 6.4 s before the focus: this is 1.4 s after it.
@@ -363,7 +365,7 @@ test('after the flag, the results: every car with its gap, the winner first', as
   await page.goto('/replays/demo-race?lap=20&speed=16');
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   const key = await page.evaluate(
-    () => JSON.parse(localStorage.getItem('f1dash.settings')!).state.overlayKey as string,
+    () => JSON.parse(localStorage.getItem('gapline.settings')!).state.overlayKey as string,
   );
   const obs = await browser.newContext({ viewport: { width: 1000, height: 520 } });
   const overlay = await obs.newPage();
@@ -405,7 +407,7 @@ test('a pit stop: the car, how long it stood, the tyres and the places it lost',
   await page.goto('/replays/demo-race?lap=10&speed=4');
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   const key = await page.evaluate(
-    () => JSON.parse(localStorage.getItem('f1dash.settings')!).state.overlayKey as string,
+    () => JSON.parse(localStorage.getItem('gapline.settings')!).state.overlayKey as string,
   );
   const obs = await browser.newContext({ viewport: { width: 800, height: 200 } });
   const overlay = await obs.newPage();
@@ -548,7 +550,7 @@ test('automatically, the widget that matters most takes the spot', async ({ page
   await page.goto('/replays/demo-race?lap=20&speed=16');
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   const key = await page.evaluate(
-    () => JSON.parse(localStorage.getItem('f1dash.settings')!).state.overlayKey as string,
+    () => JSON.parse(localStorage.getItem('gapline.settings')!).state.overlayKey as string,
   );
   const obs = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const overlay = await obs.newPage();

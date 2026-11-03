@@ -70,7 +70,7 @@ test('the game race on the dashboard, in an overlay, and as a replay', async ({ 
 
     // A stream overlay following this dashboard shows the game, the player on the board.
     const key = await page.evaluate(
-      () => JSON.parse(localStorage.getItem('f1dash.settings')!).state.overlayKey as string,
+      () => JSON.parse(localStorage.getItem('gapline.settings')!).state.overlayKey as string,
     );
     const obs = await browser.newContext({ viewport: { width: 400, height: 500 } });
     const overlay = await obs.newPage();

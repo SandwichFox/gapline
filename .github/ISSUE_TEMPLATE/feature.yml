@@ -1,0 +1,30 @@
+name: Feature request
+description: An idea for something Gapline could do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The situation, and what's missing or getting in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+      description: Your idea, if you have one. Sketches and examples from other apps are welcome.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Live timing
+        - Replays
+        - Strategy
+        - Analysis
+        - F1 25 game telemetry
+        - Stream overlay
+        - Browser extension
+        - Something else

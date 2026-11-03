@@ -90,3 +90,14 @@ For a bug report, include the commit or image tag, installation method, browser,
 and playback mode, reproduction steps, expected behavior and actual behavior. A demo
 reproduction is especially helpful. Remove credentials and personal information from
 logs, captures, URLs and screenshots before sharing them.
+
+## Release a version
+
+1. Note user-visible changes under **Unreleased** in `CHANGELOG.md` as they land.
+2. To release, rename that section to the version and date (semantic versioning), add an empty
+   **Unreleased** above it, and set the same version in the `package.json` files of
+   `packages/core`, `apps/server` and `apps/web`.
+3. Once that is on `main` and its checks pass, tag it and publish the release:
+   `git tag v<version> && git push origin v<version>`, then
+   `gh release create v<version> --notes-file <the version's changelog section>`. The tag builds
+   the Docker image tags `<version>` and `<major>.<minor>`.

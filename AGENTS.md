@@ -53,6 +53,7 @@ in `data/` by default.
 - Put user-facing dashboard text in `apps/web/src/i18n` and update all six languages:
   English, German, Spanish, French, Italian and Portuguese.
 - Update `README.md` and `.env.example` when features or configuration change.
+- Note user-visible changes under **Unreleased** in `CHANGELOG.md`.
 - Keep tokens, local recordings, caches and generated build output out of commits.
   Signed Firefox releases are the intentional exception described below.
 

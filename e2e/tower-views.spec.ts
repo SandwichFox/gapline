@@ -53,7 +53,7 @@ test('the quali view marks the cars knocked out', async ({ page }) => {
 
 test('the column labels stay in their columns, in German and in a wider font', async ({ page }) => {
   await page.addInitScript(() =>
-    localStorage.setItem('f1dash.settings', JSON.stringify({ state: { language: 'de' }, version: 3 })),
+    localStorage.setItem('gapline.settings', JSON.stringify({ state: { language: 'de' }, version: 3 })),
   );
   await page.goto('/replays/demo-race?lap=15');
   await expect(page.getByTestId('tower-row')).toHaveCount(10);

@@ -1,0 +1,38 @@
+# Weekly update pull requests; CI tests each one. Minor and patch updates come grouped, one pull
+# request per ecosystem, so that only major updates arrive one by one.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor:
+        update-types: [minor, patch]
+
+  # The radio transcription's own install (apps/server/radio-ml), outside the pnpm workspace.
+  - package-ecosystem: npm
+    directory: /apps/server/radio-ml
+    schedule:
+      interval: weekly
+    groups:
+      radio-ml-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # The image stays on Node.js 22, the version the project supports.
+      - dependency-name: node
+        update-types: [version-update:semver-major]

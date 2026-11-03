@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting guide
+    url: https://github.com/SandwichFox/gapline/blob/main/docs/troubleshooting.md
+    about: Common problems with live timing, the F1 TV token, replays and F1 25 telemetry.

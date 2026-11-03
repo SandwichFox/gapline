@@ -48,8 +48,8 @@ try {
     await context.addInitScript(
       ([s, l]) => {
         if (sessionStorage.getItem('seeded')) return;
-        localStorage.setItem('f1dash.settings', s);
-        if (l) localStorage.setItem('f1dash.layout', l);
+        localStorage.setItem('gapline.settings', s);
+        if (l) localStorage.setItem('gapline.layout', l);
         sessionStorage.setItem('seeded', '1');
       },
       [
