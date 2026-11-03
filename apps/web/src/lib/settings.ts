@@ -1,5 +1,8 @@
 // User preferences, persisted per browser.
 
+// Before the stored state is read: what F1 Dash stored moves to Gapline's keys.
+import './storage-migration';
+
 import type { AlertKind, ScheduleSession } from '@gapline/core';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -130,7 +133,7 @@ export const useSettings = create<Settings>()(
       toggleColumn: (id) => set({ columns: { ...get().columns, [id]: !get().columns[id] } }),
     }),
     {
-      name: 'f1dash.settings',
+      name: 'gapline.settings',
       version: 3,
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<Settings> & Record<string, unknown>;

@@ -55,6 +55,7 @@ Open <http://localhost:3000>.
 
 - Recordings, downloaded replays and caches are kept in `./data`; the container sets the folder's permissions itself.
 - To use another port, change the left side of `ports` in `docker-compose.yml`.
+- To stay on one release instead of `latest`, use its tag, e.g. `ghcr.io/sandwichfox/gapline:0.1`; see the [changelog](CHANGELOG.md) for what changed.
 - To update, run `docker compose pull && docker compose up -d` again. To build the image from source instead, use `docker compose up -d --build`.
 - Installs from before the rename to Gapline use `ghcr.io/sandwichfox/f1-dash`, which no longer gets updates: change `image:` in your `docker-compose.yml` to `ghcr.io/sandwichfox/gapline:latest`.
 

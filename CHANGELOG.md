@@ -1,0 +1,37 @@
+# Changelog
+
+Notable changes to Gapline. Versions follow [semantic versioning](https://semver.org/); each one
+is a git tag, a [GitHub release](https://github.com/SandwichFox/gapline/releases) and a Docker
+image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for its latest patch).
+
+## Unreleased
+
+## 0.1.0 – 2026-11-03
+
+The first release.
+
+### Features
+
+- **Live timing:** timing tower, race control, track map, weather, tyres and pit stops, with
+  every session recorded automatically. When no session is running, Live shows the last one and
+  says so.
+- **Replays:** F1 archive sessions from 2018 (with an F1 TV token), OpenF1 sessions from 2023, and
+  races back to 1996 lap by lap, with key moments, spoiler-free mode and saved progress.
+- **Strategy:** Wheel of Doom, undercut and overcut estimates, pit windows and a stop-plan sandbox.
+- **Analysis:** lap time and telemetry comparisons, long runs, qualifying projections, session
+  summaries and championship standings.
+- **F1 25:** the game's timing, track position, fuel, battery, tyres and damage over UDP, or over
+  the web connection with the relay script.
+- **Overlays and more:** OBS widgets that follow playback, custom layouts, light and dark themes,
+  pop-outs, installation on phones and push notifications, in six languages.
+- **Browser extension (Gapline token 0.2.1):** sends the F1 TV token to the dashboard whenever
+  you sign in on formula1.com. Firefox installs the signed build from the dashboard's settings.
+
+### Renamed from F1 Dash
+
+- The project is now **Gapline**, with a new logo. The repository is `SandwichFox/gapline` and
+  the image `ghcr.io/sandwichfox/gapline`: installs that use `ghcr.io/sandwichfox/f1-dash` need
+  the new image name in their `docker-compose.yml`.
+- Settings, layouts, replay progress and a remembered admin token stored by F1 Dash move to
+  Gapline's keys on first load.
+- The extension is now called Gapline token. Firefox keeps it as the same add-on.

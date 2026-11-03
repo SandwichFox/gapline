@@ -5,8 +5,8 @@ import { expect, test } from '@playwright/test';
 test('the settings show one section at a time, as chosen or linked', async ({ page }) => {
   // English to start with; kept as set from then on.
   await page.addInitScript(() => {
-    if (!localStorage.getItem('f1dash.settings'))
-      localStorage.setItem('f1dash.settings', JSON.stringify({ state: { language: 'en' }, version: 3 }));
+    if (!localStorage.getItem('gapline.settings'))
+      localStorage.setItem('gapline.settings', JSON.stringify({ state: { language: 'en' }, version: 3 }));
   });
   await page.goto('/settings');
   const nav = page.getByRole('navigation', { name: 'Settings sections' });
@@ -40,4 +40,20 @@ test('the settings show one section at a time, as chosen or linked', async ({ pa
   await page.goto('/settings#f1tv-token');
   await expect(nav.getByRole('button', { name: 'F1 TV token' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByTestId('extension')).toBeVisible();
+});
+
+test('settings saved under the F1 Dash name carry over to Gapline', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('f1dash.settings', JSON.stringify({ state: { language: 'de' }, version: 3 }));
+  });
+  await page.goto('/settings');
+  await expect(page.getByRole('navigation', { name: 'Bereiche der Einstellungen' })).toBeVisible();
+  const stored = await page.evaluate(() => [
+    localStorage.getItem('f1dash.settings'),
+    localStorage.getItem('gapline.settings'),
+  ]);
+  expect(stored[0]).toBeNull();
+  expect(JSON.parse(stored[1]!).state.language).toBe('de');
 });

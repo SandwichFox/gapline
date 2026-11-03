@@ -1,6 +1,9 @@
 // The admin token (ADMIN_TOKEN on the server), kept in this browser for admin actions.
 
-const ADMIN_KEY = 'f1dash.admin';
+// Before the stored state is read: what F1 Dash stored moves to Gapline's keys.
+import './storage-migration';
+
+const ADMIN_KEY = 'gapline.admin';
 
 /** The admin token lives in sessionStorage, or in localStorage when the user asks to remember it. */
 export function readAdmin(): { value: string; remember: boolean } {

@@ -1,5 +1,8 @@
 // Dashboard layout: panel positions on a 12-column grid, presets, and per-panel visibility.
 
+// Before the stored state is read: what F1 Dash stored moves to Gapline's keys.
+import './storage-migration';
+
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -227,7 +230,7 @@ export const useLayout = create<LayoutState>()(
       setEditing: (editing) => set({ editing }),
     }),
     {
-      name: 'f1dash.layout',
+      name: 'gapline.layout',
       version: 1,
       partialize: (s) => ({ preset: s.preset, placements: s.placements, userPresets: s.userPresets }),
       merge: (persisted, current) => restoreLayout(persisted, current),

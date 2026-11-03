@@ -1,3 +1,5 @@
+// Before the stored state is read: what F1 Dash stored moves to Gapline's keys.
+import '../lib/storage-migration';
 import { CircleAlert, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +9,7 @@ import { formatDate } from '../lib/format';
 
 /** Warn this long before the F1 TV token runs out. */
 const WARN_MS = 48 * 3600_000;
-const DISMISS_KEY = 'f1dash.tokenBannerDismissed';
+const DISMISS_KEY = 'gapline.tokenBannerDismissed';
 
 /** A notice when the server's F1 TV token is about to expire or already has. */
 export function TokenBanner() {
