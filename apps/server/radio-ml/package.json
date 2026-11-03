@@ -5,7 +5,7 @@
   "description": "Speech recognition and translation for team radio, loaded by the server at run time. Kept outside the pnpm workspace so development and CI stay without its native packages; install with `npm --prefix apps/server/radio-ml ci`.",
   "license": "UNLICENSED",
   "dependencies": {
-    "@huggingface/transformers": "3.8.1",
+    "@huggingface/transformers": "4.3.2",
     "mpg123-decoder": "1.0.3"
   }
 }
