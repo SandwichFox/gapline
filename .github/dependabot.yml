@@ -1,11 +1,15 @@
 # Weekly update pull requests; CI tests each one. Minor and patch updates come grouped, one pull
-# request per ecosystem, so that only major updates arrive one by one.
+# request per ecosystem, so that only major updates arrive one by one. Versions are proposed once
+# they are a week old: pnpm refuses brand-new releases (its minimum release age), and a week gives
+# a bad release time to be pulled.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       npm-minor:
@@ -16,6 +20,8 @@ updates:
     directory: /apps/server/radio-ml
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       radio-ml-minor:
         update-types: [minor, patch]
@@ -24,6 +30,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ['*']
@@ -32,6 +40,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     ignore:
       # The image stays on Node.js 22, the version the project supports.
       - dependency-name: node
