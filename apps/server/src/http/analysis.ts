@@ -3,6 +3,7 @@
 
 import {
   drsZonesFromTelemetry,
+  lapsCsv,
   selectDriverRows,
   summarizeSession,
   type SessionLaps,
@@ -17,6 +18,8 @@ import type { LiveSource } from '../live/live-service';
 import { pickSource, type ReplayService } from '../timeline/replays';
 import type { SessionStore } from '../timeline/store';
 import type { Timeline } from '../timeline/timeline';
+import { sendCsv } from './csv';
+import { csvName } from './download';
 import { SESSION_ID } from './session-id';
 
 const CACHED = 10;
@@ -88,6 +91,26 @@ export function registerAnalysis(
   };
   serve('laps', sessionLaps);
   serve('summary', sessionSummary);
+
+  // Every lap as a CSV file, from the same laps as the analysis shows.
+  app.get<{ Params: { id: string } }>('/api/analysis/:id/laps.csv', async (req, reply) => {
+    const { id } = req.params;
+    let tl: Timeline | undefined;
+    if (id === 'live') {
+      tl = deps.live?.timeline;
+    } else {
+      if (!SESSION_ID.test(id)) return reply.code(400).send({ error: 'invalid session id' });
+      if (!(await deps.store.readMeta(id)))
+        return reply.code(404).send({ error: 'session not stored', code: 'not-prepared' });
+      tl = await deps.replays.load(id);
+    }
+    const laps = tl && sessionLaps(tl);
+    if (!laps)
+      return reply.code(404).send({ error: id === 'live' ? 'no live session' : 'session not available' });
+    if (id !== 'live') reply.header('cache-control', 'private, max-age=300');
+    return sendCsv(reply, csvName(laps.meta, 'laps'), lapsCsv(laps));
+  });
+
   const cache = deps.cache;
   serve('zones', (tl) =>
     sessionZones(tl, (key, year) => (cache ? getCircuit(cache, key, year) : Promise.resolve(undefined))),

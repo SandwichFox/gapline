@@ -78,3 +78,40 @@ describe('GET /api/analysis/:id/laps', () => {
     expect((await app.inject('/api/analysis/..%2F/laps')).statusCode).toBe(400);
   });
 });
+
+describe('GET /api/analysis/:id/laps.csv', () => {
+  const demo = generateDemo();
+  const tl = new Timeline();
+  tl.meta = demo.meta;
+  tl.appendAll(demo.events);
+
+  async function server(stored: StoredSession | undefined) {
+    const app = Fastify();
+    registerAnalysis(app, {
+      live: { timeline: tl } as unknown as LiveSource,
+      replays: { load: async () => tl } as unknown as ReplayService,
+      store: { readMeta: async () => stored } as unknown as SessionStore,
+    });
+    await app.ready();
+    return app;
+  }
+
+  it('sends every lap as a CSV attachment', async () => {
+    const app = await server({ meta: demo.meta, sources: { recording: { complete: true, updatedAt: 1 } } });
+    const res = await app.inject('/api/analysis/demo-race/laps.csv');
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toBe('text/csv; charset=utf-8');
+    expect(res.headers['content-disposition']).toMatch(/^attachment; filename="gapline_\d{4}_.+_laps\.csv"$/);
+    expect(res.body.startsWith('\uFEFFdriver,number,name,team,lap,lap_time_s,')).toBe(true);
+    const json = (await app.inject('/api/analysis/demo-race/laps')).json();
+    const laps = Object.values(json.laps as Record<string, unknown[]>).reduce((n, l) => n + l.length, 0);
+    expect(res.body.trim().split('\r\n')).toHaveLength(laps + 1);
+    expect((await app.inject('/api/analysis/live/laps.csv')).statusCode).toBe(200);
+  });
+
+  it('rejects bad ids and sessions that are not stored', async () => {
+    const app = await server(undefined);
+    expect((await app.inject('/api/analysis/demo-race/laps.csv')).statusCode).toBe(404);
+    expect((await app.inject('/api/analysis/..%2Fetc/laps.csv')).statusCode).toBe(400);
+  });
+});

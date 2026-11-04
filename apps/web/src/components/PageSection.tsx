@@ -59,3 +59,25 @@ export function PillLink({
     </Link>
   );
 }
+
+/** A pill that downloads a file, like PillLink. */
+export function PillDownload({
+  href,
+  testId,
+  children,
+}: {
+  href: string;
+  testId?: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      download
+      data-testid={testId}
+      className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink-1 px-4 py-1.5 text-sm font-bold text-ink-1 hover:bg-ink-1 hover:text-page"
+    >
+      {children}
+    </a>
+  );
+}
