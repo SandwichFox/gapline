@@ -1075,6 +1075,60 @@
       "race": "Gara"
     }
   },
+  "webhooks": {
+    "title": "Webhook",
+    "intro": "Invia gli stessi avvisi in una chat Discord, Slack o Telegram, a un argomento ntfy o a qualsiasi URL che accetti JSON. Questo browser conserva la chiave per modificare i webhook che aggiunge.",
+    "introAdmin": "Con il token di amministrazione: tutti i webhook di questo server. Quelli che aggiungi possono inviare anche a indirizzi locali e in HTTP semplice.",
+    "none": "Ancora nessun webhook.",
+    "addAnother": "Un’altra chat o servizio",
+    "add": "Aggiungi webhook",
+    "edit": "Modifica",
+    "delete": "Elimina",
+    "confirmDelete": "Eliminare il webhook «{{name}}»?",
+    "saved": "Salvato.",
+    "added": "Webhook aggiunto.",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "name": "Nome",
+    "namePlaceholder": "es. Chat della gara",
+    "service": "Servizio",
+    "url": "URL del webhook",
+    "botToken": "Token del bot",
+    "chatId": "ID della chat",
+    "keepTarget": "Lascia vuoto per mantenere {{target}}",
+    "drivers": "Avvisi sulle auto solo per questi piloti",
+    "driversHint": "Sigle di tre lettere separate da virgole. Vuoto: tutti i piloti.",
+    "language": "Lingua dei messaggi",
+    "delay": "Ritardo (s)",
+    "results": "I primi dieci alla bandiera a scacchi",
+    "lastError": "Ultimo invio non riuscito: {{error}}",
+    "lastOk": "ultimo invio {{time}}",
+    "delayed": "{{s}} s dopo",
+    "kinds_one": "{{count}} tipo di avviso",
+    "kinds_other": "{{count}} tipi di avviso",
+    "keyNote": "Solo questo browser (e l’amministratore) potrà modificare o eliminare il webhook in seguito.",
+    "help": {
+      "discord": "In Discord: impostazioni del canale → Integrazioni → Webhook → Nuovo webhook, poi copia l’URL.",
+      "slack": "In Slack: crea un’app con webhook in entrata per il tuo workspace e copia l’URL del webhook.",
+      "telegram": "Crea un bot con @BotFather, aggiungilo al tuo gruppo o canale e inserisci il token e l’ID della chat.",
+      "ntfy": "L’URL dell’argomento, es. https://ntfy.sh/tuo-argomento. Iscriviti allo stesso argomento nell’app ntfy.",
+      "json": "Gapline invia ogni avviso in POST come JSON: tipo, titolo, testo, sessione, auto, dati e altro. Per Home Assistant, n8n o i tuoi script."
+    },
+    "format": {
+      "discord": "Discord",
+      "slack": "Slack",
+      "telegram": "Telegram",
+      "ntfy": "ntfy",
+      "json": "JSON"
+    },
+    "placeholder": {
+      "discord": "https://discord.com/api/webhooks/…",
+      "slack": "https://hooks.slack.com/services/…",
+      "telegram": "123456789:AA…",
+      "ntfy": "https://ntfy.sh/your-topic",
+      "json": "https://example.com/hook"
+    }
+  },
   "grid": {
     "onlyRace": "La griglia di partenza viene mostrata in gare e sprint.",
     "empty": "Ancora nessuna posizione in griglia.",

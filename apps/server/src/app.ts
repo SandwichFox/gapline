@@ -11,6 +11,7 @@ import { DiskCache } from './cache/disk-cache';
 import type { Config } from './config';
 import { registerApi } from './http/api';
 import { registerPush } from './http/push';
+import { registerWebhooks } from './http/webhooks';
 import { GameSource, realCircuit } from './game/game-source';
 import { RelayKey, registerGameRelay } from './game/relay';
 import { TrackStore } from './game/track';
@@ -23,6 +24,8 @@ import { OpenF1 } from './sources/openf1';
 import { ReminderScheduler } from './push/reminders';
 import { PushService, webPushSender, type PushSender } from './push/service';
 import { loadVapidKeys, SubscriptionStore } from './push/subscriptions';
+import { WebhookService, type WebhookTransport } from './push/webhook-service';
+import { WebhookStore } from './push/webhooks';
 import { RadioClips } from './radio/clips';
 import { RadioEngine, radioPackagesInstalled } from './radio/engine';
 import { RadioService } from './radio/service';
@@ -45,7 +48,12 @@ export interface App {
 
 export async function buildApp(
   config: Config,
-  opts: { live?: LiveSource | false; game?: GameSource | false; pushSender?: PushSender } = {},
+  opts: {
+    live?: LiveSource | false;
+    game?: GameSource | false;
+    pushSender?: PushSender;
+    webhookTransport?: WebhookTransport;
+  } = {},
 ): Promise<App> {
   const server = Fastify({ logger: { level: config.logLevel }, trustProxy: true });
   const log = server.log;
@@ -91,8 +99,15 @@ export async function buildApp(
   );
   if (live) push.attach(live);
   server.addHook('onClose', async () => push.stop());
+  // The same alerts posted to webhooks (Discord, Slack, Telegram, ntfy, JSON).
+  const webhookStore = new WebhookStore(config.dataDir);
+  await webhookStore.load();
+  const webhooks = new WebhookService(webhookStore, log, opts.webhookTransport);
+  push.onAlert((alert, state) => webhooks.dispatch(alert, state));
+  server.addHook('onClose', async () => webhooks.stop());
   if (config.reminders) {
     const reminders = new ReminderScheduler(pushStore, push, () => upcomingSessions(jolpica), log);
+    reminders.alsoTo(webhookStore, webhooks);
     reminders.start();
     server.addHook('onClose', async () => reminders.stop());
   }
@@ -156,6 +171,7 @@ export async function buildApp(
   });
 
   registerPush(server, { publicKey: vapid.publicKey, store: pushStore, service: push });
+  registerWebhooks(server, { store: webhookStore, service: webhooks, adminToken: config.adminToken });
 
   if (fs.existsSync(path.join(config.webDist, 'index.html'))) {
     await server.register(fastifyStatic, {

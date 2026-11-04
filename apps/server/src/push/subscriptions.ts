@@ -2,7 +2,14 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { ALERT_KINDS, MAX_DELAY_MS, SCHEDULE_KINDS, type AlertKind } from '@gapline/core';
+import {
+  ALERT_KINDS,
+  MAX_DELAY_MS,
+  SCHEDULE_KINDS,
+  SESSION_ALERTS,
+  type Alert,
+  type AlertKind,
+} from '@gapline/core';
 import webpush from 'web-push';
 import { z } from 'zod';
 
@@ -123,3 +130,10 @@ export async function loadVapidKeys(dataDir: string): Promise<{ publicKey: strin
 }
 
 export const wantsAlert = (prefs: PushPrefs, kind: AlertKind) => prefs.kinds.includes(kind);
+
+/** Whether an alert is one these preferences ask for: its kind, and (about cars) their drivers. */
+export function wantsAlertAbout(prefs: PushPrefs, alert: Alert, tla: (num: string) => string): boolean {
+  if (!wantsAlert(prefs, alert.kind)) return false;
+  if (SESSION_ALERTS.includes(alert.kind) || !prefs.drivers.length) return true;
+  return alert.cars.some((num) => prefs.drivers.includes(tla(num)));
+}

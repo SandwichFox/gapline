@@ -7,6 +7,13 @@ import i18n from '../i18n';
 import { api } from './api';
 import { useSettings } from './settings';
 
+/** The alert kinds in groups, as the settings show them. */
+export const ALERT_GROUPS: { title: string; kinds: AlertKind[] }[] = [
+  { title: 'push.group.session', kinds: ['start', 'red', 'sc', 'vsc', 'green', 'rain', 'chequered'] },
+  { title: 'push.group.stewards', kinds: ['penalty', 'investigation'] },
+  { title: 'push.group.cars', kinds: ['pit', 'retired', 'undercut'] },
+];
+
 /** Push needs a secure context (HTTPS or localhost), a service worker and the Push API. */
 export function pushSupported(): boolean {
   return (
