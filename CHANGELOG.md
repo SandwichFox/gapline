@@ -6,12 +6,12 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
-### Features
-
 - **Webhooks:** live session alerts and reminders posted to Discord, Slack, Telegram, ntfy or any URL
   taking JSON, with the same choice of alerts, drivers and broadcast delay as push notifications,
   and the top ten at the chequered flag. Anyone can add one in Settings → Notifications; the admin
   token manages all of them and may post to local addresses.
+- **About page:** Settings → About shows the version, git branch and commit the server was
+  built from. Docker images get them from the CI build; a local build reads them from git.
 
 ## 0.1.0 – 2026-11-03
 

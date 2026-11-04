@@ -131,6 +131,8 @@ export interface ServerStatus {
   archive: boolean | null;
   adminEnabled: boolean;
   liveSource: string;
+  /** The version, git branch and commit this server was built from (null when unknown). */
+  build: { version: string | null; branch: string | null; commit: string | null };
   /** The server listens for the F1 25 game. */
   game: { enabled: boolean; receiving: boolean } | null;
 }
