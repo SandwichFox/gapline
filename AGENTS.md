@@ -78,19 +78,23 @@ missing). Its configuration starts the test server on port 3100 and creates demo
 Use targeted checks while iterating. Format changed files with Prettier rather than
 reformatting unrelated files. Report any failed or unavailable checks accurately.
 
-## Pushing finished work
+## Delivering finished work
 
-Push finished work to `main` without asking once the checks above pass, unless the user
-has explicitly requested a different delivery workflow.
+Finished work goes to `main` through a pull request that the maintainer reviews and merges.
+Never push to `main` directly.
 
-1. Commit the task's changes on the session's branch and push it. Leave unrelated local
-   changes out of the commit.
-2. Fast-forward `main` to that branch with `git push origin <branch>:main`. Never
-   force-push `main`. If it has advanced, fetch and merge `origin/main` into the session
-   branch, resolve conflicts, rerun the checks and push again.
-3. Check the `CI` and `Docker image` workflow runs on `main` for the pushed commit and
-   fix failures. Do not report a successful delivery while required checks are failing
-   or still pending.
+1. Work on a branch named `testing/<short-description>` in kebab-case that says what the
+   change does, such as `testing/discord-webhooks`. Don't use `claude/…` or placeholder
+   names.
+2. Commit the task's changes on that branch and push it once the checks above pass. Leave
+   unrelated local changes out of the commit.
+3. Open a pull request into `main` that follows `.github/pull_request_template.md`, and
+   list the checks you ran and their results.
+4. Check the `CI` workflow on the pull request and fix failures by pushing to the same
+   branch. Don't report the work as ready while required checks are failing or still
+   pending. If `main` has advanced and conflicts, merge `origin/main` into the branch,
+   resolve the conflicts, rerun the checks and push again.
+5. Leave merging to the maintainer.
 
 ## Browser extension releases
 
