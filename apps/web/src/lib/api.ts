@@ -64,6 +64,14 @@ export function prepareReplay(id: string): Promise<PrepareStatus> {
   return api<PrepareStatus>(`/api/replays/${encodeURIComponent(id)}/prepare`, { method: 'POST' });
 }
 
+/** Deletes a stored session from the server (admin only). */
+export function deleteSession(id: string, adminToken: string): Promise<{ ok: true }> {
+  return api<{ ok: true }>(`/api/admin/sessions/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: { authorization: `Bearer ${adminToken}` },
+  });
+}
+
 /** The stored session file (gzip NDJSON), served as a download. */
 export const replayDownloadUrl = (id: string) => `/api/replays/${encodeURIComponent(id)}/download`;
 
