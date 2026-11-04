@@ -95,4 +95,17 @@ test('the game race on the dashboard, in an overlay, and as a replay', async ({ 
   await expect(page).toHaveURL(/\/replays\/game-[0-9a-f]{16}/);
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   await expect(page.getByTestId('game-badge')).toBeVisible();
+
+  // The progress page lists the recorded race with the player's best lap.
+  await page.getByRole('link', { name: 'F1 25', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/f1-25/);
+  const progress = page.getByTestId('game-progress');
+  // The race that has just ended is left out while the game still sends: ask again until it is in.
+  await expect(async () => {
+    await page.reload();
+    await expect(progress.getByTestId('game-progress-row')).toHaveCount(1, { timeout: 3000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(progress.getByTestId('game-progress-row')).toContainText('Race');
+  await expect(progress.getByTestId('game-progress-pb')).toContainText(/\d\.\d{3}/);
+  await expect(progress.getByTestId('game-progress-table')).toContainText('★');
 });

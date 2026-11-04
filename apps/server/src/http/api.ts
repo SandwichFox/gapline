@@ -18,6 +18,7 @@ import { OpenMeteo } from '../sources/openmeteo';
 import { registerAdmin } from './admin';
 import { registerAnalysis } from './analysis';
 import { registerDownload } from './download';
+import { GameProgress } from '../game/progress';
 import { registerGame } from './game';
 import { registerInfo } from './info';
 import { registerMeetings } from './meetings';
@@ -67,6 +68,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerGame(app, {
     game: deps.game,
     store: deps.store,
+    progress: new GameProgress(deps.config.dataDir, deps.store, deps.replays, app.log),
     port: deps.config.game.port,
     relayKey: deps.relayKey,
     adminToken: deps.config.adminToken,

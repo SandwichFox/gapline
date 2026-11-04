@@ -8,6 +8,7 @@ import type { GameSource } from '../game/game-source';
 import { RELAY_PATH, type RelayKey } from '../game/relay';
 import { relayScript } from '../game/relay-script';
 import type { SessionStore } from '../timeline/store';
+import type { GameProgress } from '../game/progress';
 import { isAdmin } from './admin';
 
 export interface GameSessionEntry extends SessionMeta {
@@ -27,6 +28,8 @@ export function registerGame(
   deps: {
     game?: GameSource;
     store: SessionStore;
+    /** The player's progress across sessions. */
+    progress?: GameProgress;
     port: number;
     /** Set when relays are on (a game source and ADMIN_TOKEN). */
     relayKey?: RelayKey;
@@ -58,6 +61,15 @@ export function registerGame(
     if (relay.fixed) return reply.code(409).send({ error: 'the key is set by GAME_RELAY_KEY' });
     await relay.rotate();
     return { ok: true };
+  });
+
+  // The player's laps in every stored game session, a few sessions at a time while the history is
+  // worked through (`pending`).
+  app.get('/api/game/progress', async (_req, reply) => {
+    if (!deps.progress) return reply.code(404).send({ error: 'no game progress' });
+    const live = deps.game?.game.receiving ? deps.game.timeline?.meta?.id : undefined;
+    reply.header('cache-control', 'no-store');
+    return deps.progress.get(live);
   });
 
   app.get('/api/game/sessions', async (): Promise<GameSessionEntry[]> => {

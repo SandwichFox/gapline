@@ -2,10 +2,12 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
-import type { SessionMeta } from '@gapline/core';
+import type { F1State, SessionMeta } from '@gapline/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { GameSource } from '../game/game-source';
+import { GameProgress } from '../game/progress';
 import { RelayKey } from '../game/relay';
+import { silentLogger } from '../log';
 import { SessionStore } from '../timeline/store';
 import { registerGame } from './game';
 
@@ -131,5 +133,113 @@ describe('the game API', () => {
       });
       expect(res.statusCode).toBe(400);
     });
+  });
+});
+
+describe('GET /api/game/progress', () => {
+  let dir: string;
+  beforeEach(async () => {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-gameprogress-'));
+  });
+  afterEach(() => fs.rm(dir, { recursive: true, force: true }));
+
+  const state = (best: number) =>
+    ({
+      topics: {
+        SessionInfo: { Game: { Title: 'F1 25', TrackId: 13 } },
+        DriverList: { '44': { Tla: 'RIV', IsPlayer: true } },
+      },
+      derived: {
+        laps: {
+          '44': [
+            { lap: 1, t: 1, time: best + 500, sectors: [] },
+            { lap: 2, t: 2, time: best, sectors: [] },
+          ],
+        },
+      },
+    }) as unknown as F1State;
+
+  async function setup(count: number) {
+    const store = new SessionStore(dir);
+    const loads: string[] = [];
+    for (let i = 1; i <= count; i++) {
+      const id = `game-000000000000000${i}`;
+      const m = { ...meta(id, 'Dutch Grand Prix'), start: `2026-11-0${i}T10:00:00.000Z` };
+      await store.updateSource(id, m, 'recording', { complete: true, updatedAt: i });
+    }
+    await store.updateSource('11396', meta('11396', 'United States Grand Prix'), 'recording', {
+      complete: true,
+      updatedAt: 1,
+    });
+    const replays = {
+      load: async (id: string) => {
+        loads.push(id);
+        const n = Number(id.slice(-1));
+        return { meta: undefined, head: state(90_000 - n * 100) } as never;
+      },
+    };
+    const app = Fastify();
+    registerGame(app, { store, port: 20777, progress: new GameProgress(dir, store, replays, silentLogger) });
+    await app.ready();
+    return { app, loads, store, replays };
+  }
+
+  it('summarises the player’s laps of every game session, a few at a time', async () => {
+    const { app, loads } = await setup(6);
+    const first = (await app.inject('/api/game/progress')).json();
+    expect(first.pending).toBe(2);
+    expect(first.sessions).toHaveLength(4);
+    expect(first.sessions[0]).toMatchObject({ trackId: 13, bestMs: 89_900, bestLap: 2 });
+    const second = (await app.inject('/api/game/progress')).json();
+    expect(second.pending).toBe(0);
+    expect(second.sessions.map((s: { id: string }) => s.id).sort()).toEqual(
+      [1, 2, 3, 4, 5, 6].map((i) => `game-000000000000000${i}`),
+    );
+    // F1's own sessions are not in it, and nothing is worked out twice.
+    expect(loads).toHaveLength(6);
+    await app.inject('/api/game/progress');
+    expect(loads).toHaveLength(6);
+  });
+
+  it('keeps the summaries on disk and makes one again when its recording changed', async () => {
+    const { store, replays, loads } = await setup(2);
+    const make = () => {
+      const app = Fastify();
+      registerGame(app, {
+        store,
+        port: 20777,
+        progress: new GameProgress(dir, store, replays, silentLogger),
+      });
+      return app;
+    };
+    expect((await make().inject('/api/game/progress')).json().sessions).toHaveLength(2);
+    expect(loads).toHaveLength(2);
+    // Another start of the server: read from the file.
+    expect((await make().inject('/api/game/progress')).json().sessions).toHaveLength(2);
+    expect(loads).toHaveLength(2);
+    // The recording was written again.
+    await store.updateSource(
+      'game-0000000000000001',
+      meta('game-0000000000000001', 'Dutch Grand Prix'),
+      'recording',
+      {
+        complete: true,
+        updatedAt: 99,
+      },
+    );
+    expect((await make().inject('/api/game/progress')).json().sessions).toHaveLength(2);
+    expect(loads).toEqual(['game-0000000000000001', 'game-0000000000000002', 'game-0000000000000001']);
+  });
+
+  it('leaves out the session being played and is off without a progress store', async () => {
+    const { store, replays, loads } = await setup(2);
+    const progress = new GameProgress(dir, store, replays, silentLogger);
+    expect((await progress.get('game-0000000000000002')).sessions.map((s) => s.id)).toEqual([
+      'game-0000000000000001',
+    ]);
+    expect(loads).toEqual(['game-0000000000000001']);
+    const app = Fastify();
+    registerGame(app, { store, port: 20777 });
+    expect((await app.inject('/api/game/progress')).statusCode).toBe(404);
   });
 });
