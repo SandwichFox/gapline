@@ -5,7 +5,9 @@ import type { ScheduleSession } from '@gapline/core';
 import type { Logger } from '../log';
 import { reminderText } from './messages';
 import type { PushService } from './service';
-import type { StoredSubscription, SubscriptionStore } from './subscriptions';
+import type { PushPrefs, StoredSubscription, SubscriptionStore } from './subscriptions';
+import type { WebhookService } from './webhook-service';
+import type { WebhookStore } from './webhooks';
 
 export interface UpcomingSession extends ScheduleSession {
   /** Stable id, so a session is reminded of once per device. */
@@ -14,13 +16,13 @@ export interface UpcomingSession extends ScheduleSession {
 }
 
 /** Reminders whose time (start − lead) falls in (from, to]. */
-export function dueReminders(
+export function dueReminders<T extends { prefs: Pick<PushPrefs, 'reminders'> } = StoredSubscription>(
   sessions: readonly UpcomingSession[],
-  subs: readonly StoredSubscription[],
+  subs: readonly T[],
   from: number,
   to: number,
-): { sub: StoredSubscription; session: UpcomingSession }[] {
-  const out: { sub: StoredSubscription; session: UpcomingSession }[] = [];
+): { sub: T; session: UpcomingSession }[] {
+  const out: { sub: T; session: UpcomingSession }[] = [];
   for (const sub of subs) {
     const r = sub.prefs.reminders;
     if (!r?.kinds.length) continue;
@@ -42,6 +44,7 @@ export class ReminderScheduler {
   private last: number;
   private timer?: NodeJS.Timeout;
   private readonly sent = new Set<string>();
+  private webhooks?: { store: WebhookStore; service: Pick<WebhookService, 'notify'> };
 
   constructor(
     private readonly store: SubscriptionStore,
@@ -52,6 +55,11 @@ export class ReminderScheduler {
   ) {
     // A restart shortly after a reminder was due still sends it.
     this.last = now() - 2 * 60_000;
+  }
+
+  /** Sends the reminders webhooks asked for too. */
+  alsoTo(store: WebhookStore, service: Pick<WebhookService, 'notify'>): void {
+    this.webhooks = { store, service };
   }
 
   start(): void {
@@ -85,6 +93,19 @@ export class ReminderScheduler {
         ...reminderText(session.meeting, session.name, lead, sub.prefs.lang),
         tag: `reminder-${session.key}`,
         url: '/',
+      });
+    }
+    if (!this.webhooks) return;
+    const { store, service } = this.webhooks;
+    for (const { sub: hook, session } of dueReminders(this.sessions, store.list(), from, now)) {
+      const id = `webhook|${hook.id}|${session.key}`;
+      if (this.sent.has(id)) continue;
+      this.sent.add(id);
+      await service.notify(hook.id, {
+        kind: 'reminder',
+        ...reminderText(session.meeting, session.name, hook.prefs.reminders!.leadMin, hook.prefs.lang),
+        tag: `reminder-${session.key}`,
+        session: `${session.meeting} · ${session.name}`,
       });
     }
   }
