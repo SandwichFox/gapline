@@ -6,6 +6,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Delete stored sessions:** with the admin token set in Settings, the Analysis page has a
+  **Delete from server** button that removes a stored session (recording or download) so it can be
+  downloaded again. A session being recorded or downloaded is refused.
 - **F1 25 progress:** a page of its own (shown once the game has recorded a session) follows your
   progress track by track: personal best, best lap, ideal lap and consistency of each recorded game
   session, a chart over the sessions and a table with links to the replays. The car setup of
