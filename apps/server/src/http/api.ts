@@ -23,6 +23,7 @@ import { registerInfo } from './info';
 import { registerMeetings } from './meetings';
 import { registerRadio } from './radio';
 import { registerSeason } from './season';
+import { readBuildInfo } from '../build-info';
 import { SESSION_ID } from './session-id';
 import { registerTelemetry } from './telemetry';
 import { registerWeather } from './weather';
@@ -74,6 +75,8 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
 
   app.get('/api/health', async () => ({ ok: true }));
 
+  const buildInfo = readBuildInfo();
+
   app.get('/api/status', async () => {
     // The first status request starts the archive probe; later ones report its result.
     if (deps.archive.available === undefined) void deps.archive.probe();
@@ -85,6 +88,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
       archive: deps.archive.available ?? null,
       adminEnabled: Boolean(deps.config.adminToken),
       liveSource: deps.config.liveSource,
+      build: buildInfo,
       game: deps.game ? { enabled: true, receiving: deps.game.game.receiving } : null,
     };
   });
