@@ -1,7 +1,7 @@
 // Shapes of the REST API shared by server and web.
 
 import type { AlertKind } from './alerts';
-import type { CatalogEntry, SessionMeta } from './session';
+import type { CatalogEntry, SessionKind, SessionMeta, SourceName } from './session';
 import type { LapRecord } from './state';
 import type { ForecastHour } from './weather';
 
@@ -247,4 +247,40 @@ export interface WebhookView {
   createdAt: number;
   lastOk?: number;
   lastError?: { at: number; message: string };
+}
+
+/** A session stored in DATA_DIR, as the admin page lists it. */
+export interface StoredSessionView {
+  id: string;
+  year: number;
+  meetingName: string;
+  sessionName: string;
+  kind: SessionKind;
+  start?: string;
+  /** `recording` for sessions recorded live, the others for downloads. */
+  sources: SourceName[];
+  bytes: number;
+  /** When a source was last written (ms). */
+  updatedAt?: number;
+  /** Being recorded right now: it can't be deleted. */
+  recording: boolean;
+}
+
+/** What DATA_DIR holds (GET /api/admin/storage). */
+export interface AdminStorage {
+  dataDir: string;
+  /** Everything under DATA_DIR. */
+  used: number;
+  /** The disk DATA_DIR is on, when the system can tell. */
+  disk: { free: number; total: number } | null;
+  parts: { name: 'sessions' | 'cache' | 'game' | 'models' | 'other'; bytes: number }[];
+  sessions: StoredSessionView[];
+}
+
+/** A server setting from the environment, shown read-only; secrets only say whether they are set. */
+export interface AdminSetting {
+  key: string;
+  value?: string;
+  secret?: boolean;
+  set?: boolean;
 }

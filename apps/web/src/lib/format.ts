@@ -83,3 +83,20 @@ export function dateSpan(starts: readonly (string | undefined)[]): string {
   const start = formatDate(first, sameMonth ? { day: '2-digit' } : { day: '2-digit', month: 'short' });
   return start === end ? end : `${start} – ${end}`;
 }
+
+/** A size on disk: 512 B, 3.4 MB, 1.2 GB (powers of 1000, as disks are sold). */
+export function formatBytes(n: number): string {
+  const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const;
+  let i = 0;
+  let v = n;
+  while (v >= 1000 && i < units.length - 1) {
+    v /= 1000;
+    i++;
+  }
+  return numberFormat({
+    style: 'unit',
+    unit: units[i],
+    unitDisplay: 'short',
+    maximumFractionDigits: i === 0 || v >= 100 ? 0 : 1,
+  }).format(v);
+}

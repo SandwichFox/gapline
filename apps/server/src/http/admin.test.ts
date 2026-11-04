@@ -2,9 +2,10 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import Fastify from 'fastify';
-import type { SessionMeta } from '@gapline/core';
+import type { AdminSetting, AdminStorage, SessionMeta } from '@gapline/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TokenStore } from '../auth/f1tv-token';
+import { LiveService } from '../live/live-service';
 import { SessionStore } from '../timeline/store';
 import { registerAdmin } from './admin';
 import type { ApiDeps } from './api';
@@ -69,5 +70,116 @@ describe('the admin API', () => {
     expect(await store.readMeta('demo-race')).toBeUndefined();
     expect(replays.invalidate).toHaveBeenCalledWith('demo-race');
     expect((await del('demo-race')).statusCode).toBe(404);
+  });
+});
+
+describe('the admin page API', () => {
+  let dir: string;
+  beforeEach(async () => {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-admin-page-'));
+  });
+  afterEach(() => fs.rm(dir, { recursive: true, force: true }));
+
+  async function server(live?: unknown) {
+    const app = Fastify();
+    const store = new SessionStore(dir);
+    const replays = { clear: vi.fn(() => 2), invalidate: vi.fn() };
+    const config = {
+      adminToken: 'admin',
+      dataDir: dir,
+      liveSource: 'f1',
+      liveTransport: 'auto',
+      host: '0.0.0.0',
+      port: 3000,
+      reminders: true,
+      pushSubject: 'mailto:x@example.com',
+      logLevel: 'info',
+      f1tvToken: 'secret-f1tv',
+      game: { enabled: true, host: '0.0.0.0', port: 20777 },
+      radio: { mode: 'off', asrModel: 'm', translate: true },
+    };
+    registerAdmin(app, { config, store, replays, live } as unknown as ApiDeps);
+    await app.ready();
+    return { app, store, replays };
+  }
+  const auth = { authorization: 'Bearer admin' };
+
+  it('needs the admin token for every admin page request', async () => {
+    const { app } = await server();
+    for (const [method, url] of [
+      ['GET', '/api/admin/settings'],
+      ['GET', '/api/admin/storage'],
+      ['POST', '/api/admin/caches/clear'],
+      ['POST', '/api/admin/live/reconnect'],
+    ] as const) {
+      expect((await app.inject({ method, url })).statusCode).toBe(401);
+      expect((await app.inject({ method, url, headers: { authorization: 'Bearer wrong' } })).statusCode).toBe(
+        401,
+      );
+    }
+  });
+
+  it('shows the settings without the secrets', async () => {
+    const { app } = await server();
+    const res = await app.inject({ url: '/api/admin/settings', headers: auth });
+    const { settings } = res.json<{ settings: AdminSetting[] }>();
+    expect(settings).toContainEqual({ key: 'DATA_DIR', value: dir });
+    expect(settings).toContainEqual({ key: 'F1TV_TOKEN', secret: true, set: true });
+    expect(settings).toContainEqual({ key: 'OPENF1_API_KEY', secret: true, set: false });
+    expect(res.body).not.toContain('secret-f1tv');
+    expect(res.body).not.toContain('"admin"');
+  });
+
+  it('lists what DATA_DIR holds, session by session', async () => {
+    const { app, store } = await server();
+    const meta = (id: string, start: string) =>
+      ({ id, year: 2026, meetingName: 'Demo GP', sessionName: 'Race', kind: 'race', start }) as SessionMeta;
+    await store.writeMeta('old', {
+      meta: meta('old', '2026-03-01T14:00:00Z'),
+      sources: { 'f1-archive': { complete: true, updatedAt: 1 } },
+    });
+    await store.writeMeta('new', {
+      meta: meta('new', '2026-10-25T19:00:00Z'),
+      sources: { recording: { complete: false, updatedAt: 2 } },
+    });
+    await fs.writeFile(store.eventsFile('new', 'recording'), Buffer.alloc(1000));
+    await fs.mkdir(path.join(dir, 'cache', 'http'), { recursive: true });
+    await fs.writeFile(path.join(dir, 'cache', 'http', 'a.json'), Buffer.alloc(500));
+
+    const storage = (await app.inject({ url: '/api/admin/storage', headers: auth })).json<AdminStorage>();
+    expect(storage.sessions.map((s) => s.id)).toEqual(['new', 'old']);
+    expect(storage.sessions[0]).toMatchObject({ sources: ['recording'], recording: false, updatedAt: 2 });
+    expect(storage.sessions[0]!.bytes).toBeGreaterThan(1000);
+    expect(storage.parts.find((p) => p.name === 'cache')?.bytes).toBe(500);
+    expect(storage.used).toBe(storage.parts.reduce((n, p) => n + p.bytes, 0));
+    expect(storage.disk?.total).toBeGreaterThan(0);
+  });
+
+  it('clears the caches but keeps the sessions', async () => {
+    const { app, store, replays } = await server();
+    await store.writeMeta('kept', { meta: { id: 'kept' } as SessionMeta, sources: {} });
+    await fs.mkdir(path.join(dir, 'cache', 'http'), { recursive: true });
+    await fs.writeFile(path.join(dir, 'cache', 'http', 'a.json'), Buffer.alloc(300));
+    const res = await app.inject({ method: 'POST', url: '/api/admin/caches/clear', headers: auth });
+    expect(res.json()).toEqual({ freed: 300, replays: 2 });
+    expect(replays.clear).toHaveBeenCalled();
+    await expect(fs.access(path.join(dir, 'cache', 'http'))).rejects.toThrow();
+    expect(await store.readMeta('kept')).toBeDefined();
+  });
+
+  it('reconnects only F1 live timing', async () => {
+    const simulated = await server({ status: { connected: true }, timeline: undefined });
+    const res = await simulated.app.inject({
+      method: 'POST',
+      url: '/api/admin/live/reconnect',
+      headers: auth,
+    });
+    expect(res.statusCode).toBe(409);
+    const live = Object.create(LiveService.prototype) as LiveService;
+    const reconnect = vi.spyOn(live, 'reconnect').mockImplementation(() => {});
+    const f1 = await server(live);
+    const ok = await f1.app.inject({ method: 'POST', url: '/api/admin/live/reconnect', headers: auth });
+    expect(ok.json()).toEqual({ ok: true });
+    expect(reconnect).toHaveBeenCalled();
   });
 });

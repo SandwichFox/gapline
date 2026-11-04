@@ -2,7 +2,7 @@
 // and chips. A row's control sits at its end where there's room and under its text where there
 // isn't.
 
-import { CheckCircle2, CircleAlert, CircleDashed } from 'lucide-react';
+import { CheckCircle2, CircleAlert, CircleDashed, CircleX } from 'lucide-react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 /** Rows with hairlines between them. */
@@ -184,10 +184,23 @@ export function Button({
   );
 }
 
-export function StatusLine({ ok, warn, children }: { ok?: boolean; warn?: boolean; children: ReactNode }) {
+/** A line with a mark for how it stands: good (`ok`), a warning (`warn`), bad (`bad`) or neither. */
+export function StatusLine({
+  ok,
+  warn,
+  bad,
+  children,
+}: {
+  ok?: boolean;
+  warn?: boolean;
+  bad?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className="flex items-start gap-2 text-sm">
-      {ok ? (
+      {bad ? (
+        <CircleX size={16} className="mt-0.5 shrink-0 text-s-critical" />
+      ) : ok ? (
         <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-s-good" />
       ) : warn ? (
         <CircleAlert size={16} className="mt-0.5 shrink-0 text-s-warning" />
