@@ -4,6 +4,7 @@
 import { boxStats, filterLaps } from './lapanalysis';
 import type { SessionKind, SessionMeta } from './session';
 import type { F1State } from './state';
+import type { GameSetup } from './types';
 
 /** Slower laps than this multiple of the session's best don't count towards its consistency. */
 const CLEAN_RATIO = 1.07;
@@ -30,6 +31,8 @@ export interface GameSessionSummary {
   /** Median and spread (standard deviation) of the clean laps; the spread needs three laps. */
   medianMs?: number;
   stdevMs?: number;
+  /** The player's car setup, for sessions recorded with the game's setup packet. */
+  setup?: GameSetup;
 }
 
 /** What the player did in a game session, from its final state; undefined without a player car. */
@@ -71,6 +74,7 @@ export function summarizeGameSession(meta: SessionMeta, state: F1State): GameSes
     idealMs: ideal,
     medianMs: stats?.median,
     stdevMs: stats && stats.n >= 3 ? stats.stdev : undefined,
+    setup: state.topics.GameSetup,
   };
 }
 

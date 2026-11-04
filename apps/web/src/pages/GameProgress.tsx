@@ -5,6 +5,7 @@ import {
   formatLapTime,
   tracksOf,
   type GameSessionSummary,
+  type GameSetup,
   type GameTrackProgress,
   type SessionKind,
 } from '@gapline/core';
@@ -175,6 +176,8 @@ function TrackProgress({
         )}
       </Card>
 
+      <SetupCard sessions={shown} />
+
       <Card title={t('gameProgress.table')}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm tabular" data-testid="game-progress-table">
@@ -235,4 +238,93 @@ function TrackProgress({
 
 function sessionLabel(t: TFunction, s: GameSessionSummary): string {
   return t(`schedule.session.${s.sessionName}`, { defaultValue: s.sessionName });
+}
+
+const pair = (v: readonly number[]) => v.join(' / ');
+
+/** The rows of the setup comparison: a label and the setup's value as text. */
+const SETUP_ROWS: { key: string; value: (s: GameSetup) => string }[] = [
+  { key: 'wings', value: (s) => pair([s.FrontWing, s.RearWing]) },
+  { key: 'diff', value: (s) => pair([s.DiffOn, s.DiffOff]) },
+  { key: 'camber', value: (s) => pair(s.Camber) },
+  { key: 'toe', value: (s) => pair(s.Toe) },
+  { key: 'suspension', value: (s) => pair(s.Suspension) },
+  { key: 'antiRollBar', value: (s) => pair(s.AntiRollBar) },
+  { key: 'rideHeight', value: (s) => pair(s.RideHeight) },
+  { key: 'brakes', value: (s) => pair([s.BrakePressure, s.BrakeBias]) },
+  { key: 'engineBraking', value: (s) => String(s.EngineBraking) },
+  {
+    key: 'tyrePressure',
+    value: (s) =>
+      `${pair([s.TyrePressure[2], s.TyrePressure[3]])} · ${pair([s.TyrePressure[0], s.TyrePressure[1]])}`,
+  },
+  { key: 'ballast', value: (s) => String(s.Ballast) },
+  { key: 'fuel', value: (s) => String(s.Fuel) },
+];
+
+const SETUP_SESSIONS = 6;
+
+/** The setups of the latest sessions side by side; a value that differs from the session before is marked. */
+function SetupCard({ sessions }: { sessions: GameSessionSummary[] }) {
+  const { t } = useTranslation();
+  const withSetup = sessions.filter((s) => s.setup);
+  // Newest first, the last few.
+  const cols = withSetup.slice(-SETUP_SESSIONS).reverse();
+  return (
+    <Card title={t('gameProgress.setups')} note={cols.length ? t('gameProgress.setupsNote') : undefined}>
+      {cols.length === 0 ? (
+        <p className="text-sm text-ink-3" data-testid="game-setup-none">
+          {t('gameProgress.setupsNone')}
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm tabular" data-testid="game-setup-table">
+            <thead>
+              <tr className="text-left text-xs text-ink-3">
+                <th className="py-1.5 pr-3 font-medium" />
+                {cols.map((s) => (
+                  <th key={s.id} className="pr-3 font-medium whitespace-nowrap">
+                    <Link className="hover:underline" to={`/replays/${encodeURIComponent(s.id)}`}>
+                      {formatDate(s.start, SHORT)} · {sessionLabel(t, s)}
+                    </Link>
+                  </th>
+                ))}
+              </tr>
+              <tr className="border-t border-line">
+                <th className="py-1.5 pr-3 text-left font-medium">{t('gameProgress.best')}</th>
+                {cols.map((s) => (
+                  <td key={s.id} className="pr-3 whitespace-nowrap">
+                    {s.bestMs === undefined ? '–' : formatLapTime(s.bestMs, 3)}
+                  </td>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {SETUP_ROWS.map((row) => (
+                <tr key={row.key} className="border-t border-line" data-testid="game-setup-row">
+                  <th className="py-1.5 pr-3 text-left font-normal text-ink-2">
+                    {t(`gameProgress.setup.${row.key}`)}
+                  </th>
+                  {cols.map((s, i) => {
+                    const value = row.value(s.setup!);
+                    const older = cols[i + 1]?.setup;
+                    const changed = older ? row.value(older) !== value : false;
+                    return (
+                      <td
+                        key={s.id}
+                        className={`pr-3 whitespace-nowrap ${changed ? 'font-semibold text-accent' : ''}`}
+                        data-changed={changed || undefined}
+                      >
+                        {value}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
 }
