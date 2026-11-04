@@ -1139,6 +1139,8 @@
     "title": "Analysis",
     "laps": "Lap times",
     "telemetry": "Telemetry",
+    "exportLaps": "All laps as CSV",
+    "exportTelemetry": "Download the telemetry of {{tla}} lap {{lap}} as CSV",
     "session": "Session",
     "pick": "Choose a session",
     "notStored": "{{name}} is not on this server yet. Download it to analyse it (this can take a few minutes).",

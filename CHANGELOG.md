@@ -6,6 +6,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **CSV export:** all laps of a session (times, sectors, positions, gaps, tyres) from the Analysis
+  page, and the telemetry of a single lap from the Telemetry tab, as CSV files for spreadsheets
+  and scripts.
 - **Webhooks:** live session alerts and reminders posted to Discord, Slack, Telegram, ntfy or any URL
   taking JSON, with the same choice of alerts, drivers and broadcast delay as push notifications,
   and the top ten at the chequered flag. Anyone can add one in Settings → Notifications; the admin

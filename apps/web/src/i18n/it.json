@@ -1139,6 +1139,8 @@
     "title": "Analisi",
     "laps": "Tempi sul giro",
     "telemetry": "Telemetria",
+    "exportLaps": "Tutti i giri in CSV",
+    "exportTelemetry": "Scarica la telemetria di {{tla}}, giro {{lap}}, in CSV",
     "session": "Sessione",
     "pick": "Scegli una sessione",
     "notStored": "{{name}} non è ancora su questo server. Scaricala per analizzarla (può richiedere qualche minuto).",
