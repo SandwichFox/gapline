@@ -1,5 +1,6 @@
 // Shapes of the REST API shared by server and web.
 
+import type { AlertKind } from './alerts';
 import type { CatalogEntry, SessionMeta } from './session';
 import type { LapRecord } from './state';
 import type { ForecastHour } from './weather';
@@ -212,4 +213,38 @@ export interface RadioTranscriptsResponse {
   status: RadioTranscribeStatus;
   /** By clip path (session path + capture path); clips nobody asked for are left out. */
   items: Record<string, RadioTranscriptItem>;
+}
+
+/** Where a webhook delivers: a chat service's own format, or plain JSON for automations. */
+export const WEBHOOK_FORMATS = ['discord', 'slack', 'telegram', 'ntfy', 'json'] as const;
+export type WebhookFormat = (typeof WEBHOOK_FORMATS)[number];
+
+/** The notification preferences of a device or webhook. */
+export interface NotifyPrefs {
+  kinds: AlertKind[];
+  /** Three-letter codes; empty means every driver. */
+  drivers: string[];
+  lang: 'en' | 'de';
+  /** Broadcast delay (ms). */
+  delayMs: number;
+  reminders?: { kinds: (typeof SCHEDULE_KINDS)[number][]; leadMin: number };
+}
+
+/** A webhook as the API shows it: the target is shortened, since it works like a password. */
+export interface WebhookView {
+  id: string;
+  name: string;
+  format: WebhookFormat;
+  /** The URL (or Telegram bot token) shortened. */
+  target: string;
+  /** Telegram only: the chat to post in. */
+  chatId?: string;
+  prefs: NotifyPrefs;
+  /** The top ten at the chequered flag. */
+  results: boolean;
+  /** Made with the admin token: may deliver to local addresses and plain HTTP. */
+  trusted: boolean;
+  createdAt: number;
+  lastOk?: number;
+  lastError?: { at: number; message: string };
 }
