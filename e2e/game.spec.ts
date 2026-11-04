@@ -108,4 +108,10 @@ test('the game race on the dashboard, in an overlay, and as a replay', async ({ 
   await expect(progress.getByTestId('game-progress-row')).toContainText('Race');
   await expect(progress.getByTestId('game-progress-pb')).toContainText(/\d\.\d{3}/);
   await expect(progress.getByTestId('game-progress-table')).toContainText('★');
+
+  // The setup the demo race was driven with.
+  const setups = progress.getByTestId('game-setup-table');
+  await expect(setups.getByTestId('game-setup-row')).toHaveCount(12);
+  await expect(setups).toContainText('25 / 30');
+  await expect(setups).toContainText('22.5 / 22.5');
 });

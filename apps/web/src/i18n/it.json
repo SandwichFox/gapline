@@ -1505,6 +1505,23 @@
     "tyre": "Gomma",
     "replay": "Replay",
     "sessionCount_one": "{{count}} sessione",
-    "sessionCount_other": "{{count}} sessioni"
+    "sessionCount_other": "{{count}} sessioni",
+    "setups": "Assetti",
+    "setupsNote": "Anteriore / posteriore se non indicato. Un valore in rosso differisce dalla sessione precedente.",
+    "setupsNone": "Ancora nessun assetto registrato. Da ora vengono letti dalla telemetria del gioco.",
+    "setup": {
+      "wings": "Ali (anteriore / posteriore)",
+      "diff": "Differenziale (in accelerazione / rilascio, %)",
+      "camber": "Campanatura (anteriore / posteriore, °)",
+      "toe": "Convergenza (anteriore / posteriore, °)",
+      "suspension": "Sospensioni (anteriore / posteriore)",
+      "antiRollBar": "Barra antirollio (anteriore / posteriore)",
+      "rideHeight": "Altezza da terra (anteriore / posteriore)",
+      "brakes": "Freni (pressione / ripartizione, %)",
+      "engineBraking": "Freno motore (%)",
+      "tyrePressure": "Pressione gomme (anteriore · posteriore, PSI)",
+      "ballast": "Zavorra",
+      "fuel": "Carburante iniziale (kg)"
+    }
   }
 }

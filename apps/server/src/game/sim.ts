@@ -128,6 +128,8 @@ export class GameSim {
     out.push(encodePacket('lapData', this.lapData(ms), header));
     out.push(encodePacket('motion', this.motion(), header));
     out.push(encodePacket('carTelemetry', this.telemetry(), header));
+    if (this.frame === 1 || this.frame % 20 === 0)
+      out.push(encodePacket('carSetups', this.setupData(), header));
     out.push(encodePacket('carStatus', this.status(), header));
     if (this.frame % 2 === 0) out.push(encodePacket('carDamage', this.damage(), header));
     out.push(encodePacket('sessionHistory', this.history(), header));
@@ -359,6 +361,37 @@ export class GameSim {
           tyresPressure: [21.5, 21.5, 23.1, 23.1],
         };
       }),
+    };
+  }
+
+  /** Every car drives with the same made-up setup, as the game sends it for the cars it shows. */
+  private setupData(): PacketInput<'carSetups'> {
+    return {
+      carSetups: this.cars.map(() => ({
+        frontWing: 25,
+        rearWing: 30,
+        onThrottle: 60,
+        offThrottle: 50,
+        frontCamber: -2.9,
+        rearCamber: -1.5,
+        frontToe: 0.05,
+        rearToe: 0.2,
+        frontSuspension: 21,
+        rearSuspension: 6,
+        frontAntiRollBar: 10,
+        rearAntiRollBar: 8,
+        frontSuspensionHeight: 15,
+        rearSuspensionHeight: 40,
+        brakePressure: 98,
+        brakeBias: 56,
+        engineBraking: 50,
+        rearLeftTyrePressure: 22.5,
+        rearRightTyrePressure: 22.5,
+        frontLeftTyrePressure: 25.1,
+        frontRightTyrePressure: 25.1,
+        ballast: 6,
+        fuelLoad: 30,
+      })),
     };
   }
 

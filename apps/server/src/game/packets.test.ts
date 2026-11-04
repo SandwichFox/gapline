@@ -31,6 +31,7 @@ describe('F1 25 packets', () => {
       lapData: 1285,
       event: 45,
       participants: 1284,
+      carSetups: 1133,
       carTelemetry: 1352,
       carStatus: 1239,
       finalClassification: 1042,
@@ -152,9 +153,9 @@ describe('F1 25 packets', () => {
     expect(decodePacket(lap)).toBeDefined();
     expect(decodePacket(lap.subarray(0, 1284))).toBeUndefined();
     expect(decodePacket(encodePacket('lapData', {}, { packetFormat: 2024 }))).toBeUndefined();
-    const setups = encodePacket('lapData', {});
-    setups[6] = 5; // car setups: not read
-    expect(decodePacket(setups)).toBeUndefined();
+    const stray = encodePacket('lapData', {});
+    stray[6] = 9; // lobby info: not read
+    expect(decodePacket(stray)).toBeUndefined();
     expect(decodePacket(new Uint8Array(10))).toBeUndefined();
   });
 });

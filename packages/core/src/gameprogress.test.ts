@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { summarizeGameSession, tracksOf, type GameSessionSummary } from './gameprogress';
 import type { SessionMeta } from './session';
 import type { F1State, LapRecord } from './state';
+import type { GameSetup } from './types';
 
 const meta = (over: Partial<SessionMeta> = {}): SessionMeta => ({
   id: 'game-0123456789abcdef',
@@ -32,6 +33,14 @@ const state = (laps: LapRecord[], player = '44'): F1State =>
   }) as unknown as F1State;
 
 describe('summarizeGameSession', () => {
+  it('carries the setup the session was driven with', () => {
+    const setup = { FrontWing: 25, RearWing: 30 } as GameSetup;
+    const withSetup = state([lap(1, 90_000)]);
+    withSetup.topics.GameSetup = setup;
+    expect(summarizeGameSession(meta(), withSetup)?.setup).toEqual(setup);
+    expect(summarizeGameSession(meta(), state([lap(1, 90_000)]))?.setup).toBeUndefined();
+  });
+
   it('summarises the player’s clean laps', () => {
     const s = summarizeGameSession(
       meta(),

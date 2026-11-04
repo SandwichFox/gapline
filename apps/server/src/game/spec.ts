@@ -251,6 +251,38 @@ export const PacketCarTelemetryData = [
   ['suggestedGear', 'i8'],
 ] as const satisfies Struct;
 
+export const CarSetupData = [
+  ['frontWing', 'u8'],
+  ['rearWing', 'u8'],
+  ['onThrottle', 'u8'], // differential adjustment on throttle, %
+  ['offThrottle', 'u8'], // differential adjustment off throttle, %
+  ['frontCamber', 'f32'], // degrees
+  ['rearCamber', 'f32'],
+  ['frontToe', 'f32'],
+  ['rearToe', 'f32'],
+  ['frontSuspension', 'u8'],
+  ['rearSuspension', 'u8'],
+  ['frontAntiRollBar', 'u8'],
+  ['rearAntiRollBar', 'u8'],
+  ['frontSuspensionHeight', 'u8'],
+  ['rearSuspensionHeight', 'u8'],
+  ['brakePressure', 'u8'], // %
+  ['brakeBias', 'u8'], // % to the front
+  ['engineBraking', 'u8'], // %
+  ['rearLeftTyrePressure', 'f32'], // PSI
+  ['rearRightTyrePressure', 'f32'],
+  ['frontLeftTyrePressure', 'f32'],
+  ['frontRightTyrePressure', 'f32'],
+  ['ballast', 'u8'],
+  ['fuelLoad', 'f32'], // kg
+] as const satisfies Struct;
+
+export const PacketCarSetupData = [
+  ['header', PacketHeader],
+  ['carSetups', CarSetupData, CARS],
+  ['nextFrontWingValue', 'f32'],
+] as const satisfies Struct;
+
 export const CarStatusData = [
   ['tractionControl', 'u8'],
   ['antiLockBrakes', 'u8'],
