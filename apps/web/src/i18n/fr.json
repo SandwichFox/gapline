@@ -1139,6 +1139,8 @@
     "title": "Analyse",
     "laps": "Temps au tour",
     "telemetry": "Télémétrie",
+    "exportLaps": "Tous les tours en CSV",
+    "exportTelemetry": "Télécharger la télémétrie de {{tla}}, tour {{lap}}, en CSV",
     "session": "Session",
     "pick": "Choisissez une session",
     "notStored": "{{name}} n’est pas encore sur ce serveur. Téléchargez-la pour l’analyser (cela peut prendre quelques minutes).",

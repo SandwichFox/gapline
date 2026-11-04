@@ -10,11 +10,11 @@ import {
   type MultiComparison,
   type SessionLaps,
 } from '@gapline/core';
-import { Plus, X } from 'lucide-react';
+import { Download, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LineChart, type Series } from '../../components/LineChart';
-import { useLapTelemetries } from '../../lib/api';
+import { telemetryCsvUrl, useLapTelemetries } from '../../lib/api';
 import { dashedAmong } from '../../lib/focus';
 
 const MAX_LAPS = 6;
@@ -107,6 +107,18 @@ export function TelemetryAnalysis({ data, session }: { data: SessionLaps; sessio
                 </span>
               ) : null}
             </span>
+            {resolved[i]!.lap !== undefined ? (
+              <a
+                href={telemetryCsvUrl(session, p.driver, resolved[i]!.lap!)}
+                download
+                data-testid="telemetry-csv"
+                title={t('analysis.exportTelemetry', { tla: style[i]!.tla, lap: resolved[i]!.lap })}
+                aria-label={t('analysis.exportTelemetry', { tla: style[i]!.tla, lap: resolved[i]!.lap })}
+                className="rounded p-0.5 text-ink-3 hover:bg-surface-2 hover:text-ink-1"
+              >
+                <Download size={14} />
+              </a>
+            ) : null}
             {picks.length > 1 ? (
               <button
                 type="button"

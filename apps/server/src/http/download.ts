@@ -9,7 +9,7 @@ import { pickSource } from '../timeline/replays';
 import type { SessionStore } from '../timeline/store';
 import { SESSION_ID } from './session-id';
 
-const slug = (s: string | undefined) =>
+export const slug = (s: string | undefined) =>
   (s ?? '')
     .normalize('NFKD')
     .replace(/[^\w\s-]/g, '')
@@ -27,6 +27,12 @@ export function downloadName(meta: SessionMeta, source: SourceName): string {
     source,
   ];
   return `${parts.filter(Boolean).join('_')}.ndjson.gz`;
+}
+
+/** The file name of a CSV export: gapline_2026_mexico-city-grand-prix_race_laps.csv. */
+export function csvName(meta: SessionMeta, what: string): string {
+  const parts = ['gapline', String(meta.year), slug(meta.meetingName), slug(meta.sessionName), slug(what)];
+  return `${parts.filter(Boolean).join('_')}.csv`;
 }
 
 export function registerDownload(

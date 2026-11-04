@@ -67,6 +67,13 @@ export function prepareReplay(id: string): Promise<PrepareStatus> {
 /** The stored session file (gzip NDJSON), served as a download. */
 export const replayDownloadUrl = (id: string) => `/api/replays/${encodeURIComponent(id)}/download`;
 
+/** Every lap of a session as a CSV file. */
+export const lapsCsvUrl = (id: string) => `/api/analysis/${encodeURIComponent(id)}/laps.csv`;
+
+/** The telemetry of one lap as a CSV file; `session` is a replay id or `live`. */
+export const telemetryCsvUrl = (session: string, driver: string, lap: number) =>
+  `/api/telemetry/${encodeURIComponent(session)}/${encodeURIComponent(driver)}/${lap}/csv`;
+
 export function useSchedule(year: number, enabled = true) {
   return useQuery({
     queryKey: ['schedule', year],
