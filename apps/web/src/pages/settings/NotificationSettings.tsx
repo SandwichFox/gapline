@@ -1,7 +1,8 @@
-import { SCHEDULE_KINDS, type AlertKind } from '@gapline/core';
+import { SCHEDULE_KINDS } from '@gapline/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  ALERT_GROUPS,
   disablePush,
   enablePush,
   needsHomeScreen,
@@ -11,15 +12,20 @@ import {
 } from '../../lib/push';
 import { useSettings } from '../../lib/settings';
 import { Button, CheckChips, Row, Rows, SwitchRow } from './controls';
+import { WebhookSettings } from './WebhookSettings';
 
-const KIND_GROUPS: { title: string; kinds: AlertKind[] }[] = [
-  { title: 'push.group.session', kinds: ['start', 'red', 'sc', 'vsc', 'green', 'rain', 'chequered'] },
-  { title: 'push.group.stewards', kinds: ['penalty', 'investigation'] },
-  { title: 'push.group.cars', kinds: ['pit', 'retired', 'undercut'] },
-];
+/** Push notifications on this device, and webhooks for chats and automations. */
+export function NotificationSettings() {
+  return (
+    <>
+      <DeviceNotifications />
+      <WebhookSettings />
+    </>
+  );
+}
 
 /** Push notifications for live sessions on this device, and reminders before sessions start. */
-export function NotificationSettings() {
+function DeviceNotifications() {
   const { t } = useTranslation();
   const s = useSettings();
   const [busy, setBusy] = useState(false);
@@ -90,7 +96,7 @@ export function NotificationSettings() {
         wide
       >
         <div className="flex flex-col gap-3">
-          {KIND_GROUPS.map((g) => (
+          {ALERT_GROUPS.map((g) => (
             <div key={g.title} className="flex flex-col gap-1.5">
               <div className="text-xs font-semibold tracking-wide text-ink-3 uppercase">{t(g.title)}</div>
               <CheckChips

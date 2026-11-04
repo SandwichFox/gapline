@@ -87,6 +87,7 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 - **Analysis:** lap and telemetry comparisons, practice long runs, qualifying projections, session summaries and championship standings.
 - **F1 25:** your game's timing, track position, fuel, battery, tyres and damage from UDP telemetry.
 - **Overlays and personalisation:** OBS widgets that follow playback, custom layouts, dark/light themes, pop-outs, mobile installation and push notifications.
+- **Webhooks:** the same alerts in a Discord, Slack or Telegram chat, an ntfy topic or as JSON for your own automations.
 
 See the [full feature guide and screenshots](docs/features.md) for details.
 

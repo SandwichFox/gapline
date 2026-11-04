@@ -1072,6 +1072,60 @@
       "race": "Course"
     }
   },
+  "webhooks": {
+    "title": "Webhooks",
+    "intro": "Envoyez les mêmes alertes dans un salon Discord, Slack ou Telegram, vers un sujet ntfy ou toute URL qui accepte du JSON. Ce navigateur garde la clé pour modifier les webhooks qu’il ajoute.",
+    "introAdmin": "Avec le jeton d’administration : tous les webhooks de ce serveur. Ceux que vous ajoutez peuvent aussi envoyer vers des adresses locales et en HTTP simple.",
+    "none": "Aucun webhook pour l’instant.",
+    "addAnother": "Un autre salon ou service",
+    "add": "Ajouter un webhook",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer le webhook « {{name}} » ?",
+    "saved": "Enregistré.",
+    "added": "Webhook ajouté.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "name": "Nom",
+    "namePlaceholder": "p. ex. Salon course",
+    "service": "Service",
+    "url": "URL du webhook",
+    "botToken": "Jeton du bot",
+    "chatId": "ID du chat",
+    "keepTarget": "Laisser vide pour garder {{target}}",
+    "drivers": "Alertes voitures seulement pour ces pilotes",
+    "driversHint": "Codes à trois lettres séparés par des virgules. Vide : tous les pilotes.",
+    "language": "Langue des messages",
+    "delay": "Délai (s)",
+    "results": "Le top 10 au drapeau à damier",
+    "lastError": "Le dernier envoi a échoué : {{error}}",
+    "lastOk": "dernier envoi {{time}}",
+    "delayed": "{{s}} s plus tard",
+    "kinds_one": "{{count}} type d’alerte",
+    "kinds_other": "{{count}} types d’alerte",
+    "keyNote": "Seul ce navigateur (et l’administrateur) pourra modifier ou supprimer le webhook plus tard.",
+    "help": {
+      "discord": "Dans Discord : paramètres du salon → Intégrations → Webhooks → Nouveau webhook, puis copiez son URL.",
+      "slack": "Dans Slack : créez une app avec des webhooks entrants pour votre espace de travail et copiez l’URL du webhook.",
+      "telegram": "Créez un bot avec @BotFather, ajoutez-le à votre groupe ou canal et saisissez son jeton et l’ID du chat.",
+      "ntfy": "L’URL du sujet, p. ex. https://ntfy.sh/votre-sujet. Abonnez-vous au même sujet dans l’app ntfy.",
+      "json": "Gapline envoie chaque alerte en POST au format JSON : type, titre, texte, session, voitures, données et plus. Pour Home Assistant, n8n ou vos propres scripts."
+    },
+    "format": {
+      "discord": "Discord",
+      "slack": "Slack",
+      "telegram": "Telegram",
+      "ntfy": "ntfy",
+      "json": "JSON"
+    },
+    "placeholder": {
+      "discord": "https://discord.com/api/webhooks/…",
+      "slack": "https://hooks.slack.com/services/…",
+      "telegram": "123456789:AA…",
+      "ntfy": "https://ntfy.sh/your-topic",
+      "json": "https://example.com/hook"
+    }
+  },
   "grid": {
     "onlyRace": "La grille de départ s’affiche en course et en sprint.",
     "empty": "Pas encore de positions sur la grille.",

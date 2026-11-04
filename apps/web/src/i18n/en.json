@@ -1072,6 +1072,60 @@
       "race": "Race"
     }
   },
+  "webhooks": {
+    "title": "Webhooks",
+    "intro": "Post the same alerts to a Discord, Slack or Telegram chat, an ntfy topic or any URL that takes JSON. This browser keeps the key to change the webhooks it adds.",
+    "introAdmin": "With the admin token: every webhook on this server. Webhooks you add may also post to local addresses and plain HTTP.",
+    "none": "No webhooks yet.",
+    "addAnother": "Another chat or service",
+    "add": "Add webhook",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Delete the webhook “{{name}}”?",
+    "saved": "Saved.",
+    "added": "Webhook added.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "name": "Name",
+    "namePlaceholder": "e.g. Race chat",
+    "service": "Service",
+    "url": "Webhook URL",
+    "botToken": "Bot token",
+    "chatId": "Chat ID",
+    "keepTarget": "Leave empty to keep {{target}}",
+    "drivers": "Car alerts only for these drivers",
+    "driversHint": "Three-letter codes, separated by commas. Empty: every driver.",
+    "language": "Language of the messages",
+    "delay": "Delay (s)",
+    "results": "The top ten at the chequered flag",
+    "lastError": "Last delivery failed: {{error}}",
+    "lastOk": "last sent {{time}}",
+    "delayed": "{{s}} s later",
+    "kinds_one": "{{count}} kind of alert",
+    "kinds_other": "{{count}} kinds of alert",
+    "keyNote": "Only this browser (and the admin) can change or delete the webhook later.",
+    "help": {
+      "discord": "In Discord: channel settings → Integrations → Webhooks → New webhook, then copy its URL.",
+      "slack": "In Slack: create an app with incoming webhooks for your workspace and copy the webhook URL.",
+      "telegram": "Create a bot with @BotFather, add it to your group or channel and enter its token and the chat ID.",
+      "ntfy": "The topic URL, e.g. https://ntfy.sh/your-topic. Subscribe to the same topic in the ntfy app.",
+      "json": "Gapline POSTs every alert as JSON: kind, title, body, session, cars, data and more. For Home Assistant, n8n or your own scripts."
+    },
+    "format": {
+      "discord": "Discord",
+      "slack": "Slack",
+      "telegram": "Telegram",
+      "ntfy": "ntfy",
+      "json": "JSON"
+    },
+    "placeholder": {
+      "discord": "https://discord.com/api/webhooks/…",
+      "slack": "https://hooks.slack.com/services/…",
+      "telegram": "123456789:AA…",
+      "ntfy": "https://ntfy.sh/your-topic",
+      "json": "https://example.com/hook"
+    }
+  },
   "grid": {
     "onlyRace": "The starting grid is shown in races and sprints.",
     "empty": "No grid positions yet.",

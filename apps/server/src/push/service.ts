@@ -1,14 +1,14 @@
 // Sends notifications for live sessions: watches the live timeline, turns changes into alerts, and
 // delivers them to each subscription that wants them, after that device's broadcast delay.
 
-import { detectAlerts, SESSION_ALERTS, type Alert, type F1State } from '@gapline/core';
+import { detectAlerts, type Alert, type F1State } from '@gapline/core';
 import webpush from 'web-push';
 import { proxyUrlFor } from '../http';
 import type { LiveSource } from '../live/live-service';
 import type { Logger } from '../log';
 import { alertText, testText } from './messages';
 import {
-  wantsAlert,
+  wantsAlertAbout,
   type PushSubscriptionInput,
   type StoredSubscription,
   type SubscriptionStore,
@@ -69,6 +69,8 @@ export class PushService {
   private readonly sentOnce = new Set<string>();
   private readonly recent = new Map<string, number[]>();
   private readonly pending = new Set<NodeJS.Timeout>();
+  /** Others told of every alert too (webhooks). */
+  private readonly listeners: ((alert: Alert, state: F1State) => void)[] = [];
 
   constructor(
     private readonly store: SubscriptionStore,
@@ -104,16 +106,22 @@ export class PushService {
     this.prev = next;
     if (!next || !prev || next === prev) return;
     if (prev.topics.SessionInfo?.Key !== next.topics.SessionInfo?.Key) return;
-    for (const alert of detectAlerts(prev, next)) this.dispatch(alert, next);
+    for (const alert of detectAlerts(prev, next)) {
+      this.dispatch(alert, next);
+      for (const listener of this.listeners) listener(alert, next);
+    }
+  }
+
+  /** Calls `listener` with every alert of the live session as it is detected. */
+  onAlert(listener: (alert: Alert, state: F1State) => void): void {
+    this.listeners.push(listener);
   }
 
   dispatch(alert: Alert, state: F1State): void {
     const tla = (num: string) => state.topics.DriverList?.[num]?.Tla ?? '';
     for (const sub of this.store.list()) {
       const { prefs } = sub;
-      if (!wantsAlert(prefs, alert.kind)) continue;
-      const about = SESSION_ALERTS.includes(alert.kind) || !prefs.drivers.length;
-      if (!about && !alert.cars.some((num) => prefs.drivers.includes(tla(num)))) continue;
+      if (!wantsAlertAbout(prefs, alert, tla)) continue;
       if (alert.kind === 'undercut') {
         const key = `${sub.subscription.endpoint}|${alert.tag}`;
         if (this.sentOnce.has(key)) continue;
