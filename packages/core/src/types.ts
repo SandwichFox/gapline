@@ -304,6 +304,31 @@ export interface GameCarStatus {
   Cars?: Record<string, GameCar>;
 }
 
+/** Game sessions: the player's car setup. Pairs are front, rear; tyre pressures rear left, rear right, front left, front right. */
+export interface GameSetup {
+  FrontWing: number;
+  RearWing: number;
+  /** Differential adjustment on and off throttle, %. */
+  DiffOn: number;
+  DiffOff: number;
+  /** Degrees. */
+  Camber: [number, number];
+  Toe: [number, number];
+  Suspension: [number, number];
+  AntiRollBar: [number, number];
+  RideHeight: [number, number];
+  /** %. */
+  BrakePressure: number;
+  /** % to the front. */
+  BrakeBias: number;
+  EngineBraking: number;
+  /** PSI. */
+  TyrePressure: [number, number, number, number];
+  Ballast: number;
+  /** Kg of fuel at the start. */
+  Fuel: number;
+}
+
 /** Game sessions: the track's outline, learned from where the cars drive (in position units). */
 export interface GameTrack {
   TrackId?: number;
@@ -362,6 +387,7 @@ export interface Topics {
   TopThree: TopThree;
   TlaRcm: TlaRcm;
   GameCarStatus: GameCarStatus;
+  GameSetup: GameSetup;
   GameTrack: GameTrack;
 }
 
@@ -391,11 +417,12 @@ export const TOPIC_NAMES: readonly TopicName[] = [
   'TopThree',
   'TlaRcm',
   'GameCarStatus',
+  'GameSetup',
   'GameTrack',
 ];
 
 /** Topics only game sessions have; F1's feed doesn't know them. */
-export const GAME_TOPICS: readonly TopicName[] = ['GameCarStatus', 'GameTrack'];
+export const GAME_TOPICS: readonly TopicName[] = ['GameCarStatus', 'GameSetup', 'GameTrack'];
 
 /** Topics we subscribe to on the live feed (`.z` topics are compressed telemetry). */
 export const LIVE_SUBSCRIBE_TOPICS: readonly string[] = [

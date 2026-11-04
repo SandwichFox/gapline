@@ -1505,6 +1505,23 @@
     "tyre": "Neumático",
     "replay": "Repetición",
     "sessionCount_one": "{{count}} sesión",
-    "sessionCount_other": "{{count}} sesiones"
+    "sessionCount_other": "{{count}} sesiones",
+    "setups": "Reglajes",
+    "setupsNote": "Delante / detrás salvo indicación. Un valor en rojo difiere de la sesión anterior.",
+    "setupsNone": "Aún no hay reglajes grabados. Se leen de la telemetría del juego a partir de ahora.",
+    "setup": {
+      "wings": "Alerones (delante / detrás)",
+      "diff": "Diferencial (acelerando / soltando, %)",
+      "camber": "Caída (delante / detrás, °)",
+      "toe": "Convergencia (delante / detrás, °)",
+      "suspension": "Suspensión (delante / detrás)",
+      "antiRollBar": "Barra estabilizadora (delante / detrás)",
+      "rideHeight": "Altura (delante / detrás)",
+      "brakes": "Frenos (presión / reparto, %)",
+      "engineBraking": "Freno motor (%)",
+      "tyrePressure": "Presión de neumáticos (delante · detrás, PSI)",
+      "ballast": "Lastre",
+      "fuel": "Combustible inicial (kg)"
+    }
   }
 }

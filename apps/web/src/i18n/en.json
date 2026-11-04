@@ -1505,6 +1505,23 @@
     "tyre": "Tyre",
     "replay": "Replay",
     "sessionCount_one": "{{count}} session",
-    "sessionCount_other": "{{count}} sessions"
+    "sessionCount_other": "{{count}} sessions",
+    "setups": "Setups",
+    "setupsNote": "Front / rear unless noted. A value in red differs from the session before it.",
+    "setupsNone": "No setups recorded yet. They are read from the game's telemetry from now on.",
+    "setup": {
+      "wings": "Wings (front / rear)",
+      "diff": "Differential (on / off throttle, %)",
+      "camber": "Camber (front / rear, °)",
+      "toe": "Toe (front / rear, °)",
+      "suspension": "Suspension (front / rear)",
+      "antiRollBar": "Anti-roll bar (front / rear)",
+      "rideHeight": "Ride height (front / rear)",
+      "brakes": "Brakes (pressure / bias, %)",
+      "engineBraking": "Engine braking (%)",
+      "tyrePressure": "Tyre pressure (front · rear, PSI)",
+      "ballast": "Ballast",
+      "fuel": "Starting fuel (kg)"
+    }
   }
 }

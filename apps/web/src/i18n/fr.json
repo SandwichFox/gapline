@@ -1505,6 +1505,23 @@
     "tyre": "Pneu",
     "replay": "Replay",
     "sessionCount_one": "{{count}} session",
-    "sessionCount_other": "{{count}} sessions"
+    "sessionCount_other": "{{count}} sessions",
+    "setups": "Réglages",
+    "setupsNote": "Avant / arrière sauf mention. Une valeur en rouge diffère de la session précédente.",
+    "setupsNone": "Aucun réglage enregistré pour l'instant. Ils sont lus depuis la télémétrie du jeu à partir de maintenant.",
+    "setup": {
+      "wings": "Ailerons (avant / arrière)",
+      "diff": "Différentiel (accélération / décélération, %)",
+      "camber": "Carrossage (avant / arrière, °)",
+      "toe": "Pincement (avant / arrière, °)",
+      "suspension": "Suspension (avant / arrière)",
+      "antiRollBar": "Barre anti-roulis (avant / arrière)",
+      "rideHeight": "Hauteur (avant / arrière)",
+      "brakes": "Freins (pression / répartition, %)",
+      "engineBraking": "Frein moteur (%)",
+      "tyrePressure": "Pression des pneus (avant · arrière, PSI)",
+      "ballast": "Lest",
+      "fuel": "Carburant au départ (kg)"
+    }
   }
 }

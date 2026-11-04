@@ -1505,6 +1505,23 @@
     "tyre": "Pneu",
     "replay": "Replay",
     "sessionCount_one": "{{count}} sessão",
-    "sessionCount_other": "{{count}} sessões"
+    "sessionCount_other": "{{count}} sessões",
+    "setups": "Acertos",
+    "setupsNote": "Frente / trás, salvo indicação. Um valor em vermelho difere da sessão anterior.",
+    "setupsNone": "Ainda não há acertos gravados. Daqui em diante são lidos da telemetria do jogo.",
+    "setup": {
+      "wings": "Asas (frente / trás)",
+      "diff": "Diferencial (acelerando / aliviando, %)",
+      "camber": "Cambagem (frente / trás, °)",
+      "toe": "Convergência (frente / trás, °)",
+      "suspension": "Suspensão (frente / trás)",
+      "antiRollBar": "Barra estabilizadora (frente / trás)",
+      "rideHeight": "Altura (frente / trás)",
+      "brakes": "Travões (pressão / distribuição, %)",
+      "engineBraking": "Freio motor (%)",
+      "tyrePressure": "Pressão dos pneus (frente · trás, PSI)",
+      "ballast": "Lastro",
+      "fuel": "Combustível inicial (kg)"
+    }
   }
 }

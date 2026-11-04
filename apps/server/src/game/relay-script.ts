@@ -4,7 +4,7 @@
 // PowerShell's variable names ignore case: $Name and $name are one variable.
 
 /** The game's packets Gapline reads (packet ids), the only ones the relay sends on. */
-export const RELAYED_PACKETS = [0, 1, 2, 3, 4, 6, 7, 8, 10, 11];
+export const RELAYED_PACKETS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11];
 
 /** A value in a single-quoted PowerShell string; PowerShell also takes typographic quotes as quotes. */
 function quoted(value: string): string {

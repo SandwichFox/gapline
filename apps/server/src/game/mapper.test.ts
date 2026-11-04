@@ -179,6 +179,20 @@ describe('a game session', () => {
     expect(cars['62']).toEqual({ Restricted: true });
   });
 
+  it("has the player's setup", () => {
+    expect(state.topics.GameSetup).toMatchObject({
+      FrontWing: 25,
+      RearWing: 30,
+      DiffOn: 60,
+      Camber: [-2.9, -1.5],
+      BrakeBias: 56,
+      TyrePressure: [22.5, 22.5, 25.1, 25.1],
+      Fuel: 30,
+    });
+    // Sent once: the setup didn't change during the race.
+    expect(r.events.filter((e) => e.topic === 'GameSetup')).toHaveLength(1);
+  });
+
   it('learns the track outline, and has car data and positions for every car', () => {
     const track = state.topics.GameTrack!;
     expect(track.Coverage).toBe(1);
