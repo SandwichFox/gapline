@@ -59,7 +59,7 @@ in `data/` by default.
 
 ## Validation
 
-Run these checks from the repository root before pushing finished work:
+Run these checks from the repository root before pushing a branch for review:
 
 ```sh
 pnpm format:check
@@ -78,19 +78,23 @@ missing). Its configuration starts the test server on port 3100 and creates demo
 Use targeted checks while iterating. Format changed files with Prettier rather than
 reformatting unrelated files. Report any failed or unavailable checks accurately.
 
-## Pushing finished work
+## Branches and pull requests
 
-Push finished work to `main` without asking once the checks above pass, unless the user
-has explicitly requested a different delivery workflow.
+Never push or merge to `main` yourself. Every change goes through a pull request that the
+maintainer reviews and merges.
 
-1. Commit the task's changes on the session's branch and push it. Leave unrelated local
-   changes out of the commit.
-2. Fast-forward `main` to that branch with `git push origin <branch>:main`. Never
-   force-push `main`. If it has advanced, fetch and merge `origin/main` into the session
-   branch, resolve conflicts, rerun the checks and push again.
-3. Check the `CI` and `Docker image` workflow runs on `main` for the pushed commit and
-   fix failures. Do not report a successful delivery while required checks are failing
-   or still pending.
+1. Work on a branch under `testing/` with a short, descriptive English name in kebab-case,
+   for example `testing/discord-webhooks`. Never use `claude/...` branches or generated
+   placeholder names such as `fervent-brahmagupta-9shmnf`. If a session starts on such a
+   branch, rename it before the first push.
+2. Commit only the task's changes, run the checks above and push the branch.
+3. Open a pull request against `main` using `.github/pull_request_template.md`, and list
+   the checks you ran and their results.
+4. Watch the `CI` and `Docker image` runs on the pull request and fix failures on the same
+   branch. If `main` has advanced, merge `origin/main` into the branch, resolve conflicts,
+   rerun the checks and push again. Never force-push a branch someone else is using.
+5. Leave reviewing and merging to the maintainer. Do not report a change as delivered
+   while required checks are failing or still pending.
 
 ## Browser extension releases
 
