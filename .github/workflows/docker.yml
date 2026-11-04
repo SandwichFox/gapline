@@ -47,6 +47,9 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            GAPLINE_BRANCH=${{ github.head_ref || github.ref_name }}
+            GAPLINE_COMMIT=${{ github.event.pull_request.head.sha || github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       # The speech packages are native code for each platform: load each image (from the cache of
@@ -57,6 +60,9 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: gapline:smoke-amd64
+          build-args: |
+            GAPLINE_BRANCH=${{ github.head_ref || github.ref_name }}
+            GAPLINE_COMMIT=${{ github.event.pull_request.head.sha || github.sha }}
           cache-from: type=gha
       - uses: docker/build-push-action@v7
         with:
@@ -64,6 +70,9 @@ jobs:
           platforms: linux/arm64
           load: true
           tags: gapline:smoke-arm64
+          build-args: |
+            GAPLINE_BRANCH=${{ github.head_ref || github.ref_name }}
+            GAPLINE_COMMIT=${{ github.event.pull_request.head.sha || github.sha }}
           cache-from: type=gha
       - name: Smoke test
         run: |

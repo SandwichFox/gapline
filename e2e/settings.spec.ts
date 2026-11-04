@@ -57,3 +57,20 @@ test('settings saved under the F1 Dash name carry over to Gapline', async ({ pag
   expect(stored[0]).toBeNull();
   expect(JSON.parse(stored[1]!).state.language).toBe('de');
 });
+
+test('the About section shows the version, branch and commit of the build', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('gapline.settings', JSON.stringify({ state: { language: 'en' }, version: 3 }));
+  });
+  await page.route('**/api/status', async (route) => {
+    const res = await route.fetch();
+    const status = await res.json();
+    await route.fulfill({
+      response: res,
+      json: { ...status, build: { version: '1.2.3', branch: 'main', commit: 'abcdef0123456789' } },
+    });
+  });
+  await page.goto('/settings#about');
+  await expect(page.getByTestId('build')).toHaveText('v1.2.3 · main · abcdef0');
+  await expect(page.getByTestId('build')).toHaveAttribute('title', 'abcdef0123456789');
+});
