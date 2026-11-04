@@ -12,6 +12,7 @@ import {
   type FeedEvent,
   type GameCar,
   type GameCircuitFit,
+  type GameSetup,
   type GameTrack,
   type PosSample,
   type SessionMeta,
@@ -33,6 +34,7 @@ import { sessionIdOf, type GameEvent, type Header, type Packet } from './packets
 import type {
   CarDamageData,
   CarMotionData,
+  CarSetupData,
   CarStatusData,
   CarTelemetryData,
   LapData,
@@ -174,6 +176,7 @@ export class GameSession {
   private laps: (Lap | undefined)[] = [];
   private statuses: Status[] = [];
   private damages: Damage[] = [];
+  private setups: Read<typeof CarSetupData>[] = [];
   private telemetry: Telemetry[] = [];
   private classification?: Read<typeof PacketFinalClassificationData>;
   private readonly cars: Car[] = Array.from({ length: 22 }, newCar);
@@ -243,6 +246,9 @@ export class GameSession {
         this.statuses = p.data.carStatusData;
         this.onStatus();
         break;
+      case 'carSetups':
+        this.setups = p.data.carSetups;
+        break;
       case 'carDamage':
         this.damages = p.data.carDamageData;
         break;
@@ -277,6 +283,7 @@ export class GameSession {
     if (t - this.last.status >= STATUS_MS) {
       this.last.status = t;
       this.put(t, 'GameCarStatus', { Cars: this.carStatus() });
+      this.putSetup(t);
       this.putTrack(t);
     }
     const paused = this.session?.gamePaused ?? 0;
@@ -869,6 +876,35 @@ export class GameSession {
       TrackTemp: String(s.trackTemperature),
       Rainfall: s.weather >= 3 ? '1' : '0',
     };
+  }
+
+  /** The player's setup. The game sends zeros for cars whose setup isn't the player's to see. */
+  private putSetup(t: number): void {
+    const s = this.setups[this.player];
+    if (!s || (s.fuelLoad === 0 && s.frontWing === 0 && s.rearWing === 0)) return;
+    const setup: GameSetup = {
+      FrontWing: s.frontWing,
+      RearWing: s.rearWing,
+      DiffOn: s.onThrottle,
+      DiffOff: s.offThrottle,
+      Camber: [round(s.frontCamber, 2), round(s.rearCamber, 2)],
+      Toe: [round(s.frontToe, 2), round(s.rearToe, 2)],
+      Suspension: [s.frontSuspension, s.rearSuspension],
+      AntiRollBar: [s.frontAntiRollBar, s.rearAntiRollBar],
+      RideHeight: [s.frontSuspensionHeight, s.rearSuspensionHeight],
+      BrakePressure: s.brakePressure,
+      BrakeBias: s.brakeBias,
+      EngineBraking: s.engineBraking,
+      TyrePressure: [
+        round(s.rearLeftTyrePressure, 1),
+        round(s.rearRightTyrePressure, 1),
+        round(s.frontLeftTyrePressure, 1),
+        round(s.frontRightTyrePressure, 1),
+      ],
+      Ballast: s.ballast,
+      Fuel: round(s.fuelLoad, 1),
+    };
+    this.put(t, 'GameSetup', setup);
   }
 
   private carStatus(): Record<string, GameCar> {

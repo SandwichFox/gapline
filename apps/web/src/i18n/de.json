@@ -1505,6 +1505,23 @@
     "tyre": "Reifen",
     "replay": "Replay",
     "sessionCount_one": "{{count}} Sitzung",
-    "sessionCount_other": "{{count}} Sitzungen"
+    "sessionCount_other": "{{count}} Sitzungen",
+    "setups": "Setups",
+    "setupsNote": "Vorne / hinten, wenn nicht anders angegeben. Ein roter Wert weicht von der Sitzung davor ab.",
+    "setupsNone": "Noch keine Setups aufgezeichnet. Sie werden ab jetzt aus der Telemetrie des Spiels gelesen.",
+    "setup": {
+      "wings": "Flügel (vorn / hinten)",
+      "diff": "Differenzial (Gas an / aus, %)",
+      "camber": "Sturz (vorn / hinten, °)",
+      "toe": "Spur (vorn / hinten, °)",
+      "suspension": "Federung (vorn / hinten)",
+      "antiRollBar": "Stabilisator (vorn / hinten)",
+      "rideHeight": "Bodenfreiheit (vorn / hinten)",
+      "brakes": "Bremsen (Druck / Balance, %)",
+      "engineBraking": "Motorbremse (%)",
+      "tyrePressure": "Reifendruck (vorn · hinten, PSI)",
+      "ballast": "Ballast",
+      "fuel": "Starttank (kg)"
+    }
   }
 }
