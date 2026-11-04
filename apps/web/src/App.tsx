@@ -37,6 +37,7 @@ const Analysis = lazyPage(() => import('./pages/analysis/Analysis').then((m) => 
 const GameProgress = lazyPage(() => import('./pages/GameProgress').then((m) => m.GameProgress));
 const Results = lazyPage(() => import('./pages/Results').then((m) => m.Results));
 const Settings = lazyPage(() => import('./pages/settings/Settings').then((m) => m.Settings));
+const Admin = lazyPage(() => import('./pages/admin/Admin').then((m) => m.Admin));
 const Stream = lazyPage(() => import('./pages/Stream').then((m) => m.Stream));
 const Summary = lazyPage(() => import('./pages/Summary').then((m) => m.Summary));
 const OverlayPage = lazyPage(() => import('./overlay/OverlayPage').then((m) => m.OverlayPage));
@@ -71,6 +72,7 @@ export function loadOpeningPage(): Promise<unknown> {
     'f1-25': GameProgress,
     results: Results,
     settings: Settings,
+    admin: Admin,
     stream: Stream,
   };
   return page[first]?.preload() ?? Promise.resolve();
@@ -104,6 +106,7 @@ const router = createBrowserRouter([
       { path: 'f1-25', element: <GameProgress /> },
       { path: 'results/:year/:round', element: <Results /> },
       { path: 'settings', element: <Settings /> },
+      { path: 'admin', element: <Admin /> },
       { path: 'stream', element: <Stream /> },
       { path: 'summary/:id', element: <Summary /> },
     ],

@@ -6,6 +6,13 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Server admin page:** `/admin`, linked from Settings → About and opened with the admin token
+  (asked once, kept in the browser), brings the server's state together in four cards: status
+  (live source, the F1 TV token's time left as a countdown with a field to replace it, archive,
+  F1 25 telemetry, version and the server's settings, read-only), storage (the room `DATA_DIR`
+  takes and the stored sessions with date, type and size, each with a delete button), every
+  webhook with its last delivery to test or delete, and maintenance (clear caches, reconnect the
+  live timing recorder). Needs `ADMIN_TOKEN`.
 - **Delete stored sessions:** with the admin token set in Settings, the Analysis page has a
   **Delete from server** button that removes a stored session (recording or download) so it can be
   downloaded again. A session being recorded or downloaded is refused.
