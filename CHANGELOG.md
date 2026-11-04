@@ -6,6 +6,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Delete stored sessions:** with the admin token set in Settings, the Analysis page has a
+  **Delete from server** button that removes a stored session (recording or download) so it can be
+  downloaded again. A session being recorded or downloaded is refused.
 - **Fix:** the Telemetry tab of the Analysis page no longer shows “Loading…” forever for a stored
   session without timed laps; it says that there are no laps instead.
 - **F1 25 progress:** a page of its own (shown once the game has recorded a session) follows your

@@ -122,7 +122,8 @@ See the [full feature guide and screenshots](docs/features.md) for details.
 
 Copy [.env.example](.env.example) to `.env` for optional settings. It documents live sources,
 authentication, game telemetry, notifications and team radio options. Set `ADMIN_TOKEN` to
-manage the F1 TV token and game relays through the dashboard.
+manage the F1 TV token and game relays through the dashboard, and to delete stored sessions
+from the Analysis page.
 
 Recordings, downloaded replays, caches and stored credentials live in `DATA_DIR` (`./data`
 by default). In Docker, Compose fixes the container's bind address, port and data path;

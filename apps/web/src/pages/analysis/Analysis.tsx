@@ -3,7 +3,7 @@
 
 import type { CatalogEntry, CatalogMeeting } from '@gapline/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { Download as DownloadIcon, FileText, Play } from 'lucide-react';
+import { Download as DownloadIcon, FileText, Play, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useSearchParams } from 'react-router';
@@ -12,12 +12,14 @@ import { PillSelect } from '../../components/PillSelect';
 import { TopBar } from '../../components/TopBar';
 import {
   ApiError,
+  deleteSession,
   lapsCsvUrl,
   prepareReplay,
   useCatalog,
   useReplayStatus,
   useSessionLaps,
 } from '../../lib/api';
+import { readAdmin } from '../../lib/admin';
 import { formatDate, place } from '../../lib/format';
 import { FidelityBadge } from '../Replays';
 import { YearSelect } from '../Schedule';
@@ -174,11 +176,49 @@ function SessionHeader({
                   <DownloadIcon size={14} /> {t('analysis.exportLaps')}
                 </PillDownload>
               ) : null}
+              {current.prepared ? <DeleteSession entry={current} /> : null}
             </span>
           ) : null}
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** Removes the session from the server, for the admin (the token is set in the settings). */
+function DeleteSession({ entry }: { entry: CatalogEntry }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const [error, setError] = useState<string>();
+  const admin = readAdmin().value;
+  if (!admin) return null;
+  const name = `${entry.meetingName} · ${entry.sessionName}`;
+  return (
+    <>
+      <button
+        type="button"
+        data-testid="analysis-delete"
+        onClick={() => {
+          if (!window.confirm(t('analysis.deleteConfirm', { name }))) return;
+          setError(undefined);
+          deleteSession(entry.id, admin).then(
+            () => {
+              queryClient.removeQueries({ queryKey: ['analysis', entry.id] });
+              queryClient.removeQueries({ queryKey: ['lap-telemetry', entry.id] });
+              void queryClient.invalidateQueries({ queryKey: ['catalog'] });
+              void queryClient.invalidateQueries({ queryKey: ['analysis', entry.id] });
+            },
+            (err: Error) => setError(err.message),
+          );
+        }}
+        className="inline-flex items-center gap-1.5 rounded-full border-2 border-s-critical px-4 py-1.5 text-sm font-bold text-s-critical hover:bg-s-critical hover:text-page"
+      >
+        <Trash2 size={14} /> {t('analysis.deleteSession')}
+      </button>
+      {error ? (
+        <span className="text-sm text-s-critical">{t('analysis.deleteFailed', { message: error })}</span>
+      ) : null}
+    </>
   );
 }
 
