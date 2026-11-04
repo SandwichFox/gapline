@@ -6,6 +6,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **About page:** Settings → About shows the version, git branch and commit the server was
+  built from. Docker images get them from the CI build; a local build reads them from git.
+
 ## 0.1.0 – 2026-11-03
 
 The first release.
