@@ -44,6 +44,7 @@
 - A **car status** panel for your car (or any other): fuel, battery and deploy mode, wear and temperatures of each tyre, brake temperatures, damage and power unit wear.
 - Your car is selected and marked **You** in the timing, the stream overlay and the map.
 - Every game session is recorded and can be replayed, like a real race. F1's live timing stays one switch away.
+- **Progress:** the **F1 25** page (it appears once a game session is recorded) follows your laps track by track: personal best, best and ideal lap (best sectors put together) and median lap with its spread for each session, a chart over the sessions and a table with replay links. Only clean laps count towards the ideal and median lap: no pit laps, no laps under yellow flags or safety car, none slower than 107 % of the session's best. The summaries are cached in `DATA_DIR/game/progress.json`; a long history is read in a few sessions per request, so the page fills in within seconds.
 - [Setting it up](game-telemetry.md)
 
 ## Quality of life

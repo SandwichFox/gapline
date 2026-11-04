@@ -6,6 +6,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **F1 25 progress:** a page of its own (shown once the game has recorded a session) follows your
+  progress track by track: personal best, best lap, ideal lap and consistency of each recorded game
+  session, a chart over the sessions and a table with links to the replays.
 - **CSV export:** all laps of a session (times, sectors, positions, gaps, tyres) from the Analysis
   page, and the telemetry of a single lap from the Telemetry tab, as CSV files for spreadsheets
   and scripts.

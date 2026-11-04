@@ -15,7 +15,8 @@
     "analysis": "Análisis",
     "season": "Temporada",
     "home": "Inicio",
-    "more": "Más"
+    "more": "Más",
+    "game": "F1 25"
   },
   "home": {
     "title": "Inicio",
@@ -1479,5 +1480,31 @@
     "gainMs": "Ganancia con nuevos (s)",
     "degMs": "Degradación (s/vuelta)",
     "warmupMs": "Calentamiento (s)"
+  },
+  "gameProgress": {
+    "title": "Progreso en F1 25",
+    "track": "Circuito",
+    "reading": "Leyendo {{count}} sesiones grabadas más…",
+    "empty": "Aún no hay sesiones de F1 25 grabadas. Conduce una sesión con la telemetría UDP del juego activada y tu progreso aparecerá aquí.",
+    "personalBest": "Mejor marca personal",
+    "sessions": "Sesiones",
+    "laps": "Vueltas",
+    "improvement": "Mejora",
+    "sinceFirst": "desde la primera sesión",
+    "allKinds": "Todas",
+    "best": "Mejor vuelta",
+    "ideal": "Vuelta ideal",
+    "median": "Vuelta mediana",
+    "chart": "Tiempos por sesión",
+    "chartNote": "Mejor vuelta por sesión, vuelta ideal (mejores sectores combinados) y mediana de las vueltas limpias. Menos es más rápido.",
+    "needTwo": "El gráfico necesita dos sesiones con una vuelta cronometrada en este circuito.",
+    "table": "Sesiones",
+    "date": "Fecha",
+    "session": "Sesión",
+    "cleanLaps": "Vueltas limpias",
+    "tyre": "Neumático",
+    "replay": "Repetición",
+    "sessionCount_one": "{{count}} sesión",
+    "sessionCount_other": "{{count}} sesiones"
   }
 }

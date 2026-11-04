@@ -2,6 +2,7 @@ import {
   CalendarDays,
   ChartSpline,
   Flag,
+  Gamepad2,
   History,
   House,
   Radio,
@@ -16,6 +17,7 @@ import { useReplayProgress } from '../lib/replay-progress';
 import { applyLanguage } from '../i18n';
 import { applyAppearance } from '../lib/appearance';
 import { useFullscreen } from '../lib/fullscreen';
+import { useGameSessions } from '../lib/game';
 import { usePushPrefsSync } from '../lib/push';
 import { useSettings } from '../lib/settings';
 import { useAppearance } from '../lib/use-appearance';
@@ -50,6 +52,7 @@ export function AppShell() {
   useEffect(() => applyLanguage(language), [language]);
   usePushPrefsSync();
 
+  const hasGame = (useGameSessions().data?.length ?? 0) > 0;
   const links: PageLink[] = [
     { to: '/home', label: t('nav.home'), icon: <House size={20} /> },
     { to: '/', label: t('nav.live'), icon: <Radio size={20} />, end: true },
@@ -58,6 +61,7 @@ export function AppShell() {
     { to: '/standings', label: t('nav.standings'), icon: <Trophy size={20} /> },
     { to: '/season', label: t('nav.season'), icon: <Flag size={20} /> },
     { to: '/analysis', label: t('nav.analysis'), icon: <ChartSpline size={20} /> },
+    ...(hasGame ? [{ to: '/f1-25', label: t('nav.game'), icon: <Gamepad2 size={20} /> }] : []),
     { to: '/settings', label: t('nav.settings'), icon: <SettingsIcon size={20} /> },
   ];
 

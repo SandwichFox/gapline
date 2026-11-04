@@ -15,7 +15,8 @@
     "analysis": "Analyse",
     "season": "Saison",
     "home": "Accueil",
-    "more": "Plus"
+    "more": "Plus",
+    "game": "F1 25"
   },
   "home": {
     "title": "Accueil",
@@ -1479,5 +1480,31 @@
     "gainMs": "Gain pneus neufs (s)",
     "degMs": "Dégradation (s/tour)",
     "warmupMs": "Chauffe (s)"
+  },
+  "gameProgress": {
+    "title": "Progression F1 25",
+    "track": "Circuit",
+    "reading": "Lecture de {{count}} sessions enregistrées de plus…",
+    "empty": "Aucune session F1 25 enregistrée pour l'instant. Roule une session avec la télémétrie UDP du jeu activée et ta progression apparaîtra ici.",
+    "personalBest": "Record personnel",
+    "sessions": "Sessions",
+    "laps": "Tours",
+    "improvement": "Amélioration",
+    "sinceFirst": "depuis la première session",
+    "allKinds": "Toutes",
+    "best": "Meilleur tour",
+    "ideal": "Tour idéal",
+    "median": "Tour médian",
+    "chart": "Temps par session",
+    "chartNote": "Meilleur tour par session, tour idéal (meilleurs secteurs combinés) et médiane des tours propres. Plus bas, c'est plus rapide.",
+    "needTwo": "Le graphique demande deux sessions avec un tour chronométré sur ce circuit.",
+    "table": "Sessions",
+    "date": "Date",
+    "session": "Session",
+    "cleanLaps": "Tours propres",
+    "tyre": "Pneu",
+    "replay": "Replay",
+    "sessionCount_one": "{{count}} session",
+    "sessionCount_other": "{{count}} sessions"
   }
 }
