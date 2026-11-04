@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { isGameSession, type SessionMeta } from '@gapline/core';
+import { isGameSession, type GameProgressResponse, type SessionMeta } from '@gapline/core';
 import { api } from './api';
 import { PRESET_IDS, useLayout } from './layout';
 import { useSettings } from './settings';
@@ -48,6 +48,15 @@ export function useGameSessions() {
   return useQuery({
     queryKey: ['game-sessions'],
     queryFn: () => api<GameSessionEntry[]>('/api/game/sessions'),
+  });
+}
+
+/** The player's summaries of the recorded game sessions; asks again while the server still reads some. */
+export function useGameProgress() {
+  return useQuery({
+    queryKey: ['game-progress'],
+    queryFn: () => api<GameProgressResponse>('/api/game/progress'),
+    refetchInterval: (q) => ((q.state.data?.pending ?? 0) > 0 ? 2000 : false),
   });
 }
 

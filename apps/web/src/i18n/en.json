@@ -15,7 +15,8 @@
     "analysis": "Analysis",
     "season": "Season",
     "home": "Home",
-    "more": "More"
+    "more": "More",
+    "game": "F1 25"
   },
   "home": {
     "title": "Home",
@@ -1479,5 +1480,31 @@
     "gainMs": "Fresh gain (s)",
     "degMs": "Degradation (s/lap)",
     "warmupMs": "Warm-up (s)"
+  },
+  "gameProgress": {
+    "title": "F1 25 progress",
+    "track": "Track",
+    "reading": "Reading {{count}} more recorded sessions…",
+    "empty": "No F1 25 sessions recorded yet. Drive a session with the game's UDP telemetry on and your progress shows up here.",
+    "personalBest": "Personal best",
+    "sessions": "Sessions",
+    "laps": "Laps",
+    "improvement": "Improvement",
+    "sinceFirst": "since the first session",
+    "allKinds": "All",
+    "best": "Best lap",
+    "ideal": "Ideal lap",
+    "median": "Median lap",
+    "chart": "Lap times by session",
+    "chartNote": "Best lap per session, the ideal lap (best sectors put together) and the median of the clean laps. Lower is faster.",
+    "needTwo": "Two sessions with a timed lap on this track are needed for the chart.",
+    "table": "Sessions",
+    "date": "Date",
+    "session": "Session",
+    "cleanLaps": "Clean laps",
+    "tyre": "Tyre",
+    "replay": "Replay",
+    "sessionCount_one": "{{count}} session",
+    "sessionCount_other": "{{count}} sessions"
   }
 }

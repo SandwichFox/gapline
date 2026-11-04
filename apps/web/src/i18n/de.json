@@ -15,7 +15,8 @@
     "analysis": "Analyse",
     "season": "Saison",
     "home": "Start",
-    "more": "Mehr"
+    "more": "Mehr",
+    "game": "F1 25"
   },
   "home": {
     "title": "Start",
@@ -1479,5 +1480,31 @@
     "gainMs": "Frische-Vorteil (s)",
     "degMs": "Abbau (s/Runde)",
     "warmupMs": "Aufwärmen (s)"
+  },
+  "gameProgress": {
+    "title": "F1-25-Fortschritt",
+    "track": "Strecke",
+    "reading": "Lese {{count}} weitere aufgezeichnete Sitzungen…",
+    "empty": "Noch keine F1-25-Sitzungen aufgezeichnet. Fahre eine Sitzung mit eingeschalteter UDP-Telemetrie des Spiels, dann erscheint dein Fortschritt hier.",
+    "personalBest": "Persönliche Bestzeit",
+    "sessions": "Sitzungen",
+    "laps": "Runden",
+    "improvement": "Verbesserung",
+    "sinceFirst": "seit der ersten Sitzung",
+    "allKinds": "Alle",
+    "best": "Beste Runde",
+    "ideal": "Ideale Runde",
+    "median": "Median-Runde",
+    "chart": "Rundenzeiten je Sitzung",
+    "chartNote": "Beste Runde je Sitzung, ideale Runde (beste Sektoren zusammengesetzt) und Median der sauberen Runden. Niedriger ist schneller.",
+    "needTwo": "Für das Diagramm braucht es zwei Sitzungen mit gezeiteter Runde auf dieser Strecke.",
+    "table": "Sitzungen",
+    "date": "Datum",
+    "session": "Sitzung",
+    "cleanLaps": "Saubere Runden",
+    "tyre": "Reifen",
+    "replay": "Replay",
+    "sessionCount_one": "{{count}} Sitzung",
+    "sessionCount_other": "{{count}} Sitzungen"
   }
 }
