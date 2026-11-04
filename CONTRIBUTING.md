@@ -93,6 +93,10 @@ logs, captures, URLs and screenshots before sharing them.
 
 ## Release a version
 
+Versions bundle changes: regular pull requests only add to **Unreleased** in `CHANGELOG.md`
+and leave version numbers alone. The maintainer decides when enough has collected for a
+release, which then gets its own pull request.
+
 1. Note user-visible changes under **Unreleased** in `CHANGELOG.md` as they land.
 2. To release, rename that section to the version and date (semantic versioning), add an empty
    **Unreleased** above it, and set the same version in the `package.json` files of
