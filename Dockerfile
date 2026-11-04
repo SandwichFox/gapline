@@ -12,6 +12,9 @@ COPY apps/extension/package.json apps/extension/
 COPY packages/core/package.json packages/core/
 RUN pnpm install --frozen-lockfile
 COPY . .
+# The build's git branch and commit, shown on the About page (the image has no .git).
+ARG GAPLINE_BRANCH=""
+ARG GAPLINE_COMMIT=""
 RUN pnpm build
 
 # --- radio: speech recognition for team radio, native code for the target platform ---

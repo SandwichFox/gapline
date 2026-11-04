@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useServerStatus } from '../../lib/api';
+import { useServerStatus, type ServerStatus } from '../../lib/api';
 import { Row, Rows, StatusLine } from './controls';
 
 /** Where the data comes from right now, and what Gapline is. */
@@ -35,7 +35,25 @@ export function AboutSettings() {
         </Row>
       ) : null}
       <Row label="Gapline" hint={t('settings.disclaimer')} />
+      {data?.build ? <BuildRow build={data.build} /> : null}
       <Row label={t('settings.dataCredits')} hint={t('settings.credits')} />
     </Rows>
+  );
+}
+
+/** The version, git branch and commit the server was built from. */
+function BuildRow({ build }: { build: ServerStatus['build'] }) {
+  const { t } = useTranslation();
+  const parts = [
+    build.version ? `v${build.version}` : null,
+    build.branch,
+    build.commit ? build.commit.slice(0, 7) : null,
+  ].filter(Boolean);
+  return (
+    <Row label={t('settings.build')} hint={t('settings.buildHint')}>
+      <span data-testid="build" title={build.commit ?? undefined} className="font-mono text-sm">
+        {parts.length > 0 ? parts.join(' · ') : t('settings.buildUnknown')}
+      </span>
+    </Row>
   );
 }
