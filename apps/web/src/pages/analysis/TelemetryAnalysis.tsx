@@ -44,6 +44,8 @@ export function TelemetryAnalysis({ data, session }: { data: SessionLaps; sessio
   const queries = useLapTelemetries(session, resolved);
 
   if (!data.telemetry) return <p className="mt-4 text-ink-3">{t('analysis.noTelemetry')}</p>;
+  // Without a timed lap there is nothing to pick or fetch; don't wait for telemetry forever.
+  if (!drivers.length) return <p className="mt-4 text-ink-3">{t('analysis.noLaps')}</p>;
   const byNum = new Map(drivers.map((d) => [d.num, d]));
   const traces = queries.map((q) => (q.data ? lapTrace(q.data, q.data.car, q.data.pos) : undefined));
   const ready = traces.length > 0 && traces.every((x): x is LapTrace => Boolean(x));
