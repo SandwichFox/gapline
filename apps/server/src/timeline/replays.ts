@@ -70,6 +70,13 @@ export class ReplayService {
     this.cache.delete(id);
   }
 
+  /** Forgets every loaded replay: the next viewer reads it from disk again. */
+  clear(): number {
+    const n = this.cache.size;
+    this.cache.clear();
+    return n;
+  }
+
   private async loadUncached(id: string): Promise<Timeline> {
     let stored = await this.store.readMeta(id);
     // A demo session not stored is made, never fetched.

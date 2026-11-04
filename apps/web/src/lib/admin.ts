@@ -24,3 +24,29 @@ export function storeAdmin(value: string, remember: boolean): void {
     // storage unavailable
   }
 }
+
+export function forgetAdmin(): void {
+  try {
+    localStorage.removeItem(ADMIN_KEY);
+    sessionStorage.removeItem(ADMIN_KEY);
+  } catch {
+    // storage unavailable
+  }
+}
+
+/** How the F1 TV token stands: fine, under a day left (`soon`), or expired, and the time left. */
+export function tokenCountdown(
+  expiresAt: number | undefined,
+  now = Date.now(),
+): { level: 'ok' | 'soon' | 'expired'; days: number; hours: number; minutes: number } | undefined {
+  if (expiresAt === undefined) return undefined;
+  const left = expiresAt - now;
+  if (left <= 0) return { level: 'expired', days: 0, hours: 0, minutes: 0 };
+  const minutes = Math.floor(left / 60_000);
+  return {
+    level: left < 24 * 3_600_000 ? 'soon' : 'ok',
+    days: Math.floor(minutes / 1440),
+    hours: Math.floor((minutes % 1440) / 60),
+    minutes: minutes % 60,
+  };
+}
