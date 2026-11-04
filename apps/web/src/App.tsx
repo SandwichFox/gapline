@@ -34,12 +34,26 @@ const Schedule = lazyPage(() => import('./pages/Schedule').then((m) => m.Schedul
 const Standings = lazyPage(() => import('./pages/Standings').then((m) => m.Standings));
 const Season = lazyPage(() => import('./pages/Season').then((m) => m.Season));
 const Analysis = lazyPage(() => import('./pages/analysis/Analysis').then((m) => m.Analysis));
+const GameProgress = lazyPage(() => import('./pages/GameProgress').then((m) => m.GameProgress));
 const Results = lazyPage(() => import('./pages/Results').then((m) => m.Results));
 const Settings = lazyPage(() => import('./pages/settings/Settings').then((m) => m.Settings));
 const Stream = lazyPage(() => import('./pages/Stream').then((m) => m.Stream));
 const Summary = lazyPage(() => import('./pages/Summary').then((m) => m.Summary));
 const OverlayPage = lazyPage(() => import('./overlay/OverlayPage').then((m) => m.OverlayPage));
-const PAGES = [Live, Home, Replays, Replay, Schedule, Standings, Season, Analysis, Results, Settings, Stream];
+const PAGES = [
+  Live,
+  Home,
+  Replays,
+  Replay,
+  Schedule,
+  Standings,
+  Season,
+  Analysis,
+  GameProgress,
+  Results,
+  Settings,
+  Stream,
+];
 
 /** The page the browser opened on, loaded: the app renders after it. */
 export function loadOpeningPage(): Promise<unknown> {
@@ -54,6 +68,7 @@ export function loadOpeningPage(): Promise<unknown> {
     standings: Standings,
     season: Season,
     analysis: Analysis,
+    'f1-25': GameProgress,
     results: Results,
     settings: Settings,
     stream: Stream,
@@ -86,6 +101,7 @@ const router = createBrowserRouter([
       { path: 'analysis', element: <Navigate to="/analysis/laps" replace /> },
       { path: 'analysis/laps', element: <Analysis tab="laps" /> },
       { path: 'analysis/telemetry', element: <Analysis tab="telemetry" /> },
+      { path: 'f1-25', element: <GameProgress /> },
       { path: 'results/:year/:round', element: <Results /> },
       { path: 'settings', element: <Settings /> },
       { path: 'stream', element: <Stream /> },
