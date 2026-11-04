@@ -53,7 +53,8 @@ in `data/` by default.
 - Put user-facing dashboard text in `apps/web/src/i18n` and update all six languages:
   English, German, Spanish, French, Italian and Portuguese.
 - Update `README.md` and `.env.example` when features or configuration change.
-- Note user-visible changes under **Unreleased** in `CHANGELOG.md`.
+- Note user-visible changes under **Unreleased** in `CHANGELOG.md`. Do not raise version
+  numbers as part of a change; see [Versions and releases](#versions-and-releases).
 - Keep tokens, local recordings, caches and generated build output out of commits.
   Signed Firefox releases are the intentional exception described below.
 
@@ -96,12 +97,25 @@ maintainer reviews and merges.
 5. Leave reviewing and merging to the maintainer. Do not report a change as delivered
    while required checks are failing or still pending.
 
+## Versions and releases
+
+Changes are bundled into releases instead of each one becoming a version.
+
+- Collect changes under **Unreleased** in `CHANGELOG.md`. Leave the version in the
+  `package.json` files, git tags and GitHub releases alone in regular pull requests.
+- Prepare a release only when the maintainer asks for one, in its own pull request, as
+  described in [Release a version](CONTRIBUTING.md#release-a-version). A release groups
+  everything under **Unreleased** since the previous version.
+- Bundle extension changes the same way: raise the extension version only when the
+  maintainer wants a new store upload or Firefox signing, not with each extension change.
+
 ## Browser extension releases
 
 `pnpm build` produces per-browser extension zips in `apps/extension/dist`.
 
-- Raise the version in `apps/extension/package.json` for every upload to addons.mozilla.org
-  or the Chrome Web Store; both reject previously uploaded versions.
+- Raise the version in `apps/extension/package.json` once per upload to addons.mozilla.org
+  or the Chrome Web Store, covering all extension changes since the last upload; both stores
+  reject previously uploaded versions.
 - Follow `apps/extension/store/README.md` for Chrome Web Store packaging and listing details.
 - Follow `apps/extension/signed/README.md` for Firefox signing. Store Mozilla-signed builds
   as `apps/extension/signed/gapline-extension-firefox-<version>.xpi`.
