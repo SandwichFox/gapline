@@ -52,6 +52,9 @@ test('the game race on the dashboard, in an overlay, and as a replay', async ({ 
     await expect(page.getByTestId('tower-row')).toHaveCount(10, { timeout: 20_000 });
     await expect(page.getByTestId('game-badge')).toHaveText('F1 25');
     await expect(page.getByTestId('session-header')).toContainText('Dutch Grand Prix');
+    // Nothing to line up with a TV broadcast or to catch up on: the player is driving it.
+    await expect(page.getByTestId('sync-button')).toHaveCount(0);
+    await expect(page.getByTestId('catch-up')).toHaveCount(0);
 
     // The player's car: marked, selected, and its car status on the game layout.
     const you = page.locator('[data-testid="tower-row"][data-player]');

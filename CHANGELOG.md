@@ -6,6 +6,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Fix:** with F1 25 as the live source, the live page no longer offers **Sync with TV** or
+  **What did I miss?**, which only fit F1's broadcast; a TV delay set for F1 no longer holds back
+  the game's data.
 - **Server admin page:** `/admin`, linked from Settings → About and opened with the admin token
   (asked once, kept in the browser), brings the server's state together in four cards: status
   (live source, the F1 TV token's time left as a countdown with a field to replace it, archive,
