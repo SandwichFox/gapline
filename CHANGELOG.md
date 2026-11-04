@@ -6,6 +6,8 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Fix:** the Telemetry tab of the Analysis page no longer shows “Loading…” forever for a stored
+  session without timed laps; it says that there are no laps instead.
 - **F1 25 progress:** a page of its own (shown once the game has recorded a session) follows your
   progress track by track: personal best, best lap, ideal lap and consistency of each recorded game
   session, a chart over the sessions and a table with links to the replays. The car setup of
