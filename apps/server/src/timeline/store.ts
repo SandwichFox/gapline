@@ -77,6 +77,14 @@ export class SessionStore {
     return out;
   }
 
+  /** Removes a stored session with all its sources; false if there was none. */
+  async remove(id: string): Promise<boolean> {
+    const dir = this.sessionDir(id);
+    if (!(await this.readMeta(id))) return false;
+    await fs.rm(dir, { recursive: true, force: true });
+    return true;
+  }
+
   async has(id: string, source: SourceName): Promise<boolean> {
     try {
       await fs.access(this.eventsFile(id, source));

@@ -2,8 +2,10 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import Fastify from 'fastify';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { SessionMeta } from '@gapline/core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TokenStore } from '../auth/f1tv-token';
+import { SessionStore } from '../timeline/store';
 import { registerAdmin } from './admin';
 import type { ApiDeps } from './api';
 
@@ -45,5 +47,27 @@ describe('the admin API', () => {
     expect((await post('wrong')).statusCode).toBe(401);
     expect((await post('admin')).json()).toMatchObject({ present: true, expiresAt: 2_000_000_000_000 });
     expect(tokens.get()).toBe(jwt);
+  });
+
+  it('deletes a stored session with the admin token only', async () => {
+    const app = Fastify();
+    const store = new SessionStore(dir);
+    const meta = { id: 'demo-race' } as SessionMeta;
+    await store.writeMeta('demo-race', { meta, sources: {} });
+    const replays = { invalidate: vi.fn() };
+    const preparer = { status: async () => ({ id: 'demo-race', state: 'ready' }) };
+    const live = { timeline: { meta: { id: '1' } }, status: { connected: false } };
+    const deps = { config: { adminToken: 'admin' }, store, replays, preparer, live };
+    registerAdmin(app, deps as unknown as ApiDeps);
+    await app.ready();
+    const del = (id: string, t = 'admin') =>
+      app.inject({ method: 'DELETE', url: `/api/admin/sessions/${id}`, headers: auth(t) });
+    expect((await del('demo-race', 'wrong')).statusCode).toBe(401);
+    expect(await store.readMeta('demo-race')).toBeDefined();
+    expect((await del('..%2Fx')).statusCode).toBe(400);
+    expect((await del('demo-race')).json()).toEqual({ ok: true });
+    expect(await store.readMeta('demo-race')).toBeUndefined();
+    expect(replays.invalidate).toHaveBeenCalledWith('demo-race');
+    expect((await del('demo-race')).statusCode).toBe(404);
   });
 });
