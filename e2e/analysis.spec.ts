@@ -1,3 +1,4 @@
+import fs from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 // The analysis pages on the stored demo race (see e2e/serve.mjs).
@@ -46,4 +47,47 @@ test('telemetry: several laps over the lap distance', async ({ page }) => {
   // The tab keeps the session.
   await page.getByRole('link', { name: 'Lap times' }).click();
   await expect(page).toHaveURL(/\/analysis\/laps\?.*session=demo-race/);
+});
+
+test('lap times and one lap’s telemetry download as CSV files', async ({ page }) => {
+  await page.goto('/analysis/laps?year=2026&session=demo-race');
+  const [laps] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByTestId('analysis-header').getByTestId('analysis-laps-csv').click(),
+  ]);
+  expect(laps.suggestedFilename()).toBe('gapline_2026_demo-grand-prix-synthetic_race_laps.csv');
+  const lapsCsv = await fs.readFile((await laps.path())!, 'utf8');
+  expect(lapsCsv.startsWith('\uFEFFdriver,number,name,team,lap,lap_time_s,')).toBe(true);
+  const rows = lapsCsv.trim().split('\r\n');
+  expect(rows.length).toBeGreaterThan(50);
+  // The session's fastest lap, as the analysis shows it: 1:28.836 by RIV on lap 14.
+  expect(rows.some((r) => /^RIV,.*,14,88\.836,/.test(r))).toBe(true);
+
+  await page.goto('/analysis/telemetry?year=2026&session=demo-race');
+  const [trace] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByTestId('telemetry-csv').first().click(),
+  ]);
+  expect(trace.suggestedFilename()).toBe(
+    'gapline_2026_demo-grand-prix-synthetic_race_riv-lap14-telemetry.csv',
+  );
+  const traceCsv = await fs.readFile((await trace.path())!, 'utf8');
+  expect(traceCsv.startsWith('\uFEFF')).toBe(true);
+  const samples = traceCsv.trim().split('\r\n');
+  expect(samples[0]).toBe('driver,lap,time_s,distance_m,speed_kmh,throttle_pct,brake,gear,rpm,drs,x,y,z');
+  expect(samples.length).toBeGreaterThan(50);
+  expect(samples[1]).toMatch(/^RIV,14,0\.000,0,/);
+  expect(samples.at(-1)).toMatch(/^RIV,14,88\.836,/);
+});
+
+test('spoiler mode hides the analysis, and with it the CSV downloads', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'gapline.settings',
+      JSON.stringify({ state: { language: 'en', spoilerFree: true }, version: 3 }),
+    );
+  });
+  await page.goto('/analysis/laps?year=2026&session=demo-race');
+  await expect(page.getByTestId('spoiler-notice')).toBeVisible();
+  await expect(page.getByTestId('analysis-laps-csv')).toHaveCount(0);
 });

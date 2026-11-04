@@ -1139,6 +1139,8 @@
     "title": "Analyse",
     "laps": "Rundenzeiten",
     "telemetry": "Telemetrie",
+    "exportLaps": "Alle Runden als CSV",
+    "exportTelemetry": "Telemetrie von {{tla}}, Runde {{lap}}, als CSV laden",
     "session": "Session",
     "pick": "Session wählen",
     "notStored": "{{name}} ist noch nicht auf diesem Server. Zum Auswerten herunterladen (das kann ein paar Minuten dauern).",

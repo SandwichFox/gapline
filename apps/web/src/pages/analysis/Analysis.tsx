@@ -3,14 +3,21 @@
 
 import type { CatalogEntry, CatalogMeeting } from '@gapline/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { FileText, Play } from 'lucide-react';
+import { Download as DownloadIcon, FileText, Play } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useSearchParams } from 'react-router';
-import { PillLink } from '../../components/PageSection';
+import { PillDownload, PillLink } from '../../components/PageSection';
 import { PillSelect } from '../../components/PillSelect';
 import { TopBar } from '../../components/TopBar';
-import { ApiError, prepareReplay, useCatalog, useReplayStatus, useSessionLaps } from '../../lib/api';
+import {
+  ApiError,
+  lapsCsvUrl,
+  prepareReplay,
+  useCatalog,
+  useReplayStatus,
+  useSessionLaps,
+} from '../../lib/api';
 import { formatDate, place } from '../../lib/format';
 import { FidelityBadge } from '../Replays';
 import { YearSelect } from '../Schedule';
@@ -161,6 +168,11 @@ function SessionHeader({
                 <PillLink to={`/summary/${current.id}`}>
                   <FileText size={14} /> {t('summary.link')}
                 </PillLink>
+              ) : null}
+              {laps ? (
+                <PillDownload href={lapsCsvUrl(current.id)} testId="analysis-laps-csv">
+                  <DownloadIcon size={14} /> {t('analysis.exportLaps')}
+                </PillDownload>
               ) : null}
             </span>
           ) : null}

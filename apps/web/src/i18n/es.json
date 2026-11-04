@@ -1139,6 +1139,8 @@
     "title": "Análisis",
     "laps": "Tiempos por vuelta",
     "telemetry": "Telemetría",
+    "exportLaps": "Todas las vueltas en CSV",
+    "exportTelemetry": "Descargar la telemetría de {{tla}}, vuelta {{lap}}, en CSV",
     "session": "Sesión",
     "pick": "Elige una sesión",
     "notStored": "{{name}} aún no está en este servidor. Descárgala para analizarla (puede tardar unos minutos).",
