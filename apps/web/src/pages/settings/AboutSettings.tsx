@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { useServerStatus, type ServerStatus } from '../../lib/api';
 import { Row, Rows, StatusLine } from './controls';
 
@@ -32,6 +33,17 @@ export function AboutSettings() {
             </StatusLine>
             <StatusLine ok>{t('settings.openf1')}</StatusLine>
           </div>
+        </Row>
+      ) : null}
+      {data?.adminEnabled ? (
+        <Row label={t('admin.title')} hint={t('admin.linkHint')}>
+          <Link
+            to="/admin"
+            data-testid="admin-link"
+            className="inline-flex items-center rounded-full border-2 border-ink-1 px-3.5 py-1 text-sm font-bold text-ink-1 hover:bg-ink-1 hover:text-page"
+          >
+            {t('admin.open')}
+          </Link>
         </Row>
       ) : null}
       <Row label="Gapline" hint={t('settings.disclaimer')} />
