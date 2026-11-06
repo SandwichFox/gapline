@@ -34,25 +34,29 @@ export function Live() {
   const over = useSession((s) =>
     ['Finished', 'Finalised', 'Ends'].includes(s.state.topics.SessionStatus?.Status ?? ''),
   );
-  // Catching up and lining up with the TV only make sense while F1's session runs.
   const ended = useSession((s) => source === 'f1' && selectSessionEnded(s));
+  // Catching up and lining up with the TV only make sense while F1's session runs: the game has no
+  // broadcast to line up with, and its player is there for all of it.
+  const broadcast = source === 'f1' && !ended;
   // F1 now and then runs a test on a session's timing before it starts (a medical car exercise,
   // say), and leaves its live timing there: what that shows is not the session.
   const early = session?.start !== undefined && Date.parse(session.start) - Date.now() > EARLY_MS;
   useShareParams();
 
-  useEffect(() => {
-    const delayMs = useSettings.getState().liveDelayMs;
-    connection.open(source === 'game' ? { type: 'join-game', delayMs } : { type: 'join-live', delayMs });
-  }, [source]);
-
   // The join already carries the delay; only later changes are sent.
   const sentDelay = useRef(liveDelayMs);
+  // The TV delay is for F1's broadcast; the game is shown as it is played.
   useEffect(() => {
-    if (sentDelay.current === liveDelayMs) return;
+    const delayMs = useSettings.getState().liveDelayMs;
+    connection.open(source === 'game' ? { type: 'join-game', delayMs: 0 } : { type: 'join-live', delayMs });
+    sentDelay.current = delayMs;
+  }, [source]);
+
+  useEffect(() => {
+    if (source === 'game' || sentDelay.current === liveDelayMs) return;
     sentDelay.current = liveDelayMs;
     connection.send({ type: 'delay', delayMs: liveDelayMs });
-  }, [liveDelayMs]);
+  }, [liveDelayMs, source]);
 
   let banner: string | undefined;
   if (source === 'game') {
@@ -78,11 +82,11 @@ export function Live() {
 
   return (
     <Dashboard
-      player={ended ? undefined : <CatchUp />}
+      player={broadcast ? <CatchUp /> : undefined}
       headerRight={
         <>
           {status.data?.game ? <SourceSwitch source={source} /> : null}
-          {ended ? null : (
+          {broadcast ? (
             <button
               type="button"
               onClick={openBroadcastSync}
@@ -93,7 +97,7 @@ export function Live() {
               <Timer size={13} />
               {liveDelayMs ? t('header.delay', { s: (liveDelayMs / 1000).toFixed(1) }) : t('sync.button')}
             </button>
-          )}
+          ) : null}
         </>
       }
       footer={
