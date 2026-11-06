@@ -6,6 +6,8 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Fix:** team radio plays again at events whose name has accented letters, such as the São Paulo
+  Grand Prix; the server had rejected those clips as invalid.
 - **Fix:** with F1 25 as the live source, the live page no longer offers **Sync with TV** or
   **What did I miss?**, which only fit F1's broadcast; a TV delay set for F1 no longer holds back
   the game's data.
