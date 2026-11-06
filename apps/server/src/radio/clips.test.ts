@@ -9,10 +9,17 @@ describe('radio path validation', () => {
       ),
     ).toBe(true);
     expect(
+      isRadioPath(
+        '2026/2026-11-08_São_Paulo_Grand_Prix/2026-11-06_Practice_2/TeamRadio/NOR_4_20261106_190512.mp3',
+      ),
+    ).toBe(true);
+    expect(
       isRadioPath('2026/2026-10-25_United_States_Grand_Prix/2026-10-25_Race/TimingData.jsonStream'),
     ).toBe(false);
     expect(isRadioPath('../etc/passwd')).toBe(false);
     expect(isRadioPath('2026/../../x/TeamRadio/a.mp3')).toBe(false);
     expect(isRadioPath('https://evil.example/TeamRadio/a.mp3')).toBe(false);
+    expect(isRadioPath('2026/São/../TeamRadio/a.mp3')).toBe(false);
+    expect(isRadioPath('2026/a b/c/TeamRadio/a.mp3')).toBe(false);
   });
 });

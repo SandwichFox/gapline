@@ -6,7 +6,9 @@ import path from 'node:path';
 import { httpFetch } from '../http';
 
 export const STATIC_BASE = 'https://livetiming.formula1.com/static/';
-const RADIO_PATH = /^\d{4}\/[\w-]+\/[\w-]+\/TeamRadio\/[\w-]+\.mp3$/;
+// Letters include accented ones: F1 names folders after the event, e.g. `São_Paulo_Grand_Prix`.
+const SEGMENT = String.raw`[\p{L}\p{N}_-]+`;
+const RADIO_PATH = new RegExp(String.raw`^\d{4}/${SEGMENT}/${SEGMENT}/TeamRadio/${SEGMENT}\.mp3$`, 'u');
 
 export function isRadioPath(p: string): boolean {
   return RADIO_PATH.test(p);
