@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { connection } from '../lib/connection';
 import { fullscreenSupported, toggleFullscreen } from '../lib/fullscreen';
+import { useIsGame } from '../lib/game';
 import { PANEL_IDS, PRESET_IDS, useLayout } from '../lib/layout';
 import { useSettings } from '../lib/settings';
 import { copyShareLink } from '../lib/share';
@@ -31,6 +32,8 @@ export function CommandPalette({
   const [search, setSearch] = useState('');
   const state = useSession((s) => s.state);
   const mode = useSession((s) => s.mode);
+  // Lining up with the TV is for F1's broadcast, not the game.
+  const game = useIsGame();
   const rows = useMemo(() => selectDriverRows(state), [state]);
   const { select, openDrawer, setCompare, setStrategy } = useUi();
   const settings = useSettings();
@@ -135,7 +138,7 @@ export function CommandPalette({
           <Command.Item value="copy share link" onSelect={run(() => void copyShareLink())}>
             {mode === 'replay' ? t('palette.copyMoment') : t('palette.copyLink')}
           </Command.Item>
-          {mode === 'live' ? (
+          {mode === 'live' && !game ? (
             <Command.Item value="broadcast sync delay tv" onSelect={run(onSync)}>
               {t('palette.sync')}
             </Command.Item>
