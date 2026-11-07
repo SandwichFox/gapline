@@ -133,6 +133,26 @@ export function playbackNow(clock: PlaybackClock = useSession.getState().clock):
 }
 
 /**
+ * For the maps' moving cars: a function giving, each frame, the time to draw the cars at. That is
+ * just behind the newest position samples (smoothed), so that there are samples either side to
+ * interpolate between. Undefined before there are any.
+ */
+export function carFrameClock(): () => number | undefined {
+  let lag: number | undefined;
+  return () => {
+    const { telemetry, clock } = useSession.getState();
+    const now = playbackNow(clock);
+    let newest = -Infinity;
+    for (const samples of telemetry.pos.values())
+      newest = Math.max(newest, samples[samples.length - 1]?.[0] ?? -Infinity);
+    if (!Number.isFinite(newest)) return undefined;
+    const observed = Math.max(0, now - newest);
+    lag = lag === undefined ? observed : lag + (observed - lag) * 0.05;
+    return now - lag - 300 * Math.max(1, clock.speed);
+  };
+}
+
+/**
  * The session is over for good: F1 has archived it or closed its timing. Live then shows what is
  * left of it, so what belongs to a running session (the live badge, the track status) goes.
  */

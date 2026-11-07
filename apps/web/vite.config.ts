@@ -15,7 +15,8 @@ export default defineConfig({
   },
   build: {
     sourcemap: true,
-    chunkSizeWarningLimit: 1500,
+    // mapbox-gl (the 3D track map) is a chunk of almost 1.9 MB of its own, loaded only when used.
+    chunkSizeWarningLimit: 2000,
     rolldownOptions: {
       output: {
         // Pages load as chunks of their own (see App.tsx). The icons they share go together,

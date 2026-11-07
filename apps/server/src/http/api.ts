@@ -13,6 +13,7 @@ import type { Jolpica } from '../sources/jolpica';
 import type { Preparer } from '../sources/prepare';
 import type { ReplayService } from '../timeline/replays';
 import type { SessionStore } from '../timeline/store';
+import { circuitGeo } from '../geo/geo';
 import { getCircuit } from '../sources/multiviewer';
 import { OpenMeteo } from '../sources/openmeteo';
 import { registerAdmin } from './admin';
@@ -92,6 +93,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
       liveSource: deps.config.liveSource,
       build: buildInfo,
       game: deps.game ? { enabled: true, receiving: deps.game.game.receiving } : null,
+      mapboxToken: deps.config.mapboxToken ?? null,
     };
   });
 
@@ -103,6 +105,18 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
     if (!circuit) return reply.code(404).send({ error: 'no circuit data' });
     reply.header('cache-control', 'public, max-age=86400');
     return circuit;
+  });
+
+  // Where the circuit's outline (and so the cars) is on Earth, for the 3D map.
+  app.get<{ Params: { key: string; year: string } }>('/api/circuits/:key/:year/geo', async (req, reply) => {
+    const key = Number(req.params.key);
+    const year = yearParam(req.params.year);
+    if (!Number.isInteger(key) || key <= 0) return reply.code(400).send({ error: 'invalid circuit key' });
+    const circuit = await getCircuit(deps.cache, key, year);
+    const geo = circuit ? circuitGeo(circuit) : undefined;
+    if (!geo) return reply.code(404).send({ error: 'no circuit location' });
+    reply.header('cache-control', 'public, max-age=86400');
+    return geo;
   });
 
   app.get<{ Querystring: { year?: string } }>('/api/catalog', async (req) =>

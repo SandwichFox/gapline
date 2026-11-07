@@ -530,6 +530,16 @@
       "approxTitle": "Orte wie berichtet, nicht gemessen: {{note}}",
       "hide": "Ausblenden",
       "show": "{{what}} zeigen"
+    },
+    "threeD": {
+      "view": "Kartenansicht",
+      "satellite": "Satellit",
+      "map": "Karte",
+      "follow": "Folgen",
+      "followHint": "Wähle einen Fahrer, um ihm zu folgen",
+      "recentre": "Ganze Strecke",
+      "failed": "Die 3D-Karte konnte nicht geladen werden: {{reason}}",
+      "tokenRejected": "Mapbox hat den Token abgelehnt (MAPBOX_TOKEN)."
     }
   },
   "charts": {

@@ -47,6 +47,7 @@ export function serverSettings(config: Config): AdminSetting[] {
     secret('ADMIN_TOKEN', config.adminToken),
     secret('F1TV_TOKEN', config.f1tvToken),
     secret('OPENF1_API_KEY', config.openf1ApiKey),
+    secret('MAPBOX_TOKEN', config.mapboxToken),
     secret('GAME_RELAY_KEY', config.game.relayKey),
   ];
 }

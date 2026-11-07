@@ -6,3 +6,4 @@ playwright-report
 test-results
 e2e/.data
 apps/server/radio-ml/package-lock.json
+apps/server/src/geo/circuits.json

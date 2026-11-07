@@ -2024,3 +2024,35 @@ h1,
     box-shadow: inset 3px 0 0 var(--accent);
   }
 }
+
+/* The 3D map's cars (TrackMap3D): a dot in the team's colour (--car) with the driver's code. */
+.gl-car {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+.gl-car-dot {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--car);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+.gl-car[data-selected='true'] .gl-car-dot {
+  inset: -3px;
+  border-width: 3px;
+}
+.gl-car-label {
+  position: absolute;
+  left: 15px;
+  bottom: 9px;
+  font: 700 11px/1 var(--font-sans, sans-serif);
+  color: #fff;
+  text-shadow:
+    0 0 3px #000,
+    0 0 2px #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
