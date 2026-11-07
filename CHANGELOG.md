@@ -6,6 +6,13 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Enlarged track map:** a button on the dashboard's track map (2D or 3D) enlarges it to fill the
+  browser window, with the selected driver's data in see-through tiles in the map's corners: live speed, gear, revs, throttle,
+  brake and DRS, place, lap, gap and interval, last and best lap, tyres and their age, and pit
+  stops. Escape or the button goes back.
+- **Smoother cars on the track maps:** cars now move along smooth curves between position samples
+  at a steady pace instead of speeding up and slowing down with each burst of data, and the 3D
+  cars turn smoothly into their direction of travel.
 - **3D track map:** with a public Mapbox token in `MAPBOX_TOKEN`, the dashboard's track map gets a
   2D/3D switch. The 3D view shows the circuit where it really is, on Mapbox's map with terrain and
   buildings (the view can't be scrolled or zoomed far away from the circuit), with the cars moving on it live and in replays (seeking

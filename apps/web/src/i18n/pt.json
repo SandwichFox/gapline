@@ -538,6 +538,28 @@
       "recentre": "Circuito inteiro",
       "failed": "Não foi possível carregar o mapa 3D: {{reason}}",
       "tokenRejected": "O Mapbox recusou o token (MAPBOX_TOKEN)."
+    },
+    "focus": {
+      "expand": "Ampliar mapa",
+      "collapse": "Voltar ao painel",
+      "placeholder": "O mapa está ampliado. Voltar ao painel",
+      "pickDriver": "Clique num carro no mapa ou escolha aqui um piloto para ver os dados dele.",
+      "deselect": "Desmarcar piloto",
+      "noCarData": "Sem dados do carro ao vivo para este piloto.",
+      "lap": "Volta",
+      "pits": "Paradas",
+      "gap": "Diferença para o líder",
+      "leader": "Líder",
+      "interval": "Intervalo",
+      "lastLap": "Última volta",
+      "bestLap": "Melhor volta",
+      "tyre": "Pneus",
+      "tyreAge_one": "{{count}} volta",
+      "tyreAge_other": "{{count}} voltas",
+      "new": "novos",
+      "used": "usados",
+      "status": "Estado",
+      "inPit": "Nos boxes"
     }
   },
   "charts": {

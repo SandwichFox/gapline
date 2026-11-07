@@ -92,6 +92,47 @@ export function latestCarAt(
   return s && t - s[0] <= maxAgeMs ? s : undefined;
 }
 
+/**
+ * A smooth position at time t: a curve through the samples whose speed changes gradually from one
+ * stretch between samples to the next (a cubic Hermite spline with Catmull-Rom tangents over the
+ * samples' own times), where linear interpolation turns at every sample and jumps in speed. Feed
+ * positions come a few times a second at uneven intervals, so cars drawn linearly visibly jerk.
+ * Holds the nearest sample outside the range, and is linear next to a gap of more than `maxGapMs`.
+ */
+export function interpolatePosSmooth(
+  samples: readonly PosSample[],
+  t: number,
+  maxGapMs = 2000,
+): { x: number; y: number; z: number } | undefined {
+  if (samples.length === 0) return undefined;
+  const i = upperBound(samples, t);
+  const b = samples[i];
+  const a = samples[i - 1];
+  if (!a) return { x: b![1], y: b![2], z: b![3] };
+  if (!b) return { x: a[1], y: a[2], z: a[3] };
+  const h = b[0] - a[0];
+  if (!(h > 0)) return { x: a[1], y: a[2], z: a[3] };
+  const u = (t - a[0]) / h;
+  // Velocity (units/ms) at a sample: from its neighbours, one-sided at an end or across a gap.
+  const near = (s: PosSample | undefined, ref: PosSample) =>
+    s && Math.abs(s[0] - ref[0]) <= maxGapMs && s[0] !== ref[0] ? s : undefined;
+  const before = near(samples[i - 2], a);
+  const after = near(samples[i + 1], b);
+  if (h > maxGapMs) return interpolatePos(samples, t);
+  const velocity = (k: 1 | 2 | 3, prev: PosSample, next: PosSample) =>
+    (next[k] - prev[k]) / (next[0] - prev[0]);
+  const h00 = 2 * u ** 3 - 3 * u ** 2 + 1;
+  const h10 = u ** 3 - 2 * u ** 2 + u;
+  const h01 = -2 * u ** 3 + 3 * u ** 2;
+  const h11 = u ** 3 - u ** 2;
+  const at = (k: 1 | 2 | 3) => {
+    const ma = velocity(k, before ?? a, b);
+    const mb = velocity(k, a, after ?? b);
+    return h00 * a[k] + h10 * h * ma + h01 * b[k] + h11 * h * mb;
+  };
+  return { x: at(1), y: at(2), z: at(3) };
+}
+
 /** Linear interpolation of a position at time t; holds the nearest sample outside the range. */
 export function interpolatePos(
   samples: readonly PosSample[],

@@ -132,7 +132,7 @@ settings but does not change them; edit `.env` and restart for that.
 Set `MAPBOX_TOKEN` to a public Mapbox token (`pk.…`) for the **3D track map**: the track map
 panel then gets a 2D/3D switch that shows the circuit on Mapbox's map, with terrain and buildings,
 the cars moving on it live and in replays (as 3D cars in their teams' colours when you zoom in close),
-and a camera that can follow the selected driver. The
+a camera that can follow the selected driver, and an enlarged view with that driver's live data. The
 view stays near the circuit: it can't be scrolled or zoomed out far past it. Browsers receive the token, so restrict it to your dashboard's URL in your
 [Mapbox account](https://account.mapbox.com/access-tokens/); secret tokens (`sk.…`) are refused.
 Mapbox's free tier covers 50,000 map loads a month, and a load is counted each time the 3D map

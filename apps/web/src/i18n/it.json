@@ -538,6 +538,28 @@
       "recentre": "Circuito intero",
       "failed": "Impossibile caricare la mappa 3D: {{reason}}",
       "tokenRejected": "Mapbox ha rifiutato il token (MAPBOX_TOKEN)."
+    },
+    "focus": {
+      "expand": "Ingrandisci mappa",
+      "collapse": "Torna alla dashboard",
+      "placeholder": "La mappa è ingrandita. Torna alla dashboard",
+      "pickDriver": "Fai clic su un'auto sulla mappa o scegli qui un pilota per vederne i dati.",
+      "deselect": "Deseleziona pilota",
+      "noCarData": "Nessun dato live della vettura per questo pilota.",
+      "lap": "Giro",
+      "pits": "Pit stop",
+      "gap": "Distacco dal leader",
+      "leader": "Leader",
+      "interval": "Intervallo",
+      "lastLap": "Ultimo giro",
+      "bestLap": "Giro migliore",
+      "tyre": "Gomme",
+      "tyreAge_one": "{{count}} giro",
+      "tyreAge_other": "{{count}} giri",
+      "new": "nuove",
+      "used": "usate",
+      "status": "Stato",
+      "inPit": "Ai box"
     }
   },
   "charts": {

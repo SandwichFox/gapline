@@ -3,7 +3,7 @@
 // teams' colours. Loaded only when someone switches the track map to 3D (mapbox-gl is large).
 
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
-import { interpolatePos, teamColor, type DriverRow } from '@gapline/core';
+import { interpolatePosSmooth, teamColor, type DriverRow } from '@gapline/core';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -210,7 +210,8 @@ export default function TrackMap3D({
       const models = new URL(`${import.meta.env.BASE_URL}models/`, el.ownerDocument.location.href);
       map.addModel('gl-car-body', new URL('car-body.glb', models).href);
       map.addModel('gl-car-wheels', new URL('car-wheels.glb', models).href);
-      if (!map.getSource('gl-cars')) map.addSource('gl-cars', { type: 'geojson', data: noCars });
+      if (!map.getSource('gl-cars'))
+        map.addSource('gl-cars', { type: 'geojson', data: noCars, dynamic: true });
       // Small on the map, the cars would be lost: larger the further out.
       const scale: mapboxgl.ExpressionSpecification = [
         'interpolate',
@@ -374,7 +375,8 @@ export default function TrackMap3D({
     const placed = new Map<string, string>();
     // Which way the track runs at a place (degrees from north), to turn the cars' models.
     const cosLat = Math.cos((track[0]![1] * Math.PI) / 180);
-    const headingAt = (at: [number, number]) => {
+    /** Which way the track runs nearest a place: for cars standing still. */
+    const trackHeading = (at: [number, number]) => {
       let best = 0;
       let bestD = Infinity;
       for (let i = 0; i < track.length; i++) {
@@ -385,6 +387,26 @@ export default function TrackMap3D({
       const b = track[(best + 1) % track.length]!;
       return (Math.atan2((b[0] - a[0]) * cosLat, b[1] - a[1]) * 180) / Math.PI;
     };
+    // Each car's heading (degrees from north), eased towards where it is going so that the models
+    // turn smoothly rather than snapping with every wobble in the data.
+    const headings = new Map<string, number>();
+    let last = performance.now();
+    const headingOf = (
+      num: string,
+      at: [number, number],
+      ahead: [number, number] | undefined,
+      ease: number,
+    ) => {
+      const de = ahead ? (ahead[0] - at[0]) * cosLat * 111_320 : 0;
+      const dn = ahead ? (ahead[1] - at[1]) * 111_320 : 0;
+      // Under half a metre in the next 200 ms: hardly moving, so along the track.
+      const target = Math.hypot(de, dn) > 0.5 ? (Math.atan2(de, dn) * 180) / Math.PI : trackHeading(at);
+      const was = headings.get(num);
+      const turn = was === undefined ? 0 : ((target - was + 540) % 360) - 180;
+      const deg = was === undefined ? target : was + turn * ease;
+      headings.set(num, deg);
+      return deg;
+    };
     let raf = 0;
     let modelsKey = '';
     const frame = () => {
@@ -394,16 +416,29 @@ export default function TrackMap3D({
       const { telemetry } = useSession.getState();
       const close = map.getZoom() >= CLOSE;
       const cars: CarPoint[] = [];
+      const nowMs = performance.now();
+      // About a tenth of a second to settle on a new heading, whatever the frame rate.
+      const ease = 1 - Math.exp(-(nowMs - last) / 100);
+      last = nowMs;
       for (const [num, { marker, el }] of markers.current) {
-        const p = interpolatePos(telemetry.pos.get(num) ?? [], renderT);
+        const samples = telemetry.pos.get(num) ?? [];
+        const p = interpolatePosSmooth(samples, renderT);
         const at = p ? place(p.x, p.y) : undefined;
+        const aheadOf = (from: typeof samples) => {
+          const q = interpolatePosSmooth(from, renderT + 200);
+          return q ? place(q.x, q.y) : undefined;
+        };
         if (at && close)
           cars.push({
             type: 'Feature',
             properties: {
               num,
               color: colours.current.get(num) ?? '#ffffff',
-              rotation: [0, 0, (headingAt(at) - MODEL_HEADING + 360) % 360],
+              rotation: [
+                0,
+                0,
+                (((headingOf(num, at, aheadOf(samples), ease) - MODEL_HEADING) % 360) + 360) % 360,
+              ],
             },
             geometry: { type: 'Point', coordinates: at },
           });
