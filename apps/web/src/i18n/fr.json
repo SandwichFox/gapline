@@ -530,6 +530,16 @@
       "approxTitle": "Emplacements tels que publiés, non mesurés : {{note}}",
       "hide": "Masquer",
       "show": "Afficher {{what}}"
+    },
+    "threeD": {
+      "view": "Vue de la carte",
+      "satellite": "Satellite",
+      "map": "Carte",
+      "follow": "Suivre",
+      "followHint": "Choisissez un pilote pour le suivre",
+      "recentre": "Circuit entier",
+      "failed": "La carte 3D n’a pas pu se charger : {{reason}}",
+      "tokenRejected": "Mapbox a refusé le jeton (MAPBOX_TOKEN)."
     }
   },
   "charts": {

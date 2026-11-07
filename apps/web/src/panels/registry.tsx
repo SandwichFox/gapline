@@ -35,7 +35,7 @@ export interface PanelDef {
 
 export const PANELS: Record<PanelId, PanelDef> = {
   timing: { title: 'panels.timing', render: () => <TimingTower />, minW: 4, minH: 8 },
-  map: { title: 'panels.map', render: () => <TrackMap />, fill: true, minW: 3, minH: 6 },
+  map: { title: 'panels.map', render: () => <TrackMap allow3d />, fill: true, minW: 3, minH: 6 },
   raceControl: { title: 'panels.raceControl', render: () => <RaceControl />, fill: true, minW: 3, minH: 5 },
   weather: { title: 'panels.weather', render: () => <Weather />, minW: 3, minH: 3 },
   radio: { title: 'panels.radio', render: () => <TeamRadio />, fill: true, minW: 2, minH: 4 },

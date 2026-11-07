@@ -13,6 +13,8 @@ export interface Config {
   f1tvToken?: string;
   openf1ApiKey?: string;
   adminToken?: string;
+  /** Public Mapbox token (pk.…) for the 3D track map; the dashboard's browsers get it. */
+  mapboxToken?: string;
   liveTransport: LiveTransport;
   /** `f1` (live feed), `off`, or `simulate:<session id>` to replay a stored session as if it were live. */
   liveSource: string;
@@ -59,6 +61,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const asrModel = env.RADIO_ASR_MODEL || defaultAsrModel();
   if (!isModelId(asrModel))
     throw new Error(`RADIO_ASR_MODEL must be a Hugging Face model id (got ${asrModel})`);
+  const mapboxToken = env.MAPBOX_TOKEN?.trim() || undefined;
+  // Browsers get the token, so a secret one would leak.
+  if (mapboxToken && !mapboxToken.startsWith('pk.'))
+    throw new Error('MAPBOX_TOKEN must be a public Mapbox token (pk.…), never a secret one (sk.…)');
   const threads = Number(env.RADIO_THREADS ?? 2);
   const gamePort = Number(env.GAME_UDP_PORT ?? 20777);
   if (!Number.isInteger(gamePort) || gamePort < 0 || gamePort > 65535)
@@ -71,6 +77,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     f1tvToken: env.F1TV_TOKEN || undefined,
     openf1ApiKey: env.OPENF1_API_KEY || undefined,
     adminToken: env.ADMIN_TOKEN || undefined,
+    mapboxToken,
     liveTransport: transport as LiveTransport,
     liveSource: env.LIVE_SOURCE ?? 'f1',
     pushSubject: env.PUSH_SUBJECT || 'https://github.com/sandwichfox/gapline',

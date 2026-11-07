@@ -8,14 +8,19 @@ import {
   type SegmentColor,
   type TrackZones,
 } from '@gapline/core';
-import { useEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useServerStatus } from '../lib/api';
 import { buildGeometry, crossMark, lapSpan, pathOf, sectorPaths, useSessionCircuit } from '../lib/circuit';
+import { useCircuitGeo } from '../lib/geo';
 import { useSettings } from '../lib/settings';
 import { useTrackZones } from '../lib/zones';
-import { playbackNow, useSession } from '../lib/store';
+import { carFrameClock, useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
 import { Empty } from './Panel';
+
+// mapbox-gl is large: it loads only once someone switches the map to 3D.
+const TrackMap3D = lazy(() => import('./TrackMap3D'));
 
 const SEGMENT_STROKE: Record<SegmentColor, string> = {
   purple: 'var(--t-purple)',
@@ -46,12 +51,15 @@ export function TrackMap({
   highlight = [],
   maxFps,
   zones: withZones = true,
+  allow3d = false,
 }: {
   labels?: boolean;
   highlight?: string[];
   /** At most this many moves of the dots a second (the overlay: OBS's 30); every frame without. */
   maxFps?: number;
   zones?: boolean;
+  /** Offers the 3D map (the dashboard's panel; not the stream overlay). */
+  allow3d?: boolean;
 } = {}) {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
@@ -68,6 +76,19 @@ export function TrackMap({
   const selected = useUi((s) => s.selected);
   const select = useUi((s) => s.select);
   const status = trackStatusKey(state.topics.TrackStatus?.Status);
+  // The 3D map: with the server's Mapbox token, for circuits whose place on Earth is known.
+  const token = useServerStatus().data?.mapboxToken ?? undefined;
+  const want3d = useSettings((s) => s.map3d);
+  const gameFit = state.topics.GameTrack?.Circuit;
+  const geoKey = circuit.game ? (circuit.fitted ? gameFit?.Key : undefined) : info?.Meeting?.Circuit?.Key;
+  const geoYear = circuit.game
+    ? gameFit?.Year
+    : info?.StartDate
+      ? Number(info.StartDate.slice(0, 4))
+      : undefined;
+  const geo = useCircuitGeo(geoKey, geoYear, allow3d && Boolean(token));
+  const can3d = allow3d && Boolean(token) && Boolean(geo.data);
+  const show3d = can3d && want3d;
   // The selected driver's mini-sectors along the track, coloured as in the timing.
   const segments = rows.find((r) => r.num === selected)?.sectors.flatMap((sec) => sec.segments) ?? [];
   const miniSectors = useMemo(
@@ -82,27 +103,21 @@ export function TrackMap({
 
   // Move car dots on every animation frame, interpolating just behind the newest samples.
   useEffect(() => {
-    if (!geometry) return;
+    if (!geometry || show3d) return;
     // Use the window the map lives in, so a popped-out map keeps animating.
     const win = svgRef.current?.ownerDocument.defaultView ?? window;
     let raf = 0;
-    let lag: number | undefined;
     let drawn = -Infinity;
     const placed = new WeakMap<SVGGElement, string>();
+    const renderTime = carFrameClock();
     const frame = (ts: number) => {
       raf = win.requestAnimationFrame(frame);
       // Each move makes the page lay the map out again: no more often than asked.
       if (maxFps && ts - drawn < 1000 / maxFps - 2) return;
       drawn = ts;
-      const { telemetry, clock } = useSession.getState();
-      const now = playbackNow(clock);
-      let newest = -Infinity;
-      for (const samples of telemetry.pos.values())
-        newest = Math.max(newest, samples[samples.length - 1]?.[0] ?? -Infinity);
-      if (!Number.isFinite(newest)) return;
-      const observed = Math.max(0, now - newest);
-      lag = lag === undefined ? observed : lag + (observed - lag) * 0.05;
-      const renderT = now - lag - 300 * Math.max(1, clock.speed);
+      const renderT = renderTime();
+      if (renderT === undefined) return;
+      const { telemetry } = useSession.getState();
       for (const [num, el] of dots.current) {
         const p = interpolatePos(telemetry.pos.get(num) ?? [], renderT);
         const [x, y] = p ? geometry.project(p.x, p.y) : [];
@@ -116,13 +131,35 @@ export function TrackMap({
     };
     raf = win.requestAnimationFrame(frame);
     return () => win.cancelAnimationFrame(raf);
-  }, [geometry, maxFps]);
+  }, [geometry, maxFps, show3d]);
 
   // Game sessions: the map appears once the cars have driven most of a lap.
   if (circuit.game && !geometry) return <Empty>{t('game.learningTrack')}</Empty>;
   if (!info?.Meeting?.Circuit?.Key && !circuit.game) return <Empty>{t('map.unavailable')}</Empty>;
   if (circuit.isLoading) return <Empty>{t('common.loading')}</Empty>;
   if (!geometry) return <Empty>{t('map.unavailable')}</Empty>;
+
+  const toggle3d = can3d ? <Toggle3d on={show3d} /> : null;
+  if (show3d && circuit.data)
+    return (
+      <div className="relative h-full min-h-[280px]">
+        <Suspense fallback={<Empty>{t('common.loading')}</Empty>}>
+          <TrackMap3D
+            token={token!}
+            circuit={circuit.data}
+            geometry={geometry}
+            geo={geo.data!}
+            rows={rows}
+            selected={selected}
+            onSelect={select}
+            status={status}
+            yellow={yellow}
+            labels={labels}
+          />
+        </Suspense>
+        {toggle3d}
+      </div>
+    );
 
   const s = geometry.size;
   const trackColor = (status && STATUS_STROKE[status]) || 'var(--map-track, var(--ink-3))';
@@ -317,11 +354,38 @@ export function TrackMap({
       {zones && (zones.zones.length || zones.detection.length) ? (
         <ZoneLegend zones={zones} shown={showZones} />
       ) : null}
+      {toggle3d}
       {capabilities && !capabilities.positions ? (
         <p className="map-hint absolute inset-x-2 bottom-2 rounded bg-surface-2/90 px-2 py-1 text-xs text-ink-2">
           {t('map.noPositions')}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+/** Switches the track map between 2D and 3D. */
+function Toggle3d({ on }: { on: boolean }) {
+  const { t } = useTranslation();
+  const set = useSettings((s) => s.set);
+  return (
+    <div
+      role="group"
+      aria-label={t('map.threeD.view')}
+      className={`absolute top-2 ${on ? 'right-12' : 'right-2'} z-10 flex overflow-hidden rounded bg-surface-2/90 text-[0.6875rem] font-semibold`}
+    >
+      {([false, true] as const).map((three) => (
+        <button
+          key={String(three)}
+          type="button"
+          aria-pressed={on === three}
+          data-testid={three ? 'map-3d-on' : 'map-3d-off'}
+          onClick={() => set({ map3d: three })}
+          className={`px-2 py-0.5 ${on === three ? 'bg-ink-1 text-surface-1' : 'text-ink-1 hover:bg-surface-3'}`}
+        >
+          {three ? '3D' : '2D'}
+        </button>
+      ))}
     </div>
   );
 }

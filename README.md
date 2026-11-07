@@ -81,7 +81,7 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 
 ## Features
 
-- **Live timing:** timing tower, race control, track map, weather, tyres and pit stops, with automatic session recording.
+- **Live timing:** timing tower, race control, track map (optionally in 3D on Mapbox), weather, tyres and pit stops, with automatic session recording.
 - **Replays:** F1 archive sessions from 2018 with a token, OpenF1 sessions from 2023, and historical races back to 1996 lap by lap. Includes key moments, spoiler-free mode and saved playback progress.
 - **Strategy:** Wheel of Doom, undercut/overcut estimates, pit windows and a sandbox for comparing stop plans.
 - **Analysis:** lap and telemetry comparisons, practice long runs, qualifying projections, session summaries, championship standings and CSV export of laps and telemetry.
@@ -127,6 +127,18 @@ from the Analysis page, and for the server admin page (`/admin`, linked from Set
 status, storage, webhooks and maintenance in one place. The admin page shows the server's
 settings but does not change them; edit `.env` and restart for that.
 
+<a id="3d-track-map"></a>
+
+Set `MAPBOX_TOKEN` to a public Mapbox token (`pk.…`) for the **3D track map**: the track map
+panel then gets a 2D/3D switch that shows the circuit on satellite imagery or Mapbox's map, with
+terrain and buildings, the cars moving on it live and in replays, and a camera that can follow the
+selected driver. Browsers receive the token, so restrict it to your dashboard's URL in your
+[Mapbox account](https://account.mapbox.com/access-tokens/); secret tokens (`sk.…`) are refused.
+Mapbox's free tier covers 50,000 map loads a month, and a load is counted each time the 3D map
+opens, not per frame. The circuits' locations come from
+[bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT); circuits it lacks, and F1 25
+tracks before the server has fitted the real circuit, stay 2D.
+
 Recordings, downloaded replays, caches and stored credentials live in `DATA_DIR` (`./data`
 by default). In Docker, Compose fixes the container's bind address, port and data path;
 change host ports and storage mounts in [docker-compose.yml](docker-compose.yml).
@@ -139,17 +151,19 @@ and `NO_PROXY`. For HTTPS access to the dashboard, see the
 
 ## Data sources
 
-| Source                                              | Used for                                                   | Notes                                                                       |
-| --------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
-| F1 live timing (SignalR Core)                       | Live sessions                                              | Car data and positions need an F1 TV token                                  |
-| Own recordings                                      | Replays                                                    | Every live session the server sees                                          |
-| F1 25 UDP telemetry                                 | Game mode                                                  | Sent by the game on your network                                            |
-| F1 session archive                                  | Replays 2018+                                              | Needs an F1 TV token (Access is enough); preferred whenever it is available |
-| [OpenF1](https://openf1.org)                        | Replays 2023+                                              | Free outside live sessions; downloaded once and cached                      |
-| [Jolpica](https://github.com/jolpica/jolpica-f1)    | Schedule, standings, results, lap-by-lap replays 1996–2022 |                                                                             |
-| [MultiViewer](https://multiviewer.app) circuit data | Track maps, typical pit loss                               |                                                                             |
-| [Open-Meteo](https://open-meteo.com)                | Weather forecasts for sessions                             | Free, no key; CC BY 4.0                                                     |
-| [Hugging Face](https://huggingface.co)              | Speech recognition and translation models                  | Downloaded once, then everything runs on your server                        |
+| Source                                                          | Used for                                                   | Notes                                                                       |
+| --------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
+| F1 live timing (SignalR Core)                                   | Live sessions                                              | Car data and positions need an F1 TV token                                  |
+| Own recordings                                                  | Replays                                                    | Every live session the server sees                                          |
+| F1 25 UDP telemetry                                             | Game mode                                                  | Sent by the game on your network                                            |
+| F1 session archive                                              | Replays 2018+                                              | Needs an F1 TV token (Access is enough); preferred whenever it is available |
+| [OpenF1](https://openf1.org)                                    | Replays 2023+                                              | Free outside live sessions; downloaded once and cached                      |
+| [Jolpica](https://github.com/jolpica/jolpica-f1)                | Schedule, standings, results, lap-by-lap replays 1996–2022 |                                                                             |
+| [MultiViewer](https://multiviewer.app) circuit data             | Track maps, typical pit loss                               |                                                                             |
+| [Open-Meteo](https://open-meteo.com)                            | Weather forecasts for sessions                             | Free, no key; CC BY 4.0                                                     |
+| [Mapbox](https://www.mapbox.com)                                | 3D track map                                               | Optional; needs `MAPBOX_TOKEN`, free up to 50,000 map loads a month         |
+| [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) | Circuit locations for the 3D map                           | MIT; bundled with the server                                                |
+| [Hugging Face](https://huggingface.co)                          | Speech recognition and translation models                  | Downloaded once, then everything runs on your server                        |
 
 ## Development
 

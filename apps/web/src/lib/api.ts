@@ -150,6 +150,8 @@ export interface ServerStatus {
   build: { version: string | null; branch: string | null; commit: string | null };
   /** The server listens for the F1 25 game. */
   game: { enabled: boolean; receiving: boolean } | null;
+  /** Public Mapbox token for the 3D track map (none: 2D only). */
+  mapboxToken?: string | null;
 }
 
 export function useServerStatus() {
