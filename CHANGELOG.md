@@ -7,9 +7,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 ## Unreleased
 
 - **3D track map:** with a public Mapbox token in `MAPBOX_TOKEN`, the dashboard's track map gets a
-  2D/3D switch. The 3D view shows the circuit where it really is, on satellite imagery or Mapbox's
-  map with terrain and buildings, with the cars moving on it live and in replays (seeking
-  included), the track coloured for safety cars and red flags, yellow sectors, and a camera that
+  2D/3D switch. The 3D view shows the circuit where it really is, on Mapbox's map with terrain and
+  buildings (the view can't be scrolled or zoomed far away from the circuit), with the cars moving on it live and in replays (seeking
+  included) as dots that turn into 3D cars in their teams' colours close up, the track coloured for safety cars and red flags, yellow sectors, and a camera that
   can follow the selected driver. It works for F1 25 sessions once the real circuit is fitted.
   The stream overlay stays 2D.
 - **Fix:** team radio plays again at events whose name has accented letters, such as the São Paulo

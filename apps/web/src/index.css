@@ -2056,3 +2056,7 @@ h1,
   white-space: nowrap;
   pointer-events: none;
 }
+/* Close up the cars are 3D models: only their codes stay as markers. */
+.gl-close .gl-car-dot {
+  display: none;
+}
