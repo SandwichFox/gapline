@@ -530,6 +530,16 @@
       "approxTitle": "Puntos según lo publicado, no medidos: {{note}}",
       "hide": "Ocultar",
       "show": "Mostrar {{what}}"
+    },
+    "threeD": {
+      "view": "Vista del mapa",
+      "satellite": "Satélite",
+      "map": "Mapa",
+      "follow": "Seguir",
+      "followHint": "Elige un piloto para seguirlo",
+      "recentre": "Circuito completo",
+      "failed": "No se pudo cargar el mapa 3D: {{reason}}",
+      "tokenRejected": "Mapbox rechazó el token (MAPBOX_TOKEN)."
     }
   },
   "charts": {

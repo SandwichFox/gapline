@@ -75,6 +75,11 @@ export interface Settings extends Appearance {
   momentFilter: MomentFilter;
   /** The track map's DRS / Straight Mode zones and their detection points. */
   mapZones: boolean;
+  /** The dashboard's track map in 3D on Mapbox (when the server has a Mapbox token). */
+  map3d: boolean;
+  map3dStyle: 'satellite' | 'map';
+  /** The 3D map's camera follows the selected car. */
+  map3dFollow: boolean;
   set(patch: Partial<Omit<Settings, 'set' | 'toggleFavorite' | 'toggleColumn'>>): void;
   toggleFavorite(tla: string): void;
   toggleColumn(id: ColumnId): void;
@@ -125,6 +130,9 @@ export const useSettings = create<Settings>()(
       spoilerFree: false,
       momentFilter: 'all',
       mapZones: true,
+      map3d: false,
+      map3dStyle: 'satellite',
+      map3dFollow: false,
       set: (patch) => set(patch),
       toggleFavorite: (tla) => {
         const favs = get().favorites;

@@ -530,6 +530,16 @@
       "approxTitle": "Places as reported, not measured: {{note}}",
       "hide": "Hide",
       "show": "Show {{what}}"
+    },
+    "threeD": {
+      "view": "Map view",
+      "satellite": "Satellite",
+      "map": "Map",
+      "follow": "Follow",
+      "followHint": "Select a driver to follow them",
+      "recentre": "Whole circuit",
+      "failed": "The 3D map could not load: {{reason}}",
+      "tokenRejected": "Mapbox rejected the token (MAPBOX_TOKEN)."
     }
   },
   "charts": {

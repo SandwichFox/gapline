@@ -11,13 +11,14 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@gapline/core": "workspace:*",
     "@fontsource-variable/saira": "^5.3.0",
     "@fontsource/titillium-web": "^5.3.0",
+    "@gapline/core": "workspace:*",
     "@tanstack/react-query": "^5.104.5",
     "cmdk": "^1.1.1",
     "i18next": "^26.5.11",
     "lucide-react": "^1.61.0",
+    "mapbox-gl": "3.33.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-grid-layout": "^2.3.0",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
+    "@types/geojson": "7946.0.16",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
