@@ -139,6 +139,7 @@ export function playbackNow(clock: PlaybackClock = useSession.getState().clock):
  */
 export function carFrameClock(): () => number | undefined {
   let lag: number | undefined;
+  let last = performance.now();
   return () => {
     const { telemetry, clock } = useSession.getState();
     const now = playbackNow(clock);
@@ -146,8 +147,17 @@ export function carFrameClock(): () => number | undefined {
     for (const samples of telemetry.pos.values())
       newest = Math.max(newest, samples[samples.length - 1]?.[0] ?? -Infinity);
     if (!Number.isFinite(newest)) return undefined;
+    const wall = performance.now();
+    const dt = Math.min(1000, wall - last);
+    last = wall;
     const observed = Math.max(0, now - newest);
-    lag = lag === undefined ? observed : lag + (observed - lag) * 0.05;
+    // Samples arrive in bursts, so `observed` saws up and down by a few hundred ms. Following it
+    // closely would speed the cars up and slow them down with every burst: the lag follows its
+    // average over a few seconds instead, and jumps only when far off (a seek, a stalled feed).
+    lag =
+      lag === undefined || Math.abs(observed - lag) > 2000 * Math.max(1, clock.speed)
+        ? observed
+        : lag + (observed - lag) * (1 - Math.exp(-dt / 3000));
     return now - lag - 300 * Math.max(1, clock.speed);
   };
 }

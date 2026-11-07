@@ -538,6 +538,28 @@
       "recentre": "Ganze Strecke",
       "failed": "Die 3D-Karte konnte nicht geladen werden: {{reason}}",
       "tokenRejected": "Mapbox hat den Token abgelehnt (MAPBOX_TOKEN)."
+    },
+    "focus": {
+      "expand": "Karte vergrößern",
+      "collapse": "Zurück zum Dashboard",
+      "placeholder": "Die Karte ist vergrößert. Zurück zum Dashboard",
+      "pickDriver": "Klicke auf ein Auto auf der Karte oder wähle hier einen Fahrer, um seine Daten zu sehen.",
+      "deselect": "Fahrer abwählen",
+      "noCarData": "Keine Live-Fahrzeugdaten für diesen Fahrer.",
+      "lap": "Runde",
+      "pits": "Boxenstopps",
+      "gap": "Abstand zur Spitze",
+      "leader": "Führend",
+      "interval": "Intervall",
+      "lastLap": "Letzte Runde",
+      "bestLap": "Beste Runde",
+      "tyre": "Reifen",
+      "tyreAge_one": "{{count}} Runde",
+      "tyreAge_other": "{{count}} Runden",
+      "new": "neu",
+      "used": "gebraucht",
+      "status": "Status",
+      "inPit": "In der Box"
     }
   },
   "charts": {

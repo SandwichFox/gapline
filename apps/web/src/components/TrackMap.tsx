@@ -1,5 +1,5 @@
 import {
-  interpolatePos,
+  interpolatePosSmooth,
   miniSectorLayout,
   selectDriverRows,
   selectYellowSectors,
@@ -8,7 +8,9 @@ import {
   type SegmentColor,
   type TrackZones,
 } from '@gapline/core';
-import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
+import { Maximize2, Minimize2 } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useServerStatus } from '../lib/api';
 import { buildGeometry, crossMark, lapSpan, pathOf, sectorPaths, useSessionCircuit } from '../lib/circuit';
@@ -17,6 +19,7 @@ import { useSettings } from '../lib/settings';
 import { useTrackZones } from '../lib/zones';
 import { carFrameClock, useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
+import { MapDriverOverlay } from './MapDriverOverlay';
 import { Empty } from './Panel';
 
 // mapbox-gl is large: it loads only once someone switches the map to 3D.
@@ -46,21 +49,90 @@ const STATUS_STROKE: Record<string, string> = {
  * The circuit with the cars on it; `labels` names them, `highlight` (TLAs) draws them larger,
  * `zones` marks where the wings may open (DRS zones or Straight Mode, and their detection points).
  */
-export function TrackMap({
-  labels = true,
-  highlight = [],
-  maxFps,
-  zones: withZones = true,
-  allow3d = false,
-}: {
+interface TrackMapProps {
   labels?: boolean;
   highlight?: string[];
   /** At most this many moves of the dots a second (the overlay: OBS's 30); every frame without. */
   maxFps?: number;
   zones?: boolean;
-  /** Offers the 3D map (the dashboard's panel; not the stream overlay). */
+  /** Offers the 3D map and the enlarged view (the dashboard's panel; not the stream overlay). */
   allow3d?: boolean;
-} = {}) {
+}
+
+/**
+ * The circuit with the cars on it. In the dashboard's panel (`allow3d`) it can also be enlarged to
+ * fill the browser window, with the selected driver's data beside it (Escape goes back).
+ */
+export function TrackMap(props: TrackMapProps = {}) {
+  const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  const state = useSession((s) => s.state);
+  const rows = useMemo(() => selectDriverRows(state), [state]);
+  const selected = useUi((s) => s.selected);
+  const select = useUi((s) => s.select);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setExpanded(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [expanded]);
+
+  if (!props.allow3d) return <TrackMapView {...props} />;
+  const toggle = (
+    <button
+      type="button"
+      data-testid={expanded ? 'map-collapse' : 'map-expand'}
+      onClick={() => setExpanded(!expanded)}
+      aria-label={t(expanded ? 'map.focus.collapse' : 'map.focus.expand')}
+      title={t(expanded ? 'map.focus.collapse' : 'map.focus.expand')}
+      className="px-1.5 py-0.5 text-ink-1 hover:bg-surface-3"
+    >
+      {expanded ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+    </button>
+  );
+  if (!expanded) return <TrackMapView {...props} extra={toggle} />;
+  return (
+    <>
+      <Empty>
+        <button type="button" onClick={() => setExpanded(false)} className="underline hover:text-ink-1">
+          {t('map.focus.placeholder')}
+        </button>
+      </Empty>
+      {createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('panels.map')}
+          data-testid="map-expanded"
+          className="fixed inset-0 z-50 bg-page p-3"
+        >
+          <div className="relative size-full overflow-hidden rounded-panel border border-line bg-surface-1">
+            <div className="absolute inset-0">
+              <TrackMapView {...props} extra={toggle} />
+            </div>
+            <MapDriverOverlay rows={rows} selected={selected} onSelect={select} />
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+}
+
+function TrackMapView({
+  labels = true,
+  highlight = [],
+  maxFps,
+  zones: withZones = true,
+  allow3d = false,
+  extra,
+}: TrackMapProps & {
+  /** More map controls, beside the 2D/3D switch. */
+  extra?: ReactNode;
+}) {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
   const capabilities = useSession((s) => s.capabilities);
@@ -119,7 +191,7 @@ export function TrackMap({
       if (renderT === undefined) return;
       const { telemetry } = useSession.getState();
       for (const [num, el] of dots.current) {
-        const p = interpolatePos(telemetry.pos.get(num) ?? [], renderT);
+        const p = interpolatePosSmooth(telemetry.pos.get(num) ?? [], renderT);
         const [x, y] = p ? geometry.project(p.x, p.y) : [];
         // Only what changed: a paused replay or a car standing still costs nothing.
         const at = p ? `translate(${x!.toFixed(1)} ${y!.toFixed(1)})` : '';
@@ -139,7 +211,7 @@ export function TrackMap({
   if (circuit.isLoading) return <Empty>{t('common.loading')}</Empty>;
   if (!geometry) return <Empty>{t('map.unavailable')}</Empty>;
 
-  const toggle3d = can3d ? <Toggle3d on={show3d} /> : null;
+  const toggle3d = can3d || extra ? <MapControls on={show3d} can3d={can3d} extra={extra} /> : null;
   if (show3d && circuit.data)
     return (
       <div className="relative h-full min-h-[280px]">
@@ -364,8 +436,8 @@ export function TrackMap({
   );
 }
 
-/** Switches the track map between 2D and 3D. */
-function Toggle3d({ on }: { on: boolean }) {
+/** Switches the track map between 2D and 3D, with any `extra` controls beside. */
+function MapControls({ on, can3d, extra }: { on: boolean; can3d: boolean; extra?: ReactNode }) {
   const { t } = useTranslation();
   const set = useSettings((s) => s.set);
   return (
@@ -374,7 +446,7 @@ function Toggle3d({ on }: { on: boolean }) {
       aria-label={t('map.threeD.view')}
       className={`absolute top-2 ${on ? 'right-12' : 'right-2'} z-10 flex overflow-hidden rounded bg-surface-2/90 text-[0.6875rem] font-semibold`}
     >
-      {([false, true] as const).map((three) => (
+      {(can3d ? ([false, true] as const) : []).map((three) => (
         <button
           key={String(three)}
           type="button"
@@ -386,6 +458,7 @@ function Toggle3d({ on }: { on: boolean }) {
           {three ? '3D' : '2D'}
         </button>
       ))}
+      {extra}
     </div>
   );
 }

@@ -538,6 +538,28 @@
       "recentre": "Circuit entier",
       "failed": "La carte 3D n’a pas pu se charger : {{reason}}",
       "tokenRejected": "Mapbox a refusé le jeton (MAPBOX_TOKEN)."
+    },
+    "focus": {
+      "expand": "Agrandir la carte",
+      "collapse": "Retour au tableau de bord",
+      "placeholder": "La carte est agrandie. Retour au tableau de bord",
+      "pickDriver": "Cliquez sur une voiture sur la carte ou choisissez un pilote ici pour voir ses données.",
+      "deselect": "Désélectionner le pilote",
+      "noCarData": "Pas de données de voiture en direct pour ce pilote.",
+      "lap": "Tour",
+      "pits": "Arrêts",
+      "gap": "Écart avec le leader",
+      "leader": "Leader",
+      "interval": "Intervalle",
+      "lastLap": "Dernier tour",
+      "bestLap": "Meilleur tour",
+      "tyre": "Pneus",
+      "tyreAge_one": "{{count}} tour",
+      "tyreAge_other": "{{count}} tours",
+      "new": "neufs",
+      "used": "usés",
+      "status": "Statut",
+      "inPit": "Aux stands"
     }
   },
   "charts": {
