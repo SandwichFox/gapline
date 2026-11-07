@@ -77,7 +77,6 @@ export interface Settings extends Appearance {
   mapZones: boolean;
   /** The dashboard's track map in 3D on Mapbox (when the server has a Mapbox token). */
   map3d: boolean;
-  map3dStyle: 'satellite' | 'map';
   /** The 3D map's camera follows the selected car. */
   map3dFollow: boolean;
   set(patch: Partial<Omit<Settings, 'set' | 'toggleFavorite' | 'toggleColumn'>>): void;
@@ -131,7 +130,6 @@ export const useSettings = create<Settings>()(
       momentFilter: 'all',
       mapZones: true,
       map3d: false,
-      map3dStyle: 'satellite',
       map3dFollow: false,
       set: (patch) => set(patch),
       toggleFavorite: (tla) => {

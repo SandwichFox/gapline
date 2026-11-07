@@ -1,8 +1,8 @@
-// The track map in 3D, on Mapbox: satellite imagery or Mapbox's map with terrain and buildings,
-// the circuit drawn where it really is, and the cars moving on it. Loaded only when someone
-// switches the track map to 3D (mapbox-gl is large).
+// The track map in 3D, on Mapbox: Mapbox's map with terrain and buildings, the circuit drawn
+// where it really is, and the cars moving on it, as dots or, close up, as 3D models in their
+// teams' colours. Loaded only when someone switches the track map to 3D (mapbox-gl is large).
 
-import type { Feature, FeatureCollection, LineString } from 'geojson';
+import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
 import { interpolatePos, teamColor, type DriverRow } from '@gapline/core';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -24,10 +24,18 @@ const STATUS: Record<string, string> = {
 };
 const YELLOW = '#facc15';
 
-const STYLES = {
-  satellite: 'mapbox://styles/mapbox/standard-satellite',
-  map: 'mapbox://styles/mapbox/standard',
-} as const;
+const STYLE = 'mapbox://styles/mapbox/standard';
+
+/** How far the view may move past the circuit, as a share of its size; and how close it may get. */
+const ROOM = 0.5;
+const MAX_ZOOM = 19;
+/** From this zoom on, the cars are 3D models (scripts/car-model.mjs) instead of dots. */
+const CLOSE = 15.5;
+/** The model's nose points along its x axis; the map turns it by the car's heading less this. */
+const MODEL_HEADING = 90;
+
+type CarPoint = Feature<Point, { num: string; color: string; rotation: [number, number, number] }>;
+const noCars: FeatureCollection<Point> = { type: 'FeatureCollection', features: [] };
 
 const dark = (doc: Document) => {
   const theme = doc.documentElement.getAttribute('data-theme');
@@ -63,16 +71,16 @@ export default function TrackMap3D({
   labels?: boolean;
 }) {
   const { t } = useTranslation();
-  const style = useSettings((s) => s.map3dStyle);
   const follow = useSettings((s) => s.map3dFollow);
   const set = useSettings((s) => s.set);
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markers = useRef(new Map<string, { marker: mapboxgl.Marker; el: HTMLDivElement }>());
+  /** The cars' team colours, for the 3D models. */
+  const colours = useRef(new Map<string, string>());
   const [error, setError] = useState<string>();
-  // Counts the styles loaded: the circuit's layers go on again with each (0: none yet).
+  // Counts the styles loaded: the circuit's layers go on with each (0: none yet).
   const [ready, setReady] = useState(0);
-  const shownStyle = useRef(style);
 
   const toLonLat = useMemo(() => geoProjector(geo), [geo]);
   // Car positions, through the game's fit when they are in the game's frame.
@@ -129,16 +137,23 @@ export default function TrackMap3D({
   const home = useMemo(() => {
     const lons = track.map((p) => p[0]);
     const lats = track.map((p) => p[1]);
+    const [w, s, e, n] = [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)];
+    // The view stays near the circuit: it can't be scrolled or zoomed out far past it.
+    const room = Math.max(e - w, n - s) * ROOM;
     return {
       bounds: [
-        [Math.min(...lons), Math.min(...lats)],
-        [Math.max(...lons), Math.max(...lats)],
+        [w, s],
+        [e, n],
+      ] as [[number, number], [number, number]],
+      limits: [
+        [w - room, s - room],
+        [e + room, n + room],
       ] as [[number, number], [number, number]],
       bearing: bearingFor(geo, circuit.rotation),
     };
   }, [track, geo, circuit.rotation]);
 
-  // The map itself, once per token and circuit; the style changes in place.
+  // The map itself, once per token and circuit.
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -147,8 +162,10 @@ export default function TrackMap3D({
       map = new mapboxgl.Map({
         container: el,
         accessToken: token,
-        style: STYLES[shownStyle.current],
+        style: STYLE,
         bounds: home.bounds,
+        maxBounds: home.limits,
+        maxZoom: MAX_ZOOM,
         fitBoundsOptions: { padding: 40, bearing: home.bearing, pitch: 55 },
         attributionControl: true,
         cooperativeGestures: false,
@@ -178,8 +195,44 @@ export default function TrackMap3D({
       } catch {
         // a style without the setting
       }
+      // The cars close up: a body painted in the team's colour, and dark wheels.
+      const models = new URL(`${import.meta.env.BASE_URL}models/`, el.ownerDocument.location.href);
+      map.addModel('gl-car-body', new URL('car-body.glb', models).href);
+      map.addModel('gl-car-wheels', new URL('car-wheels.glb', models).href);
+      if (!map.getSource('gl-cars')) map.addSource('gl-cars', { type: 'geojson', data: noCars });
+      // Small on the map, the cars would be lost: larger the further out.
+      const scale: mapboxgl.ExpressionSpecification = [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        CLOSE,
+        ['literal', [8, 8, 8]],
+        17,
+        ['literal', [4, 4, 4]],
+        MAX_ZOOM,
+        ['literal', [2, 2, 2]],
+      ];
+      for (const part of ['body', 'wheels'] as const)
+        map.addLayer({
+          id: `gl-car-${part}`,
+          type: 'model',
+          source: 'gl-cars',
+          minzoom: CLOSE,
+          slot: 'top',
+          layout: { 'model-id': `gl-car-${part}` },
+          paint: {
+            'model-scale': scale,
+            'model-rotation': ['array', 'number', 3, ['get', 'rotation']] as never,
+            'model-cast-shadows': true,
+            ...(part === 'body' ? { 'model-color': ['get', 'color'], 'model-color-mix-intensity': 1 } : {}),
+          },
+        });
       setReady((n) => n + 1);
     });
+    // Close up, the models stand in for the dots (the codes stay).
+    const zoomed = () => el.classList.toggle('gl-close', map.getZoom() >= CLOSE);
+    map.on('zoom', zoomed);
+    zoomed();
     return () => {
       for (const { marker } of placedMarkers.values()) marker.remove();
       placedMarkers.clear();
@@ -190,13 +243,6 @@ export default function TrackMap3D({
     // Recreating the map counts as another map load: only for another token or circuit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, home]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || shownStyle.current === style) return;
-    shownStyle.current = style;
-    map.setStyle(STYLES[style]);
-  }, [style]);
 
   // The track, its status colour, yellow sectors and the line.
   useEffect(() => {
@@ -292,7 +338,9 @@ export default function TrackMap3D({
       el.dataset.selected = isSel ? 'true' : 'false';
       el.style.opacity = r.inPit ? '0.5' : selected && !isSel ? '0.8' : '1';
       el.style.zIndex = isSel ? '2' : '1';
-      el.style.setProperty('--car', teamColor(r.color.slice(1)));
+      const colour = teamColor(r.color.slice(1));
+      colours.current.set(r.num, colour);
+      el.style.setProperty('--car', colour);
       const label = el.lastElementChild as HTMLElement;
       label.textContent = r.tla;
       label.style.display = (labels && !r.inPit) || isSel ? '' : 'none';
@@ -306,15 +354,41 @@ export default function TrackMap3D({
     const win = box.current?.ownerDocument.defaultView ?? window;
     const renderTime = carFrameClock();
     const placed = new Map<string, string>();
+    // Which way the track runs at a place (degrees from north), to turn the cars' models.
+    const cosLat = Math.cos((track[0]![1] * Math.PI) / 180);
+    const headingAt = (at: [number, number]) => {
+      let best = 0;
+      let bestD = Infinity;
+      for (let i = 0; i < track.length; i++) {
+        const d = ((track[i]![0] - at[0]) * cosLat) ** 2 + (track[i]![1] - at[1]) ** 2;
+        if (d < bestD) [best, bestD] = [i, d];
+      }
+      const a = track[best]!;
+      const b = track[(best + 1) % track.length]!;
+      return (Math.atan2((b[0] - a[0]) * cosLat, b[1] - a[1]) * 180) / Math.PI;
+    };
     let raf = 0;
+    let modelsKey = '';
     const frame = () => {
       raf = win.requestAnimationFrame(frame);
       const renderT = renderTime();
       if (renderT === undefined) return;
       const { telemetry } = useSession.getState();
+      const close = map.getZoom() >= CLOSE;
+      const cars: CarPoint[] = [];
       for (const [num, { marker, el }] of markers.current) {
         const p = interpolatePos(telemetry.pos.get(num) ?? [], renderT);
         const at = p ? place(p.x, p.y) : undefined;
+        if (at && close)
+          cars.push({
+            type: 'Feature',
+            properties: {
+              num,
+              color: colours.current.get(num) ?? '#ffffff',
+              rotation: [0, 0, (headingAt(at) - MODEL_HEADING + 360) % 360],
+            },
+            geometry: { type: 'Point', coordinates: at },
+          });
         const key = at ? `${at[0].toFixed(7)},${at[1].toFixed(7)}` : '';
         if (key === placed.get(num)) continue;
         placed.set(num, key);
@@ -327,10 +401,19 @@ export default function TrackMap3D({
         el.style.display = '';
         if (follow && num === selected && !map.isMoving()) map.setCenter(at);
       }
+      // The models only close up, and only when something moved.
+      const key = close ? cars.map((c) => `${c.properties.num}${c.geometry.coordinates.join()}`).join() : '';
+      if (key !== modelsKey) {
+        modelsKey = key;
+        (map.getSource('gl-cars') as mapboxgl.GeoJSONSource | undefined)?.setData({
+          type: 'FeatureCollection',
+          features: cars,
+        });
+      }
     };
     raf = win.requestAnimationFrame(frame);
     return () => win.cancelAnimationFrame(raf);
-  }, [ready, place, follow, selected]);
+  }, [ready, place, track, follow, selected]);
 
   const recentre = () =>
     mapRef.current?.fitBounds(home.bounds, { padding: 40, bearing: home.bearing, pitch: 55, duration: 800 });
@@ -350,17 +433,6 @@ export default function TrackMap3D({
         </p>
       ) : null}
       <div className="absolute bottom-8 left-2 flex flex-wrap items-center gap-1 text-[0.6875rem]">
-        {(['satellite', 'map'] as const).map((s) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={style === s}
-            onClick={() => set({ map3dStyle: s })}
-            className={`rounded px-1.5 py-0.5 font-semibold ${style === s ? 'bg-ink-1 text-surface-1' : 'bg-surface-2/90 text-ink-1 hover:bg-surface-3'}`}
-          >
-            {t(`map.threeD.${s}`)}
-          </button>
-        ))}
         <button
           type="button"
           aria-pressed={follow}
