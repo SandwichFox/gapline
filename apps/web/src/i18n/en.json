@@ -538,6 +538,28 @@
       "recentre": "Whole circuit",
       "failed": "The 3D map could not load: {{reason}}",
       "tokenRejected": "Mapbox rejected the token (MAPBOX_TOKEN)."
+    },
+    "focus": {
+      "expand": "Enlarge map",
+      "collapse": "Back to the dashboard",
+      "placeholder": "The map is shown enlarged. Back to the dashboard",
+      "pickDriver": "Click a car on the map or pick a driver here to see their data.",
+      "deselect": "Deselect driver",
+      "noCarData": "No live car data for this driver.",
+      "lap": "Lap",
+      "pits": "Pit stops",
+      "gap": "Gap to leader",
+      "leader": "Leader",
+      "interval": "Interval",
+      "lastLap": "Last lap",
+      "bestLap": "Best lap",
+      "tyre": "Tyres",
+      "tyreAge_one": "{{count}} lap",
+      "tyreAge_other": "{{count}} laps",
+      "new": "new",
+      "used": "used",
+      "status": "Status",
+      "inPit": "In the pits"
     }
   },
   "charts": {
