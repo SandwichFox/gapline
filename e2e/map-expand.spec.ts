@@ -11,14 +11,22 @@ test('the track map enlarges to the window with the selected driver’s data', a
   // The panel keeps a way back; the map itself moved to the enlarged view.
   await expect(panel.getByTestId('track-map')).toHaveCount(0);
 
-  // Nobody selected: the card offers the drivers.
-  const card = view.getByTestId('map-driver-card');
-  await expect(card.getByTestId('map-driver-pick').first()).toBeVisible();
-  await card.getByTestId('map-driver-pick').first().click();
+  // Nobody selected: a tile over the map offers the drivers.
+  const overlay = view.getByTestId('map-driver-overlay');
+  await expect(overlay.getByTestId('map-driver-pick').first()).toBeVisible();
+  await overlay.getByTestId('map-driver-pick').first().click();
+  // Then tiles in the map's corners show their data.
+  const card = overlay.getByTestId('map-driver-card');
   await expect(card.getByTestId('map-driver-position')).toContainText('P');
-  await expect(card.getByTestId('map-driver-speed')).toHaveText(/^\d+$/);
   await expect(card).toContainText('Lap');
-  await expect(card.getByTestId('map-driver-tyre')).toBeVisible();
+  const live = overlay.getByTestId('map-driver-live');
+  await expect(live.getByTestId('map-driver-speed')).toHaveText(/^\d+$/);
+  await expect(live.getByTestId('map-driver-tyre')).toBeVisible();
+  // The tiles sit over the map, not beside it.
+  const map = (await view.getByTestId('track-map').boundingBox())!;
+  const tile = (await live.boundingBox())!;
+  expect(tile.x + tile.width).toBeLessThanOrEqual(map.x + map.width);
+  expect(tile.x).toBeGreaterThan(map.x + map.width / 2);
 
   // Escape goes back to the dashboard, the driver still selected.
   await page.keyboard.press('Escape');

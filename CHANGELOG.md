@@ -7,7 +7,7 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 ## Unreleased
 
 - **Enlarged track map:** a button on the dashboard's track map (2D or 3D) enlarges it to fill the
-  browser window, with a card beside it for the selected driver: live speed, gear, revs, throttle,
+  browser window, with the selected driver's data in see-through tiles in the map's corners: live speed, gear, revs, throttle,
   brake and DRS, place, lap, gap and interval, last and best lap, tyres and their age, and pit
   stops. Escape or the button goes back.
 - **Smoother cars on the track maps:** cars now move along smooth curves between position samples

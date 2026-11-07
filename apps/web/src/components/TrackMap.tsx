@@ -19,7 +19,7 @@ import { useSettings } from '../lib/settings';
 import { useTrackZones } from '../lib/zones';
 import { carFrameClock, useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
-import { MapDriverCard } from './MapDriverCard';
+import { MapDriverOverlay } from './MapDriverOverlay';
 import { Empty } from './Panel';
 
 // mapbox-gl is large: it loads only once someone switches the map to 3D.
@@ -107,14 +107,14 @@ export function TrackMap(props: TrackMapProps = {}) {
           aria-modal="true"
           aria-label={t('panels.map')}
           data-testid="map-expanded"
-          className="fixed inset-0 z-50 flex flex-col gap-3 bg-page p-3 md:flex-row"
+          className="fixed inset-0 z-50 bg-page p-3"
         >
-          <div className="relative min-h-0 flex-1 overflow-hidden rounded-panel border border-line bg-surface-1">
+          <div className="relative size-full overflow-hidden rounded-panel border border-line bg-surface-1">
             <div className="absolute inset-0">
               <TrackMapView {...props} extra={toggle} />
             </div>
+            <MapDriverOverlay rows={rows} selected={selected} onSelect={select} />
           </div>
-          <MapDriverCard rows={rows} selected={selected} onSelect={select} />
         </div>,
         document.body,
       )}
