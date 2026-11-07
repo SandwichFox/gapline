@@ -533,8 +533,6 @@
     },
     "threeD": {
       "view": "Map view",
-      "satellite": "Satellite",
-      "map": "Map",
       "follow": "Follow",
       "followHint": "Select a driver to follow them",
       "recentre": "Whole circuit",

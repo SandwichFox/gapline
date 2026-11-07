@@ -51,3 +51,14 @@ test('the stream overlay never offers 3D', async ({ page }) => {
   await expect(page.getByTestId('track-map')).toBeVisible();
   await expect(page.getByTestId('map-3d-on')).toHaveCount(0);
 });
+
+test('the 3D map’s car models are served', async ({ request }) => {
+  for (const part of ['body', 'wheels']) {
+    const res = await request.get(`/models/car-${part}.glb`);
+    expect(res.ok()).toBe(true);
+    // A binary glTF, version 2.
+    const head = await res.body();
+    expect(head.subarray(0, 4).toString()).toBe('glTF');
+    expect(head.readUInt32LE(4)).toBe(2);
+  }
+});

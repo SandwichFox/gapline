@@ -533,8 +533,6 @@
     },
     "threeD": {
       "view": "Kartenansicht",
-      "satellite": "Satellit",
-      "map": "Karte",
       "follow": "Folgen",
       "followHint": "Wähle einen Fahrer, um ihm zu folgen",
       "recentre": "Ganze Strecke",

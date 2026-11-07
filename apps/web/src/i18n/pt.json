@@ -533,8 +533,6 @@
     },
     "threeD": {
       "view": "Vista do mapa",
-      "satellite": "Satélite",
-      "map": "Mapa",
       "follow": "Seguir",
       "followHint": "Escolha um piloto para segui-lo",
       "recentre": "Circuito inteiro",
