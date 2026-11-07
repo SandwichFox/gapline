@@ -34,6 +34,17 @@ const CLOSE = 15.5;
 /** The model's nose points along its x axis; the map turns it by the car's heading less this. */
 const MODEL_HEADING = 90;
 
+/** Close up the track line fades out, so that the road and the cars on it show (opacity by zoom). */
+const fade = (to: number): mapboxgl.ExpressionSpecification => [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  CLOSE - 0.5,
+  1,
+  CLOSE + 0.5,
+  to,
+];
+
 type CarPoint = Feature<Point, { num: string; color: string; rotation: [number, number, number] }>;
 const noCars: FeatureCollection<Point> = { type: 'FeatureCollection', features: [] };
 
@@ -263,7 +274,11 @@ export default function TrackMap3D({
         slot: 'top',
         source: 'gl-track',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': CASING, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 17, 18] },
+        paint: {
+          'line-color': CASING,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 17, 18],
+          'line-opacity': fade(0),
+        },
       });
       map.addLayer({
         id: 'gl-track',
@@ -274,6 +289,7 @@ export default function TrackMap3D({
         paint: {
           'line-color': TRACK,
           'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1.5, 17, 8],
+          'line-opacity': fade(0),
           'line-emissive-strength': 1,
         },
       });
@@ -300,6 +316,8 @@ export default function TrackMap3D({
             17,
             ['case', ['get', 'double'], 14, 10],
           ],
+          // Yellow flags and the line stay faintly in view.
+          'line-opacity': fade(0.4),
           'line-emissive-strength': 1,
         },
       });
