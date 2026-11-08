@@ -1810,7 +1810,6 @@
   "pitSeason": {
     "title": "Pit stops",
     "none": "No pit stop data for {{year}}.",
-    "fastest": "Quickest stop",
     "quickest": "Quickest team",
     "vsMedian": "median stop {{delta}} against the race median",
     "steadiest": "Steadiest team",
@@ -1822,7 +1821,6 @@
     "teamsNote": "Each team's median stop against the median stop of each race; left of the line is quicker. ± is the spread, then the number of stops.",
     "top": "Quickest stops",
     "driver": "Driver",
-    "lap": "Lap",
     "time": "Time (s)",
     "byRace": "Race by race",
     "stops": "Stops",
@@ -1840,7 +1838,12 @@
     "pitLane": "Pit lane (s)",
     "video": "Watch the stop",
     "videoCredit": "Video: DHL Fastest Pit Stop Award",
-    "standingFastest": "Quickest standing"
+    "standingFastest": "Quickest standing",
+    "vsRaceMedian": "against the race median",
+    "quickestStandingTeam": "Quickest in the box",
+    "averageOf": "{{time}} s standing still on average",
+    "topNote": "Time in the pit lane against the median stop of its race: pit lanes differ in length. Negative is quicker.",
+    "lapN": "Lap {{lap}}"
   },
   "teamFacts": {
     "title": "Team",

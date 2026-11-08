@@ -1810,7 +1810,6 @@
   "pitSeason": {
     "title": "Pit stop",
     "none": "Nessun dato sui pit stop per il {{year}}.",
-    "fastest": "Sosta più veloce",
     "quickest": "Squadra più veloce",
     "vsMedian": "sosta mediana {{delta}} rispetto a quella di ogni gara",
     "steadiest": "Squadra più costante",
@@ -1822,7 +1821,6 @@
     "teamsNote": "Sosta mediana di ogni squadra rispetto alla sosta mediana di ogni gara; a sinistra della linea è più veloce. ± è la dispersione, poi il numero di soste.",
     "top": "Soste più veloci",
     "driver": "Pilota",
-    "lap": "Giro",
     "time": "Tempo (s)",
     "byRace": "Gara per gara",
     "stops": "Soste",
@@ -1840,7 +1838,12 @@
     "pitLane": "Corsia box (s)",
     "video": "Guarda la sosta",
     "videoCredit": "Video: DHL Fastest Pit Stop Award",
-    "standingFastest": "Sosta più rapida"
+    "standingFastest": "Sosta più rapida",
+    "vsRaceMedian": "rispetto alla mediana della gara",
+    "quickestStandingTeam": "Più rapidi ai box",
+    "averageOf": "{{time}} s da fermi in media",
+    "topNote": "Tempo in corsia box rispetto alla sosta mediana della sua gara: le corsie box hanno lunghezze diverse. Negativo è più veloce.",
+    "lapN": "Giro {{lap}}"
   },
   "teamFacts": {
     "title": "Squadra",

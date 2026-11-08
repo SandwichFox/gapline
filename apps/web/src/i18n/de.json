@@ -1810,7 +1810,6 @@
   "pitSeason": {
     "title": "Boxenstopps",
     "none": "Keine Boxenstopp-Daten für {{year}}.",
-    "fastest": "Schnellster Stopp",
     "quickest": "Schnellstes Team",
     "vsMedian": "mittlerer Stopp {{delta}} zum Median des Rennens",
     "steadiest": "Beständigstes Team",
@@ -1822,7 +1821,6 @@
     "teamsNote": "Mittlerer Stopp jedes Teams gegenüber dem mittleren Stopp jedes Rennens; links der Linie ist schneller. ± ist die Streuung, danach die Zahl der Stopps.",
     "top": "Schnellste Stopps",
     "driver": "Fahrer",
-    "lap": "Runde",
     "time": "Zeit (s)",
     "byRace": "Rennen für Rennen",
     "stops": "Stopps",
@@ -1840,7 +1838,12 @@
     "pitLane": "Boxengasse (s)",
     "video": "Stopp ansehen",
     "videoCredit": "Video: DHL Fastest Pit Stop Award",
-    "standingFastest": "Schnellste Standzeit"
+    "standingFastest": "Schnellste Standzeit",
+    "vsRaceMedian": "gegenüber dem Rennmedian",
+    "quickestStandingTeam": "Schnellste Standzeit",
+    "averageOf": "{{time}} s Standzeit im Schnitt",
+    "topNote": "Zeit in der Boxengasse gegenüber dem Median-Stopp des Rennens, da Boxengassen unterschiedlich lang sind. Negativ ist schneller.",
+    "lapN": "Runde {{lap}}"
   },
   "teamFacts": {
     "title": "Team",

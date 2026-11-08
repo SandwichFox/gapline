@@ -43,6 +43,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   in hundredths), with the pit lane time beside it. Each race's fastest stop has a play button for
   DHL's video, in the quickest stops and in the race-by-race table. Where DHL does not have a race,
   OpenF1's standing times are used as before.
+- **Pit stop page in the new design:** the season pit stop page now looks like the standings and
+  driver pages: the three quickest stops as cards in their team's colour with the driver's photo,
+  and tables with photos, flags, team logos and the flag of each Grand Prix.
 - **Season pit stops with red flags:** cars held in the pit lane under a red flag no longer count
   as stops. Where most of the field was held (the 2026 Italian Grand Prix), they had made the
   race's median stop half an hour long and put that race's stops at the top of the quickest.

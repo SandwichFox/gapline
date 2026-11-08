@@ -20,15 +20,17 @@ test('the season’s stops judged against each race’s median', async ({ page }
   await page.getByTestId('teams-pitstops').click();
   await expect(page).toHaveURL(`/teams/pitstops?year=${YEAR}`);
   const figures = page.getByTestId('pit-season-figures');
-  await expect(figures).toContainText(/Quickest stop\s*−0\.90 s\s*24\.1 s · VER · Saudi Arabian/);
+  await expect(page.getByTestId('pit-podium-card').first()).toContainText(
+    /P1\s*Max\s*Verstappen\s*Saudi Arabian · Lap 20\s*−0\.90 s\s*against the race median/,
+  );
   await expect(figures).toContainText(/Quickest team\s*McLaren/);
   await expect(figures).toContainText(/Stops counted\s*10\s*1 long stop left out/);
   await expect(page.getByTestId('pit-season-top').locator('tbody tr').first()).toContainText(
-    /Max Verstappen\s*Saudi Arabian\s*20\s*24\.100\s*−0\.90 s/,
+    /Max Verstappen\s*Red Bull\s*Saudi Arabian\s*Lap 20\s*−0\.90 s\s*24\.100/,
   );
   await expect(page.getByTestId('pit-season-rounds').locator('tbody tr')).toHaveCount(2);
   await expect(page.getByTestId('pit-season-rounds')).toContainText(
-    /Bahrain\s*5\s*21\.0\s*Lando Norris\s*20\.200/,
+    /Bahrain\s*5\s*21\.0\s*(LN)?Lando Norris\s*20\.200/,
   );
   await expect(page.getByTestId('pit-standing-teams')).toHaveCount(0);
 });
@@ -36,13 +38,16 @@ test('the season’s stops judged against each race’s median', async ({ page }
 test('the quickest stops by time standing still, from OpenF1', async ({ page }) => {
   await page.goto(`/teams/pitstops?year=${YEAR}`);
   const figures = page.getByTestId('pit-season-figures');
-  await expect(figures).toContainText(/Quickest stop\s*2\.1 s\s*PIA · Bahrain/);
+  await expect(page.getByTestId('pit-podium-card').first()).toContainText(
+    /P1\s*Oscar\s*Piastri\s*Bahrain · Lap 20\s*2\.1 s/,
+  );
+  await expect(figures).toContainText(/Quickest in the box\s*McLaren\s*2\.20 s standing still on average/);
   // McLaren's slow stop stays out of its average.
   const standing = page.getByTestId('pit-standing-teams').locator('li');
   await expect(standing.first()).toContainText(/McLaren\s*2\.20\s*best 2\.1 · 1 slow/);
   await expect(standing.nth(1)).toContainText(/Red Bull\s*2\.20/);
   await expect(page.getByTestId('pit-season-top').locator('tbody tr').first()).toContainText(
-    /Oscar Piastri\s*Bahrain\s*20\s*2\.1\s*20\.500/,
+    /Oscar Piastri\s*McLaren\s*Bahrain\s*Lap 20\s*2\.1 s\s*20\.500/,
   );
   await expect(page.getByTestId('pit-video')).toHaveCount(0);
 });
@@ -64,15 +69,15 @@ test('DHL’s standing times in hundredths, with the video of each race’s fast
   await page.route('**/api/pitstops/*', (route) => route.fulfill({ json: fixture }));
   await page.route('https://*.inmotion.dhl/**', (route) => route.fulfill({ status: 404 }));
   await page.goto(`/teams/pitstops?year=${YEAR}`);
-  await expect(page.getByTestId('pit-season-figures')).toContainText(
-    /Quickest stop\s*2\.07 s\s*PIA · Bahrain/,
-  );
+  const card = page.getByTestId('pit-podium-card').first();
+  await expect(card).toContainText(/P1\s*Oscar\s*Piastri\s*Bahrain · Lap 20\s*2\.07 s/);
+  await expect(card.getByTestId('pit-video')).toBeVisible();
   const top = page.getByTestId('pit-season-top').locator('tbody tr');
-  await expect(top.first()).toContainText(/Oscar Piastri\s*Bahrain\s*20\s*2\.07\s*20\.500/);
+  await expect(top.first()).toContainText(/Oscar Piastri\s*McLaren\s*Bahrain\s*Lap 20\s*2\.07 s\s*20\.500/);
   // Saudi Arabia has no DHL times: OpenF1's stay.
-  await expect(top.nth(1)).toContainText(/Max Verstappen\s*Saudi Arabian\s*20\s*2\.20/);
+  await expect(top.nth(1)).toContainText(/Max Verstappen\s*Red Bull\s*Saudi Arabian\s*Lap 20\s*2\.20 s/);
   await expect(page.getByTestId('pit-season-rounds').locator('tbody tr').first()).toContainText(
-    /Bahrain.*PIA 2\.07/,
+    /Bahrain.*PIA\s*2\.07/,
   );
   await top.first().getByTestId('pit-video').click();
   const dialog = page.getByTestId('pit-video-dialog');
