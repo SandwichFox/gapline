@@ -10,14 +10,18 @@ import {
   type SeasonResult,
   type SeasonStats,
 } from '@gapline/core';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { Card } from '../components/Card';
-import { StatTile, StatTiles } from '../components/StatTiles';
+import { DriverCard } from '../components/profile/cards';
+import { DriverChip, DriverIdentity } from '../components/profile/identity';
+import { Headshot } from '../components/profile/parts';
 import { TopBar } from '../components/TopBar';
 import { useSeason } from '../lib/api';
+import { countryFlag } from '../lib/f1media';
 import { formatDate } from '../lib/format';
+import { usePhotos } from '../lib/photos';
 import { YearSelect } from './Schedule';
 
 type View = 'gp' | 'matrix' | 'distribution';
@@ -78,10 +82,12 @@ function most(stats: SeasonStats[], key: 'wins' | 'poles'): { n: number; ids: st
   return { n, ids: n ? stats.filter((s) => s[key] === n).map((s) => s.id) : [] };
 }
 
-/** The season's figures: the leader, the most wins and poles, the winners, how far along it is. */
+/** The season's figures: the leader as a card in their team's colour, then the most wins and poles,
+ * the winners and how far along it is. */
 function Figures({ season }: { season: SeasonResponse }) {
   const { t } = useTranslation();
   const names = useNames(season);
+  const photos = usePhotos(season.year, season);
   const stats = useMemo(() => seasonStats(season, 'driver'), [season]);
   const raced = season.rounds.filter((r) => Object.keys(r.race).length > 0);
   const leader = stats[0];
@@ -89,60 +95,127 @@ function Figures({ season }: { season: SeasonResponse }) {
   const poles = most(stats, 'poles');
   const winners = [...new Set(raced.map((r) => r.podium[0]).filter((x): x is string => Boolean(x)))];
   const code = (id: string) => names.get(id)?.code ?? id;
-  const colour = (id?: string) => (id ? names.get(id)?.color : undefined);
   const holders = (ids: string[]) => (ids.length === 1 ? names.get(ids[0]!)?.name : ids.map(code).join(', '));
   if (!raced.length) return null;
-  return (
-    <StatTiles testId="season-figures">
-      {leader ? (
-        <StatTile
-          label={t('season.leader')}
-          value={code(leader.id)}
-          sub={`${names.get(leader.id)?.name ?? leader.id} · ${t('home.points', { points: leader.points })}`}
-          color={colour(leader.id)}
+  const faces = (ids: string[]) => (
+    <span className="flex max-w-full -space-x-2 overflow-hidden p-px" aria-hidden>
+      {ids.slice(0, 6).map((id) => (
+        <Headshot
+          key={id}
+          urls={photos(id, 120)}
+          name={names.get(id)?.name ?? id}
+          color={names.get(id)?.color}
+          className="size-9 border-2 border-surface-1 text-[0.625rem]"
         />
+      ))}
+    </span>
+  );
+  const lead = leader ? names.get(leader.id) : undefined;
+  return (
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="season-figures">
+      {leader ? (
+        <div className="col-span-2 lg:row-span-2">
+          <DriverCard
+            to={`/drivers/${leader.id}?year=${season.year}`}
+            name={lead?.name ?? leader.id}
+            teamId={teamOf(season, lead?.team)?.id}
+            teamName={teamOf(season, lead?.team)?.name ?? lead?.team}
+            year={season.year}
+            color={lead?.color}
+            number={lead?.number}
+            nationality={lead?.nationality}
+            points={leader.points}
+            photos={photos(leader.id, 440)}
+            eager
+            stat={
+              <>
+                <span className="block font-wide text-[0.6875rem] font-semibold tracking-wide text-white/75 uppercase">
+                  {t('season.leader')}
+                </span>
+                <span data-testid="season-leader">{t('home.points', { points: leader.points })}</span>
+              </>
+            }
+            className="h-full min-h-44"
+          />
+        </div>
       ) : null}
-      <StatTile
+      <FigureTile
         label={t('season.mostWins')}
         value={wins.n}
         sub={holders(wins.ids)}
-        color={wins.ids.length === 1 ? colour(wins.ids[0]) : undefined}
+        aside={faces(wins.ids)}
       />
-      <StatTile
+      <FigureTile
         label={t('season.mostPoles')}
         value={poles.n}
         sub={holders(poles.ids)}
-        color={poles.ids.length === 1 ? colour(poles.ids[0]) : undefined}
+        aside={faces(poles.ids)}
       />
-      <StatTile label={t('season.winners')} value={winners.length} sub={winners.map(code).join(', ')} />
-      <StatTile
+      <FigureTile
+        label={t('season.winners')}
+        value={winners.length}
+        sub={winners.map(code).join(', ')}
+        aside={faces(winners)}
+      />
+      <FigureTile
         label={t('season.progress')}
         value={`${raced.length} / ${season.rounds.length}`}
         sub={t('season.raced')}
       >
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-3" aria-hidden>
           <div
-            className="h-full bg-accent"
+            className="h-full rounded-full bg-accent"
             style={{ width: `${(raced.length / Math.max(1, season.rounds.length)) * 100}%` }}
           />
         </div>
-      </StatTile>
-    </StatTiles>
+      </FigureTile>
+    </div>
   );
 }
 
-function Driver({ season, id }: { season: SeasonResponse; id?: string }) {
+/** A figure beside the leader's card, with the faces of those it belongs to. */
+function FigureTile({
+  label,
+  value,
+  sub,
+  aside,
+  children,
+}: {
+  label: string;
+  value: ReactNode;
+  sub?: ReactNode;
+  aside?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col rounded-panel border border-line bg-surface-1 p-4">
+      <div className="truncate font-wide text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">
+        {label}
+      </div>
+      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <span className="font-display text-3xl leading-none font-extrabold tabular">{value}</span>
+        {aside}
+      </div>
+      {sub ? <div className="mt-1.5 truncate text-xs text-ink-2">{sub}</div> : null}
+      {children}
+    </div>
+  );
+}
+
+type Photos = ReturnType<typeof usePhotos>;
+
+function Driver({ season, id, photos }: { season: SeasonResponse; id?: string; photos: Photos }) {
   const d = useNames(season).get(id ?? '');
   if (!id) return <span className="text-ink-3">–</span>;
   return (
-    <Link
-      to={`/drivers/${id}?year=${season.year}`}
-      className="inline-flex items-center gap-1.5 underline-offset-2 hover:underline"
-      title={d?.name}
-    >
-      <span className="h-3.5 w-1 rounded-sm" style={{ background: d?.color ?? 'var(--ink-3)' }} />
-      {d?.code ?? id}
-    </Link>
+    <DriverChip
+      id={id}
+      code={d?.code}
+      name={d?.name}
+      color={d?.color}
+      year={season.year}
+      photos={photos(id, 120)}
+    />
   );
 }
 
@@ -150,6 +223,7 @@ function Driver({ season, id }: { season: SeasonResponse; id?: string }) {
 function GrandsPrix({ season }: { season: SeasonResponse }) {
   const { t } = useTranslation();
   const names = useNames(season);
+  const photos = usePhotos(season.year, season);
   const sprints = season.rounds.some((r) => r.sprint);
   return (
     <div className="overflow-x-auto rounded-panel border border-line bg-surface-1 px-4">
@@ -158,9 +232,7 @@ function GrandsPrix({ season }: { season: SeasonResponse }) {
           <tr>
             <th className="pr-3 text-right">{t('season.round')}</th>
             <th className="px-3 text-left">{t('season.gp')}</th>
-            <th className="px-3 text-left">{t('season.date')}</th>
             <th className="px-3 text-left">{t('season.winner')}</th>
-            <th className="px-3 text-left max-md:hidden">{t('season.team')}</th>
             <th className="px-3 text-left">{t('season.pole')}</th>
             {sprints ? <th className="px-3 text-left">{t('season.sprintWinner')}</th> : null}
             <th className="px-3 text-left">{t('season.second')}</th>
@@ -173,49 +245,75 @@ function GrandsPrix({ season }: { season: SeasonResponse }) {
             const winner = raced ? r.podium[0] : undefined;
             const d = winner ? names.get(winner) : undefined;
             const team = winner ? teamOf(season, r.race[winner]?.team) : undefined;
+            const flag = countryFlag(r.country, 40);
             return (
-              <tr key={r.round} className={raced ? '' : 'text-ink-3'}>
-                <td className="pr-3 text-right text-ink-3">{r.round}</td>
-                <td className="px-3 font-semibold">
-                  {raced ? (
-                    <Link
-                      to={`/results/${season.year}/${r.round}`}
-                      className="underline-offset-2 hover:underline"
-                    >
-                      {r.name}
-                    </Link>
-                  ) : (
-                    r.name
-                  )}
+              <tr key={r.round} className={raced ? 'hover:bg-surface-2/60' : 'text-ink-3'}>
+                <td className="pr-3 text-right font-display text-base font-bold">{r.round}</td>
+                <td className="px-3">
+                  <span className="flex items-center gap-3">
+                    {flag ? (
+                      <img
+                        src={flag}
+                        alt={r.country}
+                        title={r.country}
+                        loading="lazy"
+                        className={`h-5 w-7 shrink-0 rounded-[2px] object-cover ring-1 ring-black/20 ${raced ? '' : 'opacity-50'}`}
+                      />
+                    ) : (
+                      <span className="w-7 shrink-0" />
+                    )}
+                    <span className="flex min-w-0 flex-col">
+                      {raced ? (
+                        <Link
+                          to={`/results/${season.year}/${r.round}`}
+                          className="font-semibold underline-offset-2 hover:underline"
+                        >
+                          {r.name}
+                        </Link>
+                      ) : (
+                        <span className="font-semibold">{r.name}</span>
+                      )}
+                      <span className="text-xs text-ink-3">
+                        {formatDate(r.date, { day: '2-digit', month: 'short' })}
+                      </span>
+                    </span>
+                  </span>
                 </td>
-                <td className="px-3 text-ink-2">{formatDate(r.date, { day: '2-digit', month: 'short' })}</td>
                 <td className="px-3">
                   {d ? (
                     <Link
                       to={`/drivers/${d.id}?year=${season.year}`}
-                      className="inline-flex items-center gap-2 font-bold underline-offset-2 hover:underline"
+                      className="group block min-w-0"
+                      aria-label={d.name}
                     >
-                      <span className="h-4 w-1 rounded-sm" style={{ background: team?.color ?? d.color }} />
-                      {d.name}
+                      <DriverIdentity
+                        row={{
+                          name: d.name,
+                          nationality: d.nationality,
+                          teamId: team?.id,
+                          team: team?.name ?? d.team,
+                          color: team?.color ?? d.color,
+                        }}
+                        year={season.year}
+                        photos={photos(d.id, 120)}
+                      />
                     </Link>
                   ) : null}
                 </td>
-                <td className="px-3 text-ink-2 max-md:hidden">
-                  {team ? (
-                    <Link
-                      to={`/teams/${team.id}?year=${season.year}`}
-                      className="underline-offset-2 hover:underline"
-                    >
-                      {team.name}
-                    </Link>
-                  ) : null}
+                <td className="px-3">
+                  {raced || r.pole ? <Driver season={season} id={r.pole} photos={photos} /> : null}
                 </td>
-                <td className="px-3">{raced || r.pole ? <Driver season={season} id={r.pole} /> : null}</td>
                 {sprints ? (
-                  <td className="px-3">{r.sprint ? <Driver season={season} id={r.sprintWinner} /> : null}</td>
+                  <td className="px-3">
+                    {r.sprint ? <Driver season={season} id={r.sprintWinner} photos={photos} /> : null}
+                  </td>
                 ) : null}
-                <td className="px-3">{raced ? <Driver season={season} id={r.podium[1]} /> : null}</td>
-                <td className="pl-3">{raced ? <Driver season={season} id={r.podium[2]} /> : null}</td>
+                <td className="px-3">
+                  {raced ? <Driver season={season} id={r.podium[1]} photos={photos} /> : null}
+                </td>
+                <td className="pl-3">
+                  {raced ? <Driver season={season} id={r.podium[2]} photos={photos} /> : null}
+                </td>
               </tr>
             );
           })}
@@ -274,6 +372,7 @@ function Legend() {
 /** Every driver's Grand Prix results round by round, in championship order. */
 function Matrix({ season }: { season: SeasonResponse }) {
   const { t } = useTranslation();
+  const photos = usePhotos(season.year, season);
   const progression = useMemo(() => standingsProgression(season, 'driver'), [season]);
   const rounds = season.rounds.filter((r) => progression.rounds.includes(r.round));
   return (
@@ -298,7 +397,7 @@ function Matrix({ season }: { season: SeasonResponse }) {
             {progression.ids.map((id) => (
               <tr key={id} className="border-t border-line/40" data-testid="season-row">
                 <td className="sticky left-0 z-[1] bg-surface-1 py-1 pr-3 font-semibold">
-                  <Driver season={season} id={id} />
+                  <Driver season={season} id={id} photos={photos} />
                 </td>
                 {rounds.map((r) => {
                   const res = r.race[id];
@@ -325,6 +424,7 @@ function Matrix({ season }: { season: SeasonResponse }) {
 /** How often each driver finished in each position, as shades. */
 function Distribution({ season }: { season: SeasonResponse }) {
   const { t } = useTranslation();
+  const photos = usePhotos(season.year, season);
   const [sprints, setSprints] = useState(false);
   const progression = useMemo(() => standingsProgression(season, 'driver'), [season]);
   const dist = useMemo(
@@ -375,7 +475,7 @@ function Distribution({ season }: { season: SeasonResponse }) {
               return (
                 <tr key={id} className="border-t border-line/40">
                   <td className="sticky left-0 z-[1] bg-surface-1 py-1 pr-3 font-semibold">
-                    <Driver season={season} id={id} />
+                    <Driver season={season} id={id} photos={photos} />
                   </td>
                   {Array.from({ length: width }, (_, i) => {
                     const n = d?.counts[i] ?? 0;
