@@ -12,7 +12,8 @@ import { HeadToHeadBars, Photo, SplitName, TeamLogo } from '../components/profil
 import { PillSelect } from '../components/PillSelect';
 import { TopBar } from '../components/TopBar';
 import { useSeason } from '../lib/api';
-import { SeasonState, teamName, usePhotos } from './Drivers';
+import { SeasonState, teamName } from './Drivers';
+import { usePhotos } from '../lib/photos';
 import { YearSelect } from './Schedule';
 
 /** Which figures to compare, and whether less is better. */

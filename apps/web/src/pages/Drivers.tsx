@@ -9,7 +9,7 @@ import {
   type SeasonResponse,
 } from '@gapline/core';
 import { ArrowLeftRight, ChevronLeft, Grid3x3 } from 'lucide-react';
-import { useCallback, useMemo, type CSSProperties } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Card } from '../components/Card';
@@ -20,7 +20,6 @@ import {
   GridToFinish,
   Headshot,
   HeadToHeadBars,
-  largeHeadshot,
   Nationality,
   Photo,
   resultText,
@@ -32,8 +31,9 @@ import {
 } from '../components/profile/parts';
 import { StatTile, StatTiles } from '../components/StatTiles';
 import { TopBar } from '../components/TopBar';
-import { useHeadshots, useSeason } from '../lib/api';
-import { driverPhoto, teamLogo } from '../lib/f1media';
+import { useSeason } from '../lib/api';
+import { teamLogo } from '../lib/f1media';
+import { usePhotos } from '../lib/photos';
 import { YearSelect } from './Schedule';
 
 export function useYear(): [number, (y: number) => void] {
@@ -69,20 +69,6 @@ export function SeasonState({
       </p>
     );
   return null;
-}
-
-/** Every picture there may be of a driver, best first: formula1.com's for the season, then OpenF1's. */
-export function usePhotos(year: number, season?: SeasonResponse) {
-  const shots = useHeadshots(year).data;
-  return useCallback(
-    (id: string, size = 440): (string | undefined)[] => {
-      const d = season?.drivers.find((x) => x.id === id);
-      if (!d) return [];
-      const openf1 = d.code ? shots?.[d.code] : undefined;
-      return [driverPhoto(d, year, size, openf1), openf1 && largeHeadshot(openf1)];
-    },
-    [season, shots, year],
-  );
 }
 
 export const teamName = (season: SeasonResponse, id: string) =>

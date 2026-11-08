@@ -6,6 +6,12 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **New start page:** the start page is now a grid of tiles, after formula1dashboard.com: the
+  session on now or next in racing red with its countdown, weather and weekend; the calendar with
+  the weekend's flag, circuit and how much of the season is done; the last race's winner on the
+  team's colour with the podium, results and replay; the championship leaders; and the season's
+  quickest pit stop. Below, the drivers' and constructors' top ten sit side by side with team
+  logos, the gap to the leader and the places moved, next to your latest sessions.
 - **New standings:** the standings page switches between drivers and constructors and shows the top
   three as cards in the team's colour, like the driver and team pages: the driver's photo over the
   team's logo, or the team's logo, drivers and car. The table below has photos, flags and team
