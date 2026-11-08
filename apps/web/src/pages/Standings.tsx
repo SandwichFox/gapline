@@ -2,19 +2,19 @@
 // photo over the team's logo, or the team's car), the full table with photos, logos, flags, the
 // places gained or lost since the round before and the gap to the leader, then the season's charts.
 
-import { standingsProgression, type StandingRow, type StandingsBy } from '@gapline/core';
-import { ChevronDown, ChevronUp } from 'lucide-react';
-import { useMemo, type ReactNode } from 'react';
+import type { StandingRow, StandingsBy } from '@gapline/core';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { ChampionshipCharts } from '../components/ChampionshipCharts';
 import { DriverCard, TeamCard } from '../components/profile/cards';
 import { Headshot, TeamLogo } from '../components/profile/parts';
+import { Move, useStandingMoves } from '../components/StandingsMove';
 import { TitleFight } from '../components/TitleFight';
 import { TopBar } from '../components/TopBar';
 import { useSchedule, useSeason, useStandings } from '../lib/api';
 import { nationalityFlag, teamLogo } from '../lib/f1media';
-import { usePhotos } from './Drivers';
+import { usePhotos } from '../lib/photos';
 import { YearSelect } from './Schedule';
 import { Choice } from './settings/controls';
 
@@ -40,17 +40,7 @@ export function Standings() {
   const data = schedule.isPending ? undefined : standings.data;
   const photos = usePhotos(year, season.data);
 
-  /** Places gained since the round before, where the season's results reach the same round. */
-  const moves = useMemo(() => {
-    const p = season.data ? standingsProgression(season.data, by) : undefined;
-    const out = new Map<string, number>();
-    if (!p || p.rounds.length < 2 || p.rounds.at(-1) !== data?.round) return out;
-    for (const id of p.ids) {
-      const [before, now] = p.positions[id]!.slice(-2);
-      if (before !== undefined && now !== undefined) out.set(id, before - now);
-    }
-    return out;
-  }, [season.data, by, data?.round]);
+  const moves = useStandingMoves(season.data, by, data?.round);
 
   const rows = by === 'driver' ? data?.drivers : data?.constructors;
   const leader = rows?.[0]?.points ?? 0;
@@ -223,31 +213,6 @@ function Table({
         </tbody>
       </table>
     </section>
-  );
-}
-
-/** Places gained (up) or lost (down) since the round before. */
-function Move({ value }: { value?: number }) {
-  const { t } = useTranslation();
-  if (value === undefined) return null;
-  if (!value)
-    return (
-      <span className="block text-center text-ink-3" aria-label={t('standings.same')}>
-        –
-      </span>
-    );
-  const up = value > 0;
-  const n = Math.abs(value);
-  return (
-    <span
-      className={`inline-flex items-center gap-0.5 text-xs font-semibold ${up ? 'text-s-good' : 'text-s-critical'}`}
-      title={t(up ? 'standings.up' : 'standings.down', { count: n })}
-      aria-label={t(up ? 'standings.up' : 'standings.down', { count: n })}
-      data-testid="standings-move"
-    >
-      {up ? <ChevronUp size={14} strokeWidth={2.5} /> : <ChevronDown size={14} strokeWidth={2.5} />}
-      {n}
-    </span>
   );
 }
 

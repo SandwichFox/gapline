@@ -121,25 +121,29 @@ test('the app opens on the start page when nothing is on', async ({ page }) => {
   await expect(next.getByRole('timer')).toContainText(/0[12]\s*days/i);
   await expect(next.getByRole('listitem')).toHaveCount(3);
 
-  // The last race's podium with its replay, the championship, and the stored sessions.
+  // The tiles: the last race's winner and podium with its replay, the calendar, the title leader.
   const last = page.getByTestId('last-race');
   await expect(last).toContainText('Lastweek Grand Prix');
-  await expect(last.locator('tbody').getByRole('row')).toHaveText([
+  await expect(last.getByTestId('last-race-podium').getByRole('listitem')).toHaveText([
     /Max Verstappen/,
     /Charles Leclerc/,
     /Lando Norris/,
   ]);
   await expect(last.getByRole('link', { name: 'Watch replay' })).toHaveAttribute('href', '/replays/9005');
-  // The season as on formula1.com: the top three as cards in their team's colours, drivers or teams.
-  const seasonBox = page.getByTestId('championship');
-  await expect(seasonBox).toContainText('after round 3');
-  await expect(seasonBox.getByRole('listitem')).toHaveText([
-    /1st\s*Max\s*VERSTAPPEN|1st.*Verstappen/i,
-    /2nd/,
-  ]);
-  await expect(seasonBox.getByRole('table')).toContainText('Charles Leclerc');
-  await seasonBox.getByRole('tab', { name: 'Teams' }).click();
-  await expect(seasonBox).toContainText('No standings yet.');
+  await expect(page.getByTestId('home-calendar')).toContainText('Round 2 of 2');
+  await expect(page.getByTestId('season-done')).toContainText('50 % of the season done');
+  await expect(page.getByTestId('title-leader')).toContainText(
+    /Verstappen.*66.*2 pts ahead of Charles Leclerc/s,
+  );
+  // Both championships side by side, as on formula1dashboard.com; no constructors' table yet.
+  const drivers = page.getByTestId('home-driver-standings');
+  await expect(drivers).toContainText('after round 3');
+  await expect(drivers.locator('tbody').getByRole('row').first()).toContainText(/1.*Max Verstappen.*66/);
+  await expect(drivers.getByRole('link', { name: 'View full standings' })).toHaveAttribute(
+    'href',
+    `/standings?year=${YEAR}`,
+  );
+  await expect(page.getByTestId('home-team-standings')).toContainText('No standings yet.');
   await expect(page.getByTestId('recent-sessions').getByRole('link', { name: /Practice 1/ })).toHaveAttribute(
     'href',
     '/replays/9001',
