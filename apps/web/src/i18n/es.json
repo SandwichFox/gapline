@@ -1773,5 +1773,29 @@
     "cell_one": "P{{pos}} una vez",
     "cell_other": "P{{pos}} {{count}} veces",
     "note": "Fuera: abandono, no salida, descalificación o no clasificado. Las medias cuentan solo puestos clasificados."
+  },
+  "pitSeason": {
+    "title": "Paradas en boxes",
+    "none": "No hay datos de paradas para {{year}}.",
+    "fastest": "Parada más rápida",
+    "quickest": "Equipo más rápido",
+    "vsMedian": "parada mediana {{delta}} respecto a la de cada carrera",
+    "steadiest": "Equipo más regular",
+    "spreadOf": "±{{spread}} s de parada a parada",
+    "counted": "Paradas contadas",
+    "excluded_one": "{{count}} parada larga excluida",
+    "excluded_other": "{{count}} paradas largas excluidas",
+    "teams": "Equipos frente a la mediana de la carrera",
+    "teamsNote": "Parada mediana de cada equipo frente a la parada mediana de cada carrera; a la izquierda de la línea es más rápido. ± es la dispersión, después el número de paradas.",
+    "top": "Paradas más rápidas",
+    "driver": "Piloto",
+    "lap": "Vuelta",
+    "time": "Tiempo (s)",
+    "byRace": "Carrera a carrera",
+    "stops": "Paradas",
+    "median": "Mediana (s)",
+    "fastestStop": "Parada más rápida",
+    "note": "Tiempo desde la entrada hasta la salida del pit lane, tal como lo publica Jolpica, no el tiempo parado. Los pit lanes miden distinto, así que los equipos se comparan con la parada mediana de cada carrera; las paradas más de 15 s por encima (banderas rojas, reparaciones, sanciones) no cuentan. Las paradas con coche de seguridad pueden parecer inusualmente rápidas.",
+    "delta": "vs. mediana"
   }
 }

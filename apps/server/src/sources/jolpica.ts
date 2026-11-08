@@ -271,11 +271,12 @@ export class Jolpica {
     return data.MRData.RaceTable.Races[0]?.SprintResults ?? [];
   }
 
-  async pitStops(year: number, round: number) {
+  /** A race's pit stops (from 2012); `maxAgeMs` shorter for a race just run, whose list may still grow. */
+  async pitStops(year: number, round: number, maxAgeMs = 30 * 86400_000) {
     if (year < 2012) return [];
     const data = await this.get<MRData<{ RaceTable: { Races: JolpicaRace[] } }>>(
       `/${year}/${round}/pitstops.json?limit=100`,
-      30 * 86400_000,
+      maxAgeMs,
     );
     return data.MRData.RaceTable.Races[0]?.PitStops ?? [];
   }

@@ -1773,5 +1773,29 @@
     "cell_one": "Einmal P{{pos}}",
     "cell_other": "{{count}}-mal P{{pos}}",
     "note": "Aus: ausgefallen, nicht gestartet, disqualifiziert oder nicht gewertet. Durchschnitte zählen nur gewertete Plätze."
+  },
+  "pitSeason": {
+    "title": "Boxenstopps",
+    "none": "Keine Boxenstopp-Daten für {{year}}.",
+    "fastest": "Schnellster Stopp",
+    "quickest": "Schnellstes Team",
+    "vsMedian": "mittlerer Stopp {{delta}} zum Median des Rennens",
+    "steadiest": "Beständigstes Team",
+    "spreadOf": "±{{spread}} s von Stopp zu Stopp",
+    "counted": "Gezählte Stopps",
+    "excluded_one": "{{count}} langer Stopp nicht gezählt",
+    "excluded_other": "{{count}} lange Stopps nicht gezählt",
+    "teams": "Teams gegen den Median des Rennens",
+    "teamsNote": "Mittlerer Stopp jedes Teams gegenüber dem mittleren Stopp jedes Rennens; links der Linie ist schneller. ± ist die Streuung, danach die Zahl der Stopps.",
+    "top": "Schnellste Stopps",
+    "driver": "Fahrer",
+    "lap": "Runde",
+    "time": "Zeit (s)",
+    "byRace": "Rennen für Rennen",
+    "stops": "Stopps",
+    "median": "Median (s)",
+    "fastestStop": "Schnellster Stopp",
+    "note": "Zeit von der Boxeneinfahrt bis zur Ausfahrt, wie Jolpica sie veröffentlicht, nicht die Standzeit. Boxengassen sind unterschiedlich lang, darum werden Teams mit dem mittleren Stopp jedes Rennens verglichen; Stopps mehr als 15 s darüber (rote Flagge, Reparaturen, Strafen) zählen nicht. Stopps unter Safety-Car können ungewöhnlich schnell wirken.",
+    "delta": "zum Median"
   }
 }

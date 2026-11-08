@@ -19,6 +19,10 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   gap round by round) and to a consistency table of how often each driver finished each Grand Prix
   and sprint and qualified in each place, with the podium, points and Q3/Q2 cut-offs marked. The
   season data now includes qualifying positions.
+- **Season pit stops:** the Teams page leads to a season's pit stop statistics (from 2012): the
+  quickest stops, each team's median stop and its spread, and every race's median and quickest
+  stop. Pit lanes differ in length, so stops are judged against their race's median; very long
+  stops (red flags, repairs) are left out. The data comes from Jolpica, one cached request per race.
 - **3D track map cameras and light:** the 3D map's camera buttons switch between the whole
   circuit, a view from straight above, and three views that ride along with the selected driver:
   helicopter, chase cam and onboard, with a mini map of the whole circuit in the corner. The map's

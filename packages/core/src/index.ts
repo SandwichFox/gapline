@@ -29,3 +29,4 @@ export * from './csv';
 export * from './gameprogress';
 export * from './profile';
 export * from './compare';
+export * from './seasonpits';
