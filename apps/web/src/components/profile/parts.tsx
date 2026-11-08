@@ -4,7 +4,8 @@
 import type { ProfileRound, HeadToHead, SeasonResult } from '@gapline/core';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { teamLogo } from '../../lib/f1media';
+import { teamCar, teamLogo } from '../../lib/f1media';
+import type { TeamFacts } from '../../lib/teamfacts';
 
 /** formula1.com serves headshots in several sizes; the pages want a larger one than OpenF1 links. */
 export const largeHeadshot = (url: string) => url.replace('/1col/', '/3col/');
@@ -406,5 +407,62 @@ export function TeamLogo({
       className={`object-contain ${className ?? ''}`}
       data-testid="team-logo"
     />
+  );
+}
+
+/** A team's car for the season from formula1.com, nose to the right; nothing where it has none. */
+export function TeamCar({
+  id,
+  year,
+  width = 1200,
+  className,
+}: {
+  id: string;
+  year: number;
+  width?: number;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  const src = teamCar(id, year, width);
+  if (!src || failed) return null;
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={`object-contain ${className ?? ''}`}
+      data-testid="team-car"
+    />
+  );
+}
+
+/** A team's facts as formula1.com lists them: base, chiefs, chassis, power unit, first entry, titles. */
+export function TeamFactsList({ facts, compact }: { facts: TeamFacts; compact?: boolean }) {
+  const { t } = useTranslation();
+  const rows: [string, string | number][] = [
+    ...(compact ? [] : [[t('teamFacts.fullName'), facts.fullName] as [string, string]]),
+    [t('teamFacts.base'), facts.base],
+    [t('teamFacts.chief'), facts.chief],
+    [t('teamFacts.technicalChief'), facts.technicalChief],
+    [t('teamFacts.chassis'), facts.chassis],
+    [t('teamFacts.powerUnit'), facts.powerUnit],
+    [t('teamFacts.firstEntry'), facts.firstEntry],
+    [t('teamFacts.titles'), facts.titles],
+  ];
+  return (
+    <dl
+      className={`grid gap-x-4 gap-y-2 text-sm ${compact ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'}`}
+      data-testid="team-facts"
+    >
+      {rows.map(([label, value]) => (
+        <div key={label} className="min-w-0">
+          <dt className="text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">{label}</dt>
+          <dd className="truncate font-semibold" title={String(value)}>
+            {value}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

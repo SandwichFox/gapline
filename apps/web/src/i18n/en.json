@@ -1796,6 +1796,25 @@
     "median": "Median (s)",
     "fastestStop": "Fastest stop",
     "note": "Time from pit entry to exit, as Jolpica publishes it, not the time standing still. Pit lanes differ in length, so teams are compared with each race's median stop; stops more than 15 s over it (red flags, repairs, penalties) are left out. Stops under a safety car can look unusually quick.",
-    "delta": "vs median"
+    "delta": "vs median",
+    "quickestStanding": "Quickest standing time",
+    "standingTeams": "Teams by time standing still",
+    "standingNote": "Each team's average time standing in the box (seconds, OpenF1, 2025 on), the same on every track. Stops over 5 s, when something went wrong, are left out of the average and counted after the best.",
+    "standingTop": "Quickest standing times",
+    "standing": "Standing (s)",
+    "bestSlow_one": "best {{best}} · {{count}} slow",
+    "bestSlow_other": "best {{best}} · {{count}} slow"
+  },
+  "teamFacts": {
+    "title": "Team",
+    "fullName": "Full name",
+    "base": "Base",
+    "chief": "Team chief",
+    "technicalChief": "Technical chief",
+    "chassis": "Chassis",
+    "powerUnit": "Power unit",
+    "firstEntry": "First entry",
+    "titles": "World titles",
+    "source": "As listed on formula1.com for this season."
   }
 }

@@ -60,9 +60,14 @@ test('the teams in championship order and a team’s season', async ({ page }) =
   await expect(cards).toHaveCount(4);
   await expect(cards.first()).toContainText(/P1\s*Ferrari/);
   await expect(cards.first()).toContainText('98');
+  // The season's car from formula1.com, with the team's logo in white by its name.
+  await expect(cards.first().getByTestId('team-car')).toHaveAttribute(
+    'src',
+    /c_lfill,w_700\/.*\/2025\/ferrari\/2025ferraricarright\.webp$/,
+  );
   await expect(cards.first().getByTestId('team-logo')).toHaveAttribute(
     'src',
-    /\/2025\/ferrari\/2025ferrarilogo\.webp$/,
+    /\/2025\/ferrari\/2025ferrarilogowhite\.webp$/,
   );
   await cards.first().click();
   await expect(page.getByTestId('profile-standing')).toContainText(/P1\s*98 pts/);
@@ -89,4 +94,23 @@ test('a season without results points to the year before', async ({ page }) => {
   );
   await page.goto(`/drivers?year=${YEAR}`);
   await expect(page.getByTestId('profile-empty')).toContainText(`No results for ${YEAR} yet.`);
+});
+
+test('a team of the current season with its car and facts', async ({ page }) => {
+  await page.route('**/api/season/*', (route) => route.fulfill({ json: seasonFixture(2026) }));
+  await page.goto('/teams/ferrari?year=2026');
+  await expect(page.getByTestId('profile-header').getByTestId('team-car')).toHaveAttribute(
+    'src',
+    /\/2026\/ferrari\/2026ferraricarright\.webp$/,
+  );
+  const facts = page.getByTestId('team-facts');
+  await expect(facts).toContainText(/Base\s*Maranello, Italy/);
+  await expect(facts).toContainText(/Chassis\s*SF-26/);
+  await expect(facts).toContainText(/Power unit\s*Ferrari/);
+});
+
+test('earlier seasons have no team facts', async ({ page }) => {
+  await page.goto(`/teams/ferrari?year=${YEAR}`);
+  await expect(page.getByTestId('profile-standing')).toBeVisible();
+  await expect(page.getByTestId('team-facts')).toHaveCount(0);
 });

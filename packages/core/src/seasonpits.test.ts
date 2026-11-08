@@ -80,3 +80,50 @@ describe('season pit stops', () => {
     });
   });
 });
+
+describe('stationary times', () => {
+  const timed: PitStopsResponse = {
+    year: 2026,
+    rounds: [
+      {
+        round: 1,
+        stops: [
+          { ...stop('a', 19), stationary: 2.1 },
+          { ...stop('b', 20), stationary: 2.5 },
+          { ...stop('c', 21), stationary: 2.3 },
+        ],
+      },
+      {
+        round: 2,
+        stops: [
+          { ...stop('a', 29), stationary: 8.4 },
+          { ...stop('c', 31), stationary: 2.2 },
+          stop('c', 30, 40),
+        ],
+      },
+    ],
+  };
+  const s = seasonPitStops(season, timed).stationary!;
+
+  it('lists the quickest by time standing still', () => {
+    expect(s.count).toBe(5);
+    expect(s.fastest.map((x) => [x.driver, x.stationary])).toEqual([
+      ['a', 2.1],
+      ['c', 2.2],
+      ['c', 2.3],
+      ['b', 2.5],
+      ['a', 8.4],
+    ]);
+  });
+
+  it('ranks teams by their average, leaving slow stops out of it', () => {
+    expect(s.teams.map((t) => [t.id, t.stops, t.median, t.slow, t.best.stationary])).toEqual([
+      ['blue', 2, 2.25, 0, 2.2],
+      ['red', 3, 2.3, 1, 2.1],
+    ]);
+  });
+
+  it('is missing without any stationary times', () => {
+    expect(seasonPitStops(season, pits).stationary).toBeUndefined();
+  });
+});

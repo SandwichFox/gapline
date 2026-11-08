@@ -66,6 +66,7 @@ function Body({ season, stats }: { season: SeasonResponse; stats: ReturnType<typ
   const driverName = (id: string) => drivers.get(id)?.name ?? id;
   const code = (id: string) => drivers.get(id)?.code ?? id;
   const fastest = stats.fastest[0]!;
+  const standing = stats.stationary;
   const quickest = stats.teams[0];
   const steadiest = [...stats.teams].filter((x) => x.stops >= 5).sort((a, b) => a.spread - b.spread)[0];
   // The bars run either way from the median, scaled to the widest.
@@ -94,6 +95,14 @@ function Body({ season, stats }: { season: SeasonResponse; stats: ReturnType<typ
             value={teamName(season, steadiest.id)}
             sub={t('pitSeason.spreadOf', { spread: steadiest.spread.toFixed(2) })}
             color={colorOf(steadiest.id)}
+          />
+        ) : null}
+        {standing ? (
+          <StatTile
+            label={t('pitSeason.quickestStanding')}
+            value={`${standing.fastest[0]!.stationary!.toFixed(1)} s`}
+            sub={`${code(standing.fastest[0]!.driver)} · ${shortName(standing.fastest[0]!.name)}`}
+            color={colorOf(standing.fastest[0]!.team)}
           />
         ) : null}
         <StatTile
@@ -184,6 +193,8 @@ function Body({ season, stats }: { season: SeasonResponse; stats: ReturnType<typ
         </Card>
       </div>
 
+      {standing ? <Standing season={season} standing={standing} /> : null}
+
       <Card title={t('pitSeason.byRace')} note={t('pitSeason.note')}>
         <div className="overflow-x-auto">
           <table
@@ -222,6 +233,92 @@ function Body({ season, stats }: { season: SeasonResponse; stats: ReturnType<typ
                     </span>
                   </td>
                   <td className="pl-2 text-right font-semibold">{r.fastest.duration.toFixed(3)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+/** Time standing in the box, the same on every track: each team's median and the quickest stops. */
+function Standing({
+  season,
+  standing,
+}: {
+  season: SeasonResponse;
+  standing: NonNullable<ReturnType<typeof seasonPitStops>['stationary']>;
+}) {
+  const { t } = useTranslation();
+  const drivers = new Map(season.drivers.map((d) => [d.id, d]));
+  const colorOf = (team: string) => season.teams.find((x) => x.id === team)?.color ?? 'var(--accent)';
+  // The bars start a little under the quickest, so tenths of a second show.
+  const slowest = Math.max(...standing.teams.map((x) => x.mean));
+  const floor = Math.max(0, Math.min(...standing.teams.map((x) => x.mean)) - 0.3);
+  return (
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2" data-testid="pit-season-standing">
+      <Card title={t('pitSeason.standingTeams')} note={t('pitSeason.standingNote')}>
+        <ul className="flex flex-col gap-2" data-testid="pit-standing-teams">
+          {standing.teams.map((x) => (
+            <li
+              key={x.id}
+              className="grid grid-cols-[8rem_1fr_3.5rem] items-center gap-2 text-sm sm:grid-cols-[10rem_1fr_3.5rem_6.5rem]"
+            >
+              <span className="flex min-w-0 items-center gap-1.5 font-semibold">
+                <span className="h-3.5 w-1 shrink-0 rounded-sm" style={{ background: colorOf(x.id) }} />
+                <span className="truncate">{teamName(season, x.id)}</span>
+              </span>
+              <div className="h-4 rounded-sm bg-surface-2" aria-hidden>
+                <div
+                  className="h-full rounded-sm"
+                  style={{
+                    width: `${((x.mean - floor) / (slowest - floor || 1)) * 100}%`,
+                    background: colorOf(x.id),
+                  }}
+                />
+              </div>
+              <span className="text-right font-display font-bold tabular">{x.mean.toFixed(2)}</span>
+              <span className="text-right text-xs text-ink-3 tabular max-sm:hidden">
+                {t('pitSeason.bestSlow', { best: x.best.stationary!.toFixed(1), count: x.slow })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <Card title={t('pitSeason.standingTop')}>
+        <div className="overflow-x-auto">
+          <table className="f1-table w-full text-sm whitespace-nowrap tabular" data-testid="pit-standing-top">
+            <thead>
+              <tr>
+                <th className="pr-2 text-left">#</th>
+                <th className="px-2 text-left">{t('pitSeason.driver')}</th>
+                <th className="px-2 text-left">{t('season.gp')}</th>
+                <th className="px-2 text-right">{t('pitSeason.lap')}</th>
+                <th className="pl-2 text-right">{t('pitSeason.standing')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {standing.fastest.map((s, i) => (
+                <tr key={`${s.round}-${s.driver}-${s.lap}`} className="border-t border-line/50">
+                  <td className="pr-2 text-ink-3">{i + 1}</td>
+                  <td className="px-2">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-3.5 w-1 rounded-sm" style={{ background: colorOf(s.team) }} />
+                      <span className="font-semibold">{drivers.get(s.driver)?.name ?? s.driver}</span>
+                    </span>
+                  </td>
+                  <td className="px-2">
+                    <Link
+                      to={`/results/${season.year}/${s.round}`}
+                      className="underline-offset-2 hover:underline"
+                    >
+                      {shortName(s.name)}
+                    </Link>
+                  </td>
+                  <td className="px-2 text-right text-ink-2">{s.lap}</td>
+                  <td className="pl-2 text-right font-display font-bold">{s.stationary!.toFixed(1)}</td>
                 </tr>
               ))}
             </tbody>

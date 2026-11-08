@@ -14,10 +14,19 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { Card } from '../components/Card';
 import { LineChart, type Series } from '../components/LineChart';
-import { Headshot, HeadToHeadBars, resultText, TeamLogo } from '../components/profile/parts';
+import {
+  Headshot,
+  HeadToHeadBars,
+  resultText,
+  TeamCar,
+  TeamFactsList,
+  TeamLogo,
+} from '../components/profile/parts';
 import { StatTile, StatTiles } from '../components/StatTiles';
 import { TopBar } from '../components/TopBar';
 import { useSeason } from '../lib/api';
+import { teamCar } from '../lib/f1media';
+import { teamFacts } from '../lib/teamfacts';
 import { SeasonState, usePhotos, useYear } from './Drivers';
 import { YearSelect } from './Schedule';
 
@@ -69,8 +78,17 @@ export function Teams() {
                       <span className="font-display text-sm font-bold text-white/80">
                         {position ? `P${position}` : ''}
                       </span>
-                      <span className="block truncate font-display text-2xl font-extrabold uppercase">
-                        {team.name}
+                      <span className="flex items-center gap-2 font-display text-2xl font-extrabold uppercase">
+                        {teamCar(id, year) ? (
+                          <TeamLogo
+                            id={id}
+                            year={year}
+                            variant="white"
+                            height={96}
+                            className="h-7 w-9 shrink-0"
+                          />
+                        ) : null}
+                        <span className="truncate">{team.name}</span>
                       </span>
                     </div>
                     <div className="flex -space-x-3">
@@ -91,11 +109,20 @@ export function Teams() {
                   <span className="mt-1 truncate text-xs text-white/75">
                     {line.map((d) => drivers.get(d)?.name ?? d).join(' · ')}
                   </span>
-                  <TeamLogo
-                    id={id}
-                    year={year}
-                    className="absolute right-4 bottom-3 h-24 w-40 object-right-bottom opacity-90"
-                  />
+                  {teamCar(id, year) ? (
+                    <TeamCar
+                      id={id}
+                      year={year}
+                      width={700}
+                      className="absolute right-2 -bottom-1 w-[62%] object-right-bottom drop-shadow-lg"
+                    />
+                  ) : (
+                    <TeamLogo
+                      id={id}
+                      year={year}
+                      className="absolute right-4 bottom-3 h-24 w-40 object-right-bottom opacity-90"
+                    />
+                  )}
                   <span className="relative mt-auto font-display text-lg font-bold">
                     {points} <span className="text-xs font-semibold">{t('home.pts')}</span>
                   </span>
@@ -161,6 +188,8 @@ function Body({
   const code = (id: string) => names.get(id)?.code ?? names.get(id)?.name ?? id;
   const line = profile.h2h ? [profile.h2h.a, profile.h2h.b] : profile.drivers.slice(0, 2).map((d) => d.id);
   const second = `color-mix(in srgb, ${color} 45%, var(--ink-3))`;
+  const car = Boolean(teamCar(profile.id, season.year));
+  const facts = teamFacts(profile.id, season.year);
 
   const series = useMemo<Series[]>(() => {
     const out: Series[] = [
@@ -186,18 +215,37 @@ function Body({
   return (
     <div className="flex flex-col gap-4">
       <header
-        className="podium-card relative flex min-h-40 items-end overflow-hidden rounded-panel p-5"
+        className={`podium-card relative flex items-end overflow-hidden rounded-panel p-5 ${car ? 'min-h-56 max-md:pb-28' : 'min-h-40'}`}
         style={{ '--team': color } as CSSProperties}
         data-testid="profile-header"
       >
-        <TeamLogo
-          id={profile.id}
-          year={season.year}
-          className="absolute top-1/2 right-36 h-32 w-56 -translate-y-1/2 object-right opacity-90 max-sm:hidden"
-        />
+        {car ? (
+          <TeamCar
+            id={profile.id}
+            year={season.year}
+            className="absolute right-4 bottom-2 w-[min(70%,36rem)] drop-shadow-xl md:right-36"
+          />
+        ) : (
+          <TeamLogo
+            id={profile.id}
+            year={season.year}
+            className="absolute top-1/2 right-36 h-32 w-56 -translate-y-1/2 object-right opacity-90 max-sm:hidden"
+          />
+        )}
         <div className="relative flex min-w-0 flex-1 flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <div className="font-display text-3xl font-extrabold uppercase md:text-4xl">{team.name}</div>
+            <div className="flex items-center gap-3 font-display text-3xl font-extrabold uppercase md:text-4xl">
+              {car ? (
+                <TeamLogo
+                  id={profile.id}
+                  year={season.year}
+                  variant="white"
+                  height={128}
+                  className="h-10 w-12 shrink-0"
+                />
+              ) : null}
+              {team.name}
+            </div>
             {team.nationality ? <div className="mt-1 text-sm text-white/80">{team.nationality}</div> : null}
             <div className="mt-3 flex -space-x-3">
               {line.map((d) => (
@@ -211,7 +259,7 @@ function Body({
               ))}
             </div>
           </div>
-          <div className="text-right" data-testid="profile-standing">
+          <div className="relative self-start text-right" data-testid="profile-standing">
             <div className="font-display text-4xl leading-none font-black">
               {standing.position ? `P${standing.position}` : '–'}
             </div>
@@ -246,6 +294,12 @@ function Body({
         <StatTile label={t('profile.poles')} value={stats.poles} color={color} />
         <StatTile label={t('profile.dnfs')} value={stats.dnfs} color={color} />
       </StatTiles>
+
+      {facts ? (
+        <Card title={t('teamFacts.title')} note={t('teamFacts.source')}>
+          <TeamFactsList facts={facts} />
+        </Card>
+      ) : null}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">

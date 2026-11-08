@@ -1796,6 +1796,25 @@
     "median": "Median (s)",
     "fastestStop": "Schnellster Stopp",
     "note": "Zeit von der Boxeneinfahrt bis zur Ausfahrt, wie Jolpica sie veröffentlicht, nicht die Standzeit. Boxengassen sind unterschiedlich lang, darum werden Teams mit dem mittleren Stopp jedes Rennens verglichen; Stopps mehr als 15 s darüber (rote Flagge, Reparaturen, Strafen) zählen nicht. Stopps unter Safety-Car können ungewöhnlich schnell wirken.",
-    "delta": "zum Median"
+    "delta": "zum Median",
+    "quickestStanding": "Schnellste Standzeit",
+    "standingTeams": "Teams nach Standzeit",
+    "standingNote": "Durchschnittliche Standzeit jedes Teams in Sekunden (OpenF1, ab 2025), auf jeder Strecke vergleichbar. Stopps über 5 s, bei denen etwas schiefging, zählen nicht zum Schnitt und stehen hinter der Bestzeit.",
+    "standingTop": "Schnellste Standzeiten",
+    "standing": "Stand (s)",
+    "bestSlow_one": "Best {{best}} · {{count}} langsam",
+    "bestSlow_other": "Best {{best}} · {{count}} langsam"
+  },
+  "teamFacts": {
+    "title": "Team",
+    "fullName": "Voller Name",
+    "base": "Sitz",
+    "chief": "Teamchef",
+    "technicalChief": "Technischer Leiter",
+    "chassis": "Chassis",
+    "powerUnit": "Motor",
+    "firstEntry": "Erste Saison",
+    "titles": "WM-Titel",
+    "source": "Wie formula1.com sie für diese Saison angibt."
   }
 }
