@@ -6,6 +6,11 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **New schedule:** the calendar shows the season on a map with a dot for each circuit (with a
+  `MAPBOX_TOKEN`; otherwise the picked circuit's shape), a strip of every weekend with its round,
+  status, flag, dates and circuit shape, and a panel on the weekend picked: where it is, its format,
+  the track's time zone, the sessions at your time or the track's, the forecast and, once done, the
+  podium with links to results and replays. The next session's countdown stays below.
 - **Nationality flags:** the driver and team pages show the flag of each driver's and team's
   nationality from formula1.com, and the driver cards a small one beside the position.
 - **Season pit stops with red flags:** cars held in the pit lane under a red flag no longer count

@@ -57,6 +57,10 @@ export interface ScheduleRound {
   /** The circuit's location, for weather forecasts. */
   lat?: number;
   lon?: number;
+  /** The circuit's IANA time zone, for times at the track; none where the circuit is unknown. */
+  timeZone?: string;
+  /** The circuit's shape, north up, as points in a 100 × 100 box (y down); none where unknown. */
+  outline?: [number, number][];
   sessions: ScheduleSession[];
 }
 

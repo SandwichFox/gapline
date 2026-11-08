@@ -147,3 +147,52 @@ export function nationalityFlag(nationality: string | undefined, width = 64): st
   if (!country) return undefined;
   return `https://media.formula1.com/image/upload/c_fit,w_${width}/q_auto/v1677245035/content/dam/fom-website/flags/${encodeURIComponent(country)}.jpg`;
 }
+
+/** Jolpica's race countries and their ISO 3166 codes. */
+const COUNTRY_CODES: Record<string, string> = {
+  Argentina: 'ar',
+  Australia: 'au',
+  Austria: 'at',
+  Azerbaijan: 'az',
+  Bahrain: 'bh',
+  Belgium: 'be',
+  Brazil: 'br',
+  Canada: 'ca',
+  China: 'cn',
+  France: 'fr',
+  Germany: 'de',
+  Hungary: 'hu',
+  India: 'in',
+  Italy: 'it',
+  Japan: 'jp',
+  Korea: 'kr',
+  Malaysia: 'my',
+  Mexico: 'mx',
+  Monaco: 'mc',
+  Morocco: 'ma',
+  Netherlands: 'nl',
+  Portugal: 'pt',
+  Qatar: 'qa',
+  Russia: 'ru',
+  'Saudi Arabia': 'sa',
+  Singapore: 'sg',
+  'South Africa': 'za',
+  Spain: 'es',
+  Sweden: 'se',
+  Switzerland: 'ch',
+  Turkey: 'tr',
+  UAE: 'ae',
+  UK: 'gb',
+  'United States': 'us',
+  USA: 'us',
+  Vietnam: 'vn',
+};
+
+/**
+ * The flag of a race's country as Jolpica names it ("UK", "UAE"), from flagcdn.com: formula1.com
+ * has no flag for some of the race countries. Nothing for countries it does not know.
+ */
+export function countryFlag(country: string | undefined, width: 40 | 80 | 160 = 80): string | undefined {
+  const code = country ? COUNTRY_CODES[country] : undefined;
+  return code ? `https://flagcdn.com/w${width}/${code}.png` : undefined;
+}

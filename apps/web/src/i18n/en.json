@@ -849,13 +849,27 @@
       "Qualifying": "Qualifying",
       "Race": "Race"
     },
-    "comingUp": "Coming up",
-    "toGo_one": "{{count}} weekend to go",
-    "toGo_other": "{{count}} weekends to go",
-    "resultsTitle": "Results",
-    "thisWeekend": "This weekend",
-    "upNext": "Up next",
-    "noPodium": "Results not in yet."
+    "noPodium": "Results not in yet.",
+    "status": {
+      "done": "Completed",
+      "live": "This weekend",
+      "next": "Up next",
+      "upcoming": "Upcoming"
+    },
+    "roundShort": "R{{round}}",
+    "weekend": "Weekend",
+    "location": "Location",
+    "format": "Format",
+    "sprintWeekend": "Sprint weekend",
+    "standardWeekend": "Standard weekend",
+    "trackZone": "Track time zone",
+    "weekendSchedule": "Weekend schedule",
+    "yourTime": "Your time",
+    "trackTime": "Track time",
+    "showRound": "Show {{name}}",
+    "previousRound": "Previous round",
+    "nextRound": "Next round",
+    "podium": "Podium"
   },
   "standings": {
     "title": "Standings",

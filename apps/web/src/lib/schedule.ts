@@ -42,3 +42,24 @@ export function splitDuration(ms: number): { d: number; h: number; m: number; s:
     s: Math.floor((t % 60_000) / 1000),
   };
 }
+
+/** Where a weekend stands: over, under way, the next one, or further off. */
+export type RoundStatus = 'done' | 'live' | 'next' | 'upcoming';
+
+/** How long after a race starts its weekend counts as done (ms). */
+export const RACE_DONE_MS = 3 * 3600_000;
+
+export function roundStatus(rounds: readonly ScheduleRound[], r: ScheduleRound, now: number): RoundStatus {
+  const done = (x: ScheduleRound) => {
+    const last = x.sessions.at(-1);
+    return last ? Date.parse(last.start) + RACE_DONE_MS < now : false;
+  };
+  if (done(r)) return 'done';
+  if (r.sessions[0] && Date.parse(r.sessions[0].start) <= now) return 'live';
+  return rounds.find((x) => !done(x))?.round === r.round ? 'next' : 'upcoming';
+}
+
+/** The weekend the calendar opens on: the one under way or next, else the season's last. */
+export function focusRound(rounds: readonly ScheduleRound[], now: number): ScheduleRound | undefined {
+  return rounds.find((r) => roundStatus(rounds, r, now) !== 'done') ?? rounds.at(-1);
+}
