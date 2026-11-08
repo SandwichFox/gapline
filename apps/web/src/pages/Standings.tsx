@@ -16,6 +16,9 @@ export function Standings() {
   // The official tables stay the authority; the charts are computed from the season's results.
   const season = useSeason(year);
   const schedule = useSchedule(year);
+  // Shown together with the calendar the title fight is reckoned from: one after the other, the
+  // title fight would push the tables down as it comes in.
+  const shown = schedule.isPending ? undefined : data;
   return (
     <div className="page">
       <TopBar
@@ -25,29 +28,29 @@ export function Standings() {
       >
         <YearSelect year={year} onChange={(y) => setParams({ year: String(y) })} from={1950} />
       </TopBar>
-      {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
+      {isLoading || (data && !shown) ? <p className="text-ink-3">{t('common.loading')}</p> : null}
       {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
-      {data && schedule.data ? <TitleFight standings={data} schedule={schedule.data} /> : null}
-      {data?.drivers.length ? (
+      {shown && schedule.data ? <TitleFight standings={shown} schedule={schedule.data} /> : null}
+      {shown?.drivers.length ? (
         <PodiumCards
-          rows={data.drivers}
+          rows={shown.drivers}
           link={(id) => `/drivers/${id}?year=${year}`}
           testId="standings-podium"
         />
       ) : null}
-      {data ? (
+      {shown ? (
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Table
             title={t('standings.drivers')}
-            rows={data.drivers}
+            rows={shown.drivers}
             showTeam
             link={(id) => `/drivers/${id}?year=${year}`}
             testId="driver-standings"
           />
-          {data.constructors.length ? (
+          {shown.constructors.length ? (
             <Table
               title={t('standings.constructors')}
-              rows={data.constructors}
+              rows={shown.constructors}
               link={(id) => `/teams/${id}?year=${year}`}
               testId="constructor-standings"
             />

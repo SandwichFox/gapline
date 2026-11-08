@@ -149,6 +149,7 @@ function Body({
         />
         <Photo
           urls={photos(id)}
+          eager
           className={`absolute bottom-0 h-[92%] object-contain object-bottom max-sm:opacity-40 ${side === 'a' ? 'right-0' : 'left-0 -scale-x-100'}`}
         />
         <div className={`relative flex min-w-0 flex-col ${side === 'b' ? 'items-end' : ''}`}>

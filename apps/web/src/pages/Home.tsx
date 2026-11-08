@@ -29,8 +29,11 @@ export function Home() {
   const thisYear = nextSession(rounds, now);
   const following = useSchedule(year + 1, Boolean(schedule.data) && !thisYear);
   const next = thisYear ?? nextSession(following.data?.rounds ?? [], now);
-  // The live session, unless the next session is already shown as on.
-  const live = status?.onAir && !(next && Date.parse(next.session.start) <= now) ? status.liveSession : null;
+  // The live session, unless the next session is already shown as on (known once the calendar is
+  // in: shown before it, the banner could come and go again as the page loads).
+  const settled = !schedule.isPending && !following.isFetching;
+  const live =
+    settled && status?.onAir && !(next && Date.parse(next.session.start) <= now) ? status.liveSession : null;
 
   return (
     // As formula1.com's home page: what is on or next first, then sections under big headings.
@@ -61,7 +64,14 @@ export function Home() {
             session={next.session}
             now={now}
           />
-        ) : schedule.data && !following.isFetching ? (
+        ) : schedule.isPending || following.isFetching ? (
+          // Its room, kept while the calendar loads, so the page under it doesn't jump down.
+          <div
+            aria-hidden
+            className="placeholder min-h-[25rem] rounded-panel border border-line sm:min-h-[19rem] md:min-h-[18rem]"
+            data-testid="next-session-placeholder"
+          />
+        ) : schedule.data ? (
           <section className="rounded-panel border border-line bg-surface-1 p-5 md:p-6">
             <h2 className="text-xl font-semibold">{t('home.seasonOver', { year })}</h2>
             <p className="mt-1 text-sm text-ink-2">{t('home.seasonOverHint')}</p>
@@ -147,6 +157,7 @@ function LastRace({ year, round, loading }: { year: number; round?: ScheduleRoun
                 </tr>
               </thead>
               <tbody>
+                {results.isPending ? <PlaceholderRows rows={3} cols={4} /> : null}
                 {(results.data?.race.slice(0, 3) ?? []).map((r) => (
                   <tr key={r.code}>
                     <td className="px-3">{r.position}</td>
@@ -174,7 +185,9 @@ function LastRace({ year, round, loading }: { year: number; round?: ScheduleRoun
             </div>
           ) : null}
         </>
-      ) : loading ? null : (
+      ) : loading ? (
+        <div aria-hidden className="placeholder h-[9.5rem] rounded-panel border border-line" />
+      ) : (
         <p className="text-sm text-ink-3">{t('home.noRace')}</p>
       )}
     </Section>
@@ -187,7 +200,7 @@ function LastRace({ year, round, loading }: { year: number; round?: ScheduleRoun
  */
 function Season({ year }: { year: number }) {
   const { t } = useTranslation();
-  const { data } = useStandings(year);
+  const { data, isPending } = useStandings(year);
   const [of, setOf] = useState<'drivers' | 'teams'>('drivers');
   const rows = (of === 'drivers' ? data?.drivers : data?.constructors) ?? [];
   return (
@@ -254,6 +267,16 @@ function Season({ year }: { year: number }) {
             <PillLink to={`/standings?year=${year}`}>{t('home.fullStandings')}</PillLink>
           </div>
         </>
+      ) : isPending ? (
+        // The cards' and the table's room while the standings load.
+        <div aria-hidden className="flex flex-col gap-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="placeholder min-h-36 rounded-panel" />
+            ))}
+          </div>
+          <div className="placeholder h-[22.5rem] rounded-panel border border-line" />
+        </div>
       ) : data ? (
         <p className="text-sm text-ink-3">{t('home.noStandings')}</p>
       ) : null}
@@ -303,9 +326,33 @@ function Sessions({ year }: { year: number }) {
             </li>
           ))}
         </ul>
-      ) : catalog.data && !games.isPending ? (
+      ) : catalog.isPending || games.isPending ? (
+        // Room for the tiles while the list loads.
+        <ul aria-hidden className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 xl:grid-cols-5">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <li key={i}>
+              <span className="placeholder block aspect-video rounded-panel" />
+              <span className="mt-2.5 block h-[1.375rem]" />
+              <span className="mt-0.5 block h-4" />
+            </li>
+          ))}
+        </ul>
+      ) : catalog.data ? (
         <p className="text-sm text-ink-3">{t('home.noSessions')}</p>
       ) : null}
     </Section>
   );
+}
+
+/** Empty table rows of a table's usual height, while its rows load. */
+function PlaceholderRows({ rows, cols }: { rows: number; cols: number }) {
+  return Array.from({ length: rows }, (_, r) => (
+    <tr key={r} aria-hidden>
+      {Array.from({ length: cols }, (_, c) => (
+        <td key={c} className={`px-3 ${c === 2 ? 'max-sm:hidden' : ''}`}>
+          &nbsp;
+        </td>
+      ))}
+    </tr>
+  ));
 }

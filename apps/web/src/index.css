@@ -450,6 +450,22 @@ h1,
   }
 }
 /* A thumbnail without a picture: carbon with diagonal stripes. */
+/* The room a section's content will take, held while it loads so the page doesn't jump. */
+.placeholder {
+  background: var(--surface-1);
+  animation: placeholder-pulse 1.6s ease-in-out infinite;
+}
+@keyframes placeholder-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .placeholder {
+    animation: none;
+  }
+}
+
 .thumb {
   background:
     repeating-linear-gradient(120deg, transparent 0 1.25rem, rgb(255 255 255 / 0.05) 1.25rem 2rem),
