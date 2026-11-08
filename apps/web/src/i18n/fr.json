@@ -911,6 +911,7 @@
   },
   "settings": {
     "title": "Réglages",
+    "subtitle": "Langue, apparence, chronométrage en direct, notifications et ton jeton F1 TV, enregistrés dans ce navigateur.",
     "general": "Général",
     "liveTiming": "Chronométrage en direct",
     "sections": "Sections des réglages",
@@ -1614,6 +1615,7 @@
   },
   "admin": {
     "title": "Administration du serveur",
+    "badge": "Serveur",
     "subtitle": "État du serveur, stockage, tous les webhooks et maintenance.",
     "open": "Ouvrir",
     "linkHint": "État, stockage, webhooks et maintenance de ce serveur, avec le jeton administrateur.",

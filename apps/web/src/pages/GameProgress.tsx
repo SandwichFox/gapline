@@ -9,16 +9,16 @@ import {
   type GameTrackProgress,
   type SessionKind,
 } from '@gapline/core';
-import { useMemo } from 'react';
+import { Play } from 'lucide-react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Link, useSearchParams } from 'react-router';
 import { Card } from '../components/Card';
+import { Hero, HeroBadge, HeroTile } from '../components/Hero';
 import { LineChart, type Series } from '../components/LineChart';
 import { Chip } from '../components/Panel';
 import { PillSelect } from '../components/PillSelect';
-import { StatTile, StatTiles } from '../components/StatTiles';
-import { TopBar } from '../components/TopBar';
 import { formatDate } from '../lib/format';
 import { useGameProgress } from '../lib/game';
 
@@ -33,47 +33,47 @@ export function GameProgress() {
   const kind = params.get('kind') as SessionKind | null;
   const pending = progress.data?.pending ?? 0;
 
+  const select =
+    tracks.length > 1 && track ? (
+      <PillSelect
+        aria-label={t('gameProgress.track')}
+        value={track.key}
+        onChange={(e) => setParams({ track: e.target.value })}
+        selectClassName="text-sm"
+      >
+        {tracks.map((x) => (
+          <option key={x.key} value={x.key}>
+            {x.name} · {t('gameProgress.sessionCount', { count: x.sessions.length })}
+          </option>
+        ))}
+      </PillSelect>
+    ) : null;
+
   return (
-    <div className="page" data-testid="game-progress">
-      <TopBar title={t('gameProgress.title')} className="mb-4">
-        {tracks.length > 1 && track ? (
-          <PillSelect
-            aria-label={t('gameProgress.track')}
-            value={track.key}
-            onChange={(e) => setParams({ track: e.target.value })}
-          >
-            {tracks.map((x) => (
-              <option key={x.key} value={x.key}>
-                {x.name} · {t('gameProgress.sessionCount', { count: x.sessions.length })}
-              </option>
-            ))}
-          </PillSelect>
-        ) : null}
-      </TopBar>
-      <div className="flex flex-col gap-6">
-        {progress.isLoading ? (
-          <p className="text-ink-3">{t('common.loading')}</p>
-        ) : progress.error ? (
-          <p className="text-s-critical">{t('common.error', { message: progress.error.message })}</p>
-        ) : !track ? (
-          <p className="text-ink-3" data-testid="game-progress-empty">
-            {pending ? t('gameProgress.reading', { count: pending }) : t('gameProgress.empty')}
-          </p>
-        ) : (
-          <>
-            {pending ? (
-              <p className="text-sm text-ink-3" data-testid="game-progress-pending">
-                {t('gameProgress.reading', { count: pending })}
-              </p>
-            ) : null}
-            <TrackProgress
-              track={track}
-              kind={kind}
-              onKind={(k) => setParams({ track: track.key, ...(k ? { kind: k } : {}) })}
-            />
-          </>
-        )}
-      </div>
+    <div className="page flex flex-col gap-6" data-testid="game-progress">
+      {progress.isLoading ? (
+        <p className="text-ink-3">{t('common.loading')}</p>
+      ) : progress.error ? (
+        <p className="text-s-critical">{t('common.error', { message: progress.error.message })}</p>
+      ) : !track ? (
+        <Hero
+          eyebrow={<HeroBadge>F1 25</HeroBadge>}
+          title={t('gameProgress.title')}
+          subtitle={
+            <span data-testid="game-progress-empty">
+              {pending ? t('gameProgress.reading', { count: pending }) : t('gameProgress.empty')}
+            </span>
+          }
+        />
+      ) : (
+        <TrackProgress
+          track={track}
+          kind={kind}
+          pending={pending}
+          select={select}
+          onKind={(k) => setParams({ track: track.key, ...(k ? { kind: k } : {}) })}
+        />
+      )}
     </div>
   );
 }
@@ -83,10 +83,16 @@ const withTime = (s: GameSessionSummary) => s.bestMs !== undefined;
 function TrackProgress({
   track,
   kind,
+  pending,
+  select,
   onKind,
 }: {
   track: GameTrackProgress;
   kind: SessionKind | null;
+  /** Recorded sessions still being read. */
+  pending: number;
+  /** The menu of tracks, where there are several. */
+  select: ReactNode;
   onKind: (kind: SessionKind | undefined) => void;
 }) {
   const { t } = useTranslation();
@@ -129,23 +135,48 @@ function TrackProgress({
 
   return (
     <>
-      <StatTiles testId="game-progress-tiles">
-        <StatTile
-          label={t('gameProgress.personalBest')}
-          value={personalBest ? formatLapTime(personalBest.bestMs!, 3) : '–'}
-          sub={personalBest ? `${dateOf(personalBest)} · ${sessionLabel(t, personalBest)}` : undefined}
-          testId="game-progress-pb"
-        />
-        <StatTile label={t('gameProgress.sessions')} value={shown.length} sub={track.circuit} />
-        <StatTile label={t('gameProgress.laps')} value={laps} />
-        {gain !== undefined ? (
-          <StatTile
-            label={t('gameProgress.improvement')}
-            value={`${gain > 0 ? '−' : '+'}${(Math.abs(gain) / 1000).toFixed(3)}`}
-            sub={t('gameProgress.sinceFirst')}
-          />
-        ) : null}
-      </StatTiles>
+      <Hero
+        eyebrow={
+          <>
+            <HeroBadge>F1 25</HeroBadge>
+            <span>{t('gameProgress.title')}</span>
+          </>
+        }
+        title={track.name}
+        subtitle={track.circuit}
+        actions={select}
+        aside={
+          <div className="lg:text-right" data-testid="game-progress-pb">
+            <div className="font-wide text-[0.6875rem] font-semibold tracking-wide text-white/75 uppercase">
+              {t('gameProgress.personalBest')}
+            </div>
+            <div className="mt-1 font-display text-4xl leading-none font-extrabold tabular md:text-5xl">
+              {personalBest ? formatLapTime(personalBest.bestMs!, 3) : '–'}
+            </div>
+            {personalBest ? (
+              <div className="mt-1.5 text-sm text-white/85">
+                {dateOf(personalBest)} · {sessionLabel(t, personalBest)}
+              </div>
+            ) : null}
+          </div>
+        }
+      >
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="game-progress-tiles">
+          <HeroTile label={t('gameProgress.sessions')}>{shown.length}</HeroTile>
+          <HeroTile label={t('gameProgress.laps')}>{laps}</HeroTile>
+          {gain !== undefined ? (
+            <HeroTile label={`${t('gameProgress.improvement')} · ${t('gameProgress.sinceFirst')}`}>
+              {`${gain > 0 ? '−' : '+'}${(Math.abs(gain) / 1000).toFixed(3)} s`}
+            </HeroTile>
+          ) : null}
+          {last ? <HeroTile label={t('gameProgress.date')}>{formatDate(last.start)}</HeroTile> : null}
+        </div>
+      </Hero>
+      {pending ? (
+        <p className="text-sm text-ink-3" data-testid="game-progress-pending">
+          {t('gameProgress.reading', { count: pending })}
+        </p>
+      ) : null}
 
       {kinds.length > 1 ? (
         <div className="flex flex-wrap gap-1.5" data-testid="game-progress-kinds">
@@ -180,25 +211,25 @@ function TrackProgress({
 
       <Card title={t('gameProgress.table')}>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm tabular" data-testid="game-progress-table">
+          <table className="f1-table w-full text-sm tabular" data-testid="game-progress-table">
             <thead>
-              <tr className="text-left text-xs text-ink-3">
-                <th className="py-1.5 pr-3 font-medium">{t('gameProgress.date')}</th>
-                <th className="pr-3 font-medium">{t('gameProgress.session')}</th>
-                <th className="pr-3 font-medium">{t('gameProgress.best')}</th>
-                <th className="pr-3 font-medium">{t('gameProgress.ideal')}</th>
-                <th className="pr-3 font-medium">{t('gameProgress.median')}</th>
-                <th className="pr-3 font-medium">{t('gameProgress.cleanLaps')}</th>
-                <th className="font-medium">{t('gameProgress.tyre')}</th>
+              <tr className="text-left">
+                <th className="pr-3">{t('gameProgress.date')}</th>
+                <th className="pr-3">{t('gameProgress.session')}</th>
+                <th className="pr-3">{t('gameProgress.best')}</th>
+                <th className="pr-3">{t('gameProgress.ideal')}</th>
+                <th className="pr-3">{t('gameProgress.median')}</th>
+                <th className="pr-3">{t('gameProgress.cleanLaps')}</th>
+                <th>{t('gameProgress.tyre')}</th>
                 <th />
               </tr>
             </thead>
             <tbody>
               {[...shown].reverse().map((s) => (
-                <tr key={s.id} className="border-t border-line" data-testid="game-progress-row">
-                  <td className="py-1.5 pr-3">{formatDate(s.start)}</td>
-                  <td className="pr-3">{sessionLabel(t, s)}</td>
-                  <td className="pr-3">
+                <tr key={s.id} className="hover:bg-surface-2/60" data-testid="game-progress-row">
+                  <td className="pr-3">{formatDate(s.start)}</td>
+                  <td className="pr-3 font-semibold">{sessionLabel(t, s)}</td>
+                  <td className="pr-3 font-display font-bold">
                     {s.bestMs === undefined ? '–' : formatLapTime(s.bestMs, 3)}
                     {s === personalBest ? (
                       <span className="ml-1 text-accent" title={t('gameProgress.personalBest')}>
@@ -222,8 +253,11 @@ function TrackProgress({
                       : '–'}
                   </td>
                   <td className="text-right">
-                    <Link className="text-accent hover:underline" to={`/replays/${encodeURIComponent(s.id)}`}>
-                      {t('gameProgress.replay')}
+                    <Link
+                      className="inline-flex items-center gap-1 rounded-full border-2 border-ink-1 px-3 py-0.5 text-xs font-bold hover:bg-ink-1 hover:text-page"
+                      to={`/replays/${encodeURIComponent(s.id)}`}
+                    >
+                      <Play size={12} /> {t('gameProgress.replay')}
                     </Link>
                   </td>
                 </tr>
@@ -278,7 +312,7 @@ function SetupCard({ sessions }: { sessions: GameSessionSummary[] }) {
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm tabular" data-testid="game-setup-table">
+          <table className="f1-table w-full text-sm tabular" data-testid="game-setup-table">
             <thead>
               <tr className="text-left text-xs text-ink-3">
                 <th className="py-1.5 pr-3 font-medium" />

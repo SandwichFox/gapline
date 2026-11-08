@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useSearchParams } from 'react-router';
 import { PillDownload, PillLink } from '../../components/PageSection';
+import { Hero, HeroBadge, HeroFlag } from '../../components/Hero';
 import { PillSelect } from '../../components/PillSelect';
 import { TopBar } from '../../components/TopBar';
 import {
@@ -20,6 +21,7 @@ import {
   useSessionLaps,
 } from '../../lib/api';
 import { readAdmin } from '../../lib/admin';
+import { countryFlag } from '../../lib/f1media';
 import { formatDate, place } from '../../lib/format';
 import { FidelityBadge } from '../Replays';
 import { YearSelect } from '../Schedule';
@@ -110,39 +112,36 @@ function SessionHeader({
   const meeting = meetings.find((m) => m.sessions.some((s) => s.id === value));
   const current = meeting?.sessions.find((s) => s.id === value);
   const name = (s: CatalogEntry) => t(`schedule.session.${s.sessionName}`, { defaultValue: s.sessionName });
+  const flag = countryFlag(meeting?.country, 80);
   return (
-    <section
-      className="relative overflow-hidden rounded-panel border border-line bg-surface-1 p-5 md:p-6"
-      data-testid="analysis-header"
+    <Hero
+      as="h2"
+      testId="analysis-header"
+      eyebrow={
+        meeting ? (
+          <>
+            <HeroBadge>{meeting.round ? `R${meeting.round}` : t('replays.testing')}</HeroBadge>
+            <HeroFlag src={flag} />
+            {current?.start ? (
+              <span>{formatDate(current.start, { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+            ) : null}
+          </>
+        ) : undefined
+      }
+      title={meeting?.name ?? t('analysis.pick')}
+      subtitle={
+        meeting ? (
+          <span className="flex flex-wrap items-center gap-2">
+            {current ? <span className="font-semibold text-white">{name(current)}</span> : null}
+            {current ? <FidelityBadge fidelity={current.fidelity} /> : null}
+            <span>{place(meeting.circuit, meeting.location, meeting.country)}</span>
+          </span>
+        ) : undefined
+      }
+      aside={<SessionSelect meetings={meetings} value={value} onChange={onChange} />}
     >
-      <div aria-hidden className="speed-lines pointer-events-none absolute inset-y-0 right-0 w-1/2" />
-      <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start">
-        <div className="min-w-0 flex-1">
-          <div className="font-wide text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">
-            {meeting?.round
-              ? t('replays.round', { round: meeting.round })
-              : meeting
-                ? t('replays.testing')
-                : ''}
-            {current?.start
-              ? ` · ${formatDate(current.start, { day: '2-digit', month: 'short', year: 'numeric' })}`
-              : ''}
-          </div>
-          <h2 className="mt-1.5 font-display text-3xl leading-none font-extrabold md:text-4xl">
-            {meeting?.name ?? t('analysis.pick')}
-          </h2>
-          {meeting ? (
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-ink-2">
-              {current ? <span className="font-semibold text-ink-1">{name(current)}</span> : null}
-              {current ? <FidelityBadge fidelity={current.fidelity} /> : null}
-              <span>{place(meeting.circuit, meeting.location, meeting.country)}</span>
-            </p>
-          ) : null}
-        </div>
-        <SessionSelect meetings={meetings} value={value} onChange={onChange} />
-      </div>
       {meeting ? (
-        <div className="relative mt-5 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('analysis.session')}>
             {meeting.sessions
               .filter((s) => s.replayable)
@@ -154,7 +153,7 @@ function SessionHeader({
                   onClick={() => onChange(s.id)}
                   data-testid="analysis-weekend-session"
                   className={`rounded-full px-3 py-1.5 text-sm font-semibold ${
-                    s.id === value ? 'bg-ink-1 text-page' : 'bg-surface-2 text-ink-2 hover:text-ink-1'
+                    s.id === value ? 'bg-white text-black' : 'bg-black/20 text-white/85 hover:text-white'
                   }`}
                 >
                   {name(s)}
@@ -163,16 +162,16 @@ function SessionHeader({
           </div>
           {current ? (
             <span className="flex flex-wrap gap-2 lg:ml-auto">
-              <PillLink to={`/replays/${current.id}`}>
+              <PillLink to={`/replays/${current.id}`} light primary>
                 <Play size={14} /> {t('header.replay')}
               </PillLink>
               {laps ? (
-                <PillLink to={`/summary/${current.id}`}>
+                <PillLink to={`/summary/${current.id}`} light>
                   <FileText size={14} /> {t('summary.link')}
                 </PillLink>
               ) : null}
               {laps ? (
-                <PillDownload href={lapsCsvUrl(current.id)} testId="analysis-laps-csv">
+                <PillDownload href={lapsCsvUrl(current.id)} testId="analysis-laps-csv" light>
                   <DownloadIcon size={14} /> {t('analysis.exportLaps')}
                 </PillDownload>
               ) : null}
@@ -181,7 +180,7 @@ function SessionHeader({
           ) : null}
         </div>
       ) : null}
-    </section>
+    </Hero>
   );
 }
 
@@ -211,12 +210,14 @@ function DeleteSession({ entry }: { entry: CatalogEntry }) {
             (err: Error) => setError(err.message),
           );
         }}
-        className="inline-flex items-center gap-1.5 rounded-full border-2 border-s-critical px-4 py-1.5 text-sm font-bold text-s-critical hover:bg-s-critical hover:text-page"
+        className="inline-flex items-center gap-1.5 rounded-full border-2 border-white/60 bg-black/25 px-4 py-1.5 text-sm font-bold text-white hover:bg-white hover:text-accent"
       >
         <Trash2 size={14} /> {t('analysis.deleteSession')}
       </button>
       {error ? (
-        <span className="text-sm text-s-critical">{t('analysis.deleteFailed', { message: error })}</span>
+        <span className="text-sm font-semibold text-white">
+          {t('analysis.deleteFailed', { message: error })}
+        </span>
       ) : null}
     </>
   );
