@@ -9,6 +9,16 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/season/*', (route) => route.fulfill({ json: seasonFixture(YEAR) }));
   await page.route('**/api/standings?**', (route) => route.fulfill({ json: standingsFixture(YEAR) }));
   await page.route('**/api/headshots/*', (route) => route.fulfill({ json: {} }));
+  // formula1.com's team logos, stood in for by a pixel.
+  await page.route('https://media.formula1.com/**', (route) =>
+    route.fulfill({
+      contentType: 'image/png',
+      body: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+        'base64',
+      ),
+    }),
+  );
 });
 
 test('the drivers in championship order, each leading to their page', async ({ page }) => {
@@ -45,6 +55,10 @@ test('the teams in championship order and a team’s season', async ({ page }) =
   await expect(cards).toHaveCount(4);
   await expect(cards.first()).toContainText(/P1\s*Ferrari/);
   await expect(cards.first()).toContainText('98');
+  await expect(cards.first().getByTestId('team-logo')).toHaveAttribute(
+    'src',
+    /\/2025\/ferrari\/2025ferrarilogo\.webp$/,
+  );
   await cards.first().click();
   await expect(page.getByTestId('profile-standing')).toContainText(/P1\s*98 pts/);
   await expect(page.getByTestId('team-drivers').locator('li')).toHaveCount(2);

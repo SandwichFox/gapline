@@ -2,8 +2,9 @@
 // the finishing positions, grid to finish, and the teammate duel.
 
 import type { ProfileRound, HeadToHead, SeasonResult } from '@gapline/core';
-import type { CSSProperties, ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { teamLogo } from '../../lib/teamlogos';
 
 /** formula1.com serves headshots in several sizes; the pages want a larger one than OpenF1 links. */
 export const largeHeadshot = (url: string) => url.replace('/1col/', '/3col/');
@@ -347,3 +348,32 @@ export const resultText = (r?: SeasonResult) =>
     : r.pos !== undefined
       ? `P${r.pos}`
       : ({ dnf: 'DNF', dns: 'DNS', dsq: 'DSQ', nc: 'NC', finished: r.text } as const)[r.outcome];
+
+/** A team's logo from formula1.com; nothing where it has none or the image does not load. */
+export function TeamLogo({
+  id,
+  year,
+  variant = 'colour',
+  height = 256,
+  className,
+}: {
+  id: string;
+  year: number;
+  variant?: 'colour' | 'white';
+  height?: number;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  const src = teamLogo(id, year, variant, height);
+  if (!src || failed) return null;
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={`object-contain ${className ?? ''}`}
+      data-testid="team-logo"
+    />
+  );
+}

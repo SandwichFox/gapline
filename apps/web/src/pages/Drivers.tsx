@@ -25,10 +25,12 @@ import {
   SplitName,
   StripLegend,
   StripTile,
+  TeamLogo,
 } from '../components/profile/parts';
 import { StatTile, StatTiles } from '../components/StatTiles';
 import { TopBar } from '../components/TopBar';
 import { useHeadshots, useSeason } from '../lib/api';
+import { teamLogo } from '../lib/teamlogos';
 import { YearSelect } from './Schedule';
 
 export function useYear(): [number, (y: number) => void] {
@@ -96,7 +98,13 @@ export function Drivers() {
                   style={{ '--team': d.color ?? 'var(--accent)' } as CSSProperties}
                   data-testid="driver-card"
                 >
-                  {d.number ? (
+                  {teamLogo(d.team, year) ? (
+                    <TeamLogo
+                      id={d.team}
+                      year={year}
+                      className="absolute top-1/2 right-12 h-28 w-40 -translate-y-1/2 opacity-90"
+                    />
+                  ) : d.number ? (
                     <span
                       aria-hidden
                       className="absolute right-28 -bottom-5 font-display text-[6rem] leading-none font-black text-white/10"
@@ -117,7 +125,12 @@ export function Drivers() {
                       {position ? `P${position}` : ''}
                     </span>
                     <SplitName name={d.name} />
-                    <span className="text-xs text-white/75">{teamName(data, d.team)}</span>
+                    <span className="text-xs text-white/75">
+                      {teamName(data, d.team)}
+                      {d.number ? (
+                        <span className="ml-2 font-display font-bold text-white">{d.number}</span>
+                      ) : null}
+                    </span>
                     <span className="mt-auto font-display text-lg font-bold">
                       {points} <span className="text-xs font-semibold">{t('home.pts')}</span>
                     </span>
@@ -237,7 +250,7 @@ function Body({
         style={{ '--team': color } as CSSProperties}
         data-testid="profile-header"
       >
-        {driver.number ? (
+        {driver.number && !teamLogo(profile.team, season.year) ? (
           <span
             aria-hidden
             className="absolute right-4 -bottom-8 font-display text-[9rem] leading-none font-black text-white/10 sm:right-48"
@@ -245,6 +258,11 @@ function Body({
             {driver.number}
           </span>
         ) : null}
+        <TeamLogo
+          id={profile.team}
+          year={season.year}
+          className="absolute top-1/2 right-[18rem] h-32 w-52 -translate-y-1/2 object-right opacity-90 max-lg:hidden"
+        />
         {shot ? (
           <img
             src={largeHeadshot(shot)}
@@ -258,8 +276,15 @@ function Body({
             <div className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-white/80">
               <Link
                 to={`/teams/${profile.team}?year=${season.year}`}
-                className="font-semibold hover:underline"
+                className="inline-flex items-center gap-1.5 font-semibold hover:underline"
               >
+                <TeamLogo
+                  id={profile.team}
+                  year={season.year}
+                  variant="white"
+                  height={64}
+                  className="h-4 w-5"
+                />
                 {team}
               </Link>
               {driver.code ? (

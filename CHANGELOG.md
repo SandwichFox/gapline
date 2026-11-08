@@ -7,7 +7,8 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 ## Unreleased
 
 - **Driver and team pages:** two new pages, Drivers and Teams, show every driver and team of a
-  season as a card in their team's colour, in championship order, with driver headshots (from 2023).
+  season as a card in their team's colour, in championship order, with driver headshots (from 2023)
+  and team logos (from 2024).
   Each driver and team has a page of its own with their standing, figures with a mark per weekend,
   points over the season against the year before, finishing positions, grid to finish, the
   teammate duel and every weekend's results. Names in the standings, the season and the results

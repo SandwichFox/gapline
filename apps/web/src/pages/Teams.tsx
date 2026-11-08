@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { Card } from '../components/Card';
 import { LineChart, type Series } from '../components/LineChart';
-import { Headshot, HeadToHeadBars, resultText } from '../components/profile/parts';
+import { Headshot, HeadToHeadBars, resultText, TeamLogo } from '../components/profile/parts';
 import { StatTile, StatTiles } from '../components/StatTiles';
 import { TopBar } from '../components/TopBar';
 import { useHeadshots, useSeason } from '../lib/api';
@@ -52,7 +52,7 @@ export function Teams() {
               <li key={id}>
                 <Link
                   to={`/teams/${id}?year=${year}`}
-                  className="podium-card flex h-40 flex-col overflow-hidden rounded-panel p-4 transition-transform hover:-translate-y-0.5"
+                  className="podium-card relative flex h-48 flex-col overflow-hidden rounded-panel p-4 transition-transform hover:-translate-y-0.5"
                   style={{ '--team': team.color ?? 'var(--accent)' } as CSSProperties}
                   data-testid="team-card"
                 >
@@ -84,7 +84,12 @@ export function Teams() {
                   <span className="mt-1 truncate text-xs text-white/75">
                     {line.map((d) => drivers.get(d)?.name ?? d).join(' · ')}
                   </span>
-                  <span className="mt-auto font-display text-lg font-bold">
+                  <TeamLogo
+                    id={id}
+                    year={year}
+                    className="absolute right-4 bottom-3 h-24 w-40 object-right-bottom opacity-90"
+                  />
+                  <span className="relative mt-auto font-display text-lg font-bold">
                     {points} <span className="text-xs font-semibold">{t('home.pts')}</span>
                   </span>
                 </Link>
@@ -182,6 +187,11 @@ function Body({
         style={{ '--team': color } as CSSProperties}
         data-testid="profile-header"
       >
+        <TeamLogo
+          id={profile.id}
+          year={season.year}
+          className="absolute top-1/2 right-36 h-32 w-56 -translate-y-1/2 object-right opacity-90 max-sm:hidden"
+        />
         <div className="relative flex min-w-0 flex-1 flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="font-display text-3xl font-extrabold uppercase md:text-4xl">{team.name}</div>
