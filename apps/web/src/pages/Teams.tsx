@@ -13,6 +13,7 @@ import { useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { Card } from '../components/Card';
+import { TeamCard } from '../components/profile/cards';
 import { LineChart, type Series } from '../components/LineChart';
 import {
   Headshot,
@@ -68,66 +69,17 @@ export function Teams() {
             const line = lineUp(data, id).slice(0, 2);
             return (
               <li key={id}>
-                <Link
+                <TeamCard
                   to={`/teams/${id}?year=${year}`}
-                  className="podium-card relative flex h-48 flex-col overflow-hidden rounded-panel p-4 transition-transform hover:-translate-y-0.5"
-                  style={{ '--team': team.color ?? 'var(--accent)' } as CSSProperties}
-                  data-testid="team-card"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="font-display text-sm font-bold text-white/80">
-                        {position ? `P${position}` : ''}
-                      </span>
-                      <span className="flex items-center gap-2 font-display text-2xl font-extrabold uppercase">
-                        {teamCar(id, year) ? (
-                          <TeamLogo
-                            id={id}
-                            year={year}
-                            variant="white"
-                            height={96}
-                            className="h-7 w-9 shrink-0"
-                          />
-                        ) : null}
-                        <span className="truncate">{team.name}</span>
-                      </span>
-                    </div>
-                    <div className="flex -space-x-3">
-                      {line.map((d) => {
-                        const x = drivers.get(d);
-                        return (
-                          <Headshot
-                            key={d}
-                            urls={photos(d, 200)}
-                            name={x?.name ?? d}
-                            color={team.color}
-                            className="size-14 border-2 border-white/30"
-                          />
-                        );
-                      })}
-                    </div>
-                  </div>
-                  <span className="mt-1 truncate text-xs text-white/75">
-                    {line.map((d) => drivers.get(d)?.name ?? d).join(' · ')}
-                  </span>
-                  {teamCar(id, year) ? (
-                    <TeamCar
-                      id={id}
-                      year={year}
-                      width={700}
-                      className="absolute right-2 -bottom-1 w-[62%] object-right-bottom drop-shadow-lg"
-                    />
-                  ) : (
-                    <TeamLogo
-                      id={id}
-                      year={year}
-                      className="absolute right-4 bottom-3 h-24 w-40 object-right-bottom opacity-90"
-                    />
-                  )}
-                  <span className="relative mt-auto font-display text-lg font-bold">
-                    {points} <span className="text-xs font-semibold">{t('home.pts')}</span>
-                  </span>
-                </Link>
+                  id={id}
+                  name={team.name}
+                  year={year}
+                  color={team.color}
+                  position={position}
+                  points={points}
+                  drivers={line.map((d) => ({ id: d, name: drivers.get(d)?.name ?? d }))}
+                  photos={photos}
+                />
               </li>
             );
           })}

@@ -28,9 +28,17 @@ const COLUMNS: (keyof Omit<SeasonStats, 'id'>)[] = [
   'avgFinish',
 ];
 
-export function ChampionshipCharts({ season }: { season: SeasonResponse }) {
+export function ChampionshipCharts({
+  season,
+  by: chosen,
+}: {
+  season: SeasonResponse;
+  /** Drivers or teams, when the page chooses; otherwise the charts bring their own switch. */
+  by?: StandingsBy;
+}) {
   const { t } = useTranslation();
-  const [by, setBy] = useState<StandingsBy>('driver');
+  const [own, setBy] = useState<StandingsBy>('driver');
+  const by = chosen ?? own;
   const [sort, setSort] = useState<keyof Omit<SeasonStats, 'id'>>('points');
   const entities = by === 'driver' ? season.drivers : season.teams;
   const info = new Map(entities.map((e) => [e.id, e]));
@@ -62,14 +70,16 @@ export function ChampionshipCharts({ season }: { season: SeasonResponse }) {
     <section className="mt-6 flex flex-col gap-4" data-testid="championship-charts">
       <div className="flex items-center gap-2">
         <h2 className="text-lg font-semibold">{t('season.analysis')}</h2>
-        <div className="flex gap-1">
-          <Chip active={by === 'driver'} onClick={() => setBy('driver')}>
-            {t('standings.drivers')}
-          </Chip>
-          <Chip active={by === 'team'} onClick={() => setBy('team')}>
-            {t('standings.constructors')}
-          </Chip>
-        </div>
+        {chosen ? null : (
+          <div className="flex gap-1">
+            <Chip active={by === 'driver'} onClick={() => setBy('driver')}>
+              {t('standings.drivers')}
+            </Chip>
+            <Chip active={by === 'team'} onClick={() => setBy('team')}>
+              {t('standings.constructors')}
+            </Chip>
+          </div>
+        )}
       </div>
       <Card title={t('season.evolution')}>
         <LineChart

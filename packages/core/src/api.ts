@@ -90,6 +90,8 @@ export interface StandingRow {
   code?: string;
   number?: string;
   team?: string;
+  /** A driver's (latest) team, by Jolpica constructor id: for its logo and the driver's photo. */
+  teamId?: string;
   nationality?: string;
   color?: string;
 }
