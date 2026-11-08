@@ -76,6 +76,23 @@ test('the standings show the championship computed round by round', async ({ pag
   await charts.getByRole('button', { name: 'DNF' }).click();
   await expect(stats.first()).toContainText('HAM');
   // By team: Ferrari leads on points.
-  await charts.getByRole('button', { name: 'Constructors' }).click();
+  await page.getByRole('radio', { name: 'Constructors' }).click();
   await expect(charts.getByTestId('point-share').locator('li').first()).toContainText('Ferrari');
+});
+
+test('the standings switch between drivers and constructors with photos, logos and the gap', async ({
+  page,
+}) => {
+  await page.goto(`/standings?year=${YEAR}`);
+  const drivers = page.getByTestId('driver-standings');
+  await expect(drivers.getByTestId('standings-gap').first()).toHaveText('Leader');
+  await expect(drivers.getByTestId('standings-gap').nth(1)).toHaveText(/^−\d+$/);
+  await page.getByRole('radio', { name: 'Constructors' }).click();
+  await expect(page).toHaveURL(/view=teams/);
+  const teams = page.getByTestId('constructor-standings');
+  await expect(teams.locator('tbody tr').first()).toContainText('Ferrari');
+  await expect(page.getByTestId('standings-podium').getByTestId('team-card').first()).toHaveAttribute(
+    'href',
+    `/teams/ferrari?year=${YEAR}`,
+  );
 });
