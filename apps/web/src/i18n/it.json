@@ -911,6 +911,7 @@
   },
   "settings": {
     "title": "Impostazioni",
+    "subtitle": "Lingua, aspetto, cronometraggio live, notifiche e il tuo token F1 TV, salvati in questo browser.",
     "general": "Generali",
     "liveTiming": "Live timing",
     "sections": "Sezioni delle impostazioni",
@@ -1614,6 +1615,7 @@
   },
   "admin": {
     "title": "Amministrazione del server",
+    "badge": "Server",
     "subtitle": "Stato del server, spazio, tutti i webhook e manutenzione.",
     "open": "Apri",
     "linkHint": "Stato, spazio, webhook e manutenzione di questo server, con il token di amministrazione.",

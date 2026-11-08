@@ -6,6 +6,12 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Analysis, F1 25, admin and settings in the new design:** these pages now open on the
+  racing-red header of the start page. Analysis shows the session there with its flag, its other
+  sessions and white action pills, and its fastest laps with driver photos. F1 25 progress puts the
+  track and the personal best on the header with sessions, laps and improvement as tiles. The admin
+  page shows the live source, F1 TV token, archive and F1 25 at a glance on its header, and the
+  settings mark the open section with its icon. Their tables use the new table style.
 - **Season, results and replays in the new design:** the last pages in the old look now match the
   start page, standings and driver pages. The season page shows the leader as a card in the team's
   colour next to the most wins, poles and winners with their photos, and its Grands Prix with each

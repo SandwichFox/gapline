@@ -11,6 +11,7 @@ import { adminSettings, adminStorage, clearCaches, reconnectLive, setF1tvToken }
 import { deleteSession, useServerStatus } from '../../lib/api';
 import { formatBytes, formatDate } from '../../lib/format';
 import { deleteWebhook, listWebhooks, testWebhook } from '../../lib/webhooks';
+import { HeroTile } from '../../components/Hero';
 import { Button, Row, Rows, StatusLine } from '../settings/controls';
 
 /** A card in the settings' style: a heading and its rows. */
@@ -103,6 +104,51 @@ export function StatusCard() {
         </Row>
       </Rows>
     </AdminCard>
+  );
+}
+
+/** The server's state at a glance, on the admin page's header: live source, token, archive, F1 25. */
+export function StatusTiles() {
+  const { t } = useTranslation();
+  const { data } = useServerStatus();
+  const now = useNow();
+  if (!data) return null;
+  const left = data.token?.present ? tokenCountdown(data.token.expiresAt, now) : undefined;
+  const dot = (ok: boolean | undefined) => (
+    <span
+      aria-hidden
+      className={`mr-1.5 inline-block size-2 rounded-full ${ok ? 'bg-white' : 'border border-white/70'}`}
+    />
+  );
+  return (
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="admin-tiles">
+      <HeroTile label={t('admin.liveSource')}>
+        {dot(data.live?.connected)}
+        {data.liveSource}
+      </HeroTile>
+      <HeroTile label={t('settings.token')}>
+        {dot(Boolean(left && left.level !== 'expired'))}
+        {!data.token?.present
+          ? t('admin.no')
+          : !left || left.level === 'expired'
+            ? t('admin.tokenExpired')
+            : left.days
+              ? t('admin.daysHours', { d: left.days, h: left.hours })
+              : t('admin.hoursMinutes', { h: left.hours, m: left.minutes })}
+      </HeroTile>
+      <HeroTile label={t('admin.archive')}>
+        {dot(data.archive === true)}
+        {data.archive ? t('admin.yes') : t('admin.no')}
+      </HeroTile>
+      <HeroTile label={t('admin.game')}>
+        {dot(data.game?.receiving)}
+        {!data.game
+          ? t('admin.gameOff')
+          : data.game.receiving
+            ? t('admin.gameReceiving')
+            : t('admin.gameIdle')}
+      </HeroTile>
+    </div>
   );
 }
 
@@ -288,19 +334,19 @@ export function StorageCard() {
             ) : null}
             {data.sessions.length ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm" data-testid="admin-sessions">
+                <table className="f1-table w-full text-sm" data-testid="admin-sessions">
                   <thead>
-                    <tr className="text-left text-xs text-ink-3">
-                      <th className="py-1 pr-3 font-semibold">{t('admin.date')}</th>
-                      <th className="py-1 pr-3 font-semibold">{t('admin.session')}</th>
-                      <th className="py-1 pr-3 font-semibold">{t('admin.type')}</th>
-                      <th className="py-1 pr-3 text-right font-semibold">{t('admin.size')}</th>
+                    <tr className="text-left">
+                      <th className="pr-3">{t('admin.date')}</th>
+                      <th className="pr-3">{t('admin.session')}</th>
+                      <th className="pr-3">{t('admin.type')}</th>
+                      <th className="pr-3 text-right">{t('admin.size')}</th>
                       <th />
                     </tr>
                   </thead>
                   <tbody>
                     {data.sessions.map((s) => (
-                      <tr key={s.id} className="border-t border-line" data-testid="admin-session">
+                      <tr key={s.id} className="hover:bg-surface-2/60" data-testid="admin-session">
                         <td className="py-1.5 pr-3 whitespace-nowrap tabular">
                           {formatDate(s.start ?? s.updatedAt) || '–'}
                         </td>

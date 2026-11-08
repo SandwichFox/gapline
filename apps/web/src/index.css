@@ -497,6 +497,14 @@ h1,
   background-color: transparent;
   font-weight: 700;
 }
+/* On a racing-red hero: white. */
+.podium-card .pill-select {
+  border-color: #fff;
+  color: #fff;
+}
+.podium-card .pill-select + svg {
+  color: rgb(255 255 255 / 0.85);
+}
 .pill-select option,
 .pill-select optgroup {
   background: var(--surface-2);
