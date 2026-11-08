@@ -15,12 +15,14 @@ import type { ReplayService } from '../timeline/replays';
 import type { SessionStore } from '../timeline/store';
 import { circuitGeo } from '../geo/geo';
 import { getCircuit } from '../sources/multiviewer';
+import { OpenF1 } from '../sources/openf1';
 import { OpenMeteo } from '../sources/openmeteo';
 import { registerAdmin } from './admin';
 import { registerAnalysis } from './analysis';
 import { registerDownload } from './download';
 import { GameProgress } from '../game/progress';
 import { registerGame } from './game';
+import { registerHeadshots } from './headshots';
 import { registerInfo } from './info';
 import { registerMeetings } from './meetings';
 import { registerRadio } from './radio';
@@ -66,6 +68,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerDownload(app, deps);
   registerAnalysis(app, deps);
   registerSeason(app, deps.jolpica);
+  registerHeadshots(app, { openf1: new OpenF1(deps.cache, deps.config.openf1ApiKey) });
   registerGame(app, {
     game: deps.game,
     store: deps.store,

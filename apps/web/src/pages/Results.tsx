@@ -76,7 +76,7 @@ export function Results() {
                 </thead>
                 <tbody>
                   {rows.map((r) => (
-                    <Row key={r.number + r.position} r={r} quali={active === 'qualifying'} />
+                    <Row key={r.number + r.position} r={r} year={year} quali={active === 'qualifying'} />
                   ))}
                 </tbody>
               </table>
@@ -88,7 +88,7 @@ export function Results() {
   );
 }
 
-function Row({ r, quali }: { r: ResultRow; quali: boolean }) {
+function Row({ r, year, quali }: { r: ResultRow; year: string; quali: boolean }) {
   const finished = r.status === 'Finished' || /^\+\d+ Laps?$/.test(r.status) || /Lapped/.test(r.status);
   return (
     <tr className="border-t border-line/50">
@@ -97,8 +97,26 @@ function Row({ r, quali }: { r: ResultRow; quali: boolean }) {
         <div className="flex items-center gap-2">
           <span className="h-4 w-1 shrink-0 rounded-sm" style={{ background: r.color ?? 'var(--ink-3)' }} />
           <span className="w-10 font-bold">{r.code}</span>
-          <span className="text-ink-2">{r.name}</span>
-          <span className="truncate text-xs text-ink-3">{r.team}</span>
+          {r.driverId ? (
+            <Link
+              to={`/drivers/${r.driverId}?year=${year}`}
+              className="text-ink-2 underline-offset-2 hover:underline"
+            >
+              {r.name}
+            </Link>
+          ) : (
+            <span className="text-ink-2">{r.name}</span>
+          )}
+          {r.teamId ? (
+            <Link
+              to={`/teams/${r.teamId}?year=${year}`}
+              className="truncate text-xs text-ink-3 underline-offset-2 hover:underline"
+            >
+              {r.team}
+            </Link>
+          ) : (
+            <span className="truncate text-xs text-ink-3">{r.team}</span>
+          )}
         </div>
       </td>
       {quali ? (

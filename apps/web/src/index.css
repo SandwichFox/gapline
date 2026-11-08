@@ -522,6 +522,18 @@ h1,
 
 /* The top three of a championship, as on formula1.com: cards in the team's colour, darkened for
    white type, with wide diagonal stripes. */
+/* A team logo behind a driver's photo, fading out towards it. */
+.logo-fade {
+  mask-image: linear-gradient(
+    to right,
+    rgb(0 0 0 / 0.8) 0%,
+    rgb(0 0 0 / 0.8) 40%,
+    rgb(0 0 0 / 0.45) 58%,
+    rgb(0 0 0 / 0.08) 74%,
+    transparent 88%
+  );
+}
+
 .podium-card {
   background:
     repeating-linear-gradient(120deg, transparent 0 2rem, rgb(255 255 255 / 0.06) 2rem 3.5rem),

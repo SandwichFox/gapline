@@ -17,6 +17,8 @@ function resultRow(r: JolpicaResult): ResultRow {
     code: tla(r.Driver),
     name: `${r.Driver.givenName} ${r.Driver.familyName}`,
     team: r.Constructor.name,
+    driverId: r.Driver.driverId,
+    teamId: r.Constructor.constructorId,
     color: colour(r.Constructor.constructorId),
     grid: Number(r.grid) || undefined,
     laps: Number(r.laps),
@@ -48,6 +50,7 @@ export function registerInfo(app: FastifyInstance, jolpica: Jolpica): void {
       year,
       round: d.round ? Number(d.round) : undefined,
       drivers: d.standings.map((s) => ({
+        id: s.Driver.driverId,
         position: s.position ? Number(s.position) : undefined,
         positionText: s.positionText,
         points: Number(s.points),
@@ -60,6 +63,7 @@ export function registerInfo(app: FastifyInstance, jolpica: Jolpica): void {
         color: colour(s.Constructors[s.Constructors.length - 1]?.constructorId ?? ''),
       })),
       constructors: c.standings.map((s) => ({
+        id: s.Constructor.constructorId,
         position: s.position ? Number(s.position) : undefined,
         positionText: s.positionText,
         points: Number(s.points),
@@ -98,6 +102,8 @@ export function registerInfo(app: FastifyInstance, jolpica: Jolpica): void {
         code: tla(q.Driver),
         name: `${q.Driver.givenName} ${q.Driver.familyName}`,
         team: q.Constructor.name,
+        driverId: q.Driver.driverId,
+        teamId: q.Constructor.constructorId,
         color: colour(q.Constructor.constructorId),
         status: '',
         q1: q.Q1,

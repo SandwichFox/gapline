@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { driverPhoto, driverRef, teamLogo } from './f1media';
+
+describe('team logos', () => {
+  it('points at formula1.com’s logo for the season', () => {
+    expect(teamLogo('red_bull', 2026, 'colour', 256, 2026)).toBe(
+      'https://media.formula1.com/image/upload/c_fit,h_256/q_auto/v1740000001/common/f1/2026/redbullracing/2026redbullracinglogo.webp',
+    );
+    expect(teamLogo('mercedes', 2025, 'white', 64, 2026)).toMatch(
+      /h_64\/.*\/2025\/mercedes\/2025mercedeslogowhite\.webp$/,
+    );
+  });
+
+  it('takes the white logo where the coloured one is black', () => {
+    expect(teamLogo('mercedes', 2026, 'colour', 256, 2026)).toMatch(/2026mercedeslogowhite\.webp$/);
+  });
+
+  it('follows renamed teams', () => {
+    expect(teamLogo('rb', 2024, 'colour', 256, 2026)).toMatch(
+      /\/2025\/racingbulls\/2025racingbullslogo\.webp$/,
+    );
+    expect(teamLogo('rb', 2025, 'colour', 256, 2026)).toMatch(/\/2025\/racingbulls\//);
+    // 2024 takes 2025's cut-out logo; its photos keep 2024's names.
+    expect(teamLogo('haas', 2024, 'colour', 256, 2026)).toMatch(/\/2025\/haasf1team\//);
+    expect(teamLogo('haas', 2026, 'colour', 256, 2026)).toMatch(/\/2026\/haasf1team\//);
+  });
+
+  it('has none before 2024, for unknown teams, and takes this year’s for a later one', () => {
+    expect(teamLogo('ferrari', 2023)).toBeUndefined();
+    expect(teamLogo('minardi', 2026)).toBeUndefined();
+    expect(teamLogo('ferrari', 2027, 'colour', 256, 2026)).toMatch(/\/2026\/ferrari\//);
+  });
+});
+
+describe('driver photos', () => {
+  it('takes formula1.com’s reference from an OpenF1 headshot, or makes it from the name', () => {
+    const openf1 =
+      'https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/K/ANDANT01_Kimi_Antonelli/andant01.png.transform/1col/image.png';
+    expect(driverRef('Kimi Antonelli', openf1)).toBe('andant01');
+    expect(driverRef('Arvid Lindblad')).toBe('arvlin01');
+    expect(driverRef('Nico Hülkenberg')).toBe('nichul01');
+    expect(driverRef('Andrea Kimi Antonelli')).toBe('andant01');
+    expect(driverRef('Zhou')).toBeUndefined();
+  });
+
+  it('points at the season’s photo for the driver’s team, cut to head and shoulders', () => {
+    expect(driverPhoto({ name: 'Arvid Lindblad', team: 'rb' }, 2026, 440, undefined, 2026)).toBe(
+      'https://media.formula1.com/image/upload/c_fill,g_north,w_440,h_440/q_auto/v1740000001/common/f1/2026/racingbulls/arvlin01/2026racingbullsarvlin01right.webp',
+    );
+    expect(driverPhoto({ name: 'Nico Hülkenberg', team: 'haas' }, 2024, 200, undefined, 2026)).toMatch(
+      /w_200,h_200\/.*\/2024\/haas\/nichul01\/2024haasnichul01right\.webp$/,
+    );
+  });
+
+  it('has none before 2024, after this year, or for a team formula1.com does not list', () => {
+    expect(driverPhoto({ name: 'Max Verstappen', team: 'red_bull' }, 2023)).toBeUndefined();
+    expect(
+      driverPhoto({ name: 'Max Verstappen', team: 'red_bull' }, 2027, 440, undefined, 2026),
+    ).toBeUndefined();
+    expect(driverPhoto({ name: 'Pedro Diniz', team: 'arrows' }, 2026)).toBeUndefined();
+  });
+});

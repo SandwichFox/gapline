@@ -53,7 +53,7 @@ export interface OMeeting {
   year: number;
 }
 
-interface ODriver {
+export interface ODriver {
   driver_number: number;
   broadcast_name?: string;
   full_name?: string;
@@ -230,6 +230,13 @@ export class OpenF1 {
     const current = year >= new Date().getUTCFullYear();
     return this.cache.wrap(`openf1:meetings:${year}`, current ? 3600_000 : 7 * 86400_000, () =>
       this.get<OMeeting[]>('meetings', { year }),
+    );
+  }
+
+  /** A session's drivers, with their headshots. */
+  drivers(key: number): Promise<ODriver[]> {
+    return this.cache.wrap(`openf1:drivers:${key}`, 7 * 86400_000, () =>
+      this.get<ODriver[]>('drivers', { session_key: key }),
     );
   }
 

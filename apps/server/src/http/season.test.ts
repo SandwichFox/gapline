@@ -66,9 +66,9 @@ describe('normalizeSeason', () => {
             result('stroll', 'aston_martin', 'R', { status: 'Accident' }),
           ],
         }),
-        race('2', { Results: [result('lawson', 'rb', '1', { points: '25' })] }),
+        race('2', { Results: [result('lawson', 'rb', '1', { points: '25', number: '30' })] }),
       ],
-      [race('2', { SprintResults: [result('lawson', 'rb', '1', { points: '8', grid: '1' })] })],
+      [race('2', { SprintResults: [result('lawson', 'rb', '1', { points: '8', grid: '1', number: '30' })] })],
       [
         race('1', {
           QualifyingResults: [
@@ -89,7 +89,7 @@ describe('normalizeSeason', () => {
     expect(r1!.race.stroll).toMatchObject({ pos: undefined, outcome: 'dnf', text: 'R' });
     expect(r2).toMatchObject({ sprintPole: 'lawson', sprintWinner: 'lawson', pole: undefined });
     expect(r3).toMatchObject({ race: {}, podium: [] });
-    expect(s.drivers.find((d) => d.id === 'lawson')).toMatchObject({ team: 'rb', code: 'LAW' });
+    expect(s.drivers.find((d) => d.id === 'lawson')).toMatchObject({ team: 'rb', code: 'LAW', number: '30' });
     expect(s.teams.map((t) => t.id).sort()).toEqual(['aston_martin', 'mclaren', 'rb', 'red_bull']);
   });
 });
