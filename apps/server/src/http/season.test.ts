@@ -77,6 +77,16 @@ describe('normalizeSeason', () => {
               position: '1',
               Driver: result('norris', 'mclaren', '1').Driver,
               Constructor: { constructorId: 'mclaren', name: 'McLaren' },
+              Q1: '1:30.1',
+              Q2: '1:29.8',
+              Q3: '1:29.5',
+            },
+            {
+              number: '18',
+              position: '16',
+              Driver: result('stroll', 'aston_martin', 'R').Driver,
+              Constructor: { constructorId: 'aston_martin', name: 'Aston Martin' },
+              Q1: '1:31.0',
             },
           ],
         }),
@@ -87,6 +97,8 @@ describe('normalizeSeason', () => {
     expect(r1).toMatchObject({ pole: 'norris', podium: ['norris', 'lawson'], fastestLap: 'norris' });
     expect(r1!.race.lawson).toMatchObject({ pos: 2, outcome: 'finished', points: 18, team: 'red_bull' });
     expect(r1!.race.stroll).toMatchObject({ pos: undefined, outcome: 'dnf', text: 'R' });
+    expect(r1!.quali).toEqual({ norris: { pos: 1, reached: 3 }, stroll: { pos: 16, reached: 1 } });
+    expect(r2!.quali).toBeUndefined();
     expect(r2).toMatchObject({ sprintPole: 'lawson', sprintWinner: 'lawson', pole: undefined });
     expect(r3).toMatchObject({ race: {}, podium: [] });
     expect(s.drivers.find((d) => d.id === 'lawson')).toMatchObject({ team: 'rb', code: 'LAW', number: '30' });

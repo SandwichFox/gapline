@@ -1652,7 +1652,8 @@
   "drivers": {
     "title": "Drivers",
     "all": "All drivers",
-    "missing": "This driver did not race in {{year}}."
+    "missing": "This driver did not race in {{year}}.",
+    "more": "More on the drivers"
   },
   "teams": {
     "title": "Teams",
@@ -1714,5 +1715,63 @@
     "shareOf": "{{share}} % of the points",
     "races_one": "{{count}} Grand Prix",
     "races_other": "{{count}} Grands Prix"
+  },
+  "driverCompare": {
+    "title": "Head to head",
+    "first": "First driver",
+    "second": "Second driver",
+    "swap": "Swap sides",
+    "figures": "Season figures",
+    "gap": "Points gap",
+    "gapAhead": "{{a}} leads {{b}} by {{points}} points.",
+    "gapBehind": "{{a}} trails {{b}} by {{points}} points.",
+    "gapLabel": "{{a}} vs {{b}}",
+    "points": "Points over the season",
+    "duel": "Who was ahead",
+    "weekends_one": "{{count}} weekend both raced",
+    "weekends_other": "{{count}} weekends both raced",
+    "h2hQuali": "Ahead in qualifying",
+    "full": "Full comparison",
+    "stat": {
+      "points": "Points",
+      "wins": "Wins",
+      "podiums": "Podiums",
+      "poles": "Poles",
+      "q3": "Q3 appearances",
+      "bestQuali": "Best qualifying",
+      "avgQuali": "Avg qualifying",
+      "bestFinish": "Best finish",
+      "avgFinish": "Avg finish",
+      "pointsFinishes": "Points finishes",
+      "fastestLaps": "Fastest laps",
+      "sprintPoints": "Sprint points",
+      "sprintWins": "Sprint wins",
+      "sprintPodiums": "Sprint podiums",
+      "dnfs": "Retirements"
+    }
+  },
+  "consistency": {
+    "title": "Consistency",
+    "podium": "Podium",
+    "points": "Points",
+    "kind": {
+      "race": "Grand Prix",
+      "sprint": "Sprint",
+      "quali": "Qualifying"
+    },
+    "about": {
+      "race": "How often each driver finished in each place.",
+      "sprint": "How often each driver finished each sprint in each place.",
+      "quali": "Qualifying positions, with the usual Q3 and Q2 cut-offs."
+    },
+    "driver": "Driver",
+    "out": "Out",
+    "avg": "Avg",
+    "spread": "Spread",
+    "avgTitle": "Average position: sort by it",
+    "spreadTitle": "Standard deviation of the positions, lower is steadier: sort by it",
+    "cell_one": "P{{pos}} once",
+    "cell_other": "P{{pos}} {{count}} times",
+    "note": "Out: retired, withdrawn, disqualified or not classified. Averages count classified places only."
   }
 }

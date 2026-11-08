@@ -1652,7 +1652,8 @@
   "drivers": {
     "title": "Piloti",
     "all": "Tutti i piloti",
-    "missing": "Questo pilota non ha corso nel {{year}}."
+    "missing": "Questo pilota non ha corso nel {{year}}.",
+    "more": "Altro sui piloti"
   },
   "teams": {
     "title": "Scuderie",
@@ -1714,5 +1715,63 @@
     "shareOf": "{{share}} % dei punti",
     "races_one": "{{count}} Gran Premio",
     "races_other": "{{count}} Gran Premi"
+  },
+  "driverCompare": {
+    "title": "Testa a testa",
+    "first": "Primo pilota",
+    "second": "Secondo pilota",
+    "swap": "Scambia i lati",
+    "figures": "Numeri della stagione",
+    "gap": "Distacco in punti",
+    "gapAhead": "{{a}} precede {{b}} di {{points}} punti.",
+    "gapBehind": "{{a}} è a {{points}} punti da {{b}}.",
+    "gapLabel": "{{a}} contro {{b}}",
+    "points": "Punti nel corso della stagione",
+    "duel": "Chi era davanti",
+    "weekends_one": "{{count}} weekend corso da entrambi",
+    "weekends_other": "{{count}} weekend corsi da entrambi",
+    "h2hQuali": "Davanti in qualifica",
+    "full": "Confronto completo",
+    "stat": {
+      "points": "Punti",
+      "wins": "Vittorie",
+      "podiums": "Podi",
+      "poles": "Pole",
+      "q3": "Accessi al Q3",
+      "bestQuali": "Miglior qualifica",
+      "avgQuali": "Qualifica media",
+      "bestFinish": "Miglior risultato",
+      "avgFinish": "Risultato medio",
+      "pointsFinishes": "Arrivi a punti",
+      "fastestLaps": "Giri veloci",
+      "sprintPoints": "Punti sprint",
+      "sprintWins": "Vittorie sprint",
+      "sprintPodiums": "Podi sprint",
+      "dnfs": "Ritiri"
+    }
+  },
+  "consistency": {
+    "title": "Costanza",
+    "podium": "Podio",
+    "points": "Punti",
+    "kind": {
+      "race": "Gran Premio",
+      "sprint": "Sprint",
+      "quali": "Qualifica"
+    },
+    "about": {
+      "race": "Quante volte ogni pilota è arrivato in ogni posizione.",
+      "sprint": "Quante volte ogni pilota ha chiuso la sprint in ogni posizione.",
+      "quali": "Posizioni in qualifica, con i soliti tagli di Q3 e Q2."
+    },
+    "driver": "Pilota",
+    "out": "Out",
+    "avg": "Media",
+    "spread": "Dispersione",
+    "avgTitle": "Posizione media: ordina per questa",
+    "spreadTitle": "Deviazione standard delle posizioni, più bassa è più costante: ordina per questa",
+    "cell_one": "P{{pos}} una volta",
+    "cell_other": "P{{pos}} {{count}} volte",
+    "note": "Out: ritirato, non partito, squalificato o non classificato. Le medie contano solo le posizioni classificate."
   }
 }

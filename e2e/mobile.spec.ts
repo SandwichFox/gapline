@@ -39,6 +39,8 @@ test('pages fit the width of a phone', async ({ page }) => {
     ['/season?view=distribution', () => expect(page.getByTestId('season-distribution')).toBeVisible()],
     ['/drivers?year=2025', () => expect(page.getByTestId('driver-card').first()).toBeVisible()],
     ['/drivers/leclerc?year=2025', () => expect(page.getByTestId('profile-results')).toBeVisible()],
+    ['/drivers/compare?year=2025', () => expect(page.getByTestId('compare-figures')).toBeVisible()],
+    ['/drivers/consistency?year=2025', () => expect(page.getByTestId('consistency-table')).toBeVisible()],
     ['/teams/ferrari?year=2025', () => expect(page.getByTestId('team-results')).toBeVisible()],
     ['/settings', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
     ['/stream', () => expect(page.getByTestId('overlay-card-full')).toBeVisible()],

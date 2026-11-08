@@ -1652,7 +1652,8 @@
   "drivers": {
     "title": "Pilotos",
     "all": "Todos los pilotos",
-    "missing": "Este piloto no corrió en {{year}}."
+    "missing": "Este piloto no corrió en {{year}}.",
+    "more": "Más sobre los pilotos"
   },
   "teams": {
     "title": "Equipos",
@@ -1714,5 +1715,63 @@
     "shareOf": "{{share}} % de los puntos",
     "races_one": "{{count}} Gran Premio",
     "races_other": "{{count}} Grandes Premios"
+  },
+  "driverCompare": {
+    "title": "Cara a cara",
+    "first": "Primer piloto",
+    "second": "Segundo piloto",
+    "swap": "Cambiar de lado",
+    "figures": "Cifras de la temporada",
+    "gap": "Diferencia de puntos",
+    "gapAhead": "{{a}} aventaja a {{b}} en {{points}} puntos.",
+    "gapBehind": "{{a}} está a {{points}} puntos de {{b}}.",
+    "gapLabel": "{{a}} contra {{b}}",
+    "points": "Puntos durante la temporada",
+    "duel": "Quién iba delante",
+    "weekends_one": "{{count}} fin de semana en que corrieron ambos",
+    "weekends_other": "{{count}} fines de semana en que corrieron ambos",
+    "h2hQuali": "Delante en clasificación",
+    "full": "Comparación completa",
+    "stat": {
+      "points": "Puntos",
+      "wins": "Victorias",
+      "podiums": "Podios",
+      "poles": "Poles",
+      "q3": "Pasos a Q3",
+      "bestQuali": "Mejor clasificación",
+      "avgQuali": "Clasificación media",
+      "bestFinish": "Mejor resultado",
+      "avgFinish": "Resultado medio",
+      "pointsFinishes": "En los puntos",
+      "fastestLaps": "Vueltas rápidas",
+      "sprintPoints": "Puntos al sprint",
+      "sprintWins": "Victorias al sprint",
+      "sprintPodiums": "Podios al sprint",
+      "dnfs": "Abandonos"
+    }
+  },
+  "consistency": {
+    "title": "Regularidad",
+    "podium": "Podio",
+    "points": "Puntos",
+    "kind": {
+      "race": "Gran Premio",
+      "sprint": "Sprint",
+      "quali": "Clasificación"
+    },
+    "about": {
+      "race": "Cuántas veces terminó cada piloto en cada puesto.",
+      "sprint": "Cuántas veces terminó cada piloto el sprint en cada puesto.",
+      "quali": "Puestos de clasificación, con los cortes habituales de Q3 y Q2."
+    },
+    "driver": "Piloto",
+    "out": "Fuera",
+    "avg": "Media",
+    "spread": "Dispersión",
+    "avgTitle": "Puesto medio: ordenar por él",
+    "spreadTitle": "Desviación típica de los puestos, menor es más regular: ordenar por ella",
+    "cell_one": "P{{pos}} una vez",
+    "cell_other": "P{{pos}} {{count}} veces",
+    "note": "Fuera: abandono, no salida, descalificación o no clasificado. Las medias cuentan solo puestos clasificados."
   }
 }
