@@ -6,6 +6,14 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Season, results and replays in the new design:** the last pages in the old look now match the
+  start page, standings and driver pages. The season page shows the leader as a card in the team's
+  colour next to the most wins, poles and winners with their photos, and its Grands Prix with each
+  country's flag, the winner's photo, flag and team logo, and small photos for pole, sprint and
+  podium (also in the results and distribution tables). A weekend's results open on a racing-red
+  header with the flag and circuit, the top three as team-colour cards and the classification with
+  photos, flags and team logos. On the replays page the latest weekend is a red header like the
+  start page's, and every weekend card has its flag and circuit outline.
 - **New start page:** the start page is now a grid of tiles, after formula1dashboard.com: the
   session on now or next in racing red with its countdown, weather and weekend; the calendar with
   the weekend's flag, circuit and how much of the season is done; the last race's winner on the

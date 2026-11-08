@@ -8,12 +8,11 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { ChampionshipCharts } from '../components/ChampionshipCharts';
 import { DriverCard, TeamCard } from '../components/profile/cards';
-import { Headshot, TeamLogo } from '../components/profile/parts';
+import { DriverIdentity, TeamIdentity } from '../components/profile/identity';
 import { Move, useStandingMoves } from '../components/StandingsMove';
 import { TitleFight } from '../components/TitleFight';
 import { TopBar } from '../components/TopBar';
 import { useSchedule, useSeason, useStandings } from '../lib/api';
-import { nationalityFlag, teamLogo } from '../lib/f1media';
 import { usePhotos } from '../lib/photos';
 import { YearSelect } from './Schedule';
 import { Choice } from './settings/controls';
@@ -213,87 +212,5 @@ function Table({
         </tbody>
       </table>
     </section>
-  );
-}
-
-/** A driver in the table: photo, flag, name and team (with its logo). */
-function DriverIdentity({
-  row,
-  year,
-  photos,
-}: {
-  row: StandingRow;
-  year: number;
-  photos: (string | undefined)[];
-}) {
-  const flag = nationalityFlag(row.nationality, 48);
-  const [first, ...rest] = row.name.split(' ');
-  return (
-    <span className="flex items-center gap-3">
-      <Headshot urls={photos} name={row.name} color={row.color} className="size-10" />
-      <span className="flex min-w-0 flex-col">
-        <span className="flex items-center gap-2">
-          {flag ? (
-            <img
-              src={flag}
-              alt={row.nationality}
-              title={row.nationality}
-              loading="lazy"
-              className="h-3 w-4.5 shrink-0 rounded-[2px] object-cover ring-1 ring-black/20"
-            />
-          ) : null}
-          <span className="truncate group-hover:underline">
-            {rest.length ? <span className="max-sm:hidden">{first} </span> : null}
-            <b className="font-display font-bold uppercase">{rest.length ? rest.join(' ') : first}</b>
-          </span>
-        </span>
-        <span className="flex items-center gap-1.5 text-xs text-ink-3">
-          {row.teamId && teamLogo(row.teamId, year) ? (
-            <TeamLogo id={row.teamId} year={year} height={48} className="h-4 w-5 shrink-0" />
-          ) : (
-            <span
-              className="h-3 w-1 shrink-0 rounded-sm"
-              style={{ background: row.color ?? 'var(--ink-3)' }}
-            />
-          )}
-          <span className="truncate">{row.team}</span>
-        </span>
-      </span>
-    </span>
-  );
-}
-
-/** A team in the table: its logo on its colour, its name and its drivers. */
-function TeamIdentity({
-  row,
-  year,
-  drivers,
-}: {
-  row: StandingRow;
-  year: number;
-  drivers: { id: string; name: string }[];
-}) {
-  const color = row.color ?? 'var(--ink-3)';
-  return (
-    <span className="flex items-center gap-3">
-      <span
-        className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full"
-        style={{ background: `color-mix(in srgb, ${color} 70%, #000)` }}
-      >
-        {row.id && teamLogo(row.id, year) ? (
-          <TeamLogo id={row.id} year={year} variant="white" height={64} className="size-6" />
-        ) : (
-          <span aria-hidden className="font-display text-sm font-bold text-white">
-            {row.name.slice(0, 1)}
-          </span>
-        )}
-      </span>
-      <span className="flex min-w-0 flex-col">
-        <b className="truncate font-display font-bold uppercase group-hover:underline">{row.name}</b>
-        {drivers.length ? (
-          <span className="truncate text-xs text-ink-3">{drivers.map((d) => d.name).join(' · ')}</span>
-        ) : null}
-      </span>
-    </span>
   );
 }

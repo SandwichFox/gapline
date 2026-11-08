@@ -15,6 +15,7 @@ import { Bell, BellRing, CalendarDays, ChevronRight, Gamepad2, Play, Radio, Time
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { CircuitOutline } from '../components/CircuitOutline';
 import { Countdown } from '../components/NextSession';
 import { MoreLink, PillLink } from '../components/PageSection';
 import { Headshot, Photo, SplitName, TeamLogo } from '../components/profile/parts';
@@ -350,21 +351,6 @@ function SessionTile({
   );
 }
 
-/** The circuit's shape (north up, in a 100 × 100 box) as a line. */
-function Outline({ points, className }: { points: [number, number][]; className?: string }) {
-  return (
-    <svg viewBox="-4 -4 108 108" className={className} aria-hidden>
-      <polygon
-        points={points.map(([x, y]) => `${x},${y}`).join(' ')}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={4}
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 /** The calendar: the weekend on or next with its flag and circuit, and how much of the season is done. */
 function CalendarTile({
   year,
@@ -393,7 +379,7 @@ function CalendarTile({
       {round ? (
         <>
           {round.outline?.length ? (
-            <Outline
+            <CircuitOutline
               points={round.outline}
               className="absolute top-1/2 right-5 size-28 -translate-y-1/3 text-ink-2 opacity-80"
             />

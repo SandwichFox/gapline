@@ -2,16 +2,18 @@
 // its race a click away, then every weekend of the season, the latest first, to search and narrow
 // down to one kind of session or those already on this server; the F1 25 sessions besides.
 
-import type { CatalogEntry, CatalogMeeting, Fidelity, SessionKind } from '@gapline/core';
+import type { CatalogEntry, CatalogMeeting, Fidelity, ScheduleRound, SessionKind } from '@gapline/core';
 import { Database, Download, FileText, Gamepad2, Play, Radio, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
+import { CircuitOutline } from '../components/CircuitOutline';
 import { ContinueWatching, SpoilerControl } from '../components/SpoilerControl';
 import { PillLink, Section } from '../components/PageSection';
 import { PillSelect } from '../components/PillSelect';
 import { TopBar } from '../components/TopBar';
-import { replayDownloadUrl, useCatalog } from '../lib/api';
+import { replayDownloadUrl, useCatalog, useSchedule } from '../lib/api';
+import { countryFlag } from '../lib/f1media';
 import { dateSpan, formatDate, place } from '../lib/format';
 import { useGameSessions, type GameSessionEntry } from '../lib/game';
 
@@ -42,6 +44,10 @@ export function Replays() {
   const thisYear = new Date().getFullYear();
   const year = Number(params.get('year')) || thisYear;
   const { data, isLoading, error } = useCatalog(year);
+  // The calendar gives each weekend its flag and circuit outline.
+  const schedule = useSchedule(year).data;
+  const roundOf = (m: CatalogMeeting) =>
+    m.round ? schedule?.rounds.find((r) => r.round === m.round) : undefined;
   const years = Array.from({ length: thisYear - FIRST_YEAR + 1 }, (_, i) => thisYear - i);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
@@ -115,7 +121,7 @@ export function Replays() {
             </p>
           ) : null}
           {latest ? (
-            <Latest meeting={latest} />
+            <Latest meeting={latest} round={roundOf(latest)} />
           ) : isLoading ? (
             // The latest weekend's room while the list loads, so the weekends don't jump down.
             <div
@@ -174,7 +180,7 @@ export function Replays() {
           ) : null}
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="meetings">
             {shown.map((m) => (
-              <MeetingCard key={m.key} meeting={m} />
+              <MeetingCard key={m.key} meeting={m} round={roundOf(m)} />
             ))}
           </div>
           {data && meetings.length === 0 ? <p className="text-ink-3">{t('replays.none')}</p> : null}
@@ -190,30 +196,46 @@ export function Replays() {
 const sessionName = (t: ReturnType<typeof useTranslation>['t'], s: { sessionName: string }) =>
   t(`schedule.session.${s.sessionName}`, { defaultValue: s.sessionName });
 
-/** The latest weekend: its race (or latest session) to watch, its summary, and the rest of it. */
-function Latest({ meeting: m }: { meeting: CatalogMeeting }) {
+/** The latest weekend as a red hero like the start page's: its race (or latest session) to watch,
+ * its summary, and the rest of it. */
+function Latest({ meeting: m, round }: { meeting: CatalogMeeting; round?: ScheduleRound }) {
   const { t } = useTranslation();
   const playable = m.sessions.filter((s) => s.replayable);
   const main = playable.find((s) => s.kind === 'race') ?? playable.at(-1)!;
+  const flag = countryFlag(round?.country ?? m.country, 80);
   return (
     <section
-      className="relative overflow-hidden rounded-panel border border-line bg-surface-1 p-5 md:p-6"
+      className="podium-card relative overflow-hidden rounded-panel p-5 md:p-6"
+      style={{ '--team': 'var(--accent)' } as CSSProperties}
       data-testid="replay-latest"
     >
-      <div aria-hidden className="speed-lines pointer-events-none absolute inset-y-0 right-0 w-1/2" />
+      {round?.outline?.length ? (
+        <CircuitOutline
+          points={round.outline}
+          className="absolute top-5 right-6 size-32 text-white opacity-25 max-sm:hidden"
+        />
+      ) : null}
       <div className="relative">
-        <div className="font-wide text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">
-          {t('replays.latest')} · {t('replays.round', { round: m.round })}
-          {m.start ? ` · ${formatDate(m.start, { day: '2-digit', month: 'short' })}` : ''}
+        <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+          <span className="rounded border border-white/60 px-1.5 font-display text-xs leading-5">
+            R{m.round}
+          </span>
+          {flag ? (
+            <img src={flag} alt="" className="h-3.5 w-5 rounded-[2px] object-cover ring-1 ring-black/20" />
+          ) : null}
+          <span className="text-white/85">
+            {t('replays.latest')}
+            {m.start ? ` · ${formatDate(m.start, { day: '2-digit', month: 'short' })}` : ''}
+          </span>
         </div>
-        <h2 className="mt-1.5 font-display text-3xl leading-none font-extrabold md:text-4xl">{m.name}</h2>
-        <p className="mt-1 text-ink-2">{place(m.circuit, m.location, m.country)}</p>
+        <h2 className="mt-2 font-display text-3xl leading-none font-extrabold md:text-4xl">{m.name}</h2>
+        <p className="mt-2 text-white/85">{place(m.circuit, m.location, m.country)}</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <PillLink to={`/replays/${main.id}`} primary>
+          <PillLink to={`/replays/${main.id}`} light primary>
             <Play size={14} /> {t('replays.watch', { session: sessionName(t, main) })}
           </PillLink>
           {main.prepared ? (
-            <PillLink to={`/summary/${main.id}`}>
+            <PillLink to={`/summary/${main.id}`} light>
               <FileText size={14} /> {t('summary.link')}
             </PillLink>
           ) : null}
@@ -224,10 +246,10 @@ function Latest({ meeting: m }: { meeting: CatalogMeeting }) {
               {s.replayable ? (
                 <Link
                   to={`/replays/${s.id}`}
-                  className={`flex h-full flex-col rounded-lg border px-3 py-2 text-sm transition-colors hover:border-ink-3 hover:bg-surface-3 ${s === main ? 'border-accent bg-surface-3' : 'border-line bg-surface-2'}`}
+                  className={`flex h-full flex-col rounded-lg border px-3 py-2 text-sm transition-colors hover:border-white hover:bg-white/20 ${s === main ? 'border-white bg-white/20' : 'border-white/15 bg-black/20'}`}
                 >
                   <span
-                    className={`text-xs ${s.kind === 'race' ? 'font-semibold text-ink-1' : 'text-ink-2'}`}
+                    className={`text-xs ${s.kind === 'race' ? 'font-semibold text-white' : 'text-white/75'}`}
                   >
                     {sessionName(t, s)}
                   </span>
@@ -239,7 +261,7 @@ function Latest({ meeting: m }: { meeting: CatalogMeeting }) {
                   </span>
                 </Link>
               ) : (
-                <span className="flex h-full flex-col rounded-lg border border-line px-3 py-2 text-sm text-ink-3">
+                <span className="flex h-full flex-col rounded-lg border border-white/15 px-3 py-2 text-sm text-white/60">
                   <span className="text-xs">{sessionName(t, s)}</span>
                   <span className="mt-0.5">{t('replays.notYet')}</span>
                 </span>
@@ -318,11 +340,18 @@ function GameSessionRow({ session: s }: { session: GameSessionEntry }) {
   );
 }
 
-function MeetingCard({ meeting: m }: { meeting: CatalogMeeting }) {
+function MeetingCard({ meeting: m, round }: { meeting: CatalogMeeting; round?: ScheduleRound }) {
   const { t } = useTranslation();
+  const flag = countryFlag(round?.country ?? m.country, 80);
   return (
     <article className="flex flex-col overflow-hidden rounded-panel border border-line bg-surface-1">
-      <header className="px-4 pt-4 pb-3">
+      <header className="relative px-4 pt-4 pb-3">
+        {round?.outline?.length ? (
+          <CircuitOutline
+            points={round.outline}
+            className="absolute right-4 bottom-3 size-14 text-ink-3 opacity-60"
+          />
+        ) : null}
         <div className="flex items-baseline gap-2 font-wide text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">
           <span>{m.round ? t('replays.round', { round: m.round }) : t('replays.testing')}</span>
           <span className="ml-auto tabular">
@@ -330,11 +359,19 @@ function MeetingCard({ meeting: m }: { meeting: CatalogMeeting }) {
               (m.start ? formatDate(m.start, { day: '2-digit', month: 'short' }) : '')}
           </span>
         </div>
-        <h2 className="mt-2 truncate font-display text-2xl leading-none font-extrabold">
-          {m.country ?? m.name}
+        <h2 className="mt-2 flex min-w-0 items-center gap-2 pr-16 font-display text-2xl leading-none font-extrabold">
+          {flag ? (
+            <img
+              src={flag}
+              alt=""
+              loading="lazy"
+              className="h-5 w-7 shrink-0 rounded-[2px] object-cover ring-1 ring-black/20"
+            />
+          ) : null}
+          <span className="truncate">{m.country ?? m.name}</span>
         </h2>
-        <p className="mt-1.5 truncate text-sm font-semibold">{m.name}</p>
-        <p className="truncate text-xs text-ink-3">{place(m.circuit, m.location)}</p>
+        <p className="mt-1.5 truncate pr-16 text-sm font-semibold">{m.name}</p>
+        <p className="truncate pr-16 text-xs text-ink-3">{place(m.circuit, m.location)}</p>
       </header>
       <ul className="mt-auto flex flex-col border-t border-line p-2">
         {m.sessions.map((s) => (
