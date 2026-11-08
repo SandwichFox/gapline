@@ -6,6 +6,14 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Team cars and facts:** the team pages and cards show each season's car from formula1.com
+  (2024 on), and the current season's team pages list each team's base, team and technical chief,
+  chassis, power unit, first entry and world titles as formula1.com gives them. Both also appear in
+  the driver drawer during a live session or replay.
+- **Stationary pit stop times:** the season pit stop page adds each team's average time standing in
+  the box and the quickest standing times, from OpenF1 (2025 on). The live pit stop panel marks
+  the quickest standing time of the session.
+
 ## 0.2.0 – 2026-11-08
 
 - **Driver and team pages:** two new pages, Drivers and Teams, show every driver and team of a

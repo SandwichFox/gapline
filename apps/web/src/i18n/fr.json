@@ -1796,6 +1796,25 @@
     "median": "Médiane (s)",
     "fastestStop": "Arrêt le plus rapide",
     "note": "Temps de l’entrée à la sortie de la voie des stands, tel que Jolpica le publie, pas le temps à l’arrêt. Les voies des stands n’ont pas la même longueur, les équipes sont donc comparées à l’arrêt médian de chaque course ; les arrêts de plus de 15 s au-dessus (drapeaux rouges, réparations, pénalités) sont écartés. Les arrêts sous voiture de sécurité peuvent sembler anormalement rapides.",
-    "delta": "vs médiane"
+    "delta": "vs médiane",
+    "quickestStanding": "Immobilisation la plus courte",
+    "standingTeams": "Équipes par temps d’immobilisation",
+    "standingNote": "Temps moyen d’immobilisation de chaque équipe, en secondes (OpenF1, depuis 2025), comparable sur tous les circuits. Les arrêts de plus de 5 s, quand quelque chose s’est mal passé, sont exclus de la moyenne et comptés après le meilleur.",
+    "standingTop": "Immobilisations les plus courtes",
+    "standing": "Arrêt (s)",
+    "bestSlow_one": "meilleur {{best}} · {{count}} lent",
+    "bestSlow_other": "meilleur {{best}} · {{count}} lents"
+  },
+  "teamFacts": {
+    "title": "Équipe",
+    "fullName": "Nom complet",
+    "base": "Siège",
+    "chief": "Directeur d’équipe",
+    "technicalChief": "Directeur technique",
+    "chassis": "Châssis",
+    "powerUnit": "Moteur",
+    "firstEntry": "Première saison",
+    "titles": "Titres mondiaux",
+    "source": "Selon formula1.com pour cette saison."
   }
 }

@@ -2,11 +2,14 @@ import { formatLapTime, selectStints, type DriverRow } from '@gapline/core';
 import { GitCompareArrows } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { teamCar, teamIdFromName } from '../../lib/f1media';
 import { useLayout } from '../../lib/layout';
+import { teamFacts } from '../../lib/teamfacts';
 import { useSession } from '../../lib/store';
 import { useUi } from '../../lib/ui';
 import { LineChart } from '../LineChart';
 import { PitStops } from '../PitStops';
+import { TeamCar, TeamFactsList } from '../profile/parts';
 import { TeamRadio } from '../TeamRadio';
 import { Telemetry } from '../Telemetry';
 import { TyreBadge } from '../TyreBadge';
@@ -33,6 +36,11 @@ export function DriverDetails({
   const state = useSession((s) => s.state);
   const stints = useMemo(() => selectStints(state), [state]);
   const laps = state.derived.laps[row.num] ?? [];
+  // The team's car and facts for the session's season.
+  const year = Number(state.topics.SessionInfo?.StartDate?.slice(0, 4)) || new Date().getFullYear();
+  const team = teamIdFromName(row.team);
+  const car = team ? teamCar(team, year) : undefined;
+  const facts = team ? teamFacts(team, year) : undefined;
 
   return (
     <>
@@ -145,6 +153,15 @@ export function DriverDetails({
           <TeamRadio driver={row.num} />
         </div>
       </Section>
+
+      {team && (car || facts) ? (
+        <Section title={row.team}>
+          <div data-testid="drawer-team">
+            {car ? <TeamCar id={team} year={year} width={800} className="mb-3 w-full" /> : null}
+            {facts ? <TeamFactsList facts={facts} compact /> : null}
+          </div>
+        </Section>
+      ) : null}
     </>
   );
 }

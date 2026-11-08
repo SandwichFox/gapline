@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { driverPhoto, driverRef, teamLogo } from './f1media';
+import { driverPhoto, driverRef, teamCar, teamIdFromName, teamLogo } from './f1media';
 
 describe('team logos', () => {
   it('points at formula1.com’s logo for the season', () => {
@@ -58,5 +58,59 @@ describe('driver photos', () => {
       driverPhoto({ name: 'Max Verstappen', team: 'red_bull' }, 2027, 440, undefined, 2026),
     ).toBeUndefined();
     expect(driverPhoto({ name: 'Pedro Diniz', team: 'arrows' }, 2026)).toBeUndefined();
+  });
+});
+
+describe('team cars', () => {
+  it('points at formula1.com’s side view of the season’s car', () => {
+    expect(teamCar('mclaren', 2026, 800, 2026)).toBe(
+      'https://media.formula1.com/image/upload/c_lfill,w_800/q_auto/v1740000001/common/f1/2026/mclaren/2026mclarencarright.webp',
+    );
+    expect(teamCar('haas', 2024, 800, 2026)).toMatch(/\/2024\/haas\/2024haascarright\.webp$/);
+    expect(teamCar('rb', 2025, 800, 2026)).toMatch(/\/2025\/racingbulls\/2025racingbullscarright\.webp$/);
+  });
+
+  it('has none before 2024 or for unknown teams, and this year’s for a later one', () => {
+    expect(teamCar('ferrari', 2023)).toBeUndefined();
+    expect(teamCar('minardi', 2026)).toBeUndefined();
+    expect(teamCar('ferrari', 2027, 800, 2026)).toMatch(/\/2026\/ferrari\//);
+  });
+});
+
+describe('team names from the live timing', () => {
+  it('finds the team behind each name', () => {
+    expect(
+      [
+        'Red Bull Racing',
+        'Racing Bulls',
+        'RB',
+        'Kick Sauber',
+        'Haas F1 Team',
+        'Aston Martin',
+        'McLaren',
+        'Mercedes',
+        'Audi',
+        'Cadillac',
+        'Alpine',
+        'Williams',
+        'Ferrari',
+      ].map(teamIdFromName),
+    ).toEqual([
+      'red_bull',
+      'rb',
+      'rb',
+      'sauber',
+      'haas',
+      'aston_martin',
+      'mclaren',
+      'mercedes',
+      'audi',
+      'cadillac',
+      'alpine',
+      'williams',
+      'ferrari',
+    ]);
+    expect(teamIdFromName('')).toBeUndefined();
+    expect(teamIdFromName('Minardi')).toBeUndefined();
   });
 });

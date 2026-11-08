@@ -207,7 +207,8 @@ export interface PitStopsResponse {
   year: number;
   rounds: {
     round: number;
-    stops: { driver: string; lap: number; stop: number; duration: number }[];
+    /** `stationary`: seconds standing in the box, from OpenF1 (2025 on). */
+    stops: { driver: string; lap: number; stop: number; duration: number; stationary?: number }[];
   }[];
 }
 

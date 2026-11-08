@@ -116,7 +116,7 @@ interface OStint {
   tyre_age_at_start?: number | null;
 }
 
-interface OPit {
+export interface OPit {
   date: string;
   driver_number: number;
   lap_number: number;
@@ -230,6 +230,13 @@ export class OpenF1 {
     const current = year >= new Date().getUTCFullYear();
     return this.cache.wrap(`openf1:meetings:${year}`, current ? 3600_000 : 7 * 86400_000, () =>
       this.get<OMeeting[]>('meetings', { year }),
+    );
+  }
+
+  /** A session's pit stops, with pit lane and (from 2025) stationary times. */
+  pits(key: number, maxAgeMs = 30 * 86400_000): Promise<OPit[]> {
+    return this.cache.wrap(`openf1:pit:${key}`, maxAgeMs, () =>
+      this.get<OPit[]>('pit', { session_key: key }),
     );
   }
 

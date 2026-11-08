@@ -1796,6 +1796,25 @@
     "median": "Mediana (s)",
     "fastestStop": "Parada más rápida",
     "note": "Tiempo desde la entrada hasta la salida del pit lane, tal como lo publica Jolpica, no el tiempo parado. Los pit lanes miden distinto, así que los equipos se comparan con la parada mediana de cada carrera; las paradas más de 15 s por encima (banderas rojas, reparaciones, sanciones) no cuentan. Las paradas con coche de seguridad pueden parecer inusualmente rápidas.",
-    "delta": "vs. mediana"
+    "delta": "vs. mediana",
+    "quickestStanding": "Parada más corta",
+    "standingTeams": "Equipos por tiempo parado",
+    "standingNote": "Tiempo medio parado en boxes de cada equipo, en segundos (OpenF1, desde 2025), comparable en todos los circuitos. Las paradas de más de 5 s, con algún problema, no cuentan en la media y se indican tras la mejor.",
+    "standingTop": "Paradas más cortas",
+    "standing": "Parado (s)",
+    "bestSlow_one": "mejor {{best}} · {{count}} lenta",
+    "bestSlow_other": "mejor {{best}} · {{count}} lentas"
+  },
+  "teamFacts": {
+    "title": "Equipo",
+    "fullName": "Nombre completo",
+    "base": "Sede",
+    "chief": "Jefe de equipo",
+    "technicalChief": "Director técnico",
+    "chassis": "Chasis",
+    "powerUnit": "Motor",
+    "firstEntry": "Primera temporada",
+    "titles": "Títulos mundiales",
+    "source": "Según formula1.com para esta temporada."
   }
 }
