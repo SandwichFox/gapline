@@ -6,6 +6,8 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Fix:** the 3D track map's car models show again when zoomed in and in the helicopter, chase
+  and onboard views; Mapbox drew no models from the map's car data.
 - **Team cars and facts:** the team pages and cards show each season's car from formula1.com
   (2024 on), and the current season's team pages list each team's base, team and technical chief,
   chassis, power unit, first entry and world titles as formula1.com gives them. Both also appear in
