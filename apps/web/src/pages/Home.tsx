@@ -609,7 +609,8 @@ function PitStopTile({
   if (!stats && (pits.isPending || seasonPending))
     return <div aria-hidden className="placeholder min-h-56 rounded-panel" />;
   const standing = stats?.stationary?.fastest[0];
-  const stop = standing ?? stats?.fastest[0];
+  const lane = stats?.fastest[0];
+  const stop = standing ?? lane;
   const driver = season?.drivers.find((d) => d.id === stop?.driver);
   const team = season?.teams.find((x) => x.id === stop?.team);
   const flag = countryFlag(season?.rounds.find((r) => r.round === stop?.round)?.country, 40);
@@ -624,13 +625,13 @@ function PitStopTile({
       {stop ? (
         <>
           <span className="mt-3 font-display text-4xl font-bold tabular">
-            {standing ? `${standing.stationary!.toFixed(2)} s` : `${stop.duration.toFixed(1)} s`}
+            {standing ? `${standing.stationary.toFixed(2)} s` : `${lane!.duration.toFixed(1)} s`}
           </span>
           <span className="text-xs text-ink-3">
             {standing
               ? t('home.standing')
               : t('home.pitLane', {
-                  delta: `${stop.delta < 0 ? '−' : '+'}${Math.abs(stop.delta).toFixed(1)}`,
+                  delta: `${lane!.delta < 0 ? '−' : '+'}${Math.abs(lane!.delta).toFixed(1)}`,
                 })}
           </span>
           <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-4 text-sm">
@@ -792,7 +793,7 @@ function Sessions({ year, wide }: { year: number; wide: boolean }) {
       {items.length ? (
         <ul className={list}>
           {items.map((s) => (
-            <li key={s.id}>
+            <li key={s.id} className="min-w-0">
               <Link
                 to={`/replays/${s.id}`}
                 className="group flex items-center gap-3 rounded-lg bg-surface-2 p-2 hover:bg-surface-3"

@@ -15,6 +15,7 @@ import type { ReplayService } from '../timeline/replays';
 import type { SessionStore } from '../timeline/store';
 import { circuitGeo } from '../geo/geo';
 import { getCircuit } from '../sources/multiviewer';
+import { Dhl } from '../sources/dhl';
 import { OpenF1 } from '../sources/openf1';
 import { OpenMeteo } from '../sources/openmeteo';
 import { registerAdmin } from './admin';
@@ -70,7 +71,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerAnalysis(app, deps);
   registerSeason(app, deps.jolpica);
   const openf1 = new OpenF1(deps.cache, deps.config.openf1ApiKey);
-  registerPitStops(app, { jolpica: deps.jolpica, openf1, log: app.log });
+  registerPitStops(app, { jolpica: deps.jolpica, openf1, dhl: new Dhl(deps.cache), log: app.log });
   registerHeadshots(app, { openf1 });
   registerGame(app, {
     game: deps.game,

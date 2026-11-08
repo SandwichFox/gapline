@@ -31,7 +31,14 @@ test('pages fit the width of a phone', async ({ page }) => {
   );
   for (const [route, ready] of [
     ['/', () => expect(page.getByTestId('tower-row')).toHaveCount(10)],
-    ['/home', () => expect(page.getByTestId('championship')).toBeVisible()],
+    [
+      '/home',
+      async () => {
+        await expect(page.getByTestId('championship')).toBeVisible();
+        // The stored sessions arrive last; their rows once widened the page on narrow phones.
+        await expect(page.getByTestId('recent-sessions').locator('li a').first()).toBeVisible();
+      },
+    ],
     ['/replays/demo-race?lap=12', () => expect(page.getByTestId('replay-lap')).toContainText('12')],
     ['/replays', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
     ['/schedule', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],

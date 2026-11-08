@@ -211,12 +211,27 @@ export interface SeasonRound {
 }
 
 /** A season's pit stops race by race, from Jolpica: time in the pit lane, entry to exit, in seconds. */
+/** A stop's time standing in the box, as DHL measures it. */
+export interface PitStanding {
+  driver: string;
+  lap?: number;
+  stationary: number;
+  /** DHL marked the stop as irregular. */
+  irregular?: true;
+  video?: { url: string; poster?: string };
+}
+
 export interface PitStopsResponse {
   year: number;
   rounds: {
     round: number;
     /** `stationary`: seconds standing in the box, from OpenF1 (2025 on). */
     stops: { driver: string; lap: number; stop: number; duration: number; stationary?: number }[];
+    /**
+     * DHL's times standing in the box (2018 on, in hundredths), quickest first, where DHL has the
+     * race. `lap` is missing before 2019; `video` shows the race's fastest stop.
+     */
+    dhl?: PitStanding[];
   }[];
 }
 
