@@ -140,7 +140,7 @@ Mapbox's free tier covers 50,000 map loads a month, and a load is counted each t
 opens, not per frame. The circuits' locations come from
 [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT); circuits it lacks, and F1 25
 tracks before the server has fitted the real circuit, stay 2D. The same token puts the
-**schedule** on a map with a dot for every circuit (one more map load each time the schedule
+**schedule** on a 3D globe with a dot for every circuit (one more map load each time the schedule
 opens); without it the schedule shows the picked circuit's shape instead.
 
 Recordings, downloaded replays, caches and stored credentials live in `DATA_DIR` (`./data`

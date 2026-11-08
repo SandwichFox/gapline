@@ -869,7 +869,8 @@
     "showRound": "Mostrar {{name}}",
     "previousRound": "Ronda anterior",
     "nextRound": "Ronda siguiente",
-    "podium": "Podio"
+    "podium": "Podio",
+    "showGlobe": "Mostrar el globo"
   },
   "standings": {
     "title": "Clasificación",

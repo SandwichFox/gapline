@@ -6,9 +6,13 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Schedule globe in 3D:** the schedule's map is now a globe on Mapbox Standard, like the 3D track
+  map: it opens on the globe, flies down to the weekend picked and tilts over its terrain and 3D
+  buildings, with the circuit drawn in red and the light set as for the 3D track map (the sun at the
+  circuit by default). A globe button zooms back out.
 - **Faster pages:** pages other than Live no longer load the live dashboard's code with the app
-  (the command palette that reached into it now loads once the browser is idle), the main fonts
-  are fetched with the page, and driver photos on the cards are smaller and load at once.
+  (the command palette brought it in), the main fonts are fetched with the page, and driver photos
+  on the cards are smaller and load at once.
 - **Steadier pages while loading:** the start page, the Live bar, the standings and the replays
   keep room for what is still loading instead of pushing the page down as it arrives.
 - **Faster answers during live sessions:** when a data source fails or is locked (OpenF1 during

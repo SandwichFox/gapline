@@ -61,6 +61,8 @@ export interface ScheduleRound {
   timeZone?: string;
   /** The circuit's shape, north up, as points in a 100 × 100 box (y down); none where unknown. */
   outline?: [number, number][];
+  /** The circuit's centreline as [longitude, latitude], for the schedule's map; none where unknown. */
+  path?: [number, number][];
   sessions: ScheduleSession[];
 }
 
