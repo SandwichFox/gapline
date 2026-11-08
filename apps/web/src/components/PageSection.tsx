@@ -41,19 +41,29 @@ export function MoreLink({ to, children }: { to: string; children: ReactNode }) 
 export function PillLink({
   to,
   primary,
+  light,
   onClick,
   children,
 }: {
   to: string;
   primary?: boolean;
+  /** On a coloured card: white, the primary one filled. */
+  light?: boolean;
   onClick?: () => void;
   children: ReactNode;
 }) {
+  const look = light
+    ? primary
+      ? 'border-white bg-white text-black'
+      : 'border-white text-white hover:bg-white hover:text-black'
+    : primary
+      ? 'border-accent bg-accent text-white'
+      : 'border-ink-1 text-ink-1 hover:bg-ink-1 hover:text-page';
   return (
     <Link
       to={to}
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-full border-2 px-4 py-1.5 text-sm font-bold ${primary ? 'border-accent bg-accent text-white' : 'border-ink-1 text-ink-1 hover:bg-ink-1 hover:text-page'}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border-2 px-4 py-1.5 text-sm font-bold ${look}`}
     >
       {children}
     </Link>

@@ -108,7 +108,16 @@ export function NextSessionHero({
   );
 }
 
-export function Countdown({ to, now }: { to: number; now: number }) {
+export function Countdown({
+  to,
+  now,
+  light,
+}: {
+  to: number;
+  now: number;
+  /** On a coloured card. */
+  light?: boolean;
+}) {
   const { t } = useTranslation();
   const { d, h, m, s } = splitDuration(to - now);
   const parts: [number, string][] = [
@@ -120,9 +129,16 @@ export function Countdown({ to, now }: { to: number; now: number }) {
   return (
     <div className="grid grid-cols-4 gap-2 md:flex" role="timer" data-testid="countdown">
       {parts.map(([n, unit]) => (
-        <div key={unit} className="rounded-lg border border-line bg-surface-2 py-2 text-center md:w-16">
+        <div
+          key={unit}
+          className={`rounded-lg border py-2 text-center md:w-16 ${light ? 'border-white/15 bg-black/25' : 'border-line bg-surface-2'}`}
+        >
           <div className="font-display text-2xl font-bold tabular">{String(n).padStart(2, '0')}</div>
-          <div className="text-[0.6875rem] tracking-wide text-ink-3 uppercase">{unit}</div>
+          <div
+            className={`text-[0.6875rem] tracking-wide uppercase ${light ? 'text-white/75' : 'text-ink-3'}`}
+          >
+            {unit}
+          </div>
         </div>
       ))}
     </div>

@@ -29,7 +29,8 @@ import { TopBar } from '../components/TopBar';
 import { useSeason } from '../lib/api';
 import { teamCar } from '../lib/f1media';
 import { teamFacts } from '../lib/teamfacts';
-import { SeasonState, usePhotos, useYear } from './Drivers';
+import { SeasonState, useYear } from './Drivers';
+import { usePhotos } from '../lib/photos';
 import { YearSelect } from './Schedule';
 
 /** The drivers who raced for a team, most races first. */
