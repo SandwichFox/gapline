@@ -202,6 +202,15 @@ export interface SeasonRound {
   quali?: Record<string, { pos: number; reached: 1 | 2 | 3 }>;
 }
 
+/** A season's pit stops race by race, from Jolpica: time in the pit lane, entry to exit, in seconds. */
+export interface PitStopsResponse {
+  year: number;
+  rounds: {
+    round: number;
+    stops: { driver: string; lap: number; stop: number; duration: number }[];
+  }[];
+}
+
 /** A season's results round by round, for the season page and the standings charts. */
 export interface SeasonResponse {
   year: number;

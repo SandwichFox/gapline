@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import type { PitStopsResponse, SeasonResponse, SeasonResult } from './api';
+import { seasonPitStops } from './seasonpits';
+
+const res = (team: string): SeasonResult => ({ pos: 1, text: '1', outcome: 'finished', points: 0, team });
+
+const season: SeasonResponse = {
+  year: 2026,
+  drivers: [
+    { id: 'a', name: 'Anna A', team: 'red' },
+    { id: 'b', name: 'Ben B', team: 'red' },
+    { id: 'c', name: 'Cara C', team: 'blue' },
+  ],
+  teams: [
+    { id: 'red', name: 'Red' },
+    { id: 'blue', name: 'Blue' },
+  ],
+  rounds: [
+    {
+      round: 1,
+      name: 'One',
+      date: '2026-03-01',
+      podium: [],
+      race: { a: res('red'), b: res('red'), c: res('blue') },
+    },
+    { round: 2, name: 'Two', date: '2026-03-08', podium: [], race: { a: res('red'), c: res('blue') } },
+  ],
+};
+
+const stop = (driver: string, duration: number, lap = 20) => ({ driver, lap, stop: 1, duration });
+
+// Round 1 has a short pit lane (median 20 s), round 2 a long one (median 30 s) and a red-flag stop.
+const pits: PitStopsResponse = {
+  year: 2026,
+  rounds: [
+    { round: 1, stops: [stop('a', 19), stop('b', 20), stop('c', 21)] },
+    { round: 2, stops: [stop('a', 29), stop('c', 31), stop('c', 30, 40), stop('a', 80, 50)] },
+  ],
+};
+
+describe('season pit stops', () => {
+  const s = seasonPitStops(season, pits);
+
+  it('leaves out stops far longer than the race’s median', () => {
+    expect(s.count).toBe(6);
+    expect(s.excluded).toBe(1);
+  });
+
+  it('lists the quickest against their race’s median', () => {
+    expect(s.fastest.map((x) => [x.driver, x.round, x.duration, x.delta])).toEqual([
+      ['a', 1, 19, -1],
+      ['a', 2, 29, -1],
+      ['b', 1, 20, 0],
+      ['c', 2, 30, 0],
+      ['c', 1, 21, 1],
+      ['c', 2, 31, 1],
+    ]);
+  });
+
+  it('ranks teams against each race’s median, and how steady they were', () => {
+    expect(s.teams.map((t) => [t.id, t.stops, t.delta, t.best.duration])).toEqual([
+      ['red', 3, -1, 19],
+      ['blue', 3, 1, 30],
+    ]);
+    expect(s.teams[0]!.spread).toBeCloseTo(Math.sqrt(((1 / 3) ** 2 + (2 / 3) ** 2 + (1 / 3) ** 2) / 3));
+  });
+
+  it('gives each race its median and fastest stop', () => {
+    expect(s.rounds.map((r) => [r.round, r.median, r.fastest.driver, r.stops])).toEqual([
+      [1, 20, 'a', 3],
+      [2, 30, 'a', 3],
+    ]);
+  });
+
+  it('is empty without stops', () => {
+    expect(seasonPitStops(season, { year: 2026, rounds: [] })).toMatchObject({
+      count: 0,
+      teams: [],
+      fastest: [],
+    });
+  });
+});

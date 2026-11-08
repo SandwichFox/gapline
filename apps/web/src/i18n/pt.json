@@ -1773,5 +1773,29 @@
     "cell_one": "P{{pos}} uma vez",
     "cell_other": "P{{pos}} {{count}} vezes",
     "note": "Fora: abandono, não largou, desclassificado ou não classificado. As médias contam só posições classificadas."
+  },
+  "pitSeason": {
+    "title": "Pit stops",
+    "none": "Sem dados de pit stops para {{year}}.",
+    "fastest": "Parada mais rápida",
+    "quickest": "Equipe mais rápida",
+    "vsMedian": "parada mediana {{delta}} em relação à de cada corrida",
+    "steadiest": "Equipe mais constante",
+    "spreadOf": "±{{spread}} s de parada a parada",
+    "counted": "Paradas contadas",
+    "excluded_one": "{{count}} parada longa excluída",
+    "excluded_other": "{{count}} paradas longas excluídas",
+    "teams": "Equipes contra a mediana da corrida",
+    "teamsNote": "Parada mediana de cada equipe contra a parada mediana de cada corrida; à esquerda da linha é mais rápido. ± é a dispersão, depois o número de paradas.",
+    "top": "Paradas mais rápidas",
+    "driver": "Piloto",
+    "lap": "Volta",
+    "time": "Tempo (s)",
+    "byRace": "Corrida a corrida",
+    "stops": "Paradas",
+    "median": "Mediana (s)",
+    "fastestStop": "Parada mais rápida",
+    "note": "Tempo da entrada à saída do pit lane, como a Jolpica publica, não o tempo parado. Os pit lanes têm comprimentos diferentes, por isso as equipes são comparadas com a parada mediana de cada corrida; paradas mais de 15 s acima (bandeiras vermelhas, reparos, punições) ficam de fora. Paradas com safety car podem parecer anormalmente rápidas.",
+    "delta": "vs. mediana"
   }
 }

@@ -247,6 +247,7 @@ export function CommandPalette({
             ['/drivers/compare', 'driverCompare.title'],
             ['/drivers/consistency', 'consistency.title'],
             ['/teams', 'nav.teams'],
+            ['/teams/pitstops', 'pitSeason.title'],
             ['/settings', 'nav.settings'],
             ['/stream', 'stream.title'],
           ].map(([to, key]) => (

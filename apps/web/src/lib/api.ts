@@ -5,6 +5,7 @@ import type {
   CatalogResponse,
   LiveStatus,
   MeetingLongRuns,
+  PitStopsResponse,
   PosSample,
   PrepareStatus,
   RadioTranscriptsResponse,
@@ -118,6 +119,15 @@ export function useSeason(year: number) {
   return useQuery({
     queryKey: ['season', year],
     queryFn: () => api<SeasonResponse>(`/api/season/${year}`),
+    staleTime: 15 * 60_000,
+  });
+}
+
+/** A season's pit stops race by race (Jolpica, from 2012). */
+export function usePitStops(year: number) {
+  return useQuery({
+    queryKey: ['pitstops', year],
+    queryFn: () => api<PitStopsResponse>(`/api/pitstops/${year}`),
     staleTime: 15 * 60_000,
   });
 }
