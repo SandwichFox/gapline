@@ -37,6 +37,7 @@ export function DriverCard({
   points,
   gap,
   photos,
+  eager = false,
   className = 'h-40',
 }: {
   to: string;
@@ -53,6 +54,8 @@ export function DriverCard({
   /** Points behind the leader. */
   gap?: number;
   photos: (string | undefined)[];
+  /** In view as the page opens: its photo is fetched at once. */
+  eager?: boolean;
   className?: string;
 }) {
   const flag = nationalityFlag(nationality, 48);
@@ -77,7 +80,11 @@ export function DriverCard({
           {number}
         </span>
       ) : null}
-      <Photo urls={photos} className="absolute right-0 bottom-0 h-[92%] object-contain object-bottom" />
+      <Photo
+        urls={photos}
+        eager={eager}
+        className="absolute right-0 bottom-0 h-[92%] object-contain object-bottom"
+      />
       <div className="relative flex min-w-0 flex-col">
         <span className="flex items-center gap-2 font-display text-sm font-bold text-white/80">
           {position ? `P${position}` : ''}

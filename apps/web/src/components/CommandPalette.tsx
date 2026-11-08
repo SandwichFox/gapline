@@ -11,8 +11,9 @@ import { useSettings } from '../lib/settings';
 import { copyShareLink } from '../lib/share';
 import { useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
-import { PANELS } from '../panels/registry';
-import { replayActions, SPEEDS } from './ReplayControls';
+// Not the panels' registry, nor the replay player: either would bring the whole dashboard into the
+// app's first load, which every page waits for. (A panel's title is `panels.<id>`.)
+import { replayActions, SPEEDS } from '../lib/replay-actions';
 import { baseTheme } from '../lib/themes';
 import { LANGUAGE_NAMES, LANGUAGES } from '../i18n/languages';
 
@@ -179,12 +180,12 @@ export function CommandPalette({
             ? PANEL_IDS.map((id) => (
                 <Command.Item
                   key={id}
-                  value={`panel ${t(PANELS[id].title)}`}
+                  value={`panel ${t(`panels.${id}`)}`}
                   onSelect={run(() => layout.togglePanel(id))}
                 >
                   {shown.has(id)
-                    ? t('palette.hidePanel', { name: t(PANELS[id].title) })
-                    : t('palette.showPanel', { name: t(PANELS[id].title) })}
+                    ? t('palette.hidePanel', { name: t(`panels.${id}`) })
+                    : t('palette.showPanel', { name: t(`panels.${id}`) })}
                 </Command.Item>
               ))
             : null}

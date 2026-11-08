@@ -114,7 +114,15 @@ export function Replays() {
               })}
             </p>
           ) : null}
-          {latest ? <Latest meeting={latest} /> : null}
+          {latest ? (
+            <Latest meeting={latest} />
+          ) : isLoading ? (
+            // The latest weekend's room while the list loads, so the weekends don't jump down.
+            <div
+              aria-hidden
+              className="placeholder min-h-[17rem] rounded-panel border border-line sm:min-h-[15.75rem] md:min-h-[16.5rem]"
+            />
+          ) : null}
         </div>
 
         <GameSessions />

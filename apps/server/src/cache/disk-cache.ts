@@ -5,8 +5,17 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fetchJson } from '../http';
 
+/**
+ * How long a failed load answers with the stale copy before trying again. Without it, a source
+ * that is down or locked (OpenF1 during a live session) would be asked again on every request,
+ * each one waiting for the failure.
+ */
+export const RETRY_AFTER_FAILURE_MS = 5 * 60_000;
+
 export class DiskCache {
   private readonly inflight = new Map<string, Promise<unknown>>();
+  /** When a key's last load failed and its stale copy was used instead. */
+  private readonly failed = new Map<string, number>();
 
   constructor(private readonly dir: string) {}
 
@@ -33,16 +42,25 @@ export class DiskCache {
   async wrap<T>(key: string, maxAgeMs: number, load: () => Promise<T>): Promise<T> {
     const fresh = await this.get<T>(key, maxAgeMs);
     if (fresh !== undefined) return fresh;
+    const failedAt = this.failed.get(key);
+    if (failedAt !== undefined && Date.now() - failedAt < Math.min(maxAgeMs, RETRY_AFTER_FAILURE_MS)) {
+      const stale = await this.get<T>(key, Infinity);
+      if (stale !== undefined) return stale;
+    }
     const pending = this.inflight.get(key) as Promise<T> | undefined;
     if (pending) return pending;
     const p = (async () => {
       try {
         const value = await load();
         await this.set(key, value);
+        this.failed.delete(key);
         return value;
       } catch (err) {
         const stale = await this.get<T>(key, Infinity);
-        if (stale !== undefined) return stale;
+        if (stale !== undefined) {
+          this.failed.set(key, Date.now());
+          return stale;
+        }
         throw err;
       } finally {
         this.inflight.delete(key);

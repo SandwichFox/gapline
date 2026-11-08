@@ -15,10 +15,13 @@ export function Photo({
   urls,
   className,
   fallback = null,
+  eager = false,
 }: {
   urls: (string | undefined)[];
   className?: string;
   fallback?: ReactNode;
+  /** In view as the page opens: fetched at once rather than when scrolled to. */
+  eager?: boolean;
 }) {
   const list = urls.filter((u): u is string => Boolean(u));
   const key = list.join(' ');
@@ -31,7 +34,8 @@ export function Photo({
       key={src}
       src={src}
       alt=""
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : undefined}
       onError={() => setFailed({ key, n: n + 1 })}
       className={className}
       data-testid="driver-photo"
