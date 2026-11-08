@@ -1,7 +1,7 @@
 // The driver and team cards of the driver, team and standings pages: a card in the team's colour
 // with the driver's photo over the team's logo, or the team's logo, drivers and car.
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { nationalityFlag, teamCar, teamLogo } from '../../lib/f1media';
@@ -38,6 +38,7 @@ export function DriverCard({
   gap,
   photos,
   eager = false,
+  stat,
   className = 'h-40',
 }: {
   to: string;
@@ -56,6 +57,8 @@ export function DriverCard({
   photos: (string | undefined)[];
   /** In view as the page opens: its photo is fetched at once. */
   eager?: boolean;
+  /** Shown at the bottom instead of the points: a race time, say. */
+  stat?: ReactNode;
   className?: string;
 }) {
   const flag = nationalityFlag(nationality, 48);
@@ -104,7 +107,13 @@ export function DriverCard({
           {teamName}
           {number ? <span className="ml-2 font-display font-bold text-white">{number}</span> : null}
         </span>
-        <Points points={points} gap={gap} />
+        {stat !== undefined ? (
+          <span className="relative mt-auto font-display text-lg font-bold tabular" data-testid="card-stat">
+            {stat}
+          </span>
+        ) : (
+          <Points points={points} gap={gap} />
+        )}
       </div>
     </Link>
   );
