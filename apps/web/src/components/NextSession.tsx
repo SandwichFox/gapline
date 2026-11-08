@@ -27,7 +27,8 @@ export function NextSessionHero({
   scheduleLink?: boolean;
 }) {
   const { t } = useTranslation();
-  const weather = useRoundWeather(year, round.round, forecastDue(round, now));
+  const due = forecastDue(round, now);
+  const weather = useRoundWeather(year, round.round, due);
   const forecast = weather.data?.sessions.find((s) => s.name === session.name)?.forecast;
   const reminded = useSettings((s) => s.pushEnabled && s.reminderKinds.includes(session.kind));
   const start = Date.parse(session.start);
@@ -61,6 +62,9 @@ export function NextSessionHero({
             <p className="mt-1 text-sm" data-testid="next-forecast">
               <ForecastLine hour={forecast} detail />
             </p>
+          ) : due && weather.isPending ? (
+            // The forecast's line, kept while it loads, so the buttons under it don't jump.
+            <p className="mt-1 h-6" aria-hidden />
           ) : null}
           <div className="mt-4 flex flex-wrap gap-2">
             {running ? (
@@ -88,7 +92,7 @@ export function NextSessionHero({
           return (
             <li
               key={s.name}
-              className={`rounded-lg border px-3 py-2 text-sm ${s === session ? 'border-accent bg-surface-3' : 'border-line bg-surface-2'} ${over ? 'opacity-60' : ''}`}
+              className={`rounded-lg border px-3 py-2 text-sm ${s === session ? 'border-accent bg-surface-3' : 'border-line bg-surface-2'} ${over ? 'opacity-70' : ''}`}
             >
               <div className={`text-xs ${s.kind === 'race' ? 'font-semibold text-ink-1' : 'text-ink-2'}`}>
                 {name(s)}

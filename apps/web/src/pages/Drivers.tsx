@@ -121,7 +121,7 @@ export function Drivers() {
       <SeasonState year={year} season={data} isLoading={isLoading} error={error} onYear={setYear} />
       {data ? (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="driver-cards">
-          {order.map(({ id, position, points }) => {
+          {order.map(({ id, position, points }, i) => {
             const d = names.get(id);
             if (!d) return null;
             return (
@@ -137,7 +137,9 @@ export function Drivers() {
                   nationality={d.nationality}
                   position={position}
                   points={points}
-                  photos={photos(id)}
+                  // About 150 pixels high on the card: twice that is sharp on high-density screens.
+                  photos={photos(id, 320)}
+                  eager={i < 4}
                 />
               </li>
             );
@@ -264,6 +266,7 @@ function Body({
           className="logo-fade absolute top-1/2 right-0 h-40 w-[26rem] -translate-y-1/2 object-[40%_50%] max-md:hidden"
         />
         <Photo
+          eager
           urls={photo}
           className="absolute right-0 bottom-0 h-full object-contain object-bottom max-sm:opacity-40"
         />

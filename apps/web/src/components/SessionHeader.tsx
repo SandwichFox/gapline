@@ -73,7 +73,8 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
             </span>
           ) : null}
         </div>
-        <p className="truncate text-xs text-ink-2">
+        {/* Its line kept while the session is still unknown, so the bar doesn't grow when it comes. */}
+        <p className="min-h-4 truncate text-xs text-ink-2">
           {[h.session, h.circuit, h.country].filter(Boolean).join(' · ')}
         </p>
       </div>
@@ -121,7 +122,8 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
 
         {weather ? (
           <Stat label={t('header.trackAir')}>
-            <span className="inline-flex items-center gap-1.5">
+            {/* On the line's top: on its baseline the icon would make the line taller. */}
+            <span className="inline-flex items-center gap-1.5 align-top">
               {mode === 'live' && !game ? <WeatherIcon condition={condition} size={14} /> : null}
               <span>
                 {formatTemp(weather.trackTemp, tempUnit)} <span className="text-ink-3">/</span>{' '}

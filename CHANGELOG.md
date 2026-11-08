@@ -15,6 +15,14 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   map: it opens on the globe, flies down to the weekend picked and tilts over its terrain and 3D
   buildings, with the circuit drawn in red and the light set as for the 3D track map (the sun at the
   circuit by default). A globe button zooms back out.
+- **Faster pages:** pages other than Live no longer load the live dashboard's code with the app
+  (the command palette brought it in), the main fonts are fetched with the page, and driver photos
+  on the cards are smaller and load at once.
+- **Steadier pages while loading:** the start page, the Live bar, the standings and the replays
+  keep room for what is still loading instead of pushing the page down as it arrives.
+- **Faster answers during live sessions:** when a data source fails or is locked (OpenF1 during
+  a live session), the server answers from its stored copy for five minutes before asking again,
+  instead of waiting for the failure on every request.
 - **New schedule:** the calendar shows the season on a map with a dot for each circuit (with a
   `MAPBOX_TOKEN`; otherwise the picked circuit's shape), a strip of every weekend with its round,
   status, flag, dates and circuit shape, and a panel on the weekend picked: where it is, its format,
