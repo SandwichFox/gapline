@@ -6,6 +6,8 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+## 0.2.0 – 2026-11-08
+
 - **Driver and team pages:** two new pages, Drivers and Teams, show every driver and team of a
   season as a card in their team's colour, in championship order, with the season's driver photos and
   team logos from formula1.com (from 2024; OpenF1 headshots for 2023 and as a fallback).
