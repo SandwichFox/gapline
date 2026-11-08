@@ -11,6 +11,8 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   status, flag, dates and circuit shape, and a panel on the weekend picked: where it is, its format,
   the track's time zone, the sessions at your time or the track's, the forecast and, once done, the
   podium with links to results and replays. The next session's countdown stays below.
+- **Fix:** the 3D track map's car models show again when zoomed in and in the helicopter, chase
+  and onboard views; Mapbox drew no models from the map's car data.
 - **Nationality flags:** the driver and team pages show the flag of each driver's and team's
   nationality from formula1.com, and the driver cards a small one beside the position.
 - **Season pit stops with red flags:** cars held in the pit lane under a red flag no longer count

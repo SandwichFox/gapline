@@ -242,7 +242,8 @@ export default function TrackMap3D({
       map.addModel('gl-car-body', new URL('car-body.glb', models).href);
       map.addModel('gl-car-wheels', new URL('car-wheels.glb', models).href);
       if (!map.getSource('gl-cars'))
-        map.addSource('gl-cars', { type: 'geojson', data: noCars, dynamic: true });
+        // Not a `dynamic` source: Mapbox draws no models from one (mapbox-gl 3.33).
+        map.addSource('gl-cars', { type: 'geojson', data: noCars });
       // Small on the map, the cars would be lost: larger the further out.
       const scale: mapboxgl.ExpressionSpecification = [
         'interpolate',
