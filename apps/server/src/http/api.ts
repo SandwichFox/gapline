@@ -69,8 +69,9 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerDownload(app, deps);
   registerAnalysis(app, deps);
   registerSeason(app, deps.jolpica);
-  registerPitStops(app, deps.jolpica);
-  registerHeadshots(app, { openf1: new OpenF1(deps.cache, deps.config.openf1ApiKey) });
+  const openf1 = new OpenF1(deps.cache, deps.config.openf1ApiKey);
+  registerPitStops(app, { jolpica: deps.jolpica, openf1, log: app.log });
+  registerHeadshots(app, { openf1 });
   registerGame(app, {
     game: deps.game,
     store: deps.store,

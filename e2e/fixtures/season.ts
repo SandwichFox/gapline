@@ -125,9 +125,9 @@ export function pitStopsFixture(year: number): PitStopsResponse {
       {
         round: 1,
         stops: [
-          stop('norris', 20.2),
-          stop('piastri', 20.5),
-          stop('leclerc', 21),
+          { ...stop('norris', 20.2), stationary: 2.3 },
+          { ...stop('piastri', 20.5), stationary: 2.1 },
+          { ...stop('leclerc', 21), stationary: 2.4 },
           stop('verstappen', 21.4),
           stop('russell', 22),
         ],
@@ -135,8 +135,8 @@ export function pitStopsFixture(year: number): PitStopsResponse {
       {
         round: 2,
         stops: [
-          stop('verstappen', 24.1),
-          stop('norris', 24.6),
+          { ...stop('verstappen', 24.1), stationary: 2.2 },
+          { ...stop('norris', 24.6), stationary: 9.8 },
           stop('leclerc', 25),
           stop('hamilton', 25.5),
           stop('russell', 26),

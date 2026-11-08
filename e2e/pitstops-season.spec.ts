@@ -23,6 +23,14 @@ test('the season’s stops judged against each race’s median', async ({ page }
     /Max Verstappen\s*Saudi Arabian\s*20\s*24\.100\s*−0\.90 s/,
   );
   await expect(page.getByTestId('pit-season-rounds').locator('tbody tr')).toHaveCount(2);
+  // Stationary times where OpenF1 has them: McLaren's slow stop stays out of its average.
+  await expect(figures).toContainText(/Quickest standing time\s*2\.1 s\s*PIA · Bahrain/);
+  const standing = page.getByTestId('pit-standing-teams').locator('li');
+  await expect(standing.first()).toContainText(/McLaren\s*2\.20\s*best 2\.1 · 1 slow/);
+  await expect(standing.nth(1)).toContainText(/Red Bull\s*2\.20/);
+  await expect(page.getByTestId('pit-standing-top').locator('tbody tr').first()).toContainText(
+    /Oscar Piastri\s*Bahrain\s*20\s*2\.1/,
+  );
   await expect(page.getByTestId('pit-season-rounds')).toContainText(
     /Bahrain\s*5\s*21\.0\s*Lando Norris\s*20\.200/,
   );

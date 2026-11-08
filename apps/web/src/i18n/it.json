@@ -1796,6 +1796,25 @@
     "median": "Mediana (s)",
     "fastestStop": "Sosta più veloce",
     "note": "Tempo dall’ingresso all’uscita della pit lane, come lo pubblica Jolpica, non il tempo da fermo. Le pit lane hanno lunghezze diverse, quindi le squadre sono confrontate con la sosta mediana di ogni gara; le soste oltre 15 s sopra (bandiere rosse, riparazioni, penalità) sono escluse. Le soste in regime di safety car possono sembrare insolitamente veloci.",
-    "delta": "vs mediana"
+    "delta": "vs mediana",
+    "quickestStanding": "Sosta da fermo più breve",
+    "standingTeams": "Squadre per tempo da fermo",
+    "standingNote": "Tempo medio da fermo di ogni squadra, in secondi (OpenF1, dal 2025), confrontabile su ogni pista. Le soste oltre 5 s, quando qualcosa è andato storto, sono escluse dalla media e contate dopo la migliore.",
+    "standingTop": "Soste da fermo più brevi",
+    "standing": "Fermo (s)",
+    "bestSlow_one": "migliore {{best}} · {{count}} lenta",
+    "bestSlow_other": "migliore {{best}} · {{count}} lente"
+  },
+  "teamFacts": {
+    "title": "Squadra",
+    "fullName": "Nome completo",
+    "base": "Sede",
+    "chief": "Team principal",
+    "technicalChief": "Direttore tecnico",
+    "chassis": "Telaio",
+    "powerUnit": "Power unit",
+    "firstEntry": "Prima stagione",
+    "titles": "Titoli mondiali",
+    "source": "Come indicato da formula1.com per questa stagione."
   }
 }

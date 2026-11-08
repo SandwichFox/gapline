@@ -79,3 +79,30 @@ export function driverPhoto(
   const team = slug(year);
   return `https://media.formula1.com/image/upload/c_fill,g_north,w_${size},h_${size}/q_auto/v1740000001/common/f1/${year}/${team}/${ref}/${year}${team}${ref}right.webp`;
 }
+
+/** A season's car from the side, nose to the right, `width` pixels wide (2024 on; no later than this year). */
+export function teamCar(
+  id: string,
+  year: number,
+  width = 1200,
+  now = new Date().getFullYear(),
+): string | undefined {
+  const slug = SLUGS[id];
+  if (!slug || year < FIRST) return undefined;
+  const y = Math.min(year, now);
+  const team = slug(y);
+  return `https://media.formula1.com/image/upload/c_lfill,w_${width}/q_auto/v1740000001/common/f1/${y}/${team}/${y}${team}carright.webp`;
+}
+
+/** The Jolpica id for a team as the live timing names it ("Red Bull Racing", "Kick Sauber"…). */
+export function teamIdFromName(name: string): string | undefined {
+  const n = name.toLowerCase().replace(/[^a-z]/g, '');
+  if (!n) return undefined;
+  if (n.includes('racingbulls') || n === 'rb' || n.includes('alphatauri') || n.includes('visacashapp'))
+    return 'rb';
+  if (n.includes('redbull')) return 'red_bull';
+  if (n.includes('sauber') || n.includes('stake')) return 'sauber';
+  if (n.includes('astonmartin')) return 'aston_martin';
+  if (n.includes('haas')) return 'haas';
+  return Object.keys(SLUGS).find((id) => n.includes(id.replace('_', '')));
+}

@@ -15,6 +15,19 @@ export interface SeasonPitStop {
   duration: number;
   /** Against the race's median stop: negative is quicker. */
   delta: number;
+  /** Seconds standing in the box (OpenF1, 2025 on). */
+  stationary?: number;
+}
+
+/** A team's time standing in the box, where it is known. */
+export interface TeamStationary {
+  id: string;
+  stops: number;
+  median: number;
+  mean: number;
+  best: SeasonPitStop;
+  /** Stops over the slow mark (a problem at the stop), left out of the median and mean. */
+  slow: number;
 }
 
 export interface TeamPitSeason {
@@ -37,6 +50,13 @@ export interface SeasonPitStats {
   fastest: SeasonPitStop[];
   /** Quickest first. */
   teams: TeamPitSeason[];
+  /** Time standing in the box, where OpenF1 has it: comparable from track to track. */
+  stationary?: {
+    count: number;
+    fastest: SeasonPitStop[];
+    /** Quickest on average first (OpenF1 gives tenths, so medians often tie). */
+    teams: TeamStationary[];
+  };
   /** Each race's median and fastest stop. */
   rounds: { round: number; name: string; median: number; fastest: SeasonPitStop; stops: number }[];
 }
@@ -56,6 +76,8 @@ export function seasonPitStops(
   pits: PitStopsResponse,
   limit = 15,
   top = 10,
+  /** Seconds standing still beyond which a stop went wrong. */
+  slowMark = 5,
 ): SeasonPitStats {
   const rounds = new Map(season.rounds.map((r) => [r.round, r]));
   const teamOf = (round: number, driver: string) =>
@@ -81,6 +103,7 @@ export function seasonPitStops(
         lap: s.lap,
         duration: s.duration,
         delta: s.duration - mid,
+        ...(s.stationary ? { stationary: s.stationary } : {}),
       });
     }
     if (!kept.length) continue;
@@ -109,6 +132,37 @@ export function seasonPitStops(
     excluded,
     fastest: [...all].sort((a, b) => a.delta - b.delta || a.duration - b.duration).slice(0, top),
     teams,
+    stationary: stationaryStats(all, top, slowMark),
     rounds: perRound,
+  };
+}
+
+function stationaryStats(all: SeasonPitStop[], top: number, slowMark: number): SeasonPitStats['stationary'] {
+  const timed = all.filter((s) => s.stationary !== undefined);
+  if (!timed.length) return undefined;
+  const byTeam = new Map<string, SeasonPitStop[]>();
+  for (const s of timed) byTeam.set(s.team, [...(byTeam.get(s.team) ?? []), s]);
+  const teams = [...byTeam.entries()]
+    .filter(([id]) => id)
+    .flatMap(([id, list]) => {
+      const clean = list.filter((s) => s.stationary! <= slowMark).map((s) => s.stationary!);
+      if (!clean.length) return [];
+      const best = list.reduce((a, b) => (b.stationary! < a.stationary! ? b : a));
+      return [
+        {
+          id,
+          stops: list.length,
+          median: median(clean),
+          mean: clean.reduce((a, b) => a + b, 0) / clean.length,
+          best,
+          slow: list.length - clean.length,
+        },
+      ];
+    })
+    .sort((a, b) => a.mean - b.mean || a.median - b.median);
+  return {
+    count: timed.length,
+    fastest: [...timed].sort((a, b) => a.stationary! - b.stationary!).slice(0, top),
+    teams,
   };
 }

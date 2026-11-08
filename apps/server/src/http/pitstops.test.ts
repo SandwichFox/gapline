@@ -1,9 +1,30 @@
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
 import type { JolpicaRace } from '../sources/jolpica';
-import { parseDuration, registerPitStops } from './pitstops';
+import type { OPit, OSession } from '../sources/openf1';
+import { addStationary, parseDuration, raceSession, registerPitStops } from './pitstops';
 
-const race = (round: string, date: string) => ({ round, date }) as JolpicaRace;
+const race = (round: string, date: string, numbers: [string, string][] = []) =>
+  ({
+    round,
+    date,
+    Results: numbers.map(([number, driverId]) => ({ number, Driver: { driverId } })),
+  }) as unknown as JolpicaRace;
+const session = (key: number, date: string, name = 'Race'): OSession => ({
+  session_key: key,
+  meeting_key: key,
+  session_name: name,
+  session_type: name,
+  date_start: date,
+  date_end: date,
+  year: 2026,
+});
+const pit = (driver_number: number, lap_number: number, stop_duration: number | null): OPit => ({
+  date: '',
+  driver_number,
+  lap_number,
+  stop_duration,
+});
 const NOW = Date.parse('2026-05-10T00:00:00Z');
 
 describe('pit stops', () => {
@@ -14,15 +35,42 @@ describe('pit stops', () => {
     expect(parseDuration('n/a')).toBeUndefined();
   });
 
-  it('gathers every race run, looking again soon at the latest', async () => {
-    const asked: [number, number][] = [];
+  it('finds OpenF1’s Grand Prix for a race, a night race included', () => {
+    const sessions = [
+      session(1, '2026-03-07T05:00:00+00:00', 'Qualifying'),
+      session(2, '2026-03-08T04:00:00+00:00'),
+      session(3, '2026-11-22T06:00:00+00:00'),
+    ];
+    expect(raceSession(sessions, { date: '2026-03-08' })?.session_key).toBe(2);
+    expect(raceSession(sessions, { date: '2026-11-21' })?.session_key).toBe(3);
+    expect(raceSession(sessions, { date: '2026-06-01' })).toBeUndefined();
+  });
+
+  it('adds stationary times to the same driver’s stop on the same lap', () => {
+    const stops = [
+      { driver: 'norris', lap: 20, stop: 1, duration: 22.1 },
+      { driver: 'piastri', lap: 21, stop: 1, duration: 22.4 },
+    ];
+    const num = new Map([
+      [4, 'norris'],
+      [81, 'piastri'],
+    ]);
+    expect(
+      addStationary(stops, [pit(4, 20, 2.3), pit(81, 22, 2.1), pit(1, 20, 2)], (n) => num.get(n)),
+    ).toEqual([
+      { driver: 'norris', lap: 20, stop: 1, duration: 22.1, stationary: 2.3 },
+      { driver: 'piastri', lap: 21, stop: 1, duration: 22.4 },
+    ]);
+  });
+
+  it('gathers every race run, looking again soon at the latest, with OpenF1’s stationary times', async () => {
+    const asked: [string, number, number][] = [];
     const app = Fastify();
-    registerPitStops(
-      app,
-      {
-        seasonResults: async () => [race('1', '2026-03-08'), race('2', '2026-05-09')],
+    registerPitStops(app, {
+      jolpica: {
+        seasonResults: async () => [race('1', '2026-03-08', [['4', 'norris']]), race('2', '2026-05-09')],
         pitStops: async (_year, round, maxAge) => {
-          asked.push([round, maxAge!]);
+          asked.push(['jolpica', round, maxAge!]);
           return round === 1
             ? [
                 { driverId: 'norris', lap: '20', stop: '1', time: '', duration: '22.1' },
@@ -31,21 +79,49 @@ describe('pit stops', () => {
             : [];
         },
       },
-      () => NOW,
-    );
+      openf1: {
+        sessions: async () => [session(10, '2026-03-08T04:00:00+00:00')],
+        pits: async (key, maxAge) => {
+          asked.push(['openf1', key, maxAge!]);
+          return [pit(4, 20, 2.4)];
+        },
+      },
+      now: () => NOW,
+    });
     const res = await app.inject('/api/pitstops/2026');
     expect(res.json()).toEqual({
       year: 2026,
       rounds: [
-        { round: 1, stops: [{ driver: 'norris', lap: 20, stop: 1, duration: 22.1 }] },
+        { round: 1, stops: [{ driver: 'norris', lap: 20, stop: 1, duration: 22.1, stationary: 2.4 }] },
         { round: 2, stops: [] },
       ],
     });
     expect(asked).toEqual([
-      [1, 30 * 86400_000],
-      [2, 3600_000],
+      ['jolpica', 1, 30 * 86400_000],
+      ['jolpica', 2, 3600_000],
+      ['openf1', 10, 30 * 86400_000],
     ]);
     expect((await app.inject('/api/pitstops/2005')).json()).toEqual({ year: 2005, rounds: [] });
     expect((await app.inject('/api/pitstops/x')).statusCode).toBe(400);
+  });
+
+  it('keeps the stops when OpenF1 cannot be reached', async () => {
+    const app = Fastify();
+    registerPitStops(app, {
+      jolpica: {
+        seasonResults: async () => [race('1', '2026-03-08', [['4', 'norris']])],
+        pitStops: async () => [{ driverId: 'norris', lap: '20', stop: '1', time: '', duration: '22.1' }],
+      },
+      openf1: {
+        sessions: async () => [session(10, '2026-03-08T04:00:00+00:00')],
+        pits: async () => {
+          throw new Error('locked');
+        },
+      },
+      now: () => NOW,
+    });
+    expect((await app.inject('/api/pitstops/2026')).json().rounds[0].stops).toEqual([
+      { driver: 'norris', lap: 20, stop: 1, duration: 22.1 },
+    ]);
   });
 });

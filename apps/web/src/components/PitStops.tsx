@@ -30,6 +30,7 @@ export function PitStops({ driver }: { driver?: string }) {
     .flatMap(([num, list]) => list.map((p) => ({ num, ...p })))
     .sort((a, b) => b.inT - a.inT);
   const fastest = Math.min(...stops.map((s) => s.laneMs ?? Infinity));
+  const fastestStop = Math.min(...stops.map((s) => s.stopMs ?? Infinity));
 
   if (!stops.length) return <Empty>{t('pits.empty')}</Empty>;
   return (
@@ -69,7 +70,12 @@ export function PitStops({ driver }: { driver?: string }) {
                   >
                     {s.laneMs ? formatLapTime(s.laneMs, 1) : s.outT === undefined ? t('pits.inLane') : '–'}
                   </td>
-                  <td className="px-2 text-right">{s.stopMs ? formatLapTime(s.stopMs, 1) : '–'}</td>
+                  <td
+                    className={`px-2 text-right ${s.stopMs === fastestStop ? 'font-semibold text-t-purple' : ''}`}
+                    data-testid={s.stopMs === fastestStop ? 'pit-fastest-stop' : undefined}
+                  >
+                    {s.stopMs ? formatLapTime(s.stopMs, 1) : '–'}
+                  </td>
                   <td className="px-2">
                     <span className="inline-flex items-center gap-1">
                       {s.compoundBefore ? <TyreBadge compound={s.compoundBefore} size={15} /> : null}
