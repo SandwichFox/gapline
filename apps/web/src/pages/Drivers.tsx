@@ -123,6 +123,7 @@ export function Drivers() {
                   nationality={d.nationality}
                   position={position}
                   points={points}
+                  // About 150 pixels high on the card: twice that is sharp on high-density screens.
                   photos={photos(id, 320)}
                   eager={i < 4}
                 />
@@ -251,8 +252,8 @@ function Body({
           className="logo-fade absolute top-1/2 right-0 h-40 w-[26rem] -translate-y-1/2 object-[40%_50%] max-md:hidden"
         />
         <Photo
-          urls={photo}
           eager
+          urls={photo}
           className="absolute right-0 bottom-0 h-full object-contain object-bottom max-sm:opacity-40"
         />
         <div className="relative flex min-w-0 flex-1 flex-wrap items-end justify-between gap-4">

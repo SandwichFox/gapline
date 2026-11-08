@@ -37,7 +37,7 @@ export function DriverCard({
   points,
   gap,
   photos,
-  eager,
+  eager = false,
   className = 'h-40',
 }: {
   to: string;

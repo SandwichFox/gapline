@@ -29,19 +29,20 @@ export function Standings() {
     else next.delete(key);
     setParams(next, { replace: key === 'view' });
   };
-  const { data, isLoading, error } = useStandings(year);
+  const standings = useStandings(year);
+  const { isLoading, error } = standings;
   // The official tables stay the authority; the charts and the movement are computed from the
   // season's results.
   const season = useSeason(year);
   const schedule = useSchedule(year);
   // Shown together with the calendar the title fight is reckoned from: one after the other, the
   // title fight would push the tables down as it comes in.
-  const shown = schedule.isPending ? undefined : data;
+  const data = schedule.isPending ? undefined : standings.data;
   const photos = usePhotos(year, season.data);
 
   const moves = useStandingMoves(season.data, by, data?.round);
 
-  const rows = by === 'driver' ? shown?.drivers : shown?.constructors;
+  const rows = by === 'driver' ? data?.drivers : data?.constructors;
   const leader = rows?.[0]?.points ?? 0;
   const lineUp = (team: string) =>
     (data?.drivers ?? [])
@@ -67,9 +68,9 @@ export function Standings() {
         />
         <YearSelect year={year} onChange={(y) => set('year', String(y))} from={1950} />
       </TopBar>
-      {isLoading || (data && !shown) ? <p className="text-ink-3">{t('common.loading')}</p> : null}
+      {isLoading || (standings.data && !data) ? <p className="text-ink-3">{t('common.loading')}</p> : null}
       {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
-      {shown && schedule.data ? <TitleFight standings={shown} schedule={schedule.data} /> : null}
+      {data && schedule.data ? <TitleFight standings={data} schedule={schedule.data} /> : null}
       {rows?.length ? (
         <>
           <ol className="grid gap-3 sm:grid-cols-3" data-testid="standings-podium">
@@ -88,7 +89,8 @@ export function Standings() {
                     position={r.position ?? i + 1}
                     points={r.points}
                     gap={leader - r.points}
-                    photos={r.id ? photos(r.id) : []}
+                    photos={r.id ? photos(r.id, 320) : []}
+                    eager
                     className="h-44"
                   />
                 ) : (
@@ -122,7 +124,7 @@ export function Standings() {
             }
           />
         </>
-      ) : shown && by === 'team' ? (
+      ) : data && by === 'team' ? (
         <p className="text-ink-2" data-testid="standings-no-constructors">
           {t('standings.noConstructors', { year })}
         </p>
