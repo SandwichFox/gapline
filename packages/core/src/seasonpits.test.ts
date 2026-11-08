@@ -127,3 +127,30 @@ describe('stationary times', () => {
     expect(seasonPitStops(season, pits).stationary).toBeUndefined();
   });
 });
+
+describe('red flags', () => {
+  it('leaves out cars held in the pit lane, even when most of the field was', () => {
+    const held: PitStopsResponse = {
+      year: 2026,
+      rounds: [
+        {
+          round: 1,
+          stops: [
+            stop('a', 24),
+            stop('b', 25),
+            stop('c', 26),
+            stop('a', 1840, 30),
+            stop('b', 1842, 30),
+            stop('c', 1843, 30),
+            stop('b', 1845, 30),
+          ],
+        },
+      ],
+    };
+    const s = seasonPitStops(season, held);
+    expect(s.count).toBe(3);
+    expect(s.excluded).toBe(4);
+    expect(s.rounds[0]).toMatchObject({ median: 25, stops: 3 });
+    expect(s.fastest.map((x) => x.delta)).toEqual([-1, 0, 1]);
+  });
+});

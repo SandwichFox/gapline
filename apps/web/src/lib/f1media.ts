@@ -106,3 +106,44 @@ export function teamIdFromName(name: string): string | undefined {
   if (n.includes('haas')) return 'haas';
   return Object.keys(SLUGS).find((id) => n.includes(id.replace('_', '')));
 }
+
+/** Jolpica's nationalities and the country formula1.com names their flag after. */
+const FLAG_COUNTRIES: Record<string, string> = {
+  American: 'United States',
+  Argentine: 'Argentina',
+  Argentinian: 'Argentina',
+  Australian: 'Australia',
+  Austrian: 'Austria',
+  Belgian: 'Belgium',
+  Brazilian: 'Brazil',
+  British: 'United Kingdom',
+  Canadian: 'Canada',
+  Chinese: 'China',
+  Danish: 'Denmark',
+  Dutch: 'Netherlands',
+  Finnish: 'Finland',
+  French: 'France',
+  German: 'Germany',
+  Hungarian: 'Hungary',
+  Italian: 'Italy',
+  Japanese: 'Japan',
+  Malaysian: 'Malaysia',
+  Mexican: 'Mexico',
+  Monegasque: 'Monaco',
+  'New Zealander': 'New Zealand',
+  Polish: 'Poland',
+  Portuguese: 'Portugal',
+  Russian: 'Russia',
+  Spanish: 'Spain',
+  Swedish: 'Sweden',
+  Swiss: 'Switzerland',
+  Thai: 'Thailand',
+  Venezuelan: 'Venezuela',
+};
+
+/** formula1.com's flag for a nationality as Jolpica gives it ("Italian"); nothing for others. */
+export function nationalityFlag(nationality: string | undefined, width = 64): string | undefined {
+  const country = nationality ? FLAG_COUNTRIES[nationality] : undefined;
+  if (!country) return undefined;
+  return `https://media.formula1.com/image/upload/c_fit,w_${width}/q_auto/v1677245035/content/dam/fom-website/flags/${encodeURIComponent(country)}.jpg`;
+}
