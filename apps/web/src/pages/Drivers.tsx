@@ -116,7 +116,7 @@ export function Drivers() {
                     <TeamLogo
                       id={d.team}
                       year={year}
-                      className="absolute top-1/2 right-12 h-28 w-40 -translate-y-1/2 opacity-90"
+                      className="logo-fade absolute top-1/2 right-0 h-32 w-72 -translate-y-1/2 object-[35%_50%]"
                     />
                   ) : d.number ? (
                     <span
@@ -268,7 +268,7 @@ function Body({
         <TeamLogo
           id={profile.team}
           year={season.year}
-          className="absolute top-1/2 right-[18rem] h-32 w-52 -translate-y-1/2 object-right opacity-90 max-lg:hidden"
+          className="logo-fade absolute top-1/2 right-0 h-40 w-[26rem] -translate-y-1/2 object-[40%_50%] max-md:hidden"
         />
         <Photo
           urls={photo}
@@ -297,7 +297,7 @@ function Body({
               {driver.nationality ? <span>{driver.nationality}</span> : null}
             </div>
           </div>
-          <div className="text-right sm:mr-48" data-testid="profile-standing">
+          <div className="text-right sm:mr-48 md:mr-[26rem]" data-testid="profile-standing">
             <div className="font-display text-4xl leading-none font-black">
               {standing.position ? `P${standing.position}` : '–'}
             </div>
