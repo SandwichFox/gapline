@@ -6,6 +6,8 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Fix:** the 3D track map's car models show again when zoomed in and in the helicopter, chase
+  and onboard views; Mapbox drew no models from the map's car data.
 - **Nationality flags:** the driver and team pages show the flag of each driver's and team's
   nationality from formula1.com, and the driver cards a small one beside the position.
 - **Season pit stops with red flags:** cars held in the pit lane under a red flag no longer count
