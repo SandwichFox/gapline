@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { driverPhoto, driverRef, teamCar, teamIdFromName, teamLogo } from './f1media';
+import { driverPhoto, driverRef, nationalityFlag, teamCar, teamIdFromName, teamLogo } from './f1media';
 
 describe('team logos', () => {
   it('points at formula1.com’s logo for the season', () => {
@@ -112,5 +112,20 @@ describe('team names from the live timing', () => {
     ]);
     expect(teamIdFromName('')).toBeUndefined();
     expect(teamIdFromName('Minardi')).toBeUndefined();
+  });
+});
+
+describe('nationality flags', () => {
+  it('points at formula1.com’s flag for the country', () => {
+    expect(nationalityFlag('Italian', 48)).toBe(
+      'https://media.formula1.com/image/upload/c_fit,w_48/q_auto/v1677245035/content/dam/fom-website/flags/Italy.jpg',
+    );
+    expect(nationalityFlag('British')).toMatch(/\/flags\/United%20Kingdom\.jpg$/);
+    expect(nationalityFlag('New Zealander')).toMatch(/\/flags\/New%20Zealand\.jpg$/);
+  });
+
+  it('has none for nationalities it does not know', () => {
+    expect(nationalityFlag('Colombian')).toBeUndefined();
+    expect(nationalityFlag(undefined)).toBeUndefined();
   });
 });

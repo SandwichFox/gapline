@@ -17,6 +17,7 @@ import { LineChart, type Series } from '../components/LineChart';
 import {
   Headshot,
   HeadToHeadBars,
+  Nationality,
   resultText,
   TeamCar,
   TeamFactsList,
@@ -246,7 +247,9 @@ function Body({
               ) : null}
               {team.name}
             </div>
-            {team.nationality ? <div className="mt-1 text-sm text-white/80">{team.nationality}</div> : null}
+            {team.nationality ? (
+              <Nationality nationality={team.nationality} className="mt-1 text-sm text-white/80" />
+            ) : null}
             <div className="mt-3 flex -space-x-3">
               {line.map((d) => (
                 <Headshot

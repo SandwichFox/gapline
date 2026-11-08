@@ -48,14 +48,21 @@ export function seasonFixture(year: number): SeasonResponse {
       { id: 'verstappen', name: 'Max Verstappen', code: 'VER', team: 'red_bull', color: '#3671C6' },
       { id: 'norris', name: 'Lando Norris', code: 'NOR', team: 'mclaren', color: '#FF8000' },
       { id: 'piastri', name: 'Oscar Piastri', code: 'PIA', team: 'mclaren', color: '#FF8000' },
-      { id: 'leclerc', name: 'Charles Leclerc', code: 'LEC', team: 'ferrari', color: '#E8002D' },
+      {
+        id: 'leclerc',
+        name: 'Charles Leclerc',
+        code: 'LEC',
+        team: 'ferrari',
+        color: '#E8002D',
+        nationality: 'Monegasque',
+      },
       { id: 'hamilton', name: 'Lewis Hamilton', code: 'HAM', team: 'ferrari', color: '#E8002D' },
       { id: 'russell', name: 'George Russell', code: 'RUS', team: 'mercedes', color: '#27F4D2' },
     ],
     teams: [
       { id: 'red_bull', name: 'Red Bull', color: '#3671C6' },
       { id: 'mclaren', name: 'McLaren', color: '#FF8000' },
-      { id: 'ferrari', name: 'Ferrari', color: '#E8002D' },
+      { id: 'ferrari', name: 'Ferrari', color: '#E8002D', nationality: 'Italian' },
       { id: 'mercedes', name: 'Mercedes', color: '#27F4D2' },
     ],
     rounds: [
