@@ -793,7 +793,7 @@ function Sessions({ year, wide }: { year: number; wide: boolean }) {
       {items.length ? (
         <ul className={list}>
           {items.map((s) => (
-            <li key={s.id}>
+            <li key={s.id} className="min-w-0">
               <Link
                 to={`/replays/${s.id}`}
                 className="group flex items-center gap-3 rounded-lg bg-surface-2 p-2 hover:bg-surface-3"
