@@ -1,4 +1,5 @@
 import type {
+  PitStopsResponse,
   SeasonResponse,
   SeasonResult,
   SeasonRound,
@@ -111,5 +112,38 @@ export function standingsFixture(year: number): StandingsResponse {
     round: 3,
     drivers: [row('1', 'Max Verstappen', 66, 'VER'), row('2', 'Charles Leclerc', 64, 'LEC')],
     constructors: [],
+  };
+}
+
+const stop = (driver: string, duration: number, lap = 20) => ({ driver, lap, stop: 1, duration });
+
+// Bahrain's pit lane is short (median 21 s), Jeddah's long (median 25 s) with one stop under a red flag.
+export function pitStopsFixture(year: number): PitStopsResponse {
+  return {
+    year,
+    rounds: [
+      {
+        round: 1,
+        stops: [
+          stop('norris', 20.2),
+          stop('piastri', 20.5),
+          stop('leclerc', 21),
+          stop('verstappen', 21.4),
+          stop('russell', 22),
+        ],
+      },
+      {
+        round: 2,
+        stops: [
+          stop('verstappen', 24.1),
+          stop('norris', 24.6),
+          stop('leclerc', 25),
+          stop('hamilton', 25.5),
+          stop('russell', 26),
+          stop('piastri', 70, 30),
+        ],
+      },
+      { round: 3, stops: [] },
+    ],
   };
 }

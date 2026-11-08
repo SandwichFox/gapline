@@ -26,6 +26,7 @@ import { registerHeadshots } from './headshots';
 import { registerInfo } from './info';
 import { registerMeetings } from './meetings';
 import { registerRadio } from './radio';
+import { registerPitStops } from './pitstops';
 import { registerSeason } from './season';
 import { readBuildInfo } from '../build-info';
 import { SESSION_ID } from './session-id';
@@ -68,6 +69,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerDownload(app, deps);
   registerAnalysis(app, deps);
   registerSeason(app, deps.jolpica);
+  registerPitStops(app, deps.jolpica);
   registerHeadshots(app, { openf1: new OpenF1(deps.cache, deps.config.openf1ApiKey) });
   registerGame(app, {
     game: deps.game,

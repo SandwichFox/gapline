@@ -1773,5 +1773,29 @@
     "cell_one": "P{{pos}} una volta",
     "cell_other": "P{{pos}} {{count}} volte",
     "note": "Out: ritirato, non partito, squalificato o non classificato. Le medie contano solo le posizioni classificate."
+  },
+  "pitSeason": {
+    "title": "Pit stop",
+    "none": "Nessun dato sui pit stop per il {{year}}.",
+    "fastest": "Sosta più veloce",
+    "quickest": "Squadra più veloce",
+    "vsMedian": "sosta mediana {{delta}} rispetto a quella di ogni gara",
+    "steadiest": "Squadra più costante",
+    "spreadOf": "±{{spread}} s da una sosta all’altra",
+    "counted": "Soste contate",
+    "excluded_one": "{{count}} sosta lunga esclusa",
+    "excluded_other": "{{count}} soste lunghe escluse",
+    "teams": "Squadre contro la mediana della gara",
+    "teamsNote": "Sosta mediana di ogni squadra rispetto alla sosta mediana di ogni gara; a sinistra della linea è più veloce. ± è la dispersione, poi il numero di soste.",
+    "top": "Soste più veloci",
+    "driver": "Pilota",
+    "lap": "Giro",
+    "time": "Tempo (s)",
+    "byRace": "Gara per gara",
+    "stops": "Soste",
+    "median": "Mediana (s)",
+    "fastestStop": "Sosta più veloce",
+    "note": "Tempo dall’ingresso all’uscita della pit lane, come lo pubblica Jolpica, non il tempo da fermo. Le pit lane hanno lunghezze diverse, quindi le squadre sono confrontate con la sosta mediana di ogni gara; le soste oltre 15 s sopra (bandiere rosse, riparazioni, penalità) sono escluse. Le soste in regime di safety car possono sembrare insolitamente veloci.",
+    "delta": "vs mediana"
   }
 }

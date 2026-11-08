@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { seasonFixture } from './fixtures/season';
+import { pitStopsFixture, seasonFixture } from './fixtures/season';
 
 // The app on a phone: nothing may make the page wider than the screen.
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
@@ -12,6 +12,7 @@ async function sidewaysOverflow(page: Page) {
 
 test('pages fit the width of a phone', async ({ page }) => {
   await page.route('**/api/season/*', (route) => route.fulfill({ json: seasonFixture(2025) }));
+  await page.route('**/api/pitstops/*', (route) => route.fulfill({ json: pitStopsFixture(2025) }));
   // Sessions from the F1 25 game, whose rows once widened the replays page on narrow phones.
   const day = 86_400_000;
   await page.route('**/api/game/sessions', (route) =>
@@ -41,6 +42,7 @@ test('pages fit the width of a phone', async ({ page }) => {
     ['/drivers/leclerc?year=2025', () => expect(page.getByTestId('profile-results')).toBeVisible()],
     ['/drivers/compare?year=2025', () => expect(page.getByTestId('compare-figures')).toBeVisible()],
     ['/drivers/consistency?year=2025', () => expect(page.getByTestId('consistency-table')).toBeVisible()],
+    ['/teams/pitstops?year=2025', () => expect(page.getByTestId('pit-season-figures')).toBeVisible()],
     ['/teams/ferrari?year=2025', () => expect(page.getByTestId('team-results')).toBeVisible()],
     ['/settings', () => expect(page.getByRole('heading', { level: 1 })).toBeVisible()],
     ['/stream', () => expect(page.getByTestId('overlay-card-full')).toBeVisible()],

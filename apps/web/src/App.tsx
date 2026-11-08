@@ -37,6 +37,7 @@ const Drivers = lazyPage(() => import('./pages/Drivers').then((m) => m.Drivers))
 const DriverProfile = lazyPage(() => import('./pages/Drivers').then((m) => m.DriverProfile));
 const Compare = lazyPage(() => import('./pages/Compare').then((m) => m.Compare));
 const Consistency = lazyPage(() => import('./pages/Consistency').then((m) => m.Consistency));
+const SeasonPitStops = lazyPage(() => import('./pages/SeasonPitStops').then((m) => m.SeasonPitStops));
 const Teams = lazyPage(() => import('./pages/Teams').then((m) => m.Teams));
 const TeamProfile = lazyPage(() => import('./pages/Teams').then((m) => m.TeamProfile));
 const Analysis = lazyPage(() => import('./pages/analysis/Analysis').then((m) => m.Analysis));
@@ -86,7 +87,7 @@ export function loadOpeningPage(): Promise<unknown> {
           : second
             ? DriverProfile
             : Drivers,
-    teams: second ? TeamProfile : Teams,
+    teams: second === 'pitstops' ? SeasonPitStops : second ? TeamProfile : Teams,
     analysis: Analysis,
     'f1-25': GameProgress,
     results: Results,
@@ -124,6 +125,7 @@ const router = createBrowserRouter([
       { path: 'drivers/consistency', element: <Consistency /> },
       { path: 'drivers/:id', element: <DriverProfile /> },
       { path: 'teams', element: <Teams /> },
+      { path: 'teams/pitstops', element: <SeasonPitStops /> },
       { path: 'teams/:id', element: <TeamProfile /> },
       { path: 'analysis', element: <Navigate to="/analysis/laps" replace /> },
       { path: 'analysis/laps', element: <Analysis tab="laps" /> },

@@ -1773,5 +1773,29 @@
     "cell_one": "P{{pos}} once",
     "cell_other": "P{{pos}} {{count}} times",
     "note": "Out: retired, withdrawn, disqualified or not classified. Averages count classified places only."
+  },
+  "pitSeason": {
+    "title": "Pit stops",
+    "none": "No pit stop data for {{year}}.",
+    "fastest": "Quickest stop",
+    "quickest": "Quickest team",
+    "vsMedian": "median stop {{delta}} against the race median",
+    "steadiest": "Steadiest team",
+    "spreadOf": "±{{spread}} s from stop to stop",
+    "counted": "Stops counted",
+    "excluded_one": "{{count}} long stop left out",
+    "excluded_other": "{{count}} long stops left out",
+    "teams": "Teams against the race median",
+    "teamsNote": "Each team's median stop against the median stop of each race; left of the line is quicker. ± is the spread, then the number of stops.",
+    "top": "Quickest stops",
+    "driver": "Driver",
+    "lap": "Lap",
+    "time": "Time (s)",
+    "byRace": "Race by race",
+    "stops": "Stops",
+    "median": "Median (s)",
+    "fastestStop": "Fastest stop",
+    "note": "Time from pit entry to exit, as Jolpica publishes it, not the time standing still. Pit lanes differ in length, so teams are compared with each race's median stop; stops more than 15 s over it (red flags, repairs, penalties) are left out. Stops under a safety car can look unusually quick.",
+    "delta": "vs median"
   }
 }

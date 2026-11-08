@@ -1773,5 +1773,29 @@
     "cell_one": "P{{pos}} une fois",
     "cell_other": "P{{pos}} {{count}} fois",
     "note": "Out : abandon, forfait, disqualification ou non classé. Les moyennes ne comptent que les places classées."
+  },
+  "pitSeason": {
+    "title": "Arrêts aux stands",
+    "none": "Pas de données d’arrêts pour {{year}}.",
+    "fastest": "Arrêt le plus rapide",
+    "quickest": "Équipe la plus rapide",
+    "vsMedian": "arrêt médian {{delta}} par rapport à celui de chaque course",
+    "steadiest": "Équipe la plus régulière",
+    "spreadOf": "±{{spread}} s d’un arrêt à l’autre",
+    "counted": "Arrêts comptés",
+    "excluded_one": "{{count}} arrêt long écarté",
+    "excluded_other": "{{count}} arrêts longs écartés",
+    "teams": "Équipes face à la médiane de la course",
+    "teamsNote": "Arrêt médian de chaque équipe face à l’arrêt médian de chaque course ; à gauche de la ligne, c’est plus rapide. ± est la dispersion, puis le nombre d’arrêts.",
+    "top": "Arrêts les plus rapides",
+    "driver": "Pilote",
+    "lap": "Tour",
+    "time": "Temps (s)",
+    "byRace": "Course par course",
+    "stops": "Arrêts",
+    "median": "Médiane (s)",
+    "fastestStop": "Arrêt le plus rapide",
+    "note": "Temps de l’entrée à la sortie de la voie des stands, tel que Jolpica le publie, pas le temps à l’arrêt. Les voies des stands n’ont pas la même longueur, les équipes sont donc comparées à l’arrêt médian de chaque course ; les arrêts de plus de 15 s au-dessus (drapeaux rouges, réparations, pénalités) sont écartés. Les arrêts sous voiture de sécurité peuvent sembler anormalement rapides.",
+    "delta": "vs médiane"
   }
 }

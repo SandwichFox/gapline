@@ -8,7 +8,7 @@ import {
   type SeasonResponse,
   type TeamProfile as Profile,
 } from '@gapline/core';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Timer } from 'lucide-react';
 import { useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
@@ -40,6 +40,14 @@ export function Teams() {
   return (
     <div className="page" data-testid="teams">
       <TopBar title={t('teams.title')} className="mb-4">
+        <Link
+          to={`/teams/pitstops?year=${year}`}
+          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-sm font-semibold text-ink-2 hover:text-ink-1"
+          data-testid="teams-pitstops"
+        >
+          <Timer size={14} />
+          {t('pitSeason.title')}
+        </Link>
         <YearSelect year={year} onChange={setYear} from={1950} />
       </TopBar>
       <SeasonState year={year} season={data} isLoading={isLoading} error={error} onYear={setYear} />
