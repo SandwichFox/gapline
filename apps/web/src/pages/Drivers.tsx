@@ -9,7 +9,7 @@ import {
   type SeasonResponse,
 } from '@gapline/core';
 import { ChevronLeft } from 'lucide-react';
-import { useMemo, type CSSProperties } from 'react';
+import { useCallback, useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Card } from '../components/Card';
@@ -20,6 +20,7 @@ import {
   Headshot,
   HeadToHeadBars,
   largeHeadshot,
+  Photo,
   resultText,
   RoundStrip,
   SplitName,
@@ -30,7 +31,7 @@ import {
 import { StatTile, StatTiles } from '../components/StatTiles';
 import { TopBar } from '../components/TopBar';
 import { useHeadshots, useSeason } from '../lib/api';
-import { teamLogo } from '../lib/teamlogos';
+import { driverPhoto, teamLogo } from '../lib/f1media';
 import { YearSelect } from './Schedule';
 
 export function useYear(): [number, (y: number) => void] {
@@ -68,6 +69,20 @@ export function SeasonState({
   return null;
 }
 
+/** Every picture there may be of a driver, best first: formula1.com's for the season, then OpenF1's. */
+export function usePhotos(year: number, season?: SeasonResponse) {
+  const shots = useHeadshots(year).data;
+  return useCallback(
+    (id: string, size = 440): (string | undefined)[] => {
+      const d = season?.drivers.find((x) => x.id === id);
+      if (!d) return [];
+      const openf1 = d.code ? shots?.[d.code] : undefined;
+      return [driverPhoto(d, year, size, openf1), openf1 && largeHeadshot(openf1)];
+    },
+    [season, shots, year],
+  );
+}
+
 export const teamName = (season: SeasonResponse, id: string) =>
   season.teams.find((x) => x.id === id)?.name ?? id;
 
@@ -75,7 +90,7 @@ export function Drivers() {
   const { t } = useTranslation();
   const [year, setYear] = useYear();
   const { data, isLoading, error } = useSeason(year);
-  const shots = useHeadshots(year).data ?? {};
+  const photos = usePhotos(year, data);
   const order = useMemo(() => (data ? championshipOrder(data, 'driver') : []), [data]);
   const names = useMemo(() => new Map(data?.drivers.map((d) => [d.id, d])), [data]);
   return (
@@ -89,7 +104,6 @@ export function Drivers() {
           {order.map(({ id, position, points }) => {
             const d = names.get(id);
             if (!d) return null;
-            const shot = d.code ? shots[d.code] : undefined;
             return (
               <li key={id}>
                 <Link
@@ -112,14 +126,10 @@ export function Drivers() {
                       {d.number}
                     </span>
                   ) : null}
-                  {shot ? (
-                    <img
-                      src={largeHeadshot(shot)}
-                      alt=""
-                      loading="lazy"
-                      className="absolute right-0 bottom-0 h-[92%] object-contain object-bottom"
-                    />
-                  ) : null}
+                  <Photo
+                    urls={photos(id)}
+                    className="absolute right-0 bottom-0 h-[92%] object-contain object-bottom"
+                  />
                   <div className="relative flex min-w-0 flex-col">
                     <span className="font-display text-sm font-bold text-white/80">
                       {position ? `P${position}` : ''}
@@ -151,7 +161,7 @@ export function DriverProfile() {
   const [year, setYear] = useYear();
   const { data, isLoading, error } = useSeason(year);
   const previous = useSeason(year - 1).data;
-  const shots = useHeadshots(year).data ?? {};
+  const photos = usePhotos(year, data);
   const profile = useMemo(() => (data ? driverProfile(data, id) : undefined), [data, id]);
   const driver = data?.drivers.find((d) => d.id === id);
   return (
@@ -177,11 +187,8 @@ export function DriverProfile() {
           season={data}
           previous={previous}
           profile={profile}
-          shot={driver.code ? shots[driver.code] : undefined}
-          mateShot={(() => {
-            const code = data.drivers.find((d) => d.id === profile.teammate?.id)?.code;
-            return code ? shots[code] : undefined;
-          })()}
+          photo={photos(id)}
+          matePhoto={profile.teammate ? photos(profile.teammate.id, 200) : []}
         />
       ) : null}
     </div>
@@ -192,14 +199,14 @@ function Body({
   season,
   previous,
   profile,
-  shot,
-  mateShot,
+  photo,
+  matePhoto,
 }: {
   season: SeasonResponse;
   previous?: SeasonResponse;
   profile: Profile;
-  shot?: string;
-  mateShot?: string;
+  photo: (string | undefined)[];
+  matePhoto: (string | undefined)[];
 }) {
   const { t } = useTranslation();
   const names = new Map(season.drivers.map((d) => [d.id, d]));
@@ -263,13 +270,10 @@ function Body({
           year={season.year}
           className="absolute top-1/2 right-[18rem] h-32 w-52 -translate-y-1/2 object-right opacity-90 max-lg:hidden"
         />
-        {shot ? (
-          <img
-            src={largeHeadshot(shot)}
-            alt=""
-            className="absolute right-0 bottom-0 h-full object-contain object-bottom max-sm:opacity-40"
-          />
-        ) : null}
+        <Photo
+          urls={photo}
+          className="absolute right-0 bottom-0 h-full object-contain object-bottom max-sm:opacity-40"
+        />
         <div className="relative flex min-w-0 flex-1 flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <SplitName name={driver.name} className="text-3xl md:text-4xl" />
@@ -418,14 +422,14 @@ function Body({
           {teammate && mate ? (
             <Card title={t('profile.h2h')}>
               <div className="mb-3 flex items-center justify-between">
-                <Headshot url={shot} name={driver.name} color={color} className="size-12" large />
+                <Headshot urls={photo} name={driver.name} color={color} className="size-12" />
                 <Link
                   to={`/drivers/${mate.id}?year=${season.year}`}
                   className="text-xs text-ink-2 underline-offset-2 hover:underline"
                 >
                   {t('profile.openProfile', { name: mate.name })}
                 </Link>
-                <Headshot url={mateShot} name={mate.name} color={mate.color} className="size-12" large />
+                <Headshot urls={matePhoto} name={mate.name} color={mate.color} className="size-12" />
               </div>
               <HeadToHeadBars
                 h2h={teammate.h2h}

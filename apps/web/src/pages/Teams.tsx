@@ -17,8 +17,8 @@ import { LineChart, type Series } from '../components/LineChart';
 import { Headshot, HeadToHeadBars, resultText, TeamLogo } from '../components/profile/parts';
 import { StatTile, StatTiles } from '../components/StatTiles';
 import { TopBar } from '../components/TopBar';
-import { useHeadshots, useSeason } from '../lib/api';
-import { SeasonState, useYear } from './Drivers';
+import { useSeason } from '../lib/api';
+import { SeasonState, usePhotos, useYear } from './Drivers';
 import { YearSelect } from './Schedule';
 
 /** The drivers who raced for a team, most races first. */
@@ -34,7 +34,7 @@ export function Teams() {
   const { t } = useTranslation();
   const [year, setYear] = useYear();
   const { data, isLoading, error } = useSeason(year);
-  const shots = useHeadshots(year).data ?? {};
+  const photos = usePhotos(year, data);
   const order = useMemo(() => (data ? championshipOrder(data, 'team') : []), [data]);
   const drivers = useMemo(() => new Map(data?.drivers.map((d) => [d.id, d])), [data]);
   return (
@@ -71,11 +71,10 @@ export function Teams() {
                         return (
                           <Headshot
                             key={d}
-                            url={x?.code ? shots[x.code] : undefined}
+                            urls={photos(d, 200)}
                             name={x?.name ?? d}
                             color={team.color}
                             className="size-14 border-2 border-white/30"
-                            large
                           />
                         );
                       })}
@@ -108,7 +107,7 @@ export function TeamProfile() {
   const [year, setYear] = useYear();
   const { data, isLoading, error } = useSeason(year);
   const previous = useSeason(year - 1).data;
-  const shots = useHeadshots(year).data ?? {};
+  const photos = usePhotos(year, data);
   const profile = useMemo(() => (data ? teamProfile(data, id) : undefined), [data, id]);
   return (
     <div className="page" data-testid="team-profile">
@@ -128,7 +127,7 @@ export function TeamProfile() {
           {t('teams.missing', { year })}
         </p>
       ) : null}
-      {data && profile ? <Body season={data} previous={previous} profile={profile} shots={shots} /> : null}
+      {data && profile ? <Body season={data} previous={previous} profile={profile} photos={photos} /> : null}
     </div>
   );
 }
@@ -137,12 +136,12 @@ function Body({
   season,
   previous,
   profile,
-  shots,
+  photos,
 }: {
   season: SeasonResponse;
   previous?: SeasonResponse;
   profile: Profile;
-  shots: Record<string, string>;
+  photos: (id: string, size?: number) => (string | undefined)[];
 }) {
   const { t } = useTranslation();
   const team = season.teams.find((x) => x.id === profile.id)!;
@@ -151,10 +150,6 @@ function Body({
   const teams = new Map(season.teams.map((x) => [x.id, x]));
   const { standing, stats } = profile;
   const rival = standing.rival ? teams.get(standing.rival.id) : undefined;
-  const shot = (id: string) => {
-    const code = names.get(id)?.code;
-    return code ? shots[code] : undefined;
-  };
   const code = (id: string) => names.get(id)?.code ?? names.get(id)?.name ?? id;
   const line = profile.h2h ? [profile.h2h.a, profile.h2h.b] : profile.drivers.slice(0, 2).map((d) => d.id);
   const second = `color-mix(in srgb, ${color} 45%, var(--ink-3))`;
@@ -200,11 +195,10 @@ function Body({
               {line.map((d) => (
                 <Headshot
                   key={d}
-                  url={shot(d)}
+                  urls={photos(d, 200)}
                   name={names.get(d)?.name ?? d}
                   color={color}
                   className="size-16 border-2 border-white/30"
-                  large
                 />
               ))}
             </div>
@@ -268,7 +262,12 @@ function Body({
                     to={`/drivers/${d.id}?year=${season.year}`}
                     className="flex items-center gap-3 rounded-lg hover:bg-surface-2"
                   >
-                    <Headshot url={shot(d.id)} name={x?.name ?? d.id} color={color} className="size-11" />
+                    <Headshot
+                      urls={photos(d.id, 200)}
+                      name={x?.name ?? d.id}
+                      color={color}
+                      className="size-11"
+                    />
                     <span className="min-w-0 flex-1">
                       <span className="flex justify-between gap-2 text-sm">
                         <span className="truncate font-semibold">{x?.name ?? d.id}</span>

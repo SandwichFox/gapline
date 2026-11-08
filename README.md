@@ -161,6 +161,7 @@ and `NO_PROXY`. For HTTPS access to the dashboard, see the
 | [OpenF1](https://openf1.org)                                    | Replays 2023+, driver headshots                            | Free outside live sessions; downloaded once and cached                      |
 | [Jolpica](https://github.com/jolpica/jolpica-f1)                | Schedule, standings, results, lap-by-lap replays 1996–2022 |                                                                             |
 | [MultiViewer](https://multiviewer.app) circuit data             | Track maps, typical pit loss                               |                                                                             |
+| formula1.com media                                              | Driver photos and team logos (2024+)                       | Loaded by the browser; nothing is stored or bundled                         |
 | [Open-Meteo](https://open-meteo.com)                            | Weather forecasts for sessions                             | Free, no key; CC BY 4.0                                                     |
 | [Mapbox](https://www.mapbox.com)                                | 3D track map                                               | Optional; needs `MAPBOX_TOKEN`, free up to 50,000 map loads a month         |
 | [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) | Circuit locations for the 3D map                           | MIT; bundled with the server                                                |

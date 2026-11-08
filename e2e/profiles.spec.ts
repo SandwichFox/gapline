@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/season/*', (route) => route.fulfill({ json: seasonFixture(YEAR) }));
   await page.route('**/api/standings?**', (route) => route.fulfill({ json: standingsFixture(YEAR) }));
   await page.route('**/api/headshots/*', (route) => route.fulfill({ json: {} }));
-  // formula1.com's team logos, stood in for by a pixel.
+  // formula1.com's team logos and driver photos, stood in for by a pixel.
   await page.route('https://media.formula1.com/**', (route) =>
     route.fulfill({
       contentType: 'image/png',
@@ -26,6 +26,11 @@ test('the drivers in championship order, each leading to their page', async ({ p
   const cards = page.getByTestId('driver-card');
   await expect(cards).toHaveCount(6);
   await expect(cards.first()).toContainText(/P1\s*Max\s*Verstappen\s*Red Bull\s*66/);
+  // The season's photo from formula1.com, cut to head and shoulders.
+  await expect(cards.first().getByTestId('driver-photo')).toHaveAttribute(
+    'src',
+    /c_fill,g_north,.*\/2025\/redbullracing\/maxver01\/2025redbullracingmaxver01right\.webp$/,
+  );
   await cards.first().click();
   await expect(page).toHaveURL(`/drivers/verstappen?year=${YEAR}`);
   await expect(page.getByTestId('profile-standing')).toContainText('P1');

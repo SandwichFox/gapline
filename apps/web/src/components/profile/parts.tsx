@@ -4,23 +4,50 @@
 import type { ProfileRound, HeadToHead, SeasonResult } from '@gapline/core';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { teamLogo } from '../../lib/teamlogos';
+import { teamLogo } from '../../lib/f1media';
 
 /** formula1.com serves headshots in several sizes; the pages want a larger one than OpenF1 links. */
 export const largeHeadshot = (url: string) => url.replace('/1col/', '/3col/');
 
+/** The first of several pictures that loads (formula1.com's for the season, then OpenF1's). */
+export function Photo({
+  urls,
+  className,
+  fallback = null,
+}: {
+  urls: (string | undefined)[];
+  className?: string;
+  fallback?: ReactNode;
+}) {
+  const list = urls.filter((u): u is string => Boolean(u));
+  const key = list.join(' ');
+  const [failed, setFailed] = useState<{ key: string; n: number }>({ key, n: 0 });
+  const n = failed.key === key ? failed.n : 0;
+  const src = list[n];
+  if (!src) return <>{fallback}</>;
+  return (
+    <img
+      key={src}
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed({ key, n: n + 1 })}
+      className={className}
+      data-testid="driver-photo"
+    />
+  );
+}
+
 export function Headshot({
-  url,
+  urls,
   name,
   color,
   className = 'size-12',
-  large,
 }: {
-  url?: string;
+  urls: (string | undefined)[];
   name: string;
   color?: string;
   className?: string;
-  large?: boolean;
 }) {
   const initials = name
     .split(' ')
@@ -33,16 +60,11 @@ export function Headshot({
       className={`grid shrink-0 place-items-center overflow-hidden rounded-full font-display font-bold text-white ${className}`}
       style={{ background: `color-mix(in srgb, ${color ?? 'var(--ink-3)'} 55%, #000)` }}
     >
-      {url ? (
-        <img
-          src={large ? largeHeadshot(url) : url}
-          alt=""
-          loading="lazy"
-          className="size-full object-cover object-top"
-        />
-      ) : (
-        <span aria-hidden>{initials}</span>
-      )}
+      <Photo
+        urls={urls}
+        className="size-full object-cover object-top"
+        fallback={<span aria-hidden>{initials}</span>}
+      />
     </span>
   );
 }

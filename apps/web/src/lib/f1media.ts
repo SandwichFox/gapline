@@ -1,0 +1,81 @@
+// Team logos and driver photos as formula1.com shows them on its team and driver pages, loaded from
+// its media server (nothing is bundled). formula1.com has them for 2024 on, each season's own (a
+// rookie's picture as soon as the season's line-up is out); older seasons and teams it does not list
+// get none.
+
+/** formula1.com's name for a team (by Jolpica constructor id), by season. */
+const SLUGS: Record<string, (year: number) => string> = {
+  alpine: () => 'alpine',
+  aston_martin: () => 'astonmartin',
+  audi: () => 'audi',
+  cadillac: () => 'cadillac',
+  ferrari: () => 'ferrari',
+  haas: (y) => (y <= 2024 ? 'haas' : 'haasf1team'),
+  mclaren: () => 'mclaren',
+  mercedes: () => 'mercedes',
+  rb: (y) => (y <= 2024 ? 'rb' : 'racingbulls'),
+  red_bull: () => 'redbullracing',
+  sauber: () => 'kicksauber',
+  williams: () => 'williams',
+};
+
+const FIRST = 2024;
+
+/** Logos drawn in black, which vanish on a card in the team's colour: these take the white one. */
+const DARK = new Set(['mercedes', 'audi', 'aston_martin', 'cadillac']);
+
+/** formula1.com's 2024 logos sit on a square of the team colour; a 2024 season takes 2025's. */
+const CUTOUT_LOGOS = 2025;
+
+/** A team's logo in its own colours (white where those are black) or in white, `height` pixels high. */
+export function teamLogo(
+  id: string,
+  year: number,
+  variant: 'colour' | 'white' = 'colour',
+  height = 256,
+  now = new Date().getFullYear(),
+): string | undefined {
+  const slug = SLUGS[id];
+  if (!slug || year < FIRST) return undefined;
+  const y = Math.max(CUTOUT_LOGOS, Math.min(year, now));
+  const white = variant === 'white' || DARK.has(id);
+  const name = `${y}${slug(y)}${white ? 'logowhite' : 'logo'}`;
+  return `https://media.formula1.com/image/upload/c_fit,h_${height}/q_auto/v1740000001/common/f1/${y}/${slug(y)}/${name}.webp`;
+}
+
+/**
+ * formula1.com's reference for a driver: the first three letters of the first and the family name,
+ * then 01 ("arvlin01"). Taken from an OpenF1 headshot address when there is one, as that is exact.
+ */
+export function driverRef(name: string, headshot?: string): string | undefined {
+  const known = headshot?.match(/\/([a-z]{6}\d{2})\.png/)?.[1];
+  if (known) return known;
+  const words = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .split(/\s+/)
+    .map((w) => w.replace(/[^a-z]/g, ''))
+    .filter(Boolean);
+  const [first, last] = [words[0], words.at(-1)];
+  if (!first || !last || words.length < 2) return undefined;
+  return `${first.slice(0, 3)}${last.slice(0, 3)}01`;
+}
+
+/**
+ * A driver's photo for a season from formula1.com, cut to head and shoulders, `size` pixels square;
+ * `team` is the Jolpica id of the team they raced for.
+ */
+export function driverPhoto(
+  driver: { name: string; team: string },
+  year: number,
+  size = 440,
+  headshot?: string,
+  now = new Date().getFullYear(),
+): string | undefined {
+  const slug = SLUGS[driver.team];
+  const ref = driverRef(driver.name, headshot);
+  if (!slug || !ref || year < FIRST || year > now) return undefined;
+  const team = slug(year);
+  return `https://media.formula1.com/image/upload/c_fill,g_north,w_${size},h_${size}/q_auto/v1740000001/common/f1/${year}/${team}/${ref}/${year}${team}${ref}right.webp`;
+}
