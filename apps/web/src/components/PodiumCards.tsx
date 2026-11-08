@@ -4,10 +4,20 @@
 import type { StandingRow } from '@gapline/core';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 const ORDER = ['sm:order-2', 'sm:order-1', 'sm:order-3'];
 
-export function PodiumCards({ rows, testId }: { rows: StandingRow[]; testId?: string }) {
+export function PodiumCards({
+  rows,
+  link,
+  testId,
+}: {
+  rows: StandingRow[];
+  /** Where a card leads: the driver's page. */
+  link?: (id: string) => string;
+  testId?: string;
+}) {
   const { t, i18n } = useTranslation();
   return (
     <ol className="grid gap-3 sm:grid-cols-3" data-testid={testId}>
@@ -42,6 +52,7 @@ export function PodiumCards({ rows, testId }: { rows: StandingRow[]; testId?: st
             <span className="mt-auto pt-3 font-display text-lg font-bold">
               {r.points} <span className="text-xs font-semibold">{t('home.pts')}</span>
             </span>
+            {link && r.id ? <Link to={link(r.id)} className="absolute inset-0" aria-label={r.name} /> : null}
           </li>
         );
       })}

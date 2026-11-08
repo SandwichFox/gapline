@@ -243,6 +243,8 @@ export function CommandPalette({
             ['/replays', 'nav.replays'],
             ['/schedule', 'nav.schedule'],
             ['/standings', 'nav.standings'],
+            ['/drivers', 'nav.drivers'],
+            ['/teams', 'nav.teams'],
             ['/settings', 'nav.settings'],
             ['/stream', 'stream.title'],
           ].map(([to, key]) => (

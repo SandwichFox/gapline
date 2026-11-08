@@ -1,6 +1,6 @@
 import type { StandingRow } from '@gapline/core';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { ChampionshipCharts } from '../components/ChampionshipCharts';
 import { PodiumCards } from '../components/PodiumCards';
 import { TitleFight } from '../components/TitleFight';
@@ -28,14 +28,27 @@ export function Standings() {
       {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
       {error ? <p className="text-s-critical">{t('common.error', { message: error.message })}</p> : null}
       {data && schedule.data ? <TitleFight standings={data} schedule={schedule.data} /> : null}
-      {data?.drivers.length ? <PodiumCards rows={data.drivers} testId="standings-podium" /> : null}
+      {data?.drivers.length ? (
+        <PodiumCards
+          rows={data.drivers}
+          link={(id) => `/drivers/${id}?year=${year}`}
+          testId="standings-podium"
+        />
+      ) : null}
       {data ? (
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Table title={t('standings.drivers')} rows={data.drivers} showTeam testId="driver-standings" />
+          <Table
+            title={t('standings.drivers')}
+            rows={data.drivers}
+            showTeam
+            link={(id) => `/drivers/${id}?year=${year}`}
+            testId="driver-standings"
+          />
           {data.constructors.length ? (
             <Table
               title={t('standings.constructors')}
               rows={data.constructors}
+              link={(id) => `/teams/${id}?year=${year}`}
               testId="constructor-standings"
             />
           ) : null}
@@ -50,11 +63,14 @@ function Table({
   title,
   rows,
   showTeam,
+  link,
   testId,
 }: {
   title: string;
   rows: StandingRow[];
   showTeam?: boolean;
+  /** Where a row's name leads: the driver's or team's page. */
+  link: (id: string) => string;
   testId: string;
 }) {
   const { t } = useTranslation();
@@ -84,7 +100,13 @@ function Table({
                     />
                     {/* On a phone the team goes under the name. */}
                     <span className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2">
-                      <span className="font-medium">{r.name}</span>
+                      {r.id ? (
+                        <Link to={link(r.id)} className="font-medium underline-offset-2 hover:underline">
+                          {r.name}
+                        </Link>
+                      ) : (
+                        <span className="font-medium">{r.name}</span>
+                      )}
                       {showTeam ? <span className="truncate text-xs text-ink-3">{r.team}</span> : null}
                     </span>
                   </div>

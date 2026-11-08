@@ -83,6 +83,7 @@ export function seasonFixture(year: number): SeasonResponse {
 
 export function standingsFixture(year: number): StandingsResponse {
   const row = (positionText: string, name: string, points: number, code: string) => ({
+    id: name.split(' ')[1]!.toLowerCase(),
     position: Number(positionText),
     positionText,
     points,

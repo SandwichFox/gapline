@@ -33,6 +33,10 @@ const Replay = lazyPage(() => import('./pages/Replay').then((m) => m.Replay));
 const Schedule = lazyPage(() => import('./pages/Schedule').then((m) => m.Schedule));
 const Standings = lazyPage(() => import('./pages/Standings').then((m) => m.Standings));
 const Season = lazyPage(() => import('./pages/Season').then((m) => m.Season));
+const Drivers = lazyPage(() => import('./pages/Drivers').then((m) => m.Drivers));
+const DriverProfile = lazyPage(() => import('./pages/Drivers').then((m) => m.DriverProfile));
+const Teams = lazyPage(() => import('./pages/Teams').then((m) => m.Teams));
+const TeamProfile = lazyPage(() => import('./pages/Teams').then((m) => m.TeamProfile));
 const Analysis = lazyPage(() => import('./pages/analysis/Analysis').then((m) => m.Analysis));
 const GameProgress = lazyPage(() => import('./pages/GameProgress').then((m) => m.GameProgress));
 const Results = lazyPage(() => import('./pages/Results').then((m) => m.Results));
@@ -49,6 +53,10 @@ const PAGES = [
   Schedule,
   Standings,
   Season,
+  Drivers,
+  DriverProfile,
+  Teams,
+  TeamProfile,
   Analysis,
   GameProgress,
   Results,
@@ -68,6 +76,8 @@ export function loadOpeningPage(): Promise<unknown> {
     schedule: Schedule,
     standings: Standings,
     season: Season,
+    drivers: second ? DriverProfile : Drivers,
+    teams: second ? TeamProfile : Teams,
     analysis: Analysis,
     'f1-25': GameProgress,
     results: Results,
@@ -100,6 +110,10 @@ const router = createBrowserRouter([
       { path: 'schedule', element: <Schedule /> },
       { path: 'standings', element: <Standings /> },
       { path: 'season', element: <Season /> },
+      { path: 'drivers', element: <Drivers /> },
+      { path: 'drivers/:id', element: <DriverProfile /> },
+      { path: 'teams', element: <Teams /> },
+      { path: 'teams/:id', element: <TeamProfile /> },
       { path: 'analysis', element: <Navigate to="/analysis/laps" replace /> },
       { path: 'analysis/laps', element: <Analysis tab="laps" /> },
       { path: 'analysis/telemetry', element: <Analysis tab="telemetry" /> },

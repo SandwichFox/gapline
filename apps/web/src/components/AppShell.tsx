@@ -8,6 +8,8 @@ import {
   Radio,
   Settings as SettingsIcon,
   Trophy,
+  UserRound,
+  UsersRound,
 } from 'lucide-react';
 import { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +38,7 @@ export function AppShell() {
   const finished = useReplayProgress((s) => (id ? s.entries[id]?.complete : false));
   const hidden =
     spoilerFree &&
-    (/^\/(standings|season|results|analysis)(\/|$)/.test(pathname) ||
+    (/^\/(standings|season|drivers|teams|results|analysis)(\/|$)/.test(pathname) ||
       (pathname.startsWith('/summary/') && !finished));
   const theme = useSettings((s) => s.theme);
   const language = useSettings((s) => s.language);
@@ -60,6 +62,8 @@ export function AppShell() {
     { to: '/schedule', label: t('nav.schedule'), icon: <CalendarDays size={20} /> },
     { to: '/standings', label: t('nav.standings'), icon: <Trophy size={20} /> },
     { to: '/season', label: t('nav.season'), icon: <Flag size={20} /> },
+    { to: '/drivers', label: t('nav.drivers'), icon: <UserRound size={20} /> },
+    { to: '/teams', label: t('nav.teams'), icon: <UsersRound size={20} /> },
     { to: '/analysis', label: t('nav.analysis'), icon: <ChartSpline size={20} /> },
     ...(hasGame ? [{ to: '/f1-25', label: t('nav.game'), icon: <Gamepad2 size={20} /> }] : []),
     { to: '/settings', label: t('nav.settings'), icon: <SettingsIcon size={20} /> },

@@ -61,8 +61,15 @@ export function normalizeSeason(
       code: tla(r.Driver),
       team,
       color: colour(team),
+      number: r.number || r.Driver.permanentNumber,
+      nationality: r.Driver.nationality,
     });
-    teams.set(team, { id: team, name: r.Constructor.name, color: colour(team) });
+    teams.set(team, {
+      id: team,
+      name: r.Constructor.name,
+      color: colour(team),
+      nationality: r.Constructor.nationality,
+    });
   };
 
   const rounds: SeasonRound[] = (schedule.length ? schedule : results).map((race) => {
