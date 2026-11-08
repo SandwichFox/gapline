@@ -1,14 +1,18 @@
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
+import type { DhlEvent } from '../sources/dhl';
 import type { JolpicaRace } from '../sources/jolpica';
 import type { OPit, OSession } from '../sources/openf1';
 import { addStationary, parseDuration, raceSession, registerPitStops } from './pitstops';
 
-const race = (round: string, date: string, numbers: [string, string][] = []) =>
+const race = (round: string, date: string, numbers: [string, string, string?][] = []) =>
   ({
     round,
     date,
-    Results: numbers.map(([number, driverId]) => ({ number, Driver: { driverId } })),
+    Results: numbers.map(([number, driverId, familyName = driverId]) => ({
+      number,
+      Driver: { driverId, familyName },
+    })),
   }) as unknown as JolpicaRace;
 const session = (key: number, date: string, name = 'Race'): OSession => ({
   session_key: key,
@@ -123,5 +127,78 @@ describe('pit stops', () => {
     expect((await app.inject('/api/pitstops/2026')).json().rounds[0].stops).toEqual([
       { driver: 'norris', lap: 20, stop: 1, duration: 22.1 },
     ]);
+  });
+
+  it('takes DHL’s standing times and video where DHL has the race, without asking OpenF1', async () => {
+    const asked: string[] = [];
+    const ages: number[] = [];
+    const dhlRace: DhlEvent = {
+      date: '2026-03-08',
+      title: 'AUSTRALIAN GRAND PRIX 2026',
+      stops: [
+        { team: 'Audi', lastName: 'Hulkenberg', time: 2.04, lap: 20 },
+        { team: 'McLaren', lastName: 'Unknown', time: 2.1, lap: 20 },
+        { team: 'McLaren', lastName: 'Norris', time: 2.31, lap: 21, irregular: true },
+      ],
+      video: { url: 'https://media.example/v.mp4' },
+    };
+    const app = Fastify();
+    registerPitStops(app, {
+      jolpica: {
+        seasonResults: async () => [
+          race('1', '2026-03-08', [
+            ['27', 'hulkenberg', 'Hülkenberg'],
+            ['4', 'norris', 'Norris'],
+          ]),
+          race('2', '2026-05-09', [['4', 'norris', 'Norris']]),
+        ],
+        pitStops: async () => [{ driverId: 'norris', lap: '21', stop: '1', time: '', duration: '22.1' }],
+      },
+      openf1: {
+        sessions: async () => [
+          session(10, '2026-03-08T04:00:00+00:00'),
+          session(11, '2026-05-09T04:00:00+00:00'),
+        ],
+        pits: async (key) => {
+          asked.push(`openf1:${key}`);
+          return [];
+        },
+      },
+      dhl: {
+        season: async (_year, maxAge) => {
+          ages.push(maxAge(dhlRace), maxAge({ title: '', stops: [] }));
+          return [dhlRace, { title: 'not run yet', stops: [] }];
+        },
+      },
+      now: () => NOW,
+    });
+    const res = (await app.inject('/api/pitstops/2026')).json();
+    expect(res.rounds[0].dhl).toEqual([
+      { driver: 'hulkenberg', lap: 20, stationary: 2.04, video: { url: 'https://media.example/v.mp4' } },
+      { driver: 'norris', lap: 21, stationary: 2.31, irregular: true },
+    ]);
+    expect(res.rounds[1].dhl).toBeUndefined();
+    expect(asked).toEqual(['openf1:11']);
+    expect(ages).toEqual([30 * 86400_000, 3600_000]);
+  });
+
+  it('keeps the stops when DHL cannot be reached', async () => {
+    const app = Fastify();
+    registerPitStops(app, {
+      jolpica: {
+        seasonResults: async () => [race('1', '2026-03-08')],
+        pitStops: async () => [{ driverId: 'norris', lap: '20', stop: '1', time: '', duration: '22.1' }],
+      },
+      dhl: {
+        season: async () => {
+          throw new Error('down');
+        },
+      },
+      now: () => NOW,
+    });
+    expect((await app.inject('/api/pitstops/2026')).json().rounds[0]).toEqual({
+      round: 1,
+      stops: [{ driver: 'norris', lap: 20, stop: 1, duration: 22.1 }],
+    });
   });
 });

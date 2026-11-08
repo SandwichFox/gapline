@@ -1830,13 +1830,17 @@
     "fastestStop": "Parada mais rápida",
     "note": "Tempo da entrada à saída do pit lane, como a Jolpica publica, não o tempo parado. Os pit lanes têm comprimentos diferentes, por isso as equipes são comparadas com a parada mediana de cada corrida; paradas mais de 15 s acima (bandeiras vermelhas, reparos, punições) ficam de fora. Paradas com safety car podem parecer anormalmente rápidas.",
     "delta": "vs. mediana",
-    "quickestStanding": "Parada mais curta",
     "standingTeams": "Equipes por tempo parado",
-    "standingNote": "Tempo médio parado no box de cada equipe, em segundos (OpenF1, desde 2025), comparável em todas as pistas. Paradas acima de 5 s, quando algo deu errado, ficam fora da média e são contadas depois da melhor.",
-    "standingTop": "Paradas mais curtas",
+    "standingNote": "Tempo médio parado no box de cada equipe (segundos; DHL desde 2018, senão OpenF1), comparável em todos os circuitos. Paradas acima de 5 s, quando algo deu errado, ficam fora da média e são contadas após a melhor.",
     "standing": "Parado (s)",
     "bestSlow_one": "melhor {{best}} · {{count}} lenta",
-    "bestSlow_other": "melhor {{best}} · {{count}} lentas"
+    "bestSlow_other": "melhor {{best}} · {{count}} lentas",
+    "topNoteDhl": "Tempo parado no box, como a DHL o mede para o Fastest Pit Stop Award (desde 2018), comparável em todos os circuitos. Tempo no pit lane do Jolpica quando tem a mesma parada. ▶ reproduz o vídeo da DHL da parada mais rápida de cada corrida.",
+    "topNoteOpenf1": "Tempo parado no box, do OpenF1 (desde 2025, em décimos), comparável em todos os circuitos. Tempo no pit lane do Jolpica.",
+    "pitLane": "Pit lane (s)",
+    "video": "Ver a parada",
+    "videoCredit": "Vídeo: DHL Fastest Pit Stop Award",
+    "standingFastest": "Parada mais rápida"
   },
   "teamFacts": {
     "title": "Equipe",

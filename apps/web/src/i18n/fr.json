@@ -1830,13 +1830,17 @@
     "fastestStop": "Arrêt le plus rapide",
     "note": "Temps de l’entrée à la sortie de la voie des stands, tel que Jolpica le publie, pas le temps à l’arrêt. Les voies des stands n’ont pas la même longueur, les équipes sont donc comparées à l’arrêt médian de chaque course ; les arrêts de plus de 15 s au-dessus (drapeaux rouges, réparations, pénalités) sont écartés. Les arrêts sous voiture de sécurité peuvent sembler anormalement rapides.",
     "delta": "vs médiane",
-    "quickestStanding": "Immobilisation la plus courte",
     "standingTeams": "Équipes par temps d’immobilisation",
-    "standingNote": "Temps moyen d’immobilisation de chaque équipe, en secondes (OpenF1, depuis 2025), comparable sur tous les circuits. Les arrêts de plus de 5 s, quand quelque chose s’est mal passé, sont exclus de la moyenne et comptés après le meilleur.",
-    "standingTop": "Immobilisations les plus courtes",
+    "standingNote": "Temps moyen d'immobilisation au stand de chaque équipe (secondes ; DHL depuis 2018, sinon OpenF1), comparable sur tous les circuits. Les arrêts de plus de 5 s, quand quelque chose a mal tourné, sont exclus de la moyenne et comptés après le meilleur.",
     "standing": "Arrêt (s)",
     "bestSlow_one": "meilleur {{best}} · {{count}} lent",
-    "bestSlow_other": "meilleur {{best}} · {{count}} lents"
+    "bestSlow_other": "meilleur {{best}} · {{count}} lents",
+    "topNoteDhl": "Temps d'immobilisation au stand, tel que DHL le mesure pour son Fastest Pit Stop Award (depuis 2018), comparable sur tous les circuits. Temps dans la voie des stands de Jolpica quand il a le même arrêt. ▶ lance la vidéo DHL de l'arrêt le plus rapide de chaque course.",
+    "topNoteOpenf1": "Temps d'immobilisation au stand, d'OpenF1 (depuis 2025, au dixième), comparable sur tous les circuits. Temps dans la voie des stands de Jolpica.",
+    "pitLane": "Voie des stands (s)",
+    "video": "Voir l'arrêt",
+    "videoCredit": "Vidéo : DHL Fastest Pit Stop Award",
+    "standingFastest": "Immobilisation la plus courte"
   },
   "teamFacts": {
     "title": "Équipe",

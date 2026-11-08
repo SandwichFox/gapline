@@ -155,21 +155,22 @@ and `NO_PROXY`. For HTTPS access to the dashboard, see the
 
 ## Data sources
 
-| Source                                                          | Used for                                                                     | Notes                                                                       |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| F1 live timing (SignalR Core)                                   | Live sessions                                                                | Car data and positions need an F1 TV token                                  |
-| Own recordings                                                  | Replays                                                                      | Every live session the server sees                                          |
-| F1 25 UDP telemetry                                             | Game mode                                                                    | Sent by the game on your network                                            |
-| F1 session archive                                              | Replays 2018+                                                                | Needs an F1 TV token (Access is enough); preferred whenever it is available |
-| [OpenF1](https://openf1.org)                                    | Replays 2023+, driver headshots, stationary pit stop times 2025+             | Free outside live sessions; downloaded once and cached                      |
-| [Jolpica](https://github.com/jolpica/jolpica-f1)                | Schedule, standings, results, season pit stops, lap-by-lap replays 1996–2022 |                                                                             |
-| [MultiViewer](https://multiviewer.app) circuit data             | Track maps, typical pit loss                                                 |                                                                             |
-| formula1.com media                                              | Driver photos, team logos and cars (2024+), nationality flags                | Loaded by the browser; nothing is stored or bundled                         |
-| [flagcdn](https://flagcdn.com)                                  | Race country flags on the schedule                                           | Loaded by the browser                                                       |
-| [Open-Meteo](https://open-meteo.com)                            | Weather forecasts for sessions                                               | Free, no key; CC BY 4.0                                                     |
-| [Mapbox](https://www.mapbox.com)                                | 3D track map, schedule map                                                   | Optional; needs `MAPBOX_TOKEN`, free up to 50,000 map loads a month         |
-| [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) | Circuit locations for the 3D map, circuit shapes on the schedule             | MIT; bundled with the server                                                |
-| [Hugging Face](https://huggingface.co)                          | Speech recognition and translation models                                    | Downloaded once, then everything runs on your server                        |
+| Source                                                                                 | Used for                                                                     | Notes                                                                       |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| F1 live timing (SignalR Core)                                                          | Live sessions                                                                | Car data and positions need an F1 TV token                                  |
+| Own recordings                                                                         | Replays                                                                      | Every live session the server sees                                          |
+| F1 25 UDP telemetry                                                                    | Game mode                                                                    | Sent by the game on your network                                            |
+| F1 session archive                                                                     | Replays 2018+                                                                | Needs an F1 TV token (Access is enough); preferred whenever it is available |
+| [OpenF1](https://openf1.org)                                                           | Replays 2023+, driver headshots, stationary pit stop times 2025+             | Free outside live sessions; downloaded once and cached                      |
+| [Jolpica](https://github.com/jolpica/jolpica-f1)                                       | Schedule, standings, results, season pit stops, lap-by-lap replays 1996–2022 |                                                                             |
+| [DHL Fastest Pit Stop Award](https://inmotion.dhl/en/formula-1/fastest-pit-stop-award) | Standing times of every pit stop 2018+, video of each race's fastest stop    | Read from DHL's award pages; videos play from DHL's server                  |
+| [MultiViewer](https://multiviewer.app) circuit data                                    | Track maps, typical pit loss                                                 |                                                                             |
+| formula1.com media                                                                     | Driver photos, team logos and cars (2024+), nationality flags                | Loaded by the browser; nothing is stored or bundled                         |
+| [flagcdn](https://flagcdn.com)                                                         | Race country flags on the schedule                                           | Loaded by the browser                                                       |
+| [Open-Meteo](https://open-meteo.com)                                                   | Weather forecasts for sessions                                               | Free, no key; CC BY 4.0                                                     |
+| [Mapbox](https://www.mapbox.com)                                                       | 3D track map, schedule map                                                   | Optional; needs `MAPBOX_TOKEN`, free up to 50,000 map loads a month         |
+| [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits)                        | Circuit locations for the 3D map, circuit shapes on the schedule             | MIT; bundled with the server                                                |
+| [Hugging Face](https://huggingface.co)                                                 | Speech recognition and translation models                                    | Downloaded once, then everything runs on your server                        |
 
 ## Development
 
