@@ -6,6 +6,10 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Schedule globe in 3D:** the schedule's map is now a globe on Mapbox Standard, like the 3D track
+  map: it opens on the globe, flies down to the weekend picked and tilts over its terrain and 3D
+  buildings, with the circuit drawn in red and the light set as for the 3D track map (the sun at the
+  circuit by default). A globe button zooms back out.
 - **New schedule:** the calendar shows the season on a map with a dot for each circuit (with a
   `MAPBOX_TOKEN`; otherwise the picked circuit's shape), a strip of every weekend with its round,
   status, flag, dates and circuit shape, and a panel on the weekend picked: where it is, its format,
