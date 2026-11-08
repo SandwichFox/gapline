@@ -122,6 +122,16 @@ export function useSeason(year: number) {
   });
 }
 
+/** Driver headshots by three-letter code (OpenF1, from 2023); empty when unavailable. */
+export function useHeadshots(year: number) {
+  return useQuery({
+    queryKey: ['headshots', year],
+    queryFn: () => api<Record<string, string>>(`/api/headshots/${year}`),
+    staleTime: 60 * 60_000,
+    retry: false,
+  });
+}
+
 export function useStandings(year: number) {
   return useQuery({
     queryKey: ['standings', year],

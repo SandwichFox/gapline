@@ -16,7 +16,9 @@
     "season": "Season",
     "home": "Home",
     "more": "More",
-    "game": "F1 25"
+    "game": "F1 25",
+    "drivers": "Drivers",
+    "teams": "Teams"
   },
   "home": {
     "title": "Home",
@@ -1646,5 +1648,71 @@
     "reconnectButton": "Reconnect",
     "reconnectConfirm": "Reconnect to F1 live timing now?",
     "reconnecting": "Reconnecting…"
+  },
+  "drivers": {
+    "title": "Drivers",
+    "all": "All drivers",
+    "missing": "This driver did not race in {{year}}."
+  },
+  "teams": {
+    "title": "Teams",
+    "all": "All teams",
+    "missing": "This team did not race in {{year}}."
+  },
+  "profile": {
+    "empty": "No results for {{year}} yet.",
+    "previous": "Show {{year}}",
+    "noResults": "No results yet.",
+    "leadOver": "Lead over {{name}}",
+    "gapTo": "Behind {{name}}",
+    "leader": "Championship leader",
+    "behindLeader": "{{points}} pts behind the leader",
+    "teamShare": "Team share",
+    "teamShareSub": "of {{team}}’s {{total}} points",
+    "vsTeammate": "Vs teammate",
+    "aheadOf": "ahead of {{name}}",
+    "behindOf": "behind {{name}}",
+    "avgVsTeammate": "Avg pts vs teammate",
+    "avgSub": "{{mine}} vs {{theirs}} per weekend with {{name}}",
+    "wins": "Grand Prix wins",
+    "sprintWins_one": "{{count}} sprint win",
+    "sprintWins_other": "{{count}} sprint wins",
+    "podiums": "Grand Prix podiums",
+    "sprintPodiums_one": "{{count}} sprint podium",
+    "sprintPodiums_other": "{{count}} sprint podiums",
+    "points": "Season points",
+    "avgPoints": "Avg {{points}} per weekend",
+    "poles": "Poles",
+    "fastestLaps_one": "{{count}} fastest lap",
+    "fastestLaps_other": "{{count}} fastest laps",
+    "legend": {
+      "race": "Grand Prix",
+      "sprint": "Sprint",
+      "out": "DNF/DSQ",
+      "upcoming": "To come"
+    },
+    "evolution": "Points over the season",
+    "distribution": "Grand Prix finishes",
+    "sprintsExcluded": "Sprints not included.",
+    "best": "Best",
+    "average": "Average",
+    "gridToFinish": "Grid to finish",
+    "gridToFinishNote": "Hollow: grid slot. Filled: finish. Places gained or lost on the right.",
+    "grid": "Grid",
+    "finish": "Finish",
+    "h2h": "Teammate duel",
+    "h2hRace": "Ahead in the Grand Prix",
+    "h2hGrid": "Ahead on the grid",
+    "h2hPoints": "Points in the same weekends",
+    "weekends_one": "{{count}} weekend as teammates",
+    "weekends_other": "{{count}} weekends as teammates",
+    "openProfile": "{{name}}’s page",
+    "results": "Weekend by weekend",
+    "oneTwos": "One-twos",
+    "dnfs": "Retirements",
+    "teamDrivers": "Drivers",
+    "shareOf": "{{share}} % of the points",
+    "races_one": "{{count}} Grand Prix",
+    "races_other": "{{count}} Grands Prix"
   }
 }

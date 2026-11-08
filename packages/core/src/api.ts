@@ -74,6 +74,8 @@ export interface ScheduleResponse {
 }
 
 export interface StandingRow {
+  /** Jolpica's driver or constructor id, for the driver and team pages. */
+  id?: string;
   position?: number;
   positionText: string;
   points: number;
@@ -99,6 +101,9 @@ export interface ResultRow {
   code: string;
   name: string;
   team: string;
+  /** Jolpica ids, for the driver and team pages. */
+  driverId?: string;
+  teamId?: string;
   color?: string;
   grid?: number;
   laps?: number;
@@ -173,6 +178,10 @@ export interface SeasonEntity {
   name: string;
   code?: string;
   color?: string;
+  /** A driver's race number (as at their latest race). */
+  number?: string;
+  /** As Jolpica names it: "British", "Italian"… */
+  nationality?: string;
 }
 
 export interface SeasonRound {

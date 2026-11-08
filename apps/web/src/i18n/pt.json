@@ -16,7 +16,9 @@
     "season": "Temporada",
     "home": "Início",
     "more": "Mais",
-    "game": "F1 25"
+    "game": "F1 25",
+    "drivers": "Pilotos",
+    "teams": "Equipas"
   },
   "home": {
     "title": "Início",
@@ -1646,5 +1648,71 @@
     "reconnectButton": "Religar",
     "reconnectConfirm": "Religar agora ao live timing da F1?",
     "reconnecting": "A religar…"
+  },
+  "drivers": {
+    "title": "Pilotos",
+    "all": "Todos os pilotos",
+    "missing": "Este piloto não correu em {{year}}."
+  },
+  "teams": {
+    "title": "Equipas",
+    "all": "Todas as equipas",
+    "missing": "Esta equipa não correu em {{year}}."
+  },
+  "profile": {
+    "empty": "Ainda não há resultados de {{year}}.",
+    "previous": "Ver {{year}}",
+    "noResults": "Ainda não há resultados.",
+    "leadOver": "Vantagem sobre {{name}}",
+    "gapTo": "Atrás de {{name}}",
+    "leader": "Líder do campeonato",
+    "behindLeader": "{{points}} pts atrás do líder",
+    "teamShare": "Parte da equipa",
+    "teamShareSub": "dos {{total}} pontos da {{team}}",
+    "vsTeammate": "Contra o colega",
+    "aheadOf": "à frente de {{name}}",
+    "behindOf": "atrás de {{name}}",
+    "avgVsTeammate": "Média de pts contra o colega",
+    "avgSub": "{{mine}} contra {{theirs}} por fim de semana com {{name}}",
+    "wins": "Vitórias em Grande Prémio",
+    "sprintWins_one": "{{count}} vitória em sprint",
+    "sprintWins_other": "{{count}} vitórias em sprint",
+    "podiums": "Pódios em Grande Prémio",
+    "sprintPodiums_one": "{{count}} pódio em sprint",
+    "sprintPodiums_other": "{{count}} pódios em sprint",
+    "points": "Pontos da época",
+    "avgPoints": "Média de {{points}} por fim de semana",
+    "poles": "Poles",
+    "fastestLaps_one": "{{count}} volta mais rápida",
+    "fastestLaps_other": "{{count}} voltas mais rápidas",
+    "legend": {
+      "race": "Grande Prémio",
+      "sprint": "Sprint",
+      "out": "DNF/DSQ",
+      "upcoming": "Por disputar"
+    },
+    "evolution": "Pontos ao longo da época",
+    "distribution": "Posições em Grande Prémio",
+    "sprintsExcluded": "Sem sprints.",
+    "best": "Melhor",
+    "average": "Média",
+    "gridToFinish": "Da grelha à meta",
+    "gridToFinishNote": "Vazio: lugar na grelha. Cheio: chegada. À direita, lugares ganhos ou perdidos.",
+    "grid": "Grelha",
+    "finish": "Chegada",
+    "h2h": "Duelo de colegas",
+    "h2hRace": "À frente no Grande Prémio",
+    "h2hGrid": "À frente na grelha",
+    "h2hPoints": "Pontos nos mesmos fins de semana",
+    "weekends_one": "{{count}} fim de semana como colegas",
+    "weekends_other": "{{count}} fins de semana como colegas",
+    "openProfile": "Página de {{name}}",
+    "results": "Fim de semana a fim de semana",
+    "oneTwos": "Dobradinhas",
+    "dnfs": "Abandonos",
+    "teamDrivers": "Pilotos",
+    "shareOf": "{{share}} % dos pontos",
+    "races_one": "{{count}} Grande Prémio",
+    "races_other": "{{count}} Grandes Prémios"
   }
 }

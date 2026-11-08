@@ -84,7 +84,7 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 - **Live timing:** timing tower, race control, track map (optionally in 3D on Mapbox), weather, tyres and pit stops, with automatic session recording.
 - **Replays:** F1 archive sessions from 2018 with a token, OpenF1 sessions from 2023, and historical races back to 1996 lap by lap. Includes key moments, spoiler-free mode and saved playback progress.
 - **Strategy:** Wheel of Doom, undercut/overcut estimates, pit windows and a sandbox for comparing stop plans.
-- **Analysis:** lap and telemetry comparisons, practice long runs, qualifying projections, session summaries, championship standings and CSV export of laps and telemetry.
+- **Analysis:** lap and telemetry comparisons, practice long runs, qualifying projections, session summaries, championship standings, driver and team pages, and CSV export of laps and telemetry.
 - **F1 25:** your game's timing, track position, fuel, battery, tyres and damage from UDP telemetry, and your progress track by track across recorded sessions.
 - **Overlays and personalisation:** OBS widgets that follow playback, custom layouts, dark/light themes, pop-outs, mobile installation and push notifications.
 - **Webhooks:** the same alerts in a Discord, Slack or Telegram chat, an ntfy topic or as JSON for your own automations.
@@ -158,7 +158,7 @@ and `NO_PROXY`. For HTTPS access to the dashboard, see the
 | Own recordings                                                  | Replays                                                    | Every live session the server sees                                          |
 | F1 25 UDP telemetry                                             | Game mode                                                  | Sent by the game on your network                                            |
 | F1 session archive                                              | Replays 2018+                                              | Needs an F1 TV token (Access is enough); preferred whenever it is available |
-| [OpenF1](https://openf1.org)                                    | Replays 2023+                                              | Free outside live sessions; downloaded once and cached                      |
+| [OpenF1](https://openf1.org)                                    | Replays 2023+, driver headshots                            | Free outside live sessions; downloaded once and cached                      |
 | [Jolpica](https://github.com/jolpica/jolpica-f1)                | Schedule, standings, results, lap-by-lap replays 1996–2022 |                                                                             |
 | [MultiViewer](https://multiviewer.app) circuit data             | Track maps, typical pit loss                               |                                                                             |
 | [Open-Meteo](https://open-meteo.com)                            | Weather forecasts for sessions                             | Free, no key; CC BY 4.0                                                     |

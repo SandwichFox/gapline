@@ -135,10 +135,14 @@ function Driver({ season, id }: { season: SeasonResponse; id?: string }) {
   const d = useNames(season).get(id ?? '');
   if (!id) return <span className="text-ink-3">–</span>;
   return (
-    <span className="inline-flex items-center gap-1.5" title={d?.name}>
+    <Link
+      to={`/drivers/${id}?year=${season.year}`}
+      className="inline-flex items-center gap-1.5 underline-offset-2 hover:underline"
+      title={d?.name}
+    >
       <span className="h-3.5 w-1 rounded-sm" style={{ background: d?.color ?? 'var(--ink-3)' }} />
       {d?.code ?? id}
-    </span>
+    </Link>
   );
 }
 
@@ -187,13 +191,25 @@ function GrandsPrix({ season }: { season: SeasonResponse }) {
                 <td className="px-3 text-ink-2">{formatDate(r.date, { day: '2-digit', month: 'short' })}</td>
                 <td className="px-3">
                   {d ? (
-                    <span className="inline-flex items-center gap-2 font-bold">
+                    <Link
+                      to={`/drivers/${d.id}?year=${season.year}`}
+                      className="inline-flex items-center gap-2 font-bold underline-offset-2 hover:underline"
+                    >
                       <span className="h-4 w-1 rounded-sm" style={{ background: team?.color ?? d.color }} />
                       {d.name}
-                    </span>
+                    </Link>
                   ) : null}
                 </td>
-                <td className="px-3 text-ink-2 max-md:hidden">{team?.name ?? ''}</td>
+                <td className="px-3 text-ink-2 max-md:hidden">
+                  {team ? (
+                    <Link
+                      to={`/teams/${team.id}?year=${season.year}`}
+                      className="underline-offset-2 hover:underline"
+                    >
+                      {team.name}
+                    </Link>
+                  ) : null}
+                </td>
                 <td className="px-3">{raced || r.pole ? <Driver season={season} id={r.pole} /> : null}</td>
                 {sprints ? (
                   <td className="px-3">{r.sprint ? <Driver season={season} id={r.sprintWinner} /> : null}</td>

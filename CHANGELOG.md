@@ -6,6 +6,12 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Driver and team pages:** two new pages, Drivers and Teams, show every driver and team of a
+  season as a card in their team's colour, in championship order, with driver headshots (from 2023).
+  Each driver and team has a page of its own with their standing, figures with a mark per weekend,
+  points over the season against the year before, finishing positions, grid to finish, the
+  teammate duel and every weekend's results. Names in the standings, the season and the results
+  lead there.
 - **3D track map cameras and light:** the 3D map's camera buttons switch between the whole
   circuit, a view from straight above, and three views that ride along with the selected driver:
   helicopter, chase cam and onboard, with a mini map of the whole circuit in the corner. The map's
