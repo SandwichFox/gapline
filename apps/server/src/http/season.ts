@@ -35,6 +35,17 @@ function result(r: JolpicaResult): SeasonResult {
   };
 }
 
+/** Qualifying positions, and how far each driver got: Q1 only, Q2 or Q3. */
+function qualifying_(list: JolpicaQualifying[]): NonNullable<SeasonRound['quali']> {
+  const out: NonNullable<SeasonRound['quali']> = {};
+  for (const q of list) {
+    const pos = Number(q.position);
+    if (!pos) continue;
+    out[q.Driver.driverId] = { pos, reached: q.Q3 ? 3 : q.Q2 ? 2 : 1 };
+  }
+  return out;
+}
+
 const colour = (team: string) => {
   const c = teamColourOf(team);
   return c ? `#${c}` : undefined;
@@ -97,6 +108,7 @@ export function normalizeSeason(
       fastestLap: raceResults.find((r) => r.FastestLap?.rank === '1')?.Driver.driverId,
       race: race_,
       sprint,
+      quali: quali.length ? qualifying_(quali) : undefined,
     };
   });
   return { year, rounds, drivers: [...drivers.values()], teams: [...teams.values()] };
