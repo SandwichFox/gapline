@@ -13,6 +13,7 @@ import { useCallback, useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Card } from '../components/Card';
+import { DriverCard } from '../components/profile/cards';
 import { LineChart, type Series } from '../components/LineChart';
 import {
   FinishDistribution,
@@ -32,7 +33,7 @@ import {
 import { StatTile, StatTiles } from '../components/StatTiles';
 import { TopBar } from '../components/TopBar';
 import { useHeadshots, useSeason } from '../lib/api';
-import { driverPhoto, nationalityFlag, teamLogo } from '../lib/f1media';
+import { driverPhoto, teamLogo } from '../lib/f1media';
 import { YearSelect } from './Schedule';
 
 export function useYear(): [number, (y: number) => void] {
@@ -125,56 +126,19 @@ export function Drivers() {
             if (!d) return null;
             return (
               <li key={id}>
-                <Link
+                <DriverCard
                   to={`/drivers/${id}?year=${year}`}
-                  className="podium-card relative flex h-40 overflow-hidden rounded-panel p-4 transition-transform hover:-translate-y-0.5"
-                  style={{ '--team': d.color ?? 'var(--accent)' } as CSSProperties}
-                  data-testid="driver-card"
-                >
-                  {teamLogo(d.team, year) ? (
-                    <TeamLogo
-                      id={d.team}
-                      year={year}
-                      className="logo-fade absolute top-1/2 right-0 h-32 w-72 -translate-y-1/2 object-[35%_50%]"
-                    />
-                  ) : d.number ? (
-                    <span
-                      aria-hidden
-                      className="absolute right-28 -bottom-5 font-display text-[6rem] leading-none font-black text-white/10"
-                    >
-                      {d.number}
-                    </span>
-                  ) : null}
-                  <Photo
-                    urls={photos(id)}
-                    className="absolute right-0 bottom-0 h-[92%] object-contain object-bottom"
-                  />
-                  <div className="relative flex min-w-0 flex-col">
-                    <span className="flex items-center gap-2 font-display text-sm font-bold text-white/80">
-                      {position ? `P${position}` : ''}
-                      {nationalityFlag(d.nationality) ? (
-                        <img
-                          src={nationalityFlag(d.nationality, 48)}
-                          alt={d.nationality}
-                          title={d.nationality}
-                          loading="lazy"
-                          className="h-3 w-4.5 rounded-[2px] object-cover ring-1 ring-black/20"
-                          data-testid="nationality-flag"
-                        />
-                      ) : null}
-                    </span>
-                    <SplitName name={d.name} />
-                    <span className="text-xs text-white/75">
-                      {teamName(data, d.team)}
-                      {d.number ? (
-                        <span className="ml-2 font-display font-bold text-white">{d.number}</span>
-                      ) : null}
-                    </span>
-                    <span className="mt-auto font-display text-lg font-bold">
-                      {points} <span className="text-xs font-semibold">{t('home.pts')}</span>
-                    </span>
-                  </div>
-                </Link>
+                  name={d.name}
+                  teamId={d.team}
+                  teamName={teamName(data, d.team)}
+                  year={year}
+                  color={d.color}
+                  number={d.number}
+                  nationality={d.nationality}
+                  position={position}
+                  points={points}
+                  photos={photos(id)}
+                />
               </li>
             );
           })}
