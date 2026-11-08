@@ -83,7 +83,10 @@ async function season(page: Page) {
     sources: { openf1: 'ok', jolpica: 'ok', archive: 'unavailable' },
   };
   await page.route(`**/api/schedule?year=${YEAR}`, (r) => r.fulfill({ json: schedule }));
-  await page.route(`**/api/standings?year=${YEAR}`, (r) => r.fulfill({ json: standingsFixture(YEAR) }));
+  // No constructors' table yet: the start page says so.
+  await page.route(`**/api/standings?year=${YEAR}`, (r) =>
+    r.fulfill({ json: { ...standingsFixture(YEAR), constructors: [] } }),
+  );
   await page.route(`**/api/results/${YEAR}/1`, (r) => r.fulfill({ json: results }));
   await page.route(`**/api/catalog?year=${YEAR}`, (r) => r.fulfill({ json: catalog }));
   await page.route('**/api/game/sessions', (r) => r.fulfill({ json: [] }));

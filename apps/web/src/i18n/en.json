@@ -879,7 +879,14 @@
     "constructors": "Constructors",
     "name": "Name",
     "wins": "Wins",
-    "points": "Points"
+    "points": "Points",
+    "view": "Championship",
+    "change": "Change since the previous round",
+    "same": "No change since the previous round",
+    "up": "Since the previous round: up {{count}}",
+    "down": "Since the previous round: down {{count}}",
+    "leader": "Leader",
+    "noConstructors": "There was no constructors' championship in {{year}}; it began in 1958."
   },
   "results": {
     "race": "Race",

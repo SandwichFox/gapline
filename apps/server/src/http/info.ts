@@ -59,6 +59,7 @@ export function registerInfo(app: FastifyInstance, jolpica: Jolpica): void {
         code: tla(s.Driver),
         number: s.Driver.permanentNumber,
         team: s.Constructors.map((x) => x.name).join(' / '),
+        teamId: s.Constructors.at(-1)?.constructorId,
         nationality: s.Driver.nationality,
         color: colour(s.Constructors[s.Constructors.length - 1]?.constructorId ?? ''),
       })),

@@ -879,7 +879,14 @@
     "constructors": "Constructeurs",
     "name": "Nom",
     "wins": "Victoires",
-    "points": "Points"
+    "points": "Points",
+    "view": "Championnat",
+    "change": "Évolution depuis la manche précédente",
+    "same": "Inchangé depuis la manche précédente",
+    "up": "Depuis la manche précédente : gagne {{count}}",
+    "down": "Depuis la manche précédente : perd {{count}}",
+    "leader": "Leader",
+    "noConstructors": "Il n'y avait pas de championnat des constructeurs en {{year}} ; il a commencé en 1958."
   },
   "results": {
     "race": "Course",

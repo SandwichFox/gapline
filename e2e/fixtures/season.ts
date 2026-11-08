@@ -105,7 +105,7 @@ export function seasonFixture(year: number): SeasonResponse {
 }
 
 export function standingsFixture(year: number): StandingsResponse {
-  const row = (positionText: string, name: string, points: number, code: string) => ({
+  const row = (positionText: string, name: string, points: number, code: string, teamId: string) => ({
     id: name.split(' ')[1]!.toLowerCase(),
     position: Number(positionText),
     positionText,
@@ -113,12 +113,24 @@ export function standingsFixture(year: number): StandingsResponse {
     wins: 0,
     name,
     code,
+    teamId,
+  });
+  const team = (positionText: string, id: string, name: string, points: number) => ({
+    id,
+    position: Number(positionText),
+    positionText,
+    points,
+    wins: 0,
+    name,
   });
   return {
     year,
     round: 3,
-    drivers: [row('1', 'Max Verstappen', 66, 'VER'), row('2', 'Charles Leclerc', 64, 'LEC')],
-    constructors: [],
+    drivers: [
+      row('1', 'Max Verstappen', 66, 'VER', 'red_bull'),
+      row('2', 'Charles Leclerc', 64, 'LEC', 'ferrari'),
+    ],
+    constructors: [team('1', 'ferrari', 'Ferrari', 98), team('2', 'mclaren', 'McLaren', 86)],
   };
 }
 
