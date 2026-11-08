@@ -533,9 +533,15 @@
     },
     "threeD": {
       "view": "Vista del mapa",
-      "follow": "Seguir",
-      "followHint": "Elige un piloto para seguirlo",
-      "recentre": "Circuito completo",
+      "camera": "Cámara",
+      "views": {
+        "global": "Circuito completo",
+        "top": "Desde arriba",
+        "heli": "Helicóptero",
+        "chase": "Cámara de persecución",
+        "onboard": "Onboard"
+      },
+      "needsDriver": "elige primero un piloto",
       "failed": "No se pudo cargar el mapa 3D: {{reason}}",
       "tokenRejected": "Mapbox rechazó el token (MAPBOX_TOKEN)."
     },
@@ -560,6 +566,20 @@
       "used": "usados",
       "status": "Estado",
       "inPit": "En boxes"
+    },
+    "options": {
+      "title": "Opciones del mapa",
+      "light": "Luz",
+      "lights": {
+        "realtime": "Tiempo real",
+        "day": "Día",
+        "dawn": "Amanecer",
+        "dusk": "Atardecer",
+        "night": "Noche"
+      },
+      "corners": "Números de curva",
+      "codes": "Códigos de piloto",
+      "miniMap": "Minimapa al seguir un coche"
     }
   },
   "charts": {

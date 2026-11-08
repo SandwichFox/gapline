@@ -77,12 +77,25 @@ export interface Settings extends Appearance {
   mapZones: boolean;
   /** The dashboard's track map in 3D on Mapbox (when the server has a Mapbox token). */
   map3d: boolean;
-  /** The 3D map's camera follows the selected car. */
-  map3dFollow: boolean;
+  /** The 3D map's camera: the whole circuit, from above, or following the selected car. */
+  map3dView: Map3dView;
+  /** The 3D map's light: the sun's at the circuit at the session's time, or a fixed time of day. */
+  map3dLight: Map3dLight;
+  /** The 3D map's small map of the whole circuit, in the views that follow a car. */
+  map3dMiniMap: boolean;
+  /** The track maps' corner numbers and the cars' driver codes. */
+  mapCorners: boolean;
+  mapCodes: boolean;
   set(patch: Partial<Omit<Settings, 'set' | 'toggleFavorite' | 'toggleColumn'>>): void;
   toggleFavorite(tla: string): void;
   toggleColumn(id: ColumnId): void;
 }
+
+/** The 3D map's cameras; heli, chase and onboard follow the selected car. */
+export const MAP3D_VIEWS = ['global', 'top', 'heli', 'chase', 'onboard'] as const;
+export type Map3dView = (typeof MAP3D_VIEWS)[number];
+export const MAP3D_LIGHTS = ['realtime', 'day', 'dawn', 'dusk', 'night'] as const;
+export type Map3dLight = (typeof MAP3D_LIGHTS)[number];
 
 export const DEFAULT_COLUMNS: Record<ColumnId, boolean> = {
   gap: true,
@@ -130,7 +143,11 @@ export const useSettings = create<Settings>()(
       momentFilter: 'all',
       mapZones: true,
       map3d: false,
-      map3dFollow: false,
+      map3dView: 'global',
+      map3dLight: 'realtime',
+      map3dMiniMap: true,
+      mapCorners: true,
+      mapCodes: true,
       set: (patch) => set(patch),
       toggleFavorite: (tla) => {
         const favs = get().favorites;
@@ -140,7 +157,7 @@ export const useSettings = create<Settings>()(
     }),
     {
       name: 'gapline.settings',
-      version: 3,
+      version: 4,
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<Settings> & Record<string, unknown>;
         // The roomier layout doubled the default space between panels.
@@ -148,6 +165,11 @@ export const useSettings = create<Settings>()(
         // The Glass and Classic designs and their options gave way to the one F1 design.
         if (version < 3)
           for (const k of ['design', 'backdrop', 'glass', 'reduceTransparency', 'refraction']) delete p[k];
+        // Following the selected car became the 3D map's helicopter view.
+        if (version < 4) {
+          if (p.map3dFollow === true) p.map3dView = 'heli';
+          delete p.map3dFollow;
+        }
         return p as Settings;
       },
       merge: (persisted, current) => {

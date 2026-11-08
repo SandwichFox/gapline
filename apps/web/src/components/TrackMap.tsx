@@ -8,14 +8,14 @@ import {
   type SegmentColor,
   type TrackZones,
 } from '@gapline/core';
-import { Maximize2, Minimize2 } from 'lucide-react';
+import { Maximize2, Minimize2, SlidersHorizontal } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useServerStatus } from '../lib/api';
 import { buildGeometry, crossMark, lapSpan, pathOf, sectorPaths, useSessionCircuit } from '../lib/circuit';
 import { useCircuitGeo } from '../lib/geo';
-import { useSettings } from '../lib/settings';
+import { MAP3D_LIGHTS, useSettings } from '../lib/settings';
 import { useTrackZones } from '../lib/zones';
 import { carFrameClock, useSession } from '../lib/store';
 import { useUi } from '../lib/ui';
@@ -142,6 +142,11 @@ function TrackMapView({
   const sectors = useMemo(() => (geometry ? sectorPaths(geometry) : []), [geometry]);
   const zoneData = useTrackZones(info, withZones ? circuit.data : undefined);
   const showZones = useSettings((s) => s.mapZones);
+  // The dashboard's panel lets the corner numbers and driver codes be hidden; elsewhere they show.
+  const cornersSetting = useSettings((s) => s.mapCorners);
+  const codesSetting = useSettings((s) => s.mapCodes);
+  const showCorners = !allow3d || cornersSetting;
+  const showCodes = labels && (!allow3d || codesSetting);
   const zones = withZones && geometry ? zoneData : undefined;
   const yellow = useMemo(() => selectYellowSectors(state), [state]);
   const rows = useMemo(() => selectDriverRows(state), [state]);
@@ -211,7 +216,7 @@ function TrackMapView({
   if (circuit.isLoading) return <Empty>{t('common.loading')}</Empty>;
   if (!geometry) return <Empty>{t('map.unavailable')}</Empty>;
 
-  const toggle3d = can3d || extra ? <MapControls on={show3d} can3d={can3d} extra={extra} /> : null;
+  const toggle3d = allow3d ? <MapControls on={show3d} can3d={can3d} extra={extra} /> : null;
   if (show3d && circuit.data)
     return (
       <div className="relative h-full min-h-[280px]">
@@ -342,7 +347,7 @@ function TrackMapView({
               );
             })
           : null}
-        {geometry.corners.map((c) => (
+        {(showCorners ? geometry.corners : []).map((c) => (
           <text
             key={c.label}
             className="map-corner"
@@ -388,7 +393,7 @@ function TrackMapView({
                 />
                 <text
                   // Cars in the pits stand in a crowd: their names would only pile up.
-                  display={(labels && !r.inPit) || isSel ? undefined : 'none'}
+                  display={(showCodes && !r.inPit) || isSel ? undefined : 'none'}
                   x={radius * 1.4}
                   y={-radius * 1.2}
                   fontSize={s * (isSel ? 0.032 : 0.026)}
@@ -436,30 +441,117 @@ function TrackMapView({
   );
 }
 
-/** Switches the track map between 2D and 3D, with any `extra` controls beside. */
+/** Switches the track map between 2D and 3D, with the map's options and any `extra` controls beside. */
 function MapControls({ on, can3d, extra }: { on: boolean; can3d: boolean; extra?: ReactNode }) {
   const { t } = useTranslation();
   const set = useSettings((s) => s.set);
   return (
-    <div
-      role="group"
-      aria-label={t('map.threeD.view')}
-      className={`absolute top-2 ${on ? 'right-12' : 'right-2'} z-10 flex overflow-hidden rounded bg-surface-2/90 text-[0.6875rem] font-semibold`}
-    >
-      {(can3d ? ([false, true] as const) : []).map((three) => (
-        <button
-          key={String(three)}
-          type="button"
-          aria-pressed={on === three}
-          data-testid={three ? 'map-3d-on' : 'map-3d-off'}
-          onClick={() => set({ map3d: three })}
-          className={`px-2 py-0.5 ${on === three ? 'bg-ink-1 text-surface-1' : 'text-ink-1 hover:bg-surface-3'}`}
-        >
-          {three ? '3D' : '2D'}
-        </button>
-      ))}
-      {extra}
+    <div className={`absolute top-2 ${on ? 'right-12' : 'right-2'} z-10`}>
+      <div
+        role="group"
+        aria-label={t('map.threeD.view')}
+        className="flex overflow-hidden rounded bg-surface-2/90 text-[0.6875rem] font-semibold"
+      >
+        {(can3d ? ([false, true] as const) : []).map((three) => (
+          <button
+            key={String(three)}
+            type="button"
+            aria-pressed={on === three}
+            data-testid={three ? 'map-3d-on' : 'map-3d-off'}
+            onClick={() => set({ map3d: three })}
+            className={`px-2 py-0.5 ${on === three ? 'bg-ink-1 text-surface-1' : 'text-ink-1 hover:bg-surface-3'}`}
+          >
+            {three ? '3D' : '2D'}
+          </button>
+        ))}
+        <MapOptions three={on} />
+        {extra}
+      </div>
     </div>
+  );
+}
+
+/** The map's options: corner numbers, driver codes and, in 3D, the light and the mini map. */
+function MapOptions({ three }: { three: boolean }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLSpanElement>(null);
+  const settings = useSettings();
+  useEffect(() => {
+    if (!open) return;
+    const doc = box.current?.ownerDocument ?? document;
+    const away = (e: MouseEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setOpen(false);
+      }
+    };
+    doc.addEventListener('mousedown', away);
+    doc.addEventListener('keydown', onKey, true);
+    return () => {
+      doc.removeEventListener('mousedown', away);
+      doc.removeEventListener('keydown', onKey, true);
+    };
+  }, [open]);
+  const check = (key: 'mapCorners' | 'mapCodes' | 'map3dMiniMap', label: string) => (
+    <label className="flex cursor-pointer items-center gap-2 py-0.5">
+      <input
+        type="checkbox"
+        data-testid={`map-option-${key}`}
+        checked={settings[key]}
+        onChange={(e) => settings.set({ [key]: e.target.checked })}
+      />
+      {label}
+    </label>
+  );
+  return (
+    <span ref={box} className="flex">
+      <button
+        type="button"
+        data-testid="map-options"
+        aria-expanded={open}
+        aria-label={t('map.options.title')}
+        title={t('map.options.title')}
+        onClick={() => setOpen(!open)}
+        className={`px-1.5 py-0.5 ${open ? 'bg-surface-3' : ''} text-ink-1 hover:bg-surface-3`}
+      >
+        <SlidersHorizontal size={13} />
+      </button>
+      {open ? (
+        <div
+          data-testid="map-options-menu"
+          className="absolute top-full right-0 mt-1 w-56 rounded-lg border border-line bg-surface-1/95 p-2.5 text-xs font-normal text-ink-1 shadow-lg backdrop-blur-sm"
+        >
+          {three ? (
+            <>
+              <p className="mb-1 text-[0.625rem] font-semibold tracking-wide text-ink-3 uppercase">
+                {t('map.options.light')}
+              </p>
+              <div role="group" aria-label={t('map.options.light')} className="mb-2 flex flex-wrap gap-1">
+                {MAP3D_LIGHTS.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    data-testid={`map-light-${l}`}
+                    aria-pressed={settings.map3dLight === l}
+                    onClick={() => settings.set({ map3dLight: l })}
+                    className={`rounded px-1.5 py-0.5 font-semibold ${settings.map3dLight === l ? 'bg-ink-1 text-surface-1' : 'bg-surface-2 hover:bg-surface-3'}`}
+                  >
+                    {t(`map.options.lights.${l}`)}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : null}
+          {check('mapCorners', t('map.options.corners'))}
+          {check('mapCodes', t('map.options.codes'))}
+          {three ? check('map3dMiniMap', t('map.options.miniMap')) : null}
+        </div>
+      ) : null}
+    </span>
   );
 }
 

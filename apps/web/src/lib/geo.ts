@@ -50,3 +50,33 @@ export function useCircuitGeo(key: number | undefined, year: number | undefined,
     retry: false,
   });
 }
+
+/** Mapbox Standard's light presets. */
+export type LightPreset = 'dawn' | 'day' | 'dusk' | 'night';
+
+/**
+ * How high the sun stands (degrees above the horizon) at a time and place, and whether it is
+ * still rising: a low-precision solar position, plenty to light a map.
+ */
+export function sunAt(ms: number, [lon, lat]: [number, number]): { elevation: number; rising: boolean } {
+  const d = ms / 86_400_000 - 10_957.5; // days since 2000-01-01 12:00 UTC
+  const g = (357.529 + 0.98560028 * d) * RAD;
+  const q = 280.459 + 0.98564736 * d;
+  const l = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD;
+  const e = (23.439 - 0.00000036 * d) * RAD;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l));
+  const dec = Math.asin(Math.sin(e) * Math.sin(l));
+  const sidereal = (18.697374558 + 24.06570982441908 * d) * 15 * RAD + lon * RAD;
+  const h = sidereal - ra;
+  const elevation =
+    Math.asin(Math.sin(lat * RAD) * Math.sin(dec) + Math.cos(lat * RAD) * Math.cos(dec) * Math.cos(h)) / RAD;
+  return { elevation, rising: Math.sin(h) < 0 };
+}
+
+/** The light preset for the sun at a time and place: day, night, and dawn or dusk in between. */
+export function lightAt(ms: number, at: [number, number]): LightPreset {
+  const { elevation, rising } = sunAt(ms, at);
+  if (elevation > 6) return 'day';
+  if (elevation < -6) return 'night';
+  return rising ? 'dawn' : 'dusk';
+}
