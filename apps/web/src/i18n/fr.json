@@ -1652,7 +1652,8 @@
   "drivers": {
     "title": "Pilotes",
     "all": "Tous les pilotes",
-    "missing": "Ce pilote n’a pas couru en {{year}}."
+    "missing": "Ce pilote n’a pas couru en {{year}}.",
+    "more": "Plus sur les pilotes"
   },
   "teams": {
     "title": "Écuries",
@@ -1714,5 +1715,63 @@
     "shareOf": "{{share}} % des points",
     "races_one": "{{count}} Grand Prix",
     "races_other": "{{count}} Grands Prix"
+  },
+  "driverCompare": {
+    "title": "Face-à-face",
+    "first": "Premier pilote",
+    "second": "Second pilote",
+    "swap": "Inverser",
+    "figures": "Chiffres de la saison",
+    "gap": "Écart de points",
+    "gapAhead": "{{a}} devance {{b}} de {{points}} points.",
+    "gapBehind": "{{a}} est à {{points}} points de {{b}}.",
+    "gapLabel": "{{a}} contre {{b}}",
+    "points": "Points au fil de la saison",
+    "duel": "Qui était devant",
+    "weekends_one": "{{count}} week-end couru par les deux",
+    "weekends_other": "{{count}} week-ends courus par les deux",
+    "h2hQuali": "Devant en qualifications",
+    "full": "Comparaison complète",
+    "stat": {
+      "points": "Points",
+      "wins": "Victoires",
+      "podiums": "Podiums",
+      "poles": "Poles",
+      "q3": "Accès en Q3",
+      "bestQuali": "Meilleure qualif",
+      "avgQuali": "Qualif moyenne",
+      "bestFinish": "Meilleur résultat",
+      "avgFinish": "Résultat moyen",
+      "pointsFinishes": "Dans les points",
+      "fastestLaps": "Meilleurs tours",
+      "sprintPoints": "Points en sprint",
+      "sprintWins": "Victoires en sprint",
+      "sprintPodiums": "Podiums en sprint",
+      "dnfs": "Abandons"
+    }
+  },
+  "consistency": {
+    "title": "Régularité",
+    "podium": "Podium",
+    "points": "Points",
+    "kind": {
+      "race": "Grand Prix",
+      "sprint": "Sprint",
+      "quali": "Qualifications"
+    },
+    "about": {
+      "race": "Combien de fois chaque pilote a terminé à chaque place.",
+      "sprint": "Combien de fois chaque pilote a terminé le sprint à chaque place.",
+      "quali": "Places en qualifications, avec les limites habituelles de Q3 et Q2."
+    },
+    "driver": "Pilote",
+    "out": "Out",
+    "avg": "Moy.",
+    "spread": "Dispersion",
+    "avgTitle": "Place moyenne : trier par elle",
+    "spreadTitle": "Écart type des places, plus bas est plus régulier : trier par lui",
+    "cell_one": "P{{pos}} une fois",
+    "cell_other": "P{{pos}} {{count}} fois",
+    "note": "Out : abandon, forfait, disqualification ou non classé. Les moyennes ne comptent que les places classées."
   }
 }

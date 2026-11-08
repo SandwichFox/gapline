@@ -198,6 +198,8 @@ export interface SeasonRound {
   /** By driver id. */
   race: Record<string, SeasonResult>;
   sprint?: Record<string, SeasonResult>;
+  /** Qualifying by driver id: the position and the last part reached (1 = out in Q1). */
+  quali?: Record<string, { pos: number; reached: 1 | 2 | 3 }>;
 }
 
 /** A season's results round by round, for the season page and the standings charts. */

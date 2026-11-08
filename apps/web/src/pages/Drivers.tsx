@@ -8,7 +8,7 @@ import {
   type DriverProfile as Profile,
   type SeasonResponse,
 } from '@gapline/core';
-import { ChevronLeft } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, Grid3x3 } from 'lucide-react';
 import { useCallback, useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
@@ -96,6 +96,24 @@ export function Drivers() {
   return (
     <div className="page" data-testid="drivers">
       <TopBar title={t('drivers.title')} className="mb-4">
+        <nav className="flex gap-2 text-sm" aria-label={t('drivers.more')}>
+          <Link
+            to={`/drivers/compare?year=${year}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1.5 font-semibold text-ink-2 hover:text-ink-1"
+            data-testid="drivers-compare"
+          >
+            <ArrowLeftRight size={14} />
+            {t('driverCompare.title')}
+          </Link>
+          <Link
+            to={`/drivers/consistency?year=${year}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1.5 font-semibold text-ink-2 hover:text-ink-1"
+            data-testid="drivers-consistency"
+          >
+            <Grid3x3 size={14} />
+            {t('consistency.title')}
+          </Link>
+        </nav>
         <YearSelect year={year} onChange={setYear} from={1950} />
       </TopBar>
       <SeasonState year={year} season={data} isLoading={isLoading} error={error} onYear={setYear} />
@@ -423,12 +441,21 @@ function Body({
             <Card title={t('profile.h2h')}>
               <div className="mb-3 flex items-center justify-between">
                 <Headshot urls={photo} name={driver.name} color={color} className="size-12" />
-                <Link
-                  to={`/drivers/${mate.id}?year=${season.year}`}
-                  className="text-xs text-ink-2 underline-offset-2 hover:underline"
-                >
-                  {t('profile.openProfile', { name: mate.name })}
-                </Link>
+                <span className="flex flex-col items-center gap-0.5 text-xs text-ink-2">
+                  <Link
+                    to={`/drivers/${mate.id}?year=${season.year}`}
+                    className="underline-offset-2 hover:underline"
+                  >
+                    {t('profile.openProfile', { name: mate.name })}
+                  </Link>
+                  <Link
+                    to={`/drivers/compare?year=${season.year}&a=${driver.id}&b=${mate.id}`}
+                    className="font-semibold underline-offset-2 hover:underline"
+                    data-testid="profile-compare"
+                  >
+                    {t('driverCompare.full')}
+                  </Link>
+                </span>
                 <Headshot urls={matePhoto} name={mate.name} color={mate.color} className="size-12" />
               </div>
               <HeadToHeadBars

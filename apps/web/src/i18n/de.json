@@ -1652,7 +1652,8 @@
   "drivers": {
     "title": "Fahrer",
     "all": "Alle Fahrer",
-    "missing": "Dieser Fahrer ist {{year}} nicht gefahren."
+    "missing": "Dieser Fahrer ist {{year}} nicht gefahren.",
+    "more": "Mehr zu den Fahrern"
   },
   "teams": {
     "title": "Teams",
@@ -1714,5 +1715,63 @@
     "shareOf": "{{share}} % der Punkte",
     "races_one": "{{count}} Grand Prix",
     "races_other": "{{count}} Grands Prix"
+  },
+  "driverCompare": {
+    "title": "Head-to-Head",
+    "first": "Erster Fahrer",
+    "second": "Zweiter Fahrer",
+    "swap": "Seiten tauschen",
+    "figures": "Saisonzahlen",
+    "gap": "Punkteabstand",
+    "gapAhead": "{{a}} liegt {{points}} Punkte vor {{b}}.",
+    "gapBehind": "{{a}} liegt {{points}} Punkte hinter {{b}}.",
+    "gapLabel": "{{a}} gegen {{b}}",
+    "points": "Punkte über die Saison",
+    "duel": "Wer lag vorn",
+    "weekends_one": "{{count}} Wochenende, an dem beide fuhren",
+    "weekends_other": "{{count}} Wochenenden, an denen beide fuhren",
+    "h2hQuali": "Vorn im Qualifying",
+    "full": "Ganzer Vergleich",
+    "stat": {
+      "points": "Punkte",
+      "wins": "Siege",
+      "podiums": "Podien",
+      "poles": "Poles",
+      "q3": "Q3-Einzüge",
+      "bestQuali": "Bestes Qualifying",
+      "avgQuali": "Ø Qualifying",
+      "bestFinish": "Bestes Ergebnis",
+      "avgFinish": "Ø Ergebnis",
+      "pointsFinishes": "Punkteplatzierungen",
+      "fastestLaps": "Schnellste Runden",
+      "sprintPoints": "Sprintpunkte",
+      "sprintWins": "Sprintsiege",
+      "sprintPodiums": "Sprintpodien",
+      "dnfs": "Ausfälle"
+    }
+  },
+  "consistency": {
+    "title": "Konstanz",
+    "podium": "Podium",
+    "points": "Punkte",
+    "kind": {
+      "race": "Grand Prix",
+      "sprint": "Sprint",
+      "quali": "Qualifying"
+    },
+    "about": {
+      "race": "Wie oft jeder Fahrer auf welchem Platz ins Ziel kam.",
+      "sprint": "Wie oft jeder Fahrer im Sprint auf welchem Platz ins Ziel kam.",
+      "quali": "Qualifying-Positionen, mit den üblichen Grenzen für Q3 und Q2."
+    },
+    "driver": "Fahrer",
+    "out": "Aus",
+    "avg": "Ø",
+    "spread": "Streuung",
+    "avgTitle": "Durchschnittliche Position: danach sortieren",
+    "spreadTitle": "Standardabweichung der Positionen, kleiner ist beständiger: danach sortieren",
+    "cell_one": "Einmal P{{pos}}",
+    "cell_other": "{{count}}-mal P{{pos}}",
+    "note": "Aus: ausgefallen, nicht gestartet, disqualifiziert oder nicht gewertet. Durchschnitte zählen nur gewertete Plätze."
   }
 }

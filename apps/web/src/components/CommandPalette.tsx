@@ -244,6 +244,8 @@ export function CommandPalette({
             ['/schedule', 'nav.schedule'],
             ['/standings', 'nav.standings'],
             ['/drivers', 'nav.drivers'],
+            ['/drivers/compare', 'driverCompare.title'],
+            ['/drivers/consistency', 'consistency.title'],
             ['/teams', 'nav.teams'],
             ['/settings', 'nav.settings'],
             ['/stream', 'stream.title'],
