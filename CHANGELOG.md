@@ -13,6 +13,12 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   points over the season against the year before, finishing positions, grid to finish, the
   teammate duel and every weekend's results. Names in the standings, the season and the results
   lead there.
+- **Head to head and consistency:** the Drivers page leads to a head-to-head of any two drivers of
+  a season (points, wins, podiums, poles, Q3 appearances, best and average qualifying and finish,
+  sprints and retirements, who was ahead in the race, in qualifying and on the grid, and the points
+  gap round by round) and to a consistency table of how often each driver finished each Grand Prix
+  and sprint and qualified in each place, with the podium, points and Q3/Q2 cut-offs marked. The
+  season data now includes qualifying positions.
 - **3D track map cameras and light:** the 3D map's camera buttons switch between the whole
   circuit, a view from straight above, and three views that ride along with the selected driver:
   helicopter, chase cam and onboard, with a mini map of the whole circuit in the corner. The map's

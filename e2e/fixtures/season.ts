@@ -1,4 +1,9 @@
-import type { SeasonResponse, SeasonResult, StandingsResponse } from '../../packages/core/src/api';
+import type {
+  SeasonResponse,
+  SeasonResult,
+  SeasonRound,
+  StandingsResponse,
+} from '../../packages/core/src/api';
 
 // A small season for the season page and the standings charts: three rounds raced (the second
 // with a sprint), one to come. Final order: VER 66, LEC 64, NOR 59, HAM 34, PIA 27, RUS 23.
@@ -28,6 +33,13 @@ function results(order: [string, string?][], table = POINTS): Record<string, Sea
   );
 }
 
+/** Qualifying in order, the first `q3` through to Q3 and the next `q2` to Q2. */
+function quali(order: string[], q3 = 3, q2 = 2): NonNullable<SeasonRound['quali']> {
+  return Object.fromEntries(
+    order.map((id, i) => [id, { pos: i + 1, reached: i < q3 ? 3 : i < q3 + q2 ? 2 : 1 }] as const),
+  );
+}
+
 export function seasonFixture(year: number): SeasonResponse {
   return {
     year,
@@ -53,6 +65,7 @@ export function seasonFixture(year: number): SeasonResponse {
         pole: 'norris',
         podium: ['norris', 'verstappen', 'leclerc'],
         race: results([['norris'], ['verstappen'], ['leclerc'], ['piastri'], ['russell'], ['hamilton', 'R']]),
+        quali: quali(['norris', 'verstappen', 'leclerc', 'piastri', 'hamilton', 'russell']),
       },
       {
         round: 2,
@@ -63,6 +76,7 @@ export function seasonFixture(year: number): SeasonResponse {
         sprintWinner: 'verstappen',
         podium: ['verstappen', 'leclerc', 'norris'],
         race: results([['verstappen'], ['leclerc'], ['norris'], ['hamilton'], ['piastri'], ['russell', 'W']]),
+        quali: quali(['leclerc', 'verstappen', 'norris', 'hamilton', 'piastri', 'russell']),
         sprint: results(
           [['verstappen'], ['norris'], ['leclerc'], ['piastri'], ['hamilton'], ['russell']],
           SPRINT,
@@ -75,6 +89,7 @@ export function seasonFixture(year: number): SeasonResponse {
         pole: 'leclerc',
         podium: ['leclerc', 'hamilton', 'verstappen'],
         race: results([['leclerc'], ['hamilton'], ['verstappen'], ['norris'], ['russell'], ['piastri', 'D']]),
+        quali: quali(['leclerc', 'hamilton', 'verstappen', 'norris', 'russell', 'piastri']),
       },
       { round: 4, name: 'Japanese Grand Prix', date: `${year}-04-06`, podium: [], race: {} },
     ],

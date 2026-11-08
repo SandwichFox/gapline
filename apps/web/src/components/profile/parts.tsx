@@ -313,14 +313,21 @@ export function HeadToHeadBars({
   h2h,
   left,
   right,
+  quali,
+  note,
 }: {
   h2h: HeadToHead;
   left: { label: string; color: string };
   right: { label: string; color: string };
+  /** Ahead in qualifying, where known. */
+  quali?: [number, number];
+  /** Under the bars; by default how many weekends they were teammates. */
+  note?: string;
 }) {
   const { t } = useTranslation();
   const rows: [string, [number, number]][] = [
     [t('profile.h2hRace'), h2h.race],
+    ...(quali ? [[t('driverCompare.h2hQuali'), quali] as [string, [number, number]]] : []),
     [t('profile.h2hGrid'), h2h.grid],
     [t('profile.h2hPoints'), h2h.points],
   ];
@@ -358,7 +365,9 @@ export function HeadToHeadBars({
           );
         })}
       </ul>
-      <p className="mt-3 text-[0.6875rem] text-ink-3">{t('profile.weekends', { count: h2h.weekends })}</p>
+      <p className="mt-3 text-[0.6875rem] text-ink-3">
+        {note ?? t('profile.weekends', { count: h2h.weekends })}
+      </p>
     </div>
   );
 }

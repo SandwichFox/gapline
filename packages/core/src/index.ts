@@ -28,3 +28,4 @@ export * from './trackzones';
 export * from './csv';
 export * from './gameprogress';
 export * from './profile';
+export * from './compare';
