@@ -849,13 +849,27 @@
       "Qualifying": "Clasificación",
       "Race": "Carrera"
     },
-    "comingUp": "Próximamente",
-    "toGo_one": "Queda {{count}} fin de semana",
-    "toGo_other": "Quedan {{count}} fines de semana",
-    "resultsTitle": "Resultados",
-    "thisWeekend": "Este fin de semana",
-    "upNext": "A continuación",
-    "noPodium": "Aún no hay resultados."
+    "noPodium": "Aún no hay resultados.",
+    "status": {
+      "done": "Completado",
+      "live": "Este fin de semana",
+      "next": "El próximo",
+      "upcoming": "Próximamente"
+    },
+    "roundShort": "R{{round}}",
+    "weekend": "Fin de semana",
+    "location": "Ubicación",
+    "format": "Formato",
+    "sprintWeekend": "Fin de semana sprint",
+    "standardWeekend": "Fin de semana normal",
+    "trackZone": "Zona horaria del circuito",
+    "weekendSchedule": "Horario del fin de semana",
+    "yourTime": "Tu hora",
+    "trackTime": "Hora local",
+    "showRound": "Mostrar {{name}}",
+    "previousRound": "Ronda anterior",
+    "nextRound": "Ronda siguiente",
+    "podium": "Podio"
   },
   "standings": {
     "title": "Clasificación",

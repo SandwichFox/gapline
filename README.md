@@ -83,6 +83,7 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 
 - **Live timing:** timing tower, race control, track map (optionally in 3D on Mapbox), weather, tyres and pit stops, with automatic session recording.
 - **Replays:** F1 archive sessions from 2018 with a token, OpenF1 sessions from 2023, and historical races back to 1996 lap by lap. Includes key moments, spoiler-free mode and saved playback progress.
+- **Schedule:** the season on a map with every circuit, a strip of all weekends with their circuit shapes, and each weekend's sessions at your time or the track's, its forecast and, once done, its podium.
 - **Strategy:** Wheel of Doom, undercut/overcut estimates, pit windows and a sandbox for comparing stop plans.
 - **Analysis:** lap and telemetry comparisons, practice long runs, qualifying projections, session summaries, championship standings, driver and team pages with a head-to-head of any two drivers, a consistency table and season pit stop statistics, and CSV export of laps and telemetry.
 - **F1 25:** your game's timing, track position, fuel, battery, tyres and damage from UDP telemetry, and your progress track by track across recorded sessions.
@@ -138,7 +139,9 @@ view stays near the circuit: it can't be scrolled or zoomed out far past it. Bro
 Mapbox's free tier covers 50,000 map loads a month, and a load is counted each time the 3D map
 opens, not per frame. The circuits' locations come from
 [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT); circuits it lacks, and F1 25
-tracks before the server has fitted the real circuit, stay 2D.
+tracks before the server has fitted the real circuit, stay 2D. The same token puts the
+**schedule** on a map with a dot for every circuit (one more map load each time the schedule
+opens); without it the schedule shows the picked circuit's shape instead.
 
 Recordings, downloaded replays, caches and stored credentials live in `DATA_DIR` (`./data`
 by default). In Docker, Compose fixes the container's bind address, port and data path;
@@ -162,9 +165,10 @@ and `NO_PROXY`. For HTTPS access to the dashboard, see the
 | [Jolpica](https://github.com/jolpica/jolpica-f1)                | Schedule, standings, results, season pit stops, lap-by-lap replays 1996–2022 |                                                                             |
 | [MultiViewer](https://multiviewer.app) circuit data             | Track maps, typical pit loss                                                 |                                                                             |
 | formula1.com media                                              | Driver photos, team logos and cars (2024+), nationality flags                | Loaded by the browser; nothing is stored or bundled                         |
+| [flagcdn](https://flagcdn.com)                                  | Race country flags on the schedule                                           | Loaded by the browser                                                       |
 | [Open-Meteo](https://open-meteo.com)                            | Weather forecasts for sessions                                               | Free, no key; CC BY 4.0                                                     |
-| [Mapbox](https://www.mapbox.com)                                | 3D track map                                                                 | Optional; needs `MAPBOX_TOKEN`, free up to 50,000 map loads a month         |
-| [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) | Circuit locations for the 3D map                                             | MIT; bundled with the server                                                |
+| [Mapbox](https://www.mapbox.com)                                | 3D track map, schedule map                                                   | Optional; needs `MAPBOX_TOKEN`, free up to 50,000 map loads a month         |
+| [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) | Circuit locations for the 3D map, circuit shapes on the schedule             | MIT; bundled with the server                                                |
 | [Hugging Face](https://huggingface.co)                          | Speech recognition and translation models                                    | Downloaded once, then everything runs on your server                        |
 
 ## Development

@@ -305,6 +305,36 @@ h1,
   -webkit-mask-image: linear-gradient(to left, #000, transparent);
   mask-image: linear-gradient(to left, #000, transparent);
 }
+/* The calendar map's dots: a weekend done, under way or next, and further off; bigger when picked. */
+.schedule-marker {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 9999px;
+  border: 2px solid var(--surface-1);
+  background: var(--ink-3);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.schedule-marker[data-status='done'] {
+  background: var(--s-good);
+}
+.schedule-marker[data-status='next'],
+.schedule-marker[data-status='live'] {
+  background: var(--accent);
+}
+.schedule-marker:hover,
+.schedule-marker:focus-visible {
+  transform: scale(1.3);
+  z-index: 2;
+}
+.schedule-marker[data-selected='true'] {
+  transform: scale(1.5);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 40%, transparent);
+  z-index: 3;
+}
 /* The racing line: a red bar cut at a slant, between the sections of a page. */
 .racing-line {
   height: 0.5rem;
