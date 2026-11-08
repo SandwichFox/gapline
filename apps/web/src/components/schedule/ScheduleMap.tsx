@@ -54,6 +54,9 @@ export default function ScheduleMap({
   const { t } = useTranslation();
   const box = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<mapboxgl.Map>();
+  // Whether the map has loaded once. Not map.loaded(), which is false whenever tiles are loading,
+  // as they are during and after every flight.
+  const [ready, setReady] = useState(false);
   const markers = useRef(new Map<number, { marker: mapboxgl.Marker; el: HTMLButtonElement }>());
   const select = useRef(onSelect);
   select.current = onSelect;
@@ -95,6 +98,7 @@ export default function ScheduleMap({
       return;
     }
     setMap(map);
+    map.once('load', () => setReady(true));
     map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
     map.on('style.load', () => {
       if (!map.getSource('mapbox-dem'))
@@ -141,23 +145,25 @@ export default function ScheduleMap({
       placed.clear();
       map.remove();
       setMap(undefined);
+      setReady(false);
     };
   }, [token, t]);
 
   useEffect(() => {
-    if (!map?.isStyleLoaded()) return;
+    if (!map || !ready) return;
     try {
       map.setConfigProperty('basemap', 'lightPreset', light);
     } catch {
       // a style without the setting
     }
-  }, [map, light]);
+  }, [map, ready, light]);
 
   // The circuit picked, drawn on the map.
   useEffect(() => {
-    const source = map?.getSource('circuit') as mapboxgl.GeoJSONSource | undefined;
+    if (!map || !ready) return;
+    const source = map.getSource('circuit') as mapboxgl.GeoJSONSource | undefined;
     source?.setData(lineOf(path));
-  }, [map, path]);
+  }, [map, ready, path]);
 
   // A dot per weekend.
   useEffect(() => {
@@ -198,7 +204,7 @@ export default function ScheduleMap({
   // Off to the circuit picked.
   const pad = JSON.stringify(padding);
   useEffect(() => {
-    if (!map) return;
+    if (!map || !ready) return;
     const padding = JSON.parse(pad) as mapboxgl.PaddingOptions;
     const fly = () => {
       if (lat === undefined || lon === undefined) return;
@@ -221,12 +227,8 @@ export default function ScheduleMap({
         essential: true,
       });
     };
-    if (map.loaded()) fly();
-    else map.once('load', fly);
-    return () => {
-      map.off('load', fly);
-    };
-  }, [map, lat, lon, pad]);
+    fly();
+  }, [map, ready, lat, lon, pad]);
 
   return (
     <div className="absolute inset-0">
