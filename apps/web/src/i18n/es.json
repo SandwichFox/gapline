@@ -879,7 +879,14 @@
     "constructors": "Constructores",
     "name": "Nombre",
     "wins": "Victorias",
-    "points": "Puntos"
+    "points": "Puntos",
+    "view": "Campeonato",
+    "change": "Cambio desde la ronda anterior",
+    "same": "Sin cambios desde la ronda anterior",
+    "up": "Desde la ronda anterior: sube {{count}}",
+    "down": "Desde la ronda anterior: baja {{count}}",
+    "leader": "Líder",
+    "noConstructors": "En {{year}} no había campeonato de constructores; empezó en 1958."
   },
   "results": {
     "race": "Carrera",

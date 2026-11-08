@@ -879,7 +879,14 @@
     "constructors": "Costruttori",
     "name": "Nome",
     "wins": "Vittorie",
-    "points": "Punti"
+    "points": "Punti",
+    "view": "Campionato",
+    "change": "Variazione dal round precedente",
+    "same": "Invariato dal round precedente",
+    "up": "Dal round precedente: sale di {{count}}",
+    "down": "Dal round precedente: scende di {{count}}",
+    "leader": "Leader",
+    "noConstructors": "Nel {{year}} non c'era il campionato costruttori; è iniziato nel 1958."
   },
   "results": {
     "race": "Gara",

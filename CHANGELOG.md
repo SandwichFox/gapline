@@ -6,6 +6,11 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **New standings:** the standings page switches between drivers and constructors and shows the top
+  three as cards in the team's colour, like the driver and team pages: the driver's photo over the
+  team's logo, or the team's logo, drivers and car. The table below has photos, flags and team
+  logos, the places gained or lost since the round before and the gap to the leader; the season's
+  charts follow the switch. Every name still leads to its driver or team page.
 - **Schedule globe in 3D:** the schedule's map is now a globe on Mapbox Standard, like the 3D track
   map: it opens on the globe, flies down to the weekend picked and tilts over its terrain and 3D
   buildings, with the circuit drawn in red and the light set as for the 3D track map (the sun at the

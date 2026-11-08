@@ -879,7 +879,14 @@
     "constructors": "Konstrukteure",
     "name": "Name",
     "wins": "Siege",
-    "points": "Punkte"
+    "points": "Punkte",
+    "view": "Wertung",
+    "change": "Veränderung seit der vorigen Runde",
+    "same": "Unverändert seit der vorigen Runde",
+    "up": "Seit der vorigen Runde: {{count}} nach vorn",
+    "down": "Seit der vorigen Runde: {{count}} zurück",
+    "leader": "Spitze",
+    "noConstructors": "{{year}} gab es noch keine Konstrukteurswertung; sie begann 1958."
   },
   "results": {
     "race": "Rennen",
