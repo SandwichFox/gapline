@@ -62,3 +62,48 @@ test('the 3D map’s car models are served', async ({ request }) => {
     expect(head.readUInt32LE(4)).toBe(2);
   }
 });
+
+test('the 3D map’s cameras: driver views wait for a selected driver', async ({ page }) => {
+  await withMapbox(page);
+  await page.goto('/replays/demo-race?lap=6');
+  await page.getByTestId('panel-map').getByTestId('map-expand').click();
+  const view = page.getByTestId('map-expanded');
+  await view.getByTestId('map-3d-on').click();
+  await expect(view.getByTestId('track-map-3d')).toBeVisible();
+
+  await expect(view.getByTestId('map3d-view-global')).toHaveAttribute('aria-pressed', 'true');
+  for (const v of ['heli', 'chase', 'onboard'])
+    await expect(view.getByTestId(`map3d-view-${v}`)).toBeDisabled();
+  await view.getByTestId('map3d-view-top').click();
+  await expect(view.getByTestId('map3d-view-top')).toHaveAttribute('aria-pressed', 'true');
+
+  // With a driver selected, the chase cam rides along, with a mini map of the circuit.
+  await view.getByTestId('map-driver-pick').first().click();
+  await view.getByTestId('map3d-view-chase').click();
+  await expect(view.getByTestId('map3d-view-chase')).toHaveAttribute('aria-pressed', 'true');
+  await expect(view.getByTestId('map3d-minimap')).toBeVisible();
+
+  // The options set the light and hide the mini map.
+  await view.getByTestId('map-options').click();
+  await view.getByTestId('map-light-night').click();
+  await expect(view.getByTestId('map-light-night')).toHaveAttribute('aria-pressed', 'true');
+  await view.getByTestId('map-option-map3dMiniMap').uncheck();
+  await expect(view.getByTestId('map3d-minimap')).toHaveCount(0);
+});
+
+test('the track map’s options hide corner numbers and driver codes', async ({ page }) => {
+  await page.goto('/replays/demo-race?lap=6');
+  const map = page.getByTestId('panel-map');
+  await expect(map.getByTestId('track-map')).toBeVisible();
+  const corners = map.locator('.map-corner');
+  await expect(corners.first()).toBeVisible();
+
+  await map.getByTestId('map-options').click();
+  await map.getByTestId('map-option-mapCorners').uncheck();
+  await expect(corners).toHaveCount(0);
+  await map.getByTestId('map-option-mapCodes').uncheck();
+  await expect(map.getByTestId('map-option-mapCodes')).not.toBeChecked();
+  // Escape closes the menu.
+  await page.keyboard.press('Escape');
+  await expect(map.getByTestId('map-options-menu')).toHaveCount(0);
+});

@@ -533,9 +533,15 @@
     },
     "threeD": {
       "view": "Map view",
-      "follow": "Follow",
-      "followHint": "Select a driver to follow them",
-      "recentre": "Whole circuit",
+      "camera": "Camera",
+      "views": {
+        "global": "Whole circuit",
+        "top": "From above",
+        "heli": "Helicopter",
+        "chase": "Chase cam",
+        "onboard": "Onboard"
+      },
+      "needsDriver": "select a driver first",
       "failed": "The 3D map could not load: {{reason}}",
       "tokenRejected": "Mapbox rejected the token (MAPBOX_TOKEN)."
     },
@@ -560,6 +566,20 @@
       "used": "used",
       "status": "Status",
       "inPit": "In the pits"
+    },
+    "options": {
+      "title": "Map options",
+      "light": "Light",
+      "lights": {
+        "realtime": "Real time",
+        "day": "Day",
+        "dawn": "Dawn",
+        "dusk": "Dusk",
+        "night": "Night"
+      },
+      "corners": "Corner numbers",
+      "codes": "Driver codes",
+      "miniMap": "Mini map when following a car"
     }
   },
   "charts": {

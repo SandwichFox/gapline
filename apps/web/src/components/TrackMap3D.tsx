@@ -1,17 +1,22 @@
 // The track map in 3D, on Mapbox: Mapbox's map with terrain and buildings, the circuit drawn
 // where it really is, and the cars moving on it, as dots or, close up, as 3D models in their
-// teams' colours. Loaded only when someone switches the track map to 3D (mapbox-gl is large).
+// teams' colours. Its cameras show the whole circuit, look down from above, or ride along with
+// the selected car (heli, chase, onboard), and its light follows the sun at the circuit. Loaded
+// only when someone switches the track map to 3D (mapbox-gl is large).
 
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
 import { interpolatePosSmooth, teamColor, type DriverRow } from '@gapline/core';
+import { Car, Globe, Helicopter, Map as MapIcon, ScanEye, type LucideIcon } from 'lucide-react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Circuit, Geometry } from '../lib/circuit';
-import { bearingFor, geoProjector, type CircuitGeo } from '../lib/geo';
-import { useSettings } from '../lib/settings';
+import { bearingFor, geoProjector, lightAt, type CircuitGeo } from '../lib/geo';
+import { usePlaybackNow } from '../lib/hooks';
+import { MAP3D_VIEWS, useSettings, type Map3dView } from '../lib/settings';
 import { carFrameClock, useSession } from '../lib/store';
+import { MiniMap } from './MiniMap';
 
 /** Mapbox paints with plain CSS colours, not the theme's tokens. */
 const TRACK = '#e5e7eb';
@@ -33,6 +38,26 @@ const MAX_ZOOM = 19;
 const CLOSE = 15.5;
 /** The model's nose points along its x axis; the map turns it by the car's heading less this. */
 const MODEL_HEADING = 90;
+/** The views that ride along with the selected car, and the ones whose camera sits in the car's wake. */
+const DRIVER_VIEWS: readonly Map3dView[] = ['heli', 'chase', 'onboard'];
+const RIDING: readonly Map3dView[] = ['chase', 'onboard'];
+/** Riding along, the camera comes far closer than anyone may zoom by hand. */
+const RIDE_ZOOM = 24;
+/**
+ * Where the riding cameras sit: metres behind the car (negative: ahead), metres above the ground,
+ * and how far they tilt from looking straight down (Mapbox allows up to 85°).
+ */
+const RIDE: Record<'chase' | 'onboard', { back: number; up: number; pitch: number }> = {
+  chase: { back: 22, up: 7, pitch: 76 },
+  onboard: { back: -0.6, up: 1.9, pitch: 83 },
+};
+const VIEW_ICON: Record<Map3dView, LucideIcon> = {
+  global: Globe,
+  top: MapIcon,
+  heli: Helicopter,
+  chase: Car,
+  onboard: ScanEye,
+};
 
 /** Close up the track line fades out, so that the road and the cars on it show (opacity by zoom). */
 const fade = (to: number): mapboxgl.ExpressionSpecification => [
@@ -47,12 +72,6 @@ const fade = (to: number): mapboxgl.ExpressionSpecification => [
 
 type CarPoint = Feature<Point, { num: string; color: string; rotation: [number, number, number] }>;
 const noCars: FeatureCollection<Point> = { type: 'FeatureCollection', features: [] };
-
-const dark = (doc: Document) => {
-  const theme = doc.documentElement.getAttribute('data-theme');
-  if (theme) return theme === 'dark';
-  return doc.defaultView?.matchMedia('(prefers-color-scheme: dark)').matches ?? true;
-};
 
 type Line = Feature<LineString, { kind: string; double?: boolean }>;
 
@@ -82,8 +101,20 @@ export default function TrackMap3D({
   labels?: boolean;
 }) {
   const { t } = useTranslation();
-  const follow = useSettings((s) => s.map3dFollow);
   const set = useSettings((s) => s.set);
+  const chosenView = useSettings((s) => s.map3dView);
+  // The views that follow a car show the whole circuit while nobody is selected.
+  const view: Map3dView = DRIVER_VIEWS.includes(chosenView) && !selected ? 'global' : chosenView;
+  const riding = RIDING.includes(view);
+  const showCorners = useSettings((s) => s.mapCorners);
+  const showCodes = useSettings((s) => s.mapCodes) && labels;
+  const miniMap = useSettings((s) => s.map3dMiniMap) && DRIVER_VIEWS.includes(view);
+  // The light: the sun's at the circuit at the session's time (checked each minute), or as chosen.
+  const lightChoice = useSettings((s) => s.map3dLight);
+  const playbackNow = usePlaybackNow(60_000);
+  const light = lightChoice === 'realtime' ? lightAt(playbackNow, geo.origin) : lightChoice;
+  const lightRef = useRef(light);
+  lightRef.current = light;
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markers = useRef(new Map<string, { marker: mapboxgl.Marker; el: HTMLDivElement }>());
@@ -202,7 +233,7 @@ export default function TrackMap3D({
         });
       map.setTerrain({ source: 'mapbox-dem', exaggeration: 1.2 });
       try {
-        map.setConfigProperty('basemap', 'lightPreset', dark(el.ownerDocument) ? 'dusk' : 'day');
+        map.setConfigProperty('basemap', 'lightPreset', lightRef.current);
       } catch {
         // a style without the setting
       }
@@ -223,6 +254,9 @@ export default function TrackMap3D({
         ['literal', [4, 4, 4]],
         MAX_ZOOM,
         ['literal', [2, 2, 2]],
+        // Riding along: their real size.
+        20.5,
+        ['literal', [1, 1, 1]],
       ];
       for (const part of ['body', 'wheels'] as const)
         map.addLayer({
@@ -325,6 +359,97 @@ export default function TrackMap3D({
     }
   }, [ready, track, lines, status]);
 
+  // The corner numbers, beside the track as on the 2D map.
+  const corners = useMemo((): FeatureCollection<Point> => {
+    return {
+      type: 'FeatureCollection',
+      features: circuit.corners.map((c) => {
+        // 25 m off the track, along the corner's outward angle (feed units are 1/10 m).
+        const a = (c.angle * Math.PI) / 180;
+        return {
+          type: 'Feature',
+          properties: { label: `${c.number}${c.letter ?? ''}` },
+          geometry: {
+            type: 'Point',
+            coordinates: toLonLat(
+              c.trackPosition.x + Math.cos(a) * 250,
+              c.trackPosition.y + Math.sin(a) * 250,
+            ),
+          },
+        };
+      }),
+    };
+  }, [circuit.corners, toLonLat]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    const source = map.getSource('gl-corners') as mapboxgl.GeoJSONSource | undefined;
+    if (source) source.setData(corners);
+    else {
+      map.addSource('gl-corners', { type: 'geojson', data: corners });
+      map.addLayer({
+        id: 'gl-corners',
+        type: 'symbol',
+        slot: 'top',
+        source: 'gl-corners',
+        layout: {
+          'text-field': ['get', 'label'],
+          'text-font': ['DIN Pro Bold', 'Arial Unicode MS Bold'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 13, 11, 17, 15],
+          'text-allow-overlap': true,
+        },
+        paint: {
+          'text-color': '#ffffff',
+          'text-halo-color': CASING,
+          'text-halo-width': 1.5,
+          'text-emissive-strength': 1,
+        },
+      });
+    }
+    map.setLayoutProperty('gl-corners', 'visibility', showCorners ? 'visible' : 'none');
+  }, [ready, corners, showCorners]);
+
+  // The light preset, as the sun moves or as chosen.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    try {
+      map.setConfigProperty('basemap', 'lightPreset', light);
+    } catch {
+      // a style without the setting
+    }
+  }, [ready, light]);
+
+  // Where each car was drawn last, for cameras that start from it.
+  const lastAt = useRef(new Map<string, [number, number]>());
+
+  // The camera: the whole circuit (tilted, or from straight above) or ready to follow the car.
+  const firstView = useRef(true);
+  const fit = (pitch: number, duration = 800) =>
+    mapRef.current?.fitBounds(home.bounds, { padding: 40, bearing: home.bearing, pitch, duration });
+  const viewKey = DRIVER_VIEWS.includes(view) ? `${view}:${selected}` : view;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    // Riding along, the camera is the car's: no dragging or zooming it away.
+    for (const handler of [map.dragPan, map.dragRotate, map.scrollZoom, map.touchZoomRotate, map.keyboard])
+      if (riding) handler.disable();
+      else handler.enable();
+    map.setMaxZoom(riding ? RIDE_ZOOM : MAX_ZOOM);
+    const instant = firstView.current;
+    firstView.current = false;
+    if (view === 'global') fit(55, instant ? 0 : 800);
+    else if (view === 'top') fit(0, instant ? 0 : 800);
+    else if (view === 'heli') {
+      const at = selected ? lastAt.current.get(selected) : undefined;
+      map.easeTo({ ...(at ? { center: at } : {}), zoom: 16.8, pitch: 60, duration: instant ? 0 : 800 });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, viewKey]);
+  useEffect(() => {
+    firstView.current = true;
+  }, [token, home]);
+
   // A marker per car: its team colour and code; clicking selects it.
   const cars = rows.filter((r) => !r.retired);
   useEffect(() => {
@@ -356,13 +481,15 @@ export default function TrackMap3D({
       };
       el.dataset.selected = isSel ? 'true' : 'false';
       el.style.opacity = r.inPit ? '0.5' : selected && !isSel ? '0.8' : '1';
+      // Onboard, the camera sits in the selected car.
+      el.style.visibility = isSel && view === 'onboard' ? 'hidden' : '';
       el.style.zIndex = isSel ? '2' : '1';
       const colour = teamColor(r.color.slice(1));
       colours.current.set(r.num, colour);
       el.style.setProperty('--car', colour);
       const label = el.lastElementChild as HTMLElement;
       label.textContent = r.tla;
-      label.style.display = (labels && !r.inPit) || isSel ? '' : 'none';
+      label.style.display = (showCodes && !r.inPit) || isSel ? '' : 'none';
     }
   });
 
@@ -407,6 +534,25 @@ export default function TrackMap3D({
       headings.set(num, deg);
       return deg;
     };
+    /** Moves the camera with the followed car: above it (heli), or in its wake (chase, onboard). */
+    const camera = (at: [number, number], heading: number) => {
+      if (view === 'heli') {
+        if (!map.isMoving()) map.setCenter(at);
+        return;
+      }
+      if (view !== 'chase' && view !== 'onboard') return;
+      const { back, up, pitch } = RIDE[view];
+      const rad = (heading * Math.PI) / 180;
+      const from: [number, number] = [
+        at[0] - (Math.sin(rad) * back) / (111_320 * cosLat),
+        at[1] - (Math.cos(rad) * back) / 111_320,
+      ];
+      const ground = map.queryTerrainElevation(at) ?? 0;
+      const cam = map.getFreeCameraOptions();
+      cam.position = mapboxgl.MercatorCoordinate.fromLngLat(from, ground + up);
+      cam.setPitchBearing(pitch, heading);
+      map.setFreeCameraOptions(cam);
+    };
     let raf = 0;
     let modelsKey = '';
     const frame = () => {
@@ -424,21 +570,22 @@ export default function TrackMap3D({
         const samples = telemetry.pos.get(num) ?? [];
         const p = interpolatePosSmooth(samples, renderT);
         const at = p ? place(p.x, p.y) : undefined;
-        const aheadOf = (from: typeof samples) => {
-          const q = interpolatePosSmooth(from, renderT + 200);
+        const followed = num === selected && DRIVER_VIEWS.includes(view);
+        if (at) lastAt.current.set(num, at);
+        const ahead = () => {
+          const q = interpolatePosSmooth(samples, renderT + 200);
           return q ? place(q.x, q.y) : undefined;
         };
-        if (at && close)
+        const heading = at && (close || followed) ? headingOf(num, at, ahead(), ease) : undefined;
+        if (at && heading !== undefined && followed) camera(at, heading);
+        // Onboard, the selected car's own model would fill the camera.
+        if (at && close && heading !== undefined && !(followed && view === 'onboard'))
           cars.push({
             type: 'Feature',
             properties: {
               num,
               color: colours.current.get(num) ?? '#ffffff',
-              rotation: [
-                0,
-                0,
-                (((headingOf(num, at, aheadOf(samples), ease) - MODEL_HEADING) % 360) + 360) % 360,
-              ],
+              rotation: [0, 0, (((heading - MODEL_HEADING) % 360) + 360) % 360],
             },
             geometry: { type: 'Point', coordinates: at },
           });
@@ -452,7 +599,6 @@ export default function TrackMap3D({
         marker.setLngLat(at);
         if (!marker.getElement().isConnected) marker.addTo(map);
         el.style.display = '';
-        if (follow && num === selected && !map.isMoving()) map.setCenter(at);
       }
       // The models only close up, and only when something moved.
       const key = close ? cars.map((c) => `${c.properties.num}${c.geometry.coordinates.join()}`).join() : '';
@@ -466,10 +612,13 @@ export default function TrackMap3D({
     };
     raf = win.requestAnimationFrame(frame);
     return () => win.cancelAnimationFrame(raf);
-  }, [ready, place, track, follow, selected]);
+  }, [ready, place, track, view, selected]);
 
-  const recentre = () =>
-    mapRef.current?.fitBounds(home.bounds, { padding: 40, bearing: home.bearing, pitch: 55, duration: 800 });
+  const choose = (v: Map3dView) => {
+    // Choosing the whole circuit again brings it back into view.
+    if (v === view && (v === 'global' || v === 'top')) fit(v === 'global' ? 55 : 0);
+    set({ map3dView: v });
+  };
 
   return (
     <div className="relative h-full min-h-[280px]" data-testid="track-map-3d">
@@ -485,25 +634,32 @@ export default function TrackMap3D({
           {t('map.threeD.failed', { reason: error })}
         </p>
       ) : null}
-      <div className="absolute bottom-8 left-2 flex flex-wrap items-center gap-1 text-[0.6875rem]">
-        <button
-          type="button"
-          aria-pressed={follow}
-          data-testid="map3d-follow"
-          disabled={!selected}
-          title={selected ? undefined : t('map.threeD.followHint')}
-          onClick={() => set({ map3dFollow: !follow })}
-          className={`rounded px-1.5 py-0.5 font-semibold disabled:opacity-50 ${follow && selected ? 'bg-ink-1 text-surface-1' : 'bg-surface-2/90 text-ink-1 hover:bg-surface-3'}`}
-        >
-          {t('map.threeD.follow')}
-        </button>
-        <button
-          type="button"
-          onClick={recentre}
-          className="rounded bg-surface-2/90 px-1.5 py-0.5 font-semibold text-ink-1 hover:bg-surface-3"
-        >
-          {t('map.threeD.recentre')}
-        </button>
+      {miniMap ? <MiniMap geometry={geometry} rows={rows} selected={selected} /> : null}
+      <div
+        role="group"
+        aria-label={t('map.threeD.camera')}
+        className="absolute bottom-8 left-2 flex overflow-hidden rounded bg-surface-2/90 text-ink-1"
+      >
+        {MAP3D_VIEWS.map((v) => {
+          const Icon = VIEW_ICON[v];
+          const needsDriver = DRIVER_VIEWS.includes(v) && !selected;
+          const label = t(`map.threeD.views.${v}`);
+          return (
+            <button
+              key={v}
+              type="button"
+              data-testid={`map3d-view-${v}`}
+              aria-pressed={view === v}
+              aria-label={label}
+              title={needsDriver ? `${label}: ${t('map.threeD.needsDriver')}` : label}
+              disabled={needsDriver}
+              onClick={() => choose(v)}
+              className={`px-1.5 py-1 disabled:opacity-40 ${view === v ? 'bg-ink-1 text-surface-1' : 'hover:bg-surface-3'}`}
+            >
+              <Icon size={14} />
+            </button>
+          );
+        })}
       </div>
     </div>
   );
