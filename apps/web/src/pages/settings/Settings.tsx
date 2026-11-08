@@ -5,7 +5,8 @@ import { Bell, Info, KeyRound, Palette, SlidersHorizontal, Timer, type LucideIco
 import { useEffect, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
-import { TopBar } from '../../components/TopBar';
+import { Hero, HeroBadge } from '../../components/Hero';
+import { useServerStatus } from '../../lib/api';
 import { AboutSettings } from './AboutSettings';
 import { AppearanceSettings } from './AppearanceSettings';
 import { GeneralSettings } from './GeneralSettings';
@@ -33,9 +34,19 @@ const SECTIONS: SectionDef[] = [
 export function Settings() {
   const { t } = useTranslation();
   const [active, select] = useSection();
+  const build = useServerStatus().data?.build.version;
   return (
     <div className="page flex flex-col gap-6" style={{ maxWidth: '80rem' }} data-testid="settings">
-      <TopBar title={t('settings.title')} />
+      <Hero
+        eyebrow={
+          <>
+            <HeroBadge>Gapline</HeroBadge>
+            {build ? <span>v{build}</span> : null}
+          </>
+        }
+        title={t('settings.title')}
+        subtitle={t('settings.subtitle')}
+      />
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-10">
         <nav aria-label={t('settings.sections')} className="settings-side-nav">
           {SECTIONS.map(({ id, title, icon: Icon }) => (
@@ -55,7 +66,12 @@ export function Settings() {
           aria-label={t(active.title)}
           className="scroll-mt-4 rounded-panel border border-line bg-surface-1 px-5 pb-2 md:px-8"
         >
-          <h2 className="section-title pt-6 pb-2 !text-2xl">{t(active.title)}</h2>
+          <h2 className="section-title flex items-center gap-3 pt-6 pb-2 !text-2xl">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-white">
+              <active.icon size={18} />
+            </span>
+            {t(active.title)}
+          </h2>
           <active.Content />
         </section>
       </div>

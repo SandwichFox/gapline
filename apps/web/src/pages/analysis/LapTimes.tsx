@@ -5,7 +5,9 @@ import { BoxPlot, type BoxRow } from '../../components/BoxPlot';
 import { Card } from '../../components/Card';
 import { LineChart, type Series } from '../../components/LineChart';
 import { Chip } from '../../components/Panel';
+import { Headshot, largeHeadshot } from '../../components/profile/parts';
 import { StatTile, StatTiles } from '../../components/StatTiles';
+import { useHeadshots } from '../../lib/api';
 import { dashedAmong } from '../../lib/focus';
 
 const CUTOFFS = [0, 1.05, 1.07, 1.1];
@@ -13,6 +15,7 @@ const CUTOFFS = [0, 1.05, 1.07, 1.1];
 /** Lap time evolution, consistency and the fastest laps of a session. */
 export function LapTimes({ data }: { data: SessionLaps }) {
   const { t } = useTranslation();
+  const shots = useHeadshots(data.meta.year).data;
   const drivers = useMemo(
     () => data.drivers.filter((d) => (data.laps[d.num] ?? []).some((l) => l.time !== undefined)),
     [data],
@@ -196,38 +199,50 @@ export function LapTimes({ data }: { data: SessionLaps }) {
           )}
         </Card>
         <Card title={t('analysis.fastest')}>
-          <table className="w-full text-sm tabular" data-testid="fastest-laps">
-            <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
-              <tr>
-                <th className="py-1 text-right font-semibold">{t('tower.pos')}</th>
-                <th className="px-2 text-left font-semibold">{t('tower.driver')}</th>
-                <th className="text-right font-semibold">{t('charts.lap')}</th>
-                <th className="px-2 text-right font-semibold">{t('analysis.time')}</th>
-                <th className="text-right font-semibold">{t('analysis.gap')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {fastest.map((f, i) => {
-                const d = byNum.get(f.num);
-                return (
-                  <tr key={f.num} className="border-t border-line/50">
-                    <td className="py-1 text-right font-semibold">{i + 1}</td>
-                    <td className="px-2">
-                      <span className="inline-flex items-center gap-1.5 font-semibold">
-                        <span className="h-3.5 w-1 rounded-sm" style={{ background: d?.color }} />
-                        {d?.tla ?? f.num}
-                      </span>
-                    </td>
-                    <td className="text-right text-ink-2">{f.lap}</td>
-                    <td className={`px-2 text-right ${i === 0 ? 'text-t-purple' : ''}`}>{fmt(f.ms)}</td>
-                    <td className="text-right text-ink-2">
-                      {i === 0 ? '' : `+${((f.ms - fastest[0]!.ms) / 1000).toFixed(3)}`}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="f1-table w-full text-sm tabular" data-testid="fastest-laps">
+              <thead>
+                <tr>
+                  <th className="text-right">{t('tower.pos')}</th>
+                  <th className="px-2 text-left">{t('tower.driver')}</th>
+                  <th className="text-right">{t('charts.lap')}</th>
+                  <th className="px-2 text-right">{t('analysis.time')}</th>
+                  <th className="text-right">{t('analysis.gap')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fastest.map((f, i) => {
+                  const d = byNum.get(f.num);
+                  return (
+                    <tr key={f.num} className="hover:bg-surface-2/60">
+                      <td className="text-right font-display text-base font-bold">{i + 1}</td>
+                      <td className="px-2">
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <Headshot
+                            urls={[d && shots?.[d.tla] ? largeHeadshot(shots[d.tla]!) : undefined]}
+                            name={d?.name ?? d?.tla ?? f.num}
+                            color={d?.color}
+                            className="size-8 text-[0.625rem]"
+                          />
+                          <span className="flex min-w-0 flex-col leading-tight">
+                            <b className="font-display font-bold">{d?.tla ?? f.num}</b>
+                            {d?.team ? (
+                              <span className="truncate text-xs text-ink-3 max-sm:hidden">{d.team}</span>
+                            ) : null}
+                          </span>
+                        </span>
+                      </td>
+                      <td className="text-right text-ink-2">{f.lap}</td>
+                      <td className={`px-2 text-right ${i === 0 ? 'text-t-purple' : ''}`}>{fmt(f.ms)}</td>
+                      <td className="text-right text-ink-2">
+                        {i === 0 ? '' : `+${((f.ms - fastest[0]!.ms) / 1000).toFixed(3)}`}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </Card>
       </div>
     </div>

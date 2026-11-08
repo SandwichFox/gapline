@@ -4,16 +4,16 @@
 // environment and are only shown here.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { LogOut } from 'lucide-react';
+import { ArrowLeft, LogOut } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
-import { TopBar } from '../../components/TopBar';
+import { Hero, HeroBadge } from '../../components/Hero';
+import { PillLink } from '../../components/PageSection';
 import { forgetAdmin, readAdmin, storeAdmin } from '../../lib/admin';
 import { checkAdmin } from '../../lib/admin-api';
 import { ApiError, useServerStatus } from '../../lib/api';
 import { Button, Row, Rows } from '../settings/controls';
-import { AdminCard, MaintenanceCard, StatusCard, StorageCard, WebhooksCard } from './cards';
+import { AdminCard, MaintenanceCard, StatusCard, StatusTiles, StorageCard, WebhooksCard } from './cards';
 
 export function Admin() {
   const { t } = useTranslation();
@@ -61,24 +61,38 @@ export function Admin() {
 
   return (
     <div className="page flex flex-col gap-6" style={{ maxWidth: '64rem' }} data-testid="admin">
-      <TopBar title={t('admin.title')} subtitle={t('admin.subtitle')}>
-        <div className="ml-auto flex items-center gap-2">
-          <Link to="/settings" className="text-sm text-ink-2 hover:text-ink-1 hover:underline">
-            {t('admin.backToSettings')}
-          </Link>
-          {check.isSuccess ? (
-            <Button
-              onClick={() => {
-                forgetAdmin();
-                setToken('');
-                void queryClient.invalidateQueries({ queryKey: ['webhooks'] });
-              }}
-            >
-              <LogOut size={14} /> {t('admin.signOut')}
-            </Button>
-          ) : null}
-        </div>
-      </TopBar>
+      <Hero
+        eyebrow={
+          <>
+            <HeroBadge>{t('admin.badge')}</HeroBadge>
+            {status?.build.version ? <span>v{status.build.version}</span> : null}
+          </>
+        }
+        title={t('admin.title')}
+        subtitle={t('admin.subtitle')}
+        actions={
+          <>
+            <PillLink to="/settings" light>
+              <ArrowLeft size={14} /> {t('admin.backToSettings')}
+            </PillLink>
+            {check.isSuccess ? (
+              <button
+                type="button"
+                onClick={() => {
+                  forgetAdmin();
+                  setToken('');
+                  void queryClient.invalidateQueries({ queryKey: ['webhooks'] });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-white px-4 py-1.5 text-sm font-bold text-white hover:bg-white hover:text-black"
+              >
+                <LogOut size={14} /> {t('admin.signOut')}
+              </button>
+            ) : null}
+          </>
+        }
+      >
+        {check.isSuccess && status ? <StatusTiles /> : null}
+      </Hero>
       {content}
     </div>
   );

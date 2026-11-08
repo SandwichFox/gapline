@@ -74,10 +74,13 @@ export function PillLink({
 export function PillDownload({
   href,
   testId,
+  light,
   children,
 }: {
   href: string;
   testId?: string;
+  /** On a coloured card: white. */
+  light?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -85,7 +88,7 @@ export function PillDownload({
       href={href}
       download
       data-testid={testId}
-      className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink-1 px-4 py-1.5 text-sm font-bold text-ink-1 hover:bg-ink-1 hover:text-page"
+      className={`inline-flex items-center gap-1.5 rounded-full border-2 px-4 py-1.5 text-sm font-bold ${light ? 'border-white text-white hover:bg-white hover:text-black' : 'border-ink-1 text-ink-1 hover:bg-ink-1 hover:text-page'}`}
     >
       {children}
     </a>
