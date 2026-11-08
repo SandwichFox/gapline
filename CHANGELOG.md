@@ -6,6 +6,13 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **3D track map cameras and light:** the 3D map's camera buttons switch between the whole
+  circuit, a view from straight above, and three views that ride along with the selected driver:
+  helicopter, chase cam and onboard, with a mini map of the whole circuit in the corner. The map's
+  light follows the sun at the circuit at the session's time (night races are dark), or can be set
+  to day, dawn, dusk or night. The 3D map shows corner numbers, and a new options menu on the track
+  map hides corner numbers and driver codes in 2D and 3D. The **Follow** button became the
+  helicopter view.
 - **Enlarged track map:** a button on the dashboard's track map (2D or 3D) enlarges it to fill the
   browser window, with the selected driver's data in see-through tiles in the map's corners: live speed, gear, revs, throttle,
   brake and DRS, place, lap, gap and interval, last and best lap, tyres and their age, and pit

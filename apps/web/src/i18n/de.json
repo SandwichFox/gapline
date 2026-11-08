@@ -533,9 +533,15 @@
     },
     "threeD": {
       "view": "Kartenansicht",
-      "follow": "Folgen",
-      "followHint": "Wähle einen Fahrer, um ihm zu folgen",
-      "recentre": "Ganze Strecke",
+      "camera": "Kamera",
+      "views": {
+        "global": "Ganze Strecke",
+        "top": "Von oben",
+        "heli": "Helikopter",
+        "chase": "Verfolger",
+        "onboard": "Onboard"
+      },
+      "needsDriver": "erst einen Fahrer auswählen",
       "failed": "Die 3D-Karte konnte nicht geladen werden: {{reason}}",
       "tokenRejected": "Mapbox hat den Token abgelehnt (MAPBOX_TOKEN)."
     },
@@ -560,6 +566,20 @@
       "used": "gebraucht",
       "status": "Status",
       "inPit": "In der Box"
+    },
+    "options": {
+      "title": "Kartenoptionen",
+      "light": "Licht",
+      "lights": {
+        "realtime": "Echtzeit",
+        "day": "Tag",
+        "dawn": "Morgen",
+        "dusk": "Abend",
+        "night": "Nacht"
+      },
+      "corners": "Kurvennummern",
+      "codes": "Fahrerkürzel",
+      "miniMap": "Mini-Map beim Folgen"
     }
   },
   "charts": {

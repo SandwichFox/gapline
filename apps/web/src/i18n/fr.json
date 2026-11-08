@@ -533,9 +533,15 @@
     },
     "threeD": {
       "view": "Vue de la carte",
-      "follow": "Suivre",
-      "followHint": "Choisissez un pilote pour le suivre",
-      "recentre": "Circuit entier",
+      "camera": "Caméra",
+      "views": {
+        "global": "Circuit entier",
+        "top": "Vue du dessus",
+        "heli": "Hélicoptère",
+        "chase": "Caméra arrière",
+        "onboard": "Embarquée"
+      },
+      "needsDriver": "choisissez d’abord un pilote",
       "failed": "La carte 3D n’a pas pu se charger : {{reason}}",
       "tokenRejected": "Mapbox a refusé le jeton (MAPBOX_TOKEN)."
     },
@@ -560,6 +566,20 @@
       "used": "usés",
       "status": "Statut",
       "inPit": "Aux stands"
+    },
+    "options": {
+      "title": "Options de la carte",
+      "light": "Lumière",
+      "lights": {
+        "realtime": "Temps réel",
+        "day": "Jour",
+        "dawn": "Aube",
+        "dusk": "Crépuscule",
+        "night": "Nuit"
+      },
+      "corners": "Numéros des virages",
+      "codes": "Codes des pilotes",
+      "miniMap": "Mini-carte en suivant une voiture"
     }
   },
   "charts": {
