@@ -4,7 +4,7 @@
 import type { ProfileRound, HeadToHead, SeasonResult } from '@gapline/core';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { teamCar, teamLogo } from '../../lib/f1media';
+import { nationalityFlag, teamCar, teamLogo } from '../../lib/f1media';
 import type { TeamFacts } from '../../lib/teamfacts';
 
 /** formula1.com serves headshots in several sizes; the pages want a larger one than OpenF1 links. */
@@ -464,5 +464,26 @@ export function TeamFactsList({ facts, compact }: { facts: TeamFacts; compact?: 
         </div>
       ))}
     </dl>
+  );
+}
+
+/** A nationality's flag from formula1.com, before its name; just the name where there is no flag. */
+export function Nationality({ nationality, className }: { nationality: string; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  const src = nationalityFlag(nationality);
+  return (
+    <span className={`inline-flex items-center gap-1.5 ${className ?? ''}`}>
+      {src && !failed ? (
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className="h-3.5 w-5 shrink-0 rounded-[2px] object-cover ring-1 ring-black/20"
+          data-testid="nationality-flag"
+        />
+      ) : null}
+      {nationality}
+    </span>
   );
 }

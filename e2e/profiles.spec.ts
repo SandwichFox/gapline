@@ -114,3 +114,15 @@ test('earlier seasons have no team facts', async ({ page }) => {
   await expect(page.getByTestId('profile-standing')).toBeVisible();
   await expect(page.getByTestId('team-facts')).toHaveCount(0);
 });
+
+test('drivers and teams show their nationality’s flag', async ({ page }) => {
+  await page.goto(`/drivers/leclerc?year=${YEAR}`);
+  const header = page.getByTestId('profile-header');
+  await expect(header).toContainText('Monegasque');
+  await expect(header.getByTestId('nationality-flag')).toHaveAttribute('src', /\/flags\/Monaco\.jpg$/);
+  await page.goto(`/teams/ferrari?year=${YEAR}`);
+  await expect(page.getByTestId('profile-header').getByTestId('nationality-flag')).toHaveAttribute(
+    'src',
+    /\/flags\/Italy\.jpg$/,
+  );
+});
