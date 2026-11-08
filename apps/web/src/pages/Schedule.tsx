@@ -35,7 +35,6 @@ import {
   type RoundStatus,
 } from '../lib/schedule';
 import { useSettings } from '../lib/settings';
-import { baseTheme } from '../lib/themes';
 
 const NO_ROUNDS: ScheduleRound[] = [];
 
@@ -50,7 +49,6 @@ export function Schedule() {
   const season = useSeason(year);
   const now = useWallNow(1000);
   const token = useServerStatus().data?.mapboxToken ?? undefined;
-  const theme = usePageTheme();
   const wide = useMedia('(min-width: 1024px)');
 
   const rounds = data?.rounds ?? NO_ROUNDS;
@@ -92,7 +90,6 @@ export function Schedule() {
                     status={status}
                     selected={picked.round}
                     onSelect={pick}
-                    theme={theme}
                     padding={
                       wide
                         ? { top: 40, bottom: 40, left: 420, right: 40 }
@@ -151,13 +148,6 @@ export function Schedule() {
       </div>
     </div>
   );
-}
-
-/** The page's base theme: the setting's, or the system's when it follows the system. */
-function usePageTheme(): 'dark' | 'light' {
-  const theme = useSettings((s) => s.theme);
-  const prefersLight = useMedia('(prefers-color-scheme: light)');
-  return baseTheme(theme) ?? (prefersLight ? 'light' : 'dark');
 }
 
 function useMedia(query: string): boolean {

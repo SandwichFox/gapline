@@ -101,3 +101,9 @@ export function circuitOutline(c: GeoCircuit): [number, number][] {
   outlines.set(c.id, out);
   return out;
 }
+
+/** The circuit's centreline as [longitude, latitude], to about a metre. */
+export function circuitPath(c: GeoCircuit): [number, number][] {
+  const round = (v: number) => Math.round(v * 1e5) / 1e5;
+  return c.line.map(([lon, lat]) => [round(lon), round(lat)]);
+}

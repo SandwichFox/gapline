@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from './circuits.json' with { type: 'json' };
 import type { GeoCircuit } from './geo';
-import { CIRCUIT_TIME_ZONES, circuitOutline, geoCircuitAt } from './outline';
+import { CIRCUIT_TIME_ZONES, circuitOutline, circuitPath, geoCircuitAt } from './outline';
 
 const circuits = data as GeoCircuit[];
 
@@ -44,5 +44,13 @@ describe('the calendar circuit lookup', () => {
       100,
       0,
     );
+  });
+
+  it('gives the centreline in longitude and latitude, rounded to about a metre', () => {
+    const c = circuits.find((x) => x.id === 'br-1940')!;
+    const path = circuitPath(c);
+    expect(path).toHaveLength(c.line.length);
+    expect(path[0]![0]).toBeCloseTo(c.line[0]![0], 4);
+    expect(String(path[0]![1]).split('.')[1]!.length).toBeLessThanOrEqual(5);
   });
 });
