@@ -3,37 +3,47 @@ import type { CatalogResponse, ScheduleResponse } from '../packages/core/src/api
 import type { CatalogEntry } from '../packages/core/src/session';
 import { seasonFixture } from './fixtures/season';
 
-// The schedule and the replays, laid out as formula1.com's: the weekends to come and the weekends
-// done with their podium; the latest weekend to replay up front, then every weekend to narrow down.
+// The schedule and the replays. The schedule: a strip of every weekend to pick from and a panel on
+// the one picked (sessions at your time or the track's, the podium once done). The replays, laid out
+// as formula1.com's: the latest weekend to replay up front, then every weekend to narrow down.
 
 const YEAR = new Date().getFullYear();
 const DAY = 86_400_000;
 const iso = (t: number) => new Date(t).toISOString();
 
-test('the schedule: the weekends to come, then those done with their podium, the latest first', async ({
+test('the schedule: every weekend in the strip, the next one picked, a weekend done with its podium', async ({
   page,
 }) => {
-  const now = Date.now();
+  // Races at 05:00 UTC: 14:00 in Tokyo.
+  const today = new Date();
+  const day = (n: number) => Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + n, 5);
   const round = (n: number, name: string, country: string, raceIn: number) => ({
     round: n,
     name,
     circuit: `${country} Circuit`,
     locality: country,
     country,
+    timeZone: 'Asia/Tokyo',
+    outline: [
+      [0, 0],
+      [100, 0],
+      [100, 50],
+      [0, 50],
+    ] as [number, number][],
     sessions: [
-      { name: 'Practice 1', kind: 'practice' as const, start: iso(now + raceIn - 2 * DAY) },
-      { name: 'Qualifying', kind: 'qualifying' as const, start: iso(now + raceIn - DAY) },
-      { name: 'Race', kind: 'race' as const, start: iso(now + raceIn) },
+      { name: 'Practice 1', kind: 'practice' as const, start: iso(day(raceIn - 2)) },
+      { name: 'Qualifying', kind: 'qualifying' as const, start: iso(day(raceIn - 1)) },
+      { name: 'Race', kind: 'race' as const, start: iso(day(raceIn)) },
     ],
   });
   const schedule: ScheduleResponse = {
     year: YEAR,
     rounds: [
-      round(1, 'Bahrain Grand Prix', 'Bahrain', -30 * DAY),
-      round(2, 'Saudi Arabian Grand Prix', 'Saudi Arabia', -20 * DAY),
-      round(3, 'Australian Grand Prix', 'Australia', -10 * DAY),
-      round(4, 'Japanese Grand Prix', 'Japan', 5 * DAY),
-      round(5, 'Chinese Grand Prix', 'China', 12 * DAY),
+      round(1, 'Bahrain Grand Prix', 'Bahrain', -30),
+      round(2, 'Saudi Arabian Grand Prix', 'Saudi Arabia', -20),
+      round(3, 'Australian Grand Prix', 'Australia', -10),
+      round(4, 'Japanese Grand Prix', 'Japan', 5),
+      round(5, 'Chinese Grand Prix', 'China', 12),
     ],
   };
   await page.route(`**/api/schedule?year=${YEAR}`, (r) => r.fulfill({ json: schedule }));
@@ -42,21 +52,31 @@ test('the schedule: the weekends to come, then those done with their podium, the
   await page.goto('/schedule');
 
   await expect(page.getByTestId('next-session')).toContainText('Japanese Grand Prix');
-  const ahead = page.getByTestId('schedule-ahead');
-  await expect(ahead).toContainText('2 weekends to go');
-  await expect(ahead.getByTestId('schedule-round')).toHaveCount(2);
-  await expect(ahead.getByTestId('schedule-round').first()).toContainText('Up next');
-  await expect(ahead.getByTestId('schedule-round').first()).toContainText('Japan');
+  const strip = page.getByTestId('schedule-strip').getByTestId('schedule-round');
+  await expect(strip).toHaveCount(5);
+  await expect(strip.nth(0)).toContainText('Completed');
+  await expect(strip.nth(3)).toContainText('Up next');
+  await expect(strip.nth(4)).toContainText('Upcoming');
+  await expect(strip.nth(3)).toHaveAttribute('aria-pressed', 'true');
 
-  const done = page.getByTestId('schedule-done').getByTestId('schedule-round');
-  await expect(done).toHaveCount(3);
-  await expect(done.first()).toContainText('Australia');
-  await expect(done.first().getByTestId('round-podium')).toHaveText(/1\s*LEC.*2\s*HAM.*3\s*VER/s);
-  await expect(done.first().getByRole('link', { name: 'Results' })).toHaveAttribute(
-    'href',
-    `/results/${YEAR}/3`,
-  );
-  await expect(done.last()).toContainText('Bahrain');
+  // The weekend next is picked; its sessions at the track's time on request.
+  const panel = page.getByTestId('schedule-panel');
+  await expect(panel).toContainText('Japan');
+  await expect(panel).toContainText('Japanese Grand Prix');
+  await expect(panel).toContainText('UTC+9');
+  await panel.getByRole('button', { name: 'Track time' }).click();
+  await expect(panel.getByTestId('schedule-sessions').getByRole('listitem').last()).toContainText('14:00');
+
+  // A weekend done: its podium and results.
+  await strip.nth(2).click();
+  await expect(page).toHaveURL(/round=3/);
+  await expect(panel).toContainText('Australian Grand Prix');
+  await expect(panel.getByTestId('round-podium')).toHaveText(/1\s*LEC.*2\s*HAM.*3\s*VER/s);
+  await expect(panel.getByRole('link', { name: 'Results' })).toHaveAttribute('href', `/results/${YEAR}/3`);
+
+  // Step back a weekend.
+  await page.getByRole('button', { name: 'Previous round' }).click();
+  await expect(panel).toContainText('Saudi Arabian Grand Prix');
 });
 
 test('the replays: the latest weekend up front, every weekend to search and narrow down', async ({

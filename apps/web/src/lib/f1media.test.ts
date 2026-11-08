@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { driverPhoto, driverRef, nationalityFlag, teamCar, teamIdFromName, teamLogo } from './f1media';
+import {
+  countryFlag,
+  driverPhoto,
+  driverRef,
+  nationalityFlag,
+  teamCar,
+  teamIdFromName,
+  teamLogo,
+} from './f1media';
 
 describe('team logos', () => {
   it('points at formula1.com’s logo for the season', () => {
@@ -127,5 +135,18 @@ describe('nationality flags', () => {
   it('has none for nationalities it does not know', () => {
     expect(nationalityFlag('Colombian')).toBeUndefined();
     expect(nationalityFlag(undefined)).toBeUndefined();
+  });
+});
+
+describe('race country flags', () => {
+  it('points at the country’s flag, by the names Jolpica uses', () => {
+    expect(countryFlag('UAE')).toBe('https://flagcdn.com/w80/ae.png');
+    expect(countryFlag('UK', 40)).toBe('https://flagcdn.com/w40/gb.png');
+    expect(countryFlag('USA')).toBe(countryFlag('United States'));
+  });
+
+  it('has none for countries it does not know', () => {
+    expect(countryFlag('Atlantis')).toBeUndefined();
+    expect(countryFlag(undefined)).toBeUndefined();
   });
 });

@@ -1,6 +1,7 @@
 // The season's timetable from Jolpica, in the shape the API and the reminders use.
 
 import type { ScheduleRound, ScheduleSession } from '@gapline/core';
+import { CIRCUIT_TIME_ZONES, circuitOutline, geoCircuitAt } from '../geo/outline';
 import type { UpcomingSession } from '../push/reminders';
 import type { Jolpica, JolpicaRace, JolpicaSession } from './jolpica';
 
@@ -20,14 +21,19 @@ export function scheduleRound(r: JolpicaRace): ScheduleRound {
   add('Qualifying', 'qualifying', r.Qualifying);
   add('Race', 'race', { date: r.date, time: r.time });
   sessions.sort((a, b) => a.start.localeCompare(b.start));
+  const lat = Number(r.Circuit.Location.lat) || undefined;
+  const lon = Number(r.Circuit.Location.long) || undefined;
+  const geo = geoCircuitAt(lat, lon);
   return {
     round: Number(r.round),
     name: r.raceName,
     circuit: r.Circuit.circuitName,
     locality: r.Circuit.Location.locality,
     country: r.Circuit.Location.country,
-    lat: Number(r.Circuit.Location.lat) || undefined,
-    lon: Number(r.Circuit.Location.long) || undefined,
+    lat,
+    lon,
+    timeZone: geo ? CIRCUIT_TIME_ZONES[geo.id] : undefined,
+    outline: geo ? circuitOutline(geo) : undefined,
     sessions,
   };
 }

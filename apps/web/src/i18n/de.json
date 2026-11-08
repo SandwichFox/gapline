@@ -849,13 +849,27 @@
       "Qualifying": "Qualifying",
       "Race": "Rennen"
     },
-    "comingUp": "Demnächst",
-    "toGo_one": "noch {{count}} Wochenende",
-    "toGo_other": "noch {{count}} Wochenenden",
-    "resultsTitle": "Ergebnisse",
-    "thisWeekend": "Dieses Wochenende",
-    "upNext": "Als Nächstes",
-    "noPodium": "Noch keine Ergebnisse."
+    "noPodium": "Noch keine Ergebnisse.",
+    "status": {
+      "done": "Abgeschlossen",
+      "live": "Dieses Wochenende",
+      "next": "Als Nächstes",
+      "upcoming": "Demnächst"
+    },
+    "roundShort": "R{{round}}",
+    "weekend": "Wochenende",
+    "location": "Ort",
+    "format": "Format",
+    "sprintWeekend": "Sprint-Wochenende",
+    "standardWeekend": "Normales Wochenende",
+    "trackZone": "Zeitzone vor Ort",
+    "weekendSchedule": "Zeitplan",
+    "yourTime": "Deine Zeit",
+    "trackTime": "Ortszeit",
+    "showRound": "{{name}} anzeigen",
+    "previousRound": "Vorherige Runde",
+    "nextRound": "Nächste Runde",
+    "podium": "Podium"
   },
   "standings": {
     "title": "Wertung",
