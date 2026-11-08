@@ -61,6 +61,9 @@ export interface SeasonPitStats {
   rounds: { round: number; name: string; median: number; fastest: SeasonPitStop; stops: number }[];
 }
 
+/** Seconds in the pit lane beyond which a stop cannot have been a routine one (a red flag). */
+const MAX_STOP = 120;
+
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   const m = s.length >> 1;
@@ -86,11 +89,15 @@ export function seasonPitStops(
   const perRound: SeasonPitStats['rounds'] = [];
   let excluded = 0;
   for (const r of pits.rounds) {
-    if (!r.stops.length) continue;
-    const mid = median(r.stops.map((s) => s.duration));
+    // Cars held in the pit lane under a red flag show up as stops of half an hour or more; when most
+    // of the field was held they would make the median, so they go before it is taken.
+    const plausible = r.stops.filter((s) => s.duration <= MAX_STOP);
+    excluded += r.stops.length - plausible.length;
+    if (!plausible.length) continue;
+    const mid = median(plausible.map((s) => s.duration));
     const name = rounds.get(r.round)?.name ?? String(r.round);
     const kept: SeasonPitStop[] = [];
-    for (const s of r.stops) {
+    for (const s of plausible) {
       if (s.duration > mid + limit) {
         excluded++;
         continue;

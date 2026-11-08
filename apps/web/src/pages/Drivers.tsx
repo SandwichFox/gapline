@@ -20,6 +20,7 @@ import {
   Headshot,
   HeadToHeadBars,
   largeHeadshot,
+  Nationality,
   Photo,
   resultText,
   RoundStrip,
@@ -31,7 +32,7 @@ import {
 import { StatTile, StatTiles } from '../components/StatTiles';
 import { TopBar } from '../components/TopBar';
 import { useHeadshots, useSeason } from '../lib/api';
-import { driverPhoto, teamLogo } from '../lib/f1media';
+import { driverPhoto, nationalityFlag, teamLogo } from '../lib/f1media';
 import { YearSelect } from './Schedule';
 
 export function useYear(): [number, (y: number) => void] {
@@ -149,8 +150,18 @@ export function Drivers() {
                     className="absolute right-0 bottom-0 h-[92%] object-contain object-bottom"
                   />
                   <div className="relative flex min-w-0 flex-col">
-                    <span className="font-display text-sm font-bold text-white/80">
+                    <span className="flex items-center gap-2 font-display text-sm font-bold text-white/80">
                       {position ? `P${position}` : ''}
+                      {nationalityFlag(d.nationality) ? (
+                        <img
+                          src={nationalityFlag(d.nationality, 48)}
+                          alt={d.nationality}
+                          title={d.nationality}
+                          loading="lazy"
+                          className="h-3 w-4.5 rounded-[2px] object-cover ring-1 ring-black/20"
+                          data-testid="nationality-flag"
+                        />
+                      ) : null}
                     </span>
                     <SplitName name={d.name} />
                     <span className="text-xs text-white/75">
@@ -312,7 +323,7 @@ function Body({
               {driver.code ? (
                 <span className="rounded bg-black/25 px-1.5 text-xs font-bold">{driver.code}</span>
               ) : null}
-              {driver.nationality ? <span>{driver.nationality}</span> : null}
+              {driver.nationality ? <Nationality nationality={driver.nationality} /> : null}
             </div>
           </div>
           <div className="text-right sm:mr-48 md:mr-[26rem]" data-testid="profile-standing">
