@@ -11,10 +11,10 @@ import { LineChart } from '../components/charts/LineChart';
 import { HeadToHeadBars, Photo, SplitName, TeamLogo } from '../components/profile/parts';
 import { PillSelect } from '../components/ui/PillSelect';
 import { TopBar } from '../components/ui/TopBar';
-import { useSeason } from '../lib/api';
-import { nationalityFlag } from '../lib/f1media';
+import { useSeason } from '../lib/data/api';
+import { nationalityFlag } from '../lib/data/f1media';
 import { SeasonState, teamName } from './Drivers';
-import { usePhotos } from '../lib/photos';
+import { usePhotos } from '../lib/data/photos';
 import { YearSelect } from './Schedule';
 
 /** Which figures to compare, and whether less is better. */

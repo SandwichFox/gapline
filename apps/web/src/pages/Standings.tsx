@@ -12,8 +12,8 @@ import { DriverIdentity, TeamIdentity } from '../components/profile/identity';
 import { Move, useStandingMoves } from '../components/charts/StandingsMove';
 import { TitleFight } from '../components/charts/TitleFight';
 import { TopBar } from '../components/ui/TopBar';
-import { useSchedule, useSeason, useStandings } from '../lib/api';
-import { usePhotos } from '../lib/photos';
+import { useSchedule, useSeason, useStandings } from '../lib/data/api';
+import { usePhotos } from '../lib/data/photos';
 import { YearSelect } from './Schedule';
 import { Choice } from './settings/controls';
 

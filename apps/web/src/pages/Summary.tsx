@@ -13,9 +13,9 @@ import { Hero, HeroBadge, HeroFlag } from '../components/ui/Hero';
 import { PillLink } from '../components/ui/PageSection';
 import { Empty } from '../components/ui/Panel';
 import { compoundColor, compoundLetter } from '../components/ui/TyreBadge';
-import { ApiError, useHeadshots, useRadioTranscripts, useSessionSummary } from '../lib/api';
-import { countryFlag, driverPhoto, teamIdFromName, teamLogo } from '../lib/f1media';
-import { formatDate, place } from '../lib/format';
+import { ApiError, useHeadshots, useRadioTranscripts, useSessionSummary } from '../lib/data/api';
+import { countryFlag, driverPhoto, teamIdFromName, teamLogo } from '../lib/data/f1media';
+import { formatDate, place } from '../lib/ui/format';
 
 type Summary = SessionSummary & { meta: SessionMeta };
 

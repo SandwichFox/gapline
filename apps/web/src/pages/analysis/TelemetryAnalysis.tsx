@@ -14,8 +14,8 @@ import { Download, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LineChart, type Series } from '../../components/charts/LineChart';
-import { telemetryCsvUrl, useLapTelemetries } from '../../lib/api';
-import { dashedAmong } from '../../lib/focus';
+import { telemetryCsvUrl, useLapTelemetries } from '../../lib/data/api';
+import { dashedAmong } from '../../lib/session/focus';
 
 const MAX_LAPS = 6;
 const STEP_M = 5;

@@ -6,13 +6,13 @@ import { CatchUp } from '../components/session/CatchUp';
 import { Dashboard } from '../components/session/Dashboard';
 import { GameSetup } from '../components/session/GameSetup';
 import { openBroadcastSync } from '../components/ui/GlobalShortcuts';
-import { useServerStatus } from '../lib/api';
-import { formatDate } from '../lib/format';
-import { connection } from '../lib/connection';
-import { chooseLiveSource, useGameStatus } from '../lib/game';
-import { useSettings } from '../lib/settings';
-import { useShareParams } from '../lib/share';
-import { selectSessionEnded, useSession } from '../lib/store';
+import { useServerStatus } from '../lib/data/api';
+import { formatDate } from '../lib/ui/format';
+import { connection } from '../lib/session/connection';
+import { chooseLiveSource, useGameStatus } from '../lib/data/game';
+import { useSettings } from '../lib/ui/settings';
+import { useShareParams } from '../lib/ui/share';
+import { selectSessionEnded, useSession } from '../lib/session/store';
 
 /** A session F1's live timing shows this long before it starts has not begun (ms). */
 const EARLY_MS = 60 * 60_000;

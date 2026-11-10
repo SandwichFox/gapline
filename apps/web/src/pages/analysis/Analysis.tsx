@@ -19,10 +19,10 @@ import {
   useCatalog,
   useReplayStatus,
   useSessionLaps,
-} from '../../lib/api';
-import { readAdmin } from '../../lib/admin';
-import { countryFlag } from '../../lib/f1media';
-import { formatDate, place } from '../../lib/format';
+} from '../../lib/data/api';
+import { readAdmin } from '../../lib/data/admin';
+import { countryFlag } from '../../lib/data/f1media';
+import { formatDate, place } from '../../lib/ui/format';
 import { FidelityBadge } from '../Replays';
 import { YearSelect } from '../Schedule';
 import { LapTimes } from './LapTimes';

@@ -5,9 +5,9 @@ import { predictRejoin, type DriverRow, type WheelCar } from '@gapline/core';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useElementSize } from '../../lib/hooks';
-import { useStrategy } from '../../lib/strategy';
-import { useUi } from '../../lib/ui';
+import { useElementSize } from '../../lib/session/hooks';
+import { useStrategy } from '../../lib/session/strategy';
+import { useUi } from '../../lib/ui/ui';
 import { Chip, Empty } from '../ui/Panel';
 
 const s = (ms: number) => (ms / 1000).toFixed(1);

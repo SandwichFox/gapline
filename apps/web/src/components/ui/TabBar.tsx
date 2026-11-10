@@ -6,7 +6,7 @@ import { ChevronRight, Ellipsis, MonitorPlay, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { matchPath, NavLink, useLocation } from 'react-router';
-import { useServerStatus } from '../../lib/api';
+import { useServerStatus } from '../../lib/data/api';
 import type { PageLink } from './SiteHeader';
 
 /** On a phone, the tabs before More. */

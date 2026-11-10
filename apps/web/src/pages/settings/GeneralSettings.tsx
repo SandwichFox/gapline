@@ -1,6 +1,6 @@
 import { SpoilerControl } from '../../components/ui/SpoilerControl';
 import { useTranslation } from 'react-i18next';
-import { useSettings } from '../../lib/settings';
+import { useSettings } from '../../lib/ui/settings';
 import { Choice, Row, Rows } from './controls';
 import { Globe } from 'lucide-react';
 import { LanguageFlag } from '../../components/ui/LanguageFlag';

@@ -28,9 +28,9 @@ credential requirements.
 - [Timeline](../apps/server/src/timeline/timeline.ts) and
   [playback cursor](../apps/server/src/timeline/cursor.ts): reconstruction, seeking, delay and speed.
 - [WebSocket handler](../apps/server/src/ws/handler.ts): client commands and session connections.
-- [Client connection](../apps/web/src/lib/connection.ts) and
-  [session store](../apps/web/src/lib/store.ts): connection lifecycle and streamed state.
-- [Telemetry buffer](../apps/web/src/lib/telemetry-buffer.ts): client telemetry history.
+- [Client connection](../apps/web/src/lib/session/connection.ts) and
+  [session store](../apps/web/src/lib/session/store.ts): connection lifecycle and streamed state.
+- [Telemetry buffer](../apps/web/src/lib/session/telemetry-buffer.ts): client telemetry history.
 - [Pages](../apps/web/src/pages) and [translations](../apps/web/src/i18n): dashboard presentation.
 
 ## Playback boundaries

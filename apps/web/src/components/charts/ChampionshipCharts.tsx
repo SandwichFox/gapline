@@ -11,7 +11,7 @@ import {
 } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { dashedAmong } from '../../lib/focus';
+import { dashedAmong } from '../../lib/session/focus';
 import { Card } from '../ui/Card';
 import { LineChart, type Series } from './LineChart';
 import { Chip } from '../ui/Panel';

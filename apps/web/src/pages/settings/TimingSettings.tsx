@@ -2,8 +2,8 @@ import { Clapperboard, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { PRESET_IDS, useLayout } from '../../lib/layout';
-import { DEFAULT_COLUMNS, useSettings, type ColumnId } from '../../lib/settings';
+import { PRESET_IDS, useLayout } from '../../lib/ui/layout';
+import { DEFAULT_COLUMNS, useSettings, type ColumnId } from '../../lib/ui/settings';
 import { CheckChips, Choice, Row, Rows, SwitchRow } from './controls';
 
 /** The timing tower, race control, favourite drivers, the dashboard's layouts and the overlay. */

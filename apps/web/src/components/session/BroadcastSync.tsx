@@ -5,8 +5,8 @@ import { parseClock, parseUtc, selectDriverRows } from '@gapline/core';
 import { Minus, Plus, Save, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSettings } from '../../lib/settings';
-import { playbackNow, useSession } from '../../lib/store';
+import { useSettings } from '../../lib/ui/settings';
+import { playbackNow, useSession } from '../../lib/session/store';
 
 /** Current time at the live edge on F1's clock. */
 function liveEdge(): number {

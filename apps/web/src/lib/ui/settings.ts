@@ -8,7 +8,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_APPEARANCE, type Appearance } from './appearance';
 import type { ThemeId } from './themes';
-import type { Language } from '../i18n/languages';
+import type { Language } from '../../i18n/languages';
 
 export type ColumnId =
   | 'gap'

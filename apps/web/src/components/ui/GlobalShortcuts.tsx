@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { toggleFullscreen } from '../../lib/fullscreen';
-import { PRESET_IDS, useLayout } from '../../lib/layout';
+import { toggleFullscreen } from '../../lib/ui/fullscreen';
+import { PRESET_IDS, useLayout } from '../../lib/ui/layout';
 import { CommandPalette } from './CommandPalette';
 import { ShortcutsHelp } from './ShortcutsHelp';
 

@@ -1,11 +1,11 @@
 // Before the stored state is read: what F1 Dash stored moves to Gapline's keys.
-import '../../lib/storage-migration';
+import '../../lib/ui/storage-migration';
 import { CircleAlert, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useServerStatus } from '../../lib/api';
-import { formatDate } from '../../lib/format';
+import { useServerStatus } from '../../lib/data/api';
+import { formatDate } from '../../lib/ui/format';
 
 /** Warn this long before the F1 TV token runs out. */
 const WARN_MS = 48 * 3600_000;

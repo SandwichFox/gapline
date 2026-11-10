@@ -3,11 +3,11 @@
 import type { ScheduleRound, ScheduleSession } from '@gapline/core';
 import { Bell, BellRing, CalendarDays, Radio } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useRoundWeather } from '../../lib/api';
-import { formatDate } from '../../lib/format';
-import { chooseLiveSource } from '../../lib/game';
-import { forecastDue, sessionLength, splitDuration } from '../../lib/schedule';
-import { useSettings } from '../../lib/settings';
+import { useRoundWeather } from '../../lib/data/api';
+import { formatDate } from '../../lib/ui/format';
+import { chooseLiveSource } from '../../lib/data/game';
+import { forecastDue, sessionLength, splitDuration } from '../../lib/data/schedule';
+import { useSettings } from '../../lib/ui/settings';
 import { PillLink } from '../ui/PageSection';
 import { ForecastLine } from '../ui/WeatherIcon';
 

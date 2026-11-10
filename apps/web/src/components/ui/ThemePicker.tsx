@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSettings } from '../../lib/settings';
-import { PALETTES, THEME_IDS, type ThemeId } from '../../lib/themes';
+import { useSettings } from '../../lib/ui/settings';
+import { PALETTES, THEME_IDS, type ThemeId } from '../../lib/ui/themes';
 
 /** What a theme's card shows: its page, panels and text (dark and light are the F1 design's own). */
 function look(theme: ThemeId): { page: string; panel: string; ink: string } {

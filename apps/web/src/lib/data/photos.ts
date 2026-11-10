@@ -2,7 +2,7 @@
 
 import type { SeasonResponse } from '@gapline/core';
 import { useCallback } from 'react';
-import { largeHeadshot } from '../components/profile/parts';
+import { largeHeadshot } from '../../components/profile/parts';
 import { useHeadshots } from './api';
 import { driverPhoto } from './f1media';
 

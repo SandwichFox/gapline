@@ -2,7 +2,7 @@
 // tooltip listing every highlighted series, and a legend when more than one series is highlighted.
 
 import { useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { useElementWidth } from '../../lib/hooks';
+import { useElementWidth } from '../../lib/session/hooks';
 
 export interface Series {
   id: string;

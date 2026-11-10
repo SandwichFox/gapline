@@ -4,7 +4,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { nationalityFlag, teamCar, teamLogo } from '../../lib/f1media';
+import { nationalityFlag, teamCar, teamLogo } from '../../lib/data/f1media';
 import { Headshot, Photo, SplitName, TeamCar, TeamLogo } from './parts';
 
 /** The points, and how far behind the leader they are when that is asked for. */

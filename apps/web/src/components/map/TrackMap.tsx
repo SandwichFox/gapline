@@ -12,13 +12,20 @@ import { Maximize2, Minimize2, SlidersHorizontal } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { useServerStatus } from '../../lib/api';
-import { buildGeometry, crossMark, lapSpan, pathOf, sectorPaths, useSessionCircuit } from '../../lib/circuit';
-import { useCircuitGeo } from '../../lib/geo';
-import { MAP3D_LIGHTS, useSettings } from '../../lib/settings';
-import { useTrackZones } from '../../lib/zones';
-import { carFrameClock, useSession } from '../../lib/store';
-import { useUi } from '../../lib/ui';
+import { useServerStatus } from '../../lib/data/api';
+import {
+  buildGeometry,
+  crossMark,
+  lapSpan,
+  pathOf,
+  sectorPaths,
+  useSessionCircuit,
+} from '../../lib/data/circuit';
+import { useCircuitGeo } from '../../lib/data/geo';
+import { MAP3D_LIGHTS, useSettings } from '../../lib/ui/settings';
+import { useTrackZones } from '../../lib/data/zones';
+import { carFrameClock, useSession } from '../../lib/session/store';
+import { useUi } from '../../lib/ui/ui';
 import { MapDriverOverlay } from './MapDriverOverlay';
 import { Empty } from '../ui/Panel';
 

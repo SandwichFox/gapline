@@ -18,10 +18,10 @@ import { DriverCard } from '../components/profile/cards';
 import { DriverChip, DriverIdentity } from '../components/profile/identity';
 import { Headshot } from '../components/profile/parts';
 import { TopBar } from '../components/ui/TopBar';
-import { useSeason } from '../lib/api';
-import { countryFlag } from '../lib/f1media';
-import { formatDate } from '../lib/format';
-import { usePhotos } from '../lib/photos';
+import { useSeason } from '../lib/data/api';
+import { countryFlag } from '../lib/data/f1media';
+import { formatDate } from '../lib/ui/format';
+import { usePhotos } from '../lib/data/photos';
 import { YearSelect } from './Schedule';
 
 type View = 'gp' | 'matrix' | 'distribution';

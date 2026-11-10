@@ -2,7 +2,7 @@
 // whiskers to the furthest values within 1.5 interquartile ranges, and outliers as dots.
 
 import type { BoxStats } from '@gapline/core';
-import { useElementWidth } from '../../lib/hooks';
+import { useElementWidth } from '../../lib/session/hooks';
 import { niceTicks } from './LineChart';
 
 export interface BoxRow {

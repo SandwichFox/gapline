@@ -13,9 +13,9 @@ import { Link } from 'react-router';
 import { Headshot, Photo, SplitName, TeamLogo } from '../components/profile/parts';
 import { StatTile, StatTiles } from '../components/ui/StatTiles';
 import { TopBar } from '../components/ui/TopBar';
-import { usePitStops, useSeason } from '../lib/api';
-import { countryFlag, nationalityFlag, teamLogo } from '../lib/f1media';
-import { usePhotos } from '../lib/photos';
+import { usePitStops, useSeason } from '../lib/data/api';
+import { countryFlag, nationalityFlag, teamLogo } from '../lib/data/f1media';
+import { usePhotos } from '../lib/data/photos';
 import { SeasonState, teamName, useYear } from './Drivers';
 import { YearSelect } from './Schedule';
 

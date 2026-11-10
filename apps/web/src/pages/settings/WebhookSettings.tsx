@@ -5,8 +5,8 @@ import { SCHEDULE_KINDS, WEBHOOK_FORMATS, type WebhookFormat, type WebhookView }
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ALERT_GROUPS } from '../../lib/push';
-import { useSettings } from '../../lib/settings';
+import { ALERT_GROUPS } from '../../lib/data/push';
+import { useSettings } from '../../lib/ui/settings';
 import {
   createWebhook,
   deleteWebhook,
@@ -14,7 +14,7 @@ import {
   testWebhook,
   updateWebhook,
   type WebhookForm,
-} from '../../lib/webhooks';
+} from '../../lib/data/webhooks';
 import { Button, CheckChips, Choice, Row, Rows, StatusLine, SwitchRow } from './controls';
 
 const INPUT = 'w-full max-w-md rounded-md border border-line bg-surface-2 px-3 py-1.5 text-sm';

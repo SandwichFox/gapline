@@ -9,9 +9,9 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Hero, HeroBadge } from '../../components/ui/Hero';
 import { PillLink } from '../../components/ui/PageSection';
-import { forgetAdmin, readAdmin, storeAdmin } from '../../lib/admin';
-import { checkAdmin } from '../../lib/admin-api';
-import { ApiError, useServerStatus } from '../../lib/api';
+import { forgetAdmin, readAdmin, storeAdmin } from '../../lib/data/admin';
+import { checkAdmin } from '../../lib/data/admin-api';
+import { ApiError, useServerStatus } from '../../lib/data/api';
 import { Button, Row, Rows } from '../settings/controls';
 import { AdminCard, MaintenanceCard, StatusCard, StatusTiles, StorageCard, WebhooksCard } from './cards';
 

@@ -1,8 +1,8 @@
 import { selectDriverRows } from '@gapline/core';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSession } from '../../lib/store';
-import { useUi } from '../../lib/ui';
+import { useSession } from '../../lib/session/store';
+import { useUi } from '../../lib/ui/ui';
 import { DriverDetails } from '../driver/DriverDetails';
 import { DriverHeader } from '../driver/DriverHeader';
 import { Empty } from '../ui/Panel';

@@ -31,14 +31,21 @@ import {
   useSeason,
   useServerStatus,
   useStandings,
-} from '../lib/api';
-import { countryFlag, teamLogo } from '../lib/f1media';
-import { formatDate } from '../lib/format';
-import { chooseLiveSource, useGameSessions } from '../lib/game';
-import { useWallNow } from '../lib/hooks';
-import { usePhotos } from '../lib/photos';
-import { focusRound, forecastDue, lastRace, nextSession, roundStatus, sessionLength } from '../lib/schedule';
-import { useSettings } from '../lib/settings';
+} from '../lib/data/api';
+import { countryFlag, teamLogo } from '../lib/data/f1media';
+import { formatDate } from '../lib/ui/format';
+import { chooseLiveSource, useGameSessions } from '../lib/data/game';
+import { useWallNow } from '../lib/session/hooks';
+import { usePhotos } from '../lib/data/photos';
+import {
+  focusRound,
+  forecastDue,
+  lastRace,
+  nextSession,
+  roundStatus,
+  sessionLength,
+} from '../lib/data/schedule';
+import { useSettings } from '../lib/ui/settings';
 
 export function Home() {
   const { t } = useTranslation();

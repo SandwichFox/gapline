@@ -7,9 +7,9 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Hero, HeroBadge } from '../components/ui/Hero';
 import { PillSelect } from '../components/ui/PillSelect';
-import { ACCENTS } from '../lib/appearance';
-import { newOverlayKey, overlayKey, useSettings } from '../lib/settings';
-import { useSession } from '../lib/store';
+import { ACCENTS } from '../lib/ui/appearance';
+import { newOverlayKey, overlayKey, useSettings } from '../lib/ui/settings';
+import { useSession } from '../lib/session/store';
 import {
   CYCLE,
   DEFAULT_OVERLAY,

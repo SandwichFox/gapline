@@ -2,12 +2,12 @@ import { radioNames, selectTeamRadio, teamColor } from '@gapline/core';
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useRadioTranscripts } from '../../lib/api';
-import { formatTimeOfDay } from '../../lib/format';
-import { usePlaybackNow } from '../../lib/hooks';
-import { useSettings } from '../../lib/settings';
-import { useSession } from '../../lib/store';
-import { useUi } from '../../lib/ui';
+import { useRadioTranscripts } from '../../lib/data/api';
+import { formatTimeOfDay } from '../../lib/ui/format';
+import { usePlaybackNow } from '../../lib/session/hooks';
+import { useSettings } from '../../lib/ui/settings';
+import { useSession } from '../../lib/session/store';
+import { useUi } from '../../lib/ui/ui';
 import { Chip, Empty } from '../ui/Panel';
 
 export function radioUrl(sessionPath: string | undefined, clipPath: string): string | undefined {

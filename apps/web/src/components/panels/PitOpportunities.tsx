@@ -5,9 +5,9 @@
 import { stopCosts, type PitLossMode } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useStrategy } from '../../lib/strategy';
-import { useSession } from '../../lib/store';
-import { useUi } from '../../lib/ui';
+import { useStrategy } from '../../lib/session/strategy';
+import { useSession } from '../../lib/session/store';
+import { useUi } from '../../lib/ui/ui';
 import { Chip, Empty } from '../ui/Panel';
 import { TyreBadge } from '../ui/TyreBadge';
 

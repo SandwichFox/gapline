@@ -2,7 +2,7 @@ import type { DriverRow } from '@gapline/core';
 import { Star } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSettings } from '../../lib/settings';
+import { useSettings } from '../../lib/ui/settings';
 
 /** Headshot, name, team and the favourite star; `children` adds controls on the right. */
 export function DriverHeader({ row, children }: { row: DriverRow; children?: ReactNode }) {

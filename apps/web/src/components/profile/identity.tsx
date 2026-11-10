@@ -4,7 +4,7 @@
 
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { nationalityFlag, teamLogo } from '../../lib/f1media';
+import { nationalityFlag, teamLogo } from '../../lib/data/f1media';
 import { Headshot, TeamLogo } from './parts';
 
 export interface DriverLike {

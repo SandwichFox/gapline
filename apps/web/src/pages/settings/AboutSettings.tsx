@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useServerStatus, type ServerStatus } from '../../lib/api';
+import { useServerStatus, type ServerStatus } from '../../lib/data/api';
 import { Row, Rows, StatusLine } from './controls';
 
 /** Where the data comes from right now, and what Gapline is. */

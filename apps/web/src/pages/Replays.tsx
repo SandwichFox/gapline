@@ -12,10 +12,10 @@ import { ContinueWatching, SpoilerControl } from '../components/ui/SpoilerContro
 import { PillLink, Section } from '../components/ui/PageSection';
 import { PillSelect } from '../components/ui/PillSelect';
 import { TopBar } from '../components/ui/TopBar';
-import { replayDownloadUrl, useCatalog, useSchedule } from '../lib/api';
-import { countryFlag } from '../lib/f1media';
-import { dateSpan, formatDate, place } from '../lib/format';
-import { useGameSessions, type GameSessionEntry } from '../lib/game';
+import { replayDownloadUrl, useCatalog, useSchedule } from '../lib/data/api';
+import { countryFlag } from '../lib/data/f1media';
+import { dateSpan, formatDate, place } from '../lib/ui/format';
+import { useGameSessions, type GameSessionEntry } from '../lib/data/game';
 
 const FIRST_YEAR = 1996;
 /** Seasons with sectors, telemetry and radio: OpenF1 without a token, F1's archive with one. */

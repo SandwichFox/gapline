@@ -1,12 +1,12 @@
 import { CAR, drsState, selectDriverRows, type CarSample } from '@gapline/core';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { dashedSet } from '../../lib/focus';
-import { formatNumber, formatSpeed, speedUnitLabel } from '../../lib/format';
-import { usePlaybackNow } from '../../lib/hooks';
-import { useSettings } from '../../lib/settings';
-import { useSession } from '../../lib/store';
-import { useUi } from '../../lib/ui';
+import { dashedSet } from '../../lib/session/focus';
+import { formatNumber, formatSpeed, speedUnitLabel } from '../../lib/ui/format';
+import { usePlaybackNow } from '../../lib/session/hooks';
+import { useSettings } from '../../lib/ui/settings';
+import { useSession } from '../../lib/session/store';
+import { useUi } from '../../lib/ui/ui';
 import { LineChart, type Series } from '../charts/LineChart';
 import { Empty } from '../ui/Panel';
 

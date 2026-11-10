@@ -1,7 +1,7 @@
 // Per-device replay progress. Explicit shared timestamps and laps always take precedence.
 
 // Before the stored state is read: what F1 Dash stored moves to Gapline's keys.
-import './storage-migration';
+import '../ui/storage-migration';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 

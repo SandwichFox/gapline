@@ -1,8 +1,8 @@
 import { Bookmark, Check, LayoutGrid, Maximize, Minimize, Pencil, Save, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useFullscreen } from '../../lib/fullscreen';
-import { MAX_USER_PRESETS, PANEL_IDS, PRESET_IDS, useLayout, type PresetId } from '../../lib/layout';
+import { useFullscreen } from '../../lib/ui/fullscreen';
+import { MAX_USER_PRESETS, PANEL_IDS, PRESET_IDS, useLayout, type PresetId } from '../../lib/ui/layout';
 import { PANELS } from '../../panels/registry';
 import { PillSelect } from '../ui/PillSelect';
 

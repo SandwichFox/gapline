@@ -8,12 +8,12 @@ import {
 } from '@gapline/core';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLiveWeather } from '../../lib/api';
-import { formatTemp, formatTimeOfDay } from '../../lib/format';
-import { useIsGame } from '../../lib/game';
-import { usePlaybackNow } from '../../lib/hooks';
-import { useSettings } from '../../lib/settings';
-import { selectSessionEnded, useSession } from '../../lib/store';
+import { useLiveWeather } from '../../lib/data/api';
+import { formatTemp, formatTimeOfDay } from '../../lib/ui/format';
+import { useIsGame } from '../../lib/data/game';
+import { usePlaybackNow } from '../../lib/session/hooks';
+import { useSettings } from '../../lib/ui/settings';
+import { selectSessionEnded, useSession } from '../../lib/session/store';
 import { BarDivider, TopBar } from '../ui/TopBar';
 import { TrackStatusPill } from '../ui/TrackStatusPill';
 import { WeatherIcon } from '../ui/WeatherIcon';
