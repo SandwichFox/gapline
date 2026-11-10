@@ -1,8 +1,8 @@
 // On-track battles from intervals and their trend.
 
-import type { DriverRow } from '../selectors';
-import type { LapRecord } from '../state';
-import { parseGap } from '../time';
+import type { DriverRow } from '../state/selectors';
+import type { LapRecord } from '../state/state';
+import { parseGap } from '../state/time';
 
 export interface BattlePair {
   ahead: string;

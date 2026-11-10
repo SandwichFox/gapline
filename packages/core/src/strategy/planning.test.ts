@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyEvents, createState } from '../state';
-import type { FeedEvent } from '../types';
-import type { DriverRow } from '../selectors';
+import { applyEvents, createState } from '../state/state';
+import type { FeedEvent } from '../state/types';
+import type { DriverRow } from '../state/selectors';
 import {
   classifyWithPenalties,
   parsePenalty,

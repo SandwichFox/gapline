@@ -12,9 +12,9 @@ import { ChevronLeft, Timer } from 'lucide-react';
 import { useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
-import { Card } from '../components/Card';
+import { Card } from '../components/ui/Card';
 import { TeamCard } from '../components/profile/cards';
-import { LineChart, type Series } from '../components/LineChart';
+import { LineChart, type Series } from '../components/charts/LineChart';
 import {
   Headshot,
   HeadToHeadBars,
@@ -24,8 +24,8 @@ import {
   TeamFactsList,
   TeamLogo,
 } from '../components/profile/parts';
-import { StatTile, StatTiles } from '../components/StatTiles';
-import { TopBar } from '../components/TopBar';
+import { StatTile, StatTiles } from '../components/ui/StatTiles';
+import { TopBar } from '../components/ui/TopBar';
 import { useSeason } from '../lib/api';
 import { teamCar } from '../lib/f1media';
 import { teamFacts } from '../lib/teamfacts';

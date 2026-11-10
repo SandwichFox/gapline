@@ -1,11 +1,11 @@
-// Draws Gapline's icons from its mark (apps/web/src/components/Mark.tsx): the favicon, the app's
+// Draws Gapline's icons from its mark (apps/web/src/components/ui/Mark.tsx): the favicon, the app's
 // icons for home screens, the notifications' badge, and the browser extension's. Run `pnpm icons`
 // after changing the mark; `pnpm icons badge` draws only the files whose name has "badge" in it.
 
 import { chromium } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const mark = readFileSync('apps/web/src/components/Mark.tsx', 'utf8');
+const mark = readFileSync('apps/web/src/components/ui/Mark.tsx', 'utf8');
 const constant = (name) => mark.match(new RegExp(`${name} =\\s*'([^']+)'`))[1];
 const [, , vw, vh] = constant('MARK_VIEWBOX').split(' ').map(Number);
 const PATH = constant('MARK_PATH');

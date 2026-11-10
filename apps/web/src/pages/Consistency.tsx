@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Headshot, TeamLogo } from '../components/profile/parts';
-import { TopBar } from '../components/TopBar';
+import { TopBar } from '../components/ui/TopBar';
 import { useSeason } from '../lib/api';
 import { teamLogo } from '../lib/f1media';
 import { usePhotos } from '../lib/photos';

@@ -1,12 +1,12 @@
 import { boxStats, fastestLaps, filterLaps, formatLapTime, type SessionLaps } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BoxPlot, type BoxRow } from '../../components/BoxPlot';
-import { Card } from '../../components/Card';
-import { LineChart, type Series } from '../../components/LineChart';
-import { Chip } from '../../components/Panel';
+import { BoxPlot, type BoxRow } from '../../components/charts/BoxPlot';
+import { Card } from '../../components/ui/Card';
+import { LineChart, type Series } from '../../components/charts/LineChart';
+import { Chip } from '../../components/ui/Panel';
 import { Headshot, largeHeadshot } from '../../components/profile/parts';
-import { StatTile, StatTiles } from '../../components/StatTiles';
+import { StatTile, StatTiles } from '../../components/ui/StatTiles';
 import { useHeadshots } from '../../lib/api';
 import { dashedAmong } from '../../lib/focus';
 

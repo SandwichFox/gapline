@@ -11,7 +11,7 @@ import { adminSettings, adminStorage, clearCaches, reconnectLive, setF1tvToken }
 import { deleteSession, useServerStatus } from '../../lib/api';
 import { formatBytes, formatDate } from '../../lib/format';
 import { deleteWebhook, listWebhooks, testWebhook } from '../../lib/webhooks';
-import { HeroTile } from '../../components/Hero';
+import { HeroTile } from '../../components/ui/Hero';
 import { Button, Row, Rows, StatusLine } from '../settings/controls';
 
 /** A card in the settings' style: a heading and its rows. */

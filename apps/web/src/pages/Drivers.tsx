@@ -12,9 +12,9 @@ import { ArrowLeftRight, ChevronLeft, Grid3x3 } from 'lucide-react';
 import { useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { Card } from '../components/Card';
+import { Card } from '../components/ui/Card';
 import { DriverCard } from '../components/profile/cards';
-import { LineChart, type Series } from '../components/LineChart';
+import { LineChart, type Series } from '../components/charts/LineChart';
 import {
   FinishDistribution,
   GridToFinish,
@@ -29,8 +29,8 @@ import {
   StripTile,
   TeamLogo,
 } from '../components/profile/parts';
-import { StatTile, StatTiles } from '../components/StatTiles';
-import { TopBar } from '../components/TopBar';
+import { StatTile, StatTiles } from '../components/ui/StatTiles';
+import { TopBar } from '../components/ui/TopBar';
 import { useSeason } from '../lib/api';
 import { teamLogo } from '../lib/f1media';
 import { usePhotos } from '../lib/photos';

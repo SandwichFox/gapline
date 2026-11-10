@@ -1,9 +1,9 @@
-import { SpoilerControl } from '../../components/SpoilerControl';
+import { SpoilerControl } from '../../components/ui/SpoilerControl';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../../lib/settings';
 import { Choice, Row, Rows } from './controls';
 import { Globe } from 'lucide-react';
-import { LanguageFlag } from '../../components/LanguageFlag';
+import { LanguageFlag } from '../../components/ui/LanguageFlag';
 import { LANGUAGE_NAMES, LANGUAGES } from '../../i18n/languages';
 
 /** Language, where the app opens, times and units. */

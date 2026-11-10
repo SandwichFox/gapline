@@ -1,0 +1,159 @@
+import { radioNames, selectTeamRadio, teamColor } from '@gapline/core';
+import { Pause, Play } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useRadioTranscripts } from '../../lib/api';
+import { formatTimeOfDay } from '../../lib/format';
+import { usePlaybackNow } from '../../lib/hooks';
+import { useSettings } from '../../lib/settings';
+import { useSession } from '../../lib/store';
+import { useUi } from '../../lib/ui';
+import { Chip, Empty } from '../ui/Panel';
+
+export function radioUrl(sessionPath: string | undefined, clipPath: string): string | undefined {
+  if (!sessionPath) return undefined;
+  return `/api/radio?path=${encodeURIComponent(sessionPath + clipPath)}`;
+}
+
+/** Clips to fetch transcripts for at a time: the most recent of those shown. */
+const TRANSCRIBE = 30;
+
+export function TeamRadio({ driver }: { driver?: string }) {
+  const { t, i18n } = useTranslation();
+  const state = useSession((s) => s.state);
+  const drivers = state.topics.DriverList ?? {};
+  const sessionPath = state.topics.SessionInfo?.Path;
+  const gmtOffset = state.topics.SessionInfo?.GmtOffset;
+  const timeZone = useSettings((s) => s.timeZone);
+  const selected = useUi((s) => s.selected);
+  const [onlySelected, setOnlySelected] = useState(false);
+  const now = usePlaybackNow(5000);
+  const clips = useMemo(() => selectTeamRadio(state), [state]);
+  const filterBy = driver ?? (onlySelected ? selected : undefined);
+  const visible = filterBy ? clips.filter((c) => c.num === filterBy) : clips;
+  const radioTranslate = useSettings((s) => s.radioTranslate);
+  const setSettings = useSettings((s) => s.set);
+  const german = i18n.language.startsWith('de');
+  const driverList = state.topics.DriverList;
+  const names = useMemo(() => radioNames(driverList), [driverList]);
+  const paths = sessionPath ? visible.slice(0, TRANSCRIBE).map((c) => sessionPath + c.path) : [];
+  const transcripts = useRadioTranscripts(paths, names).data?.items ?? {};
+  const anyText = Object.values(transcripts).some((x) => x.state === 'done' && x.en);
+
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState<string>();
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const a = new Audio();
+    audio.current = a;
+    a.ontimeupdate = () => setProgress(a.duration ? a.currentTime / a.duration : 0);
+    a.onended = () => setPlaying(undefined);
+    a.onerror = () => setPlaying(undefined);
+    return () => {
+      a.pause();
+      audio.current = null;
+    };
+  }, []);
+
+  const toggle = (url: string) => {
+    const a = audio.current;
+    if (!a) return;
+    if (playing === url) {
+      a.pause();
+      setPlaying(undefined);
+      return;
+    }
+    a.src = url;
+    setProgress(0);
+    void a.play().then(
+      () => setPlaying(url),
+      () => setPlaying(undefined),
+    );
+  };
+
+  return (
+    <div className="flex h-full flex-col">
+      {!driver ? (
+        <div className="flex items-center gap-1 border-b border-line px-2 py-1.5">
+          <Chip active={!onlySelected} onClick={() => setOnlySelected(false)}>
+            {t('radio.all')}
+          </Chip>
+          <Chip active={onlySelected} onClick={() => setOnlySelected(true)}>
+            {t('radio.selected')}
+          </Chip>
+          {german && anyText ? (
+            <span className="ml-auto">
+              <Chip
+                active={radioTranslate}
+                onClick={() => setSettings({ radioTranslate: !radioTranslate })}
+                title={t('radio.translateTitle')}
+              >
+                DE
+              </Chip>
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+      {visible.length === 0 ? (
+        <Empty>{t('radio.empty')}</Empty>
+      ) : (
+        <ul className="scroll-thin min-h-0 flex-1 overflow-auto" data-testid="team-radio">
+          {visible.map((c) => {
+            const d = drivers[c.num];
+            const url = radioUrl(sessionPath, c.path);
+            const isPlaying = url !== undefined && playing === url;
+            const fresh = c.t !== undefined && now - c.t < 60_000 && now >= c.t;
+            const text = sessionPath ? transcripts[sessionPath + c.path] : undefined;
+            return (
+              <li key={c.id} className={`border-b border-line/50 px-3 py-1.5 ${fresh ? 'flash-in' : ''}`}>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={!url}
+                    onClick={() => url && toggle(url)}
+                    aria-label={isPlaying ? t('radio.pause') : t('radio.play')}
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-3 text-ink-1 hover:bg-ink-1 hover:text-page disabled:opacity-40"
+                  >
+                    {isPlaying ? <Pause size={13} /> : <Play size={13} className="ml-0.5" />}
+                  </button>
+                  <span
+                    className="h-4 w-1 rounded-sm"
+                    style={{ background: teamColor(d?.TeamColour) }}
+                    aria-hidden
+                  />
+                  <span className="w-9 font-bold">{d?.Tla ?? c.num}</span>
+                  <span className="min-w-0 flex-1 truncate text-xs text-ink-3">{d?.TeamName}</span>
+                  {isPlaying ? (
+                    <span className="h-1 w-14 overflow-hidden rounded bg-surface-3" aria-hidden>
+                      <span className="block h-full bg-ink-1" style={{ width: `${progress * 100}%` }} />
+                    </span>
+                  ) : null}
+                  <span className="text-[0.6875rem] text-ink-3 tabular">
+                    {formatTimeOfDay(c.t, timeZone, gmtOffset)}
+                  </span>
+                </div>
+                {text?.state === 'done' && text.en ? (
+                  <p
+                    className="mt-1 pl-9 text-xs leading-snug text-ink-2"
+                    title={german && radioTranslate && text.de ? text.en : undefined}
+                    data-testid="radio-text"
+                  >
+                    {german && radioTranslate && text.de ? text.de : text.en}
+                  </p>
+                ) : text?.state === 'pending' ? (
+                  <p className="mt-1 pl-9 text-xs text-ink-3 italic" data-testid="radio-pending">
+                    {t('radio.transcribing')}
+                  </p>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {anyText ? (
+        <p className="border-t border-line px-3 py-1 text-[0.625rem] text-ink-3">{t('radio.auto')}</p>
+      ) : null}
+    </div>
+  );
+}

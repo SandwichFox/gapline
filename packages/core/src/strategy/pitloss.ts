@@ -1,7 +1,7 @@
 // How much time a pit stop costs right now.
 
-import type { LapRecord, PitStopRecord } from '../state';
-import { trackStatusSeverity } from '../state';
+import type { LapRecord, PitStopRecord } from '../state/state';
+import { trackStatusSeverity } from '../state/state';
 import { cleanLaps, median } from './pace';
 
 export type PitLossMode = 'normal' | 'sc' | 'vsc';

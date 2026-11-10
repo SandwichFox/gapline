@@ -8,9 +8,9 @@
 //   FIA STEWARDS: DRIVE THROUGH PENALTY FOR CAR 10 (GAS) - …
 //   FIA STEWARDS: 10 SECOND STOP/GO PENALTY FOR CAR 18 (STR) - …
 
-import { selectRaceControl, type DriverRow } from '../selectors';
-import type { F1State } from '../state';
-import { parseGap } from '../time';
+import { selectRaceControl, type DriverRow } from '../state/selectors';
+import type { F1State } from '../state/state';
+import { parseGap } from '../state/time';
 
 export type PenaltyKind = 'time' | 'driveThrough' | 'stopGo';
 

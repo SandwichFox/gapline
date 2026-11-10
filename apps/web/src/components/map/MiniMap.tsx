@@ -1,0 +1,85 @@
+// The 3D map's mini map: the whole circuit, small, with the cars on it, for the views that ride
+// along with one car (heli, chase, onboard), where the rest of the field is out of sight.
+
+import { interpolatePosSmooth, teamColor, type DriverRow } from '@gapline/core';
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { pathOf, type Geometry } from '../../lib/circuit';
+import { carFrameClock, useSession } from '../../lib/store';
+
+export function MiniMap({
+  geometry,
+  rows,
+  selected,
+}: {
+  geometry: Geometry;
+  rows: DriverRow[];
+  selected: string | undefined;
+}) {
+  const { t } = useTranslation();
+  const svg = useRef<SVGSVGElement>(null);
+  const dots = useRef(new Map<string, SVGCircleElement>());
+  const s = geometry.size;
+
+  useEffect(() => {
+    const win = svg.current?.ownerDocument.defaultView ?? window;
+    const renderTime = carFrameClock();
+    let raf = 0;
+    const frame = () => {
+      raf = win.requestAnimationFrame(frame);
+      const renderT = renderTime();
+      if (renderT === undefined) return;
+      const { telemetry } = useSession.getState();
+      for (const [num, el] of dots.current) {
+        const p = interpolatePosSmooth(telemetry.pos.get(num) ?? [], renderT);
+        el.style.display = p ? '' : 'none';
+        if (!p) continue;
+        const [x, y] = geometry.project(p.x, p.y);
+        el.setAttribute('cx', x.toFixed(1));
+        el.setAttribute('cy', y.toFixed(1));
+      }
+    };
+    raf = win.requestAnimationFrame(frame);
+    return () => win.cancelAnimationFrame(raf);
+  }, [geometry]);
+
+  const cars = rows.filter((r) => !r.retired);
+  // The selected car last, so that it is drawn on top.
+  const ordered = [...cars.filter((r) => r.num !== selected), ...cars.filter((r) => r.num === selected)];
+  return (
+    <div
+      data-testid="map3d-minimap"
+      className="pointer-events-none absolute bottom-16 left-2 h-28 w-36 rounded-lg border border-line/60 bg-surface-1/80 p-1.5 shadow-lg backdrop-blur-sm"
+    >
+      <svg
+        ref={svg}
+        viewBox={geometry.viewBox}
+        className="size-full"
+        role="img"
+        aria-label={t('map.options.miniMap')}
+      >
+        <path
+          d={pathOf(geometry.track, true)}
+          fill="none"
+          stroke="var(--ink-3)"
+          strokeWidth={s * 0.02}
+          strokeLinejoin="round"
+        />
+        {ordered.map((r) => (
+          <circle
+            key={r.num}
+            ref={(el) => {
+              if (el) dots.current.set(r.num, el);
+              else dots.current.delete(r.num);
+            }}
+            style={{ display: 'none' }}
+            r={s * (r.num === selected ? 0.045 : 0.028)}
+            fill={teamColor(r.color.slice(1))}
+            stroke={r.num === selected ? 'var(--ink-1)' : 'var(--surface-1)'}
+            strokeWidth={s * (r.num === selected ? 0.012 : 0.006)}
+          />
+        ))}
+      </svg>
+    </div>
+  );
+}

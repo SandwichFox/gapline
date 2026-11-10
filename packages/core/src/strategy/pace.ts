@@ -1,7 +1,7 @@
 // Pace and tyre degradation from completed laps.
 
-import type { LapRecord } from '../state';
-import { trackStatusSeverity } from '../state';
+import type { LapRecord } from '../state/state';
+import { trackStatusSeverity } from '../state/state';
 
 const median = (xs: number[]) => {
   if (!xs.length) return undefined;

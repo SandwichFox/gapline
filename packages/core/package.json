@@ -6,7 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./token": "./src/token.ts",
+    "./token": "./src/protocol/token.ts",
     "./messages": "./src/messages.ts"
   },
   "scripts": {
