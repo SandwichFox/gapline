@@ -14,7 +14,7 @@ test('the summary of a race: the result with open penalties added, and the rest'
   const summary = page.getByTestId('summary');
   await expect(summary.getByRole('heading', { level: 1 })).toContainText('Demo Grand Prix');
   // KOV wins; BRE's five seconds from lap 17, never served, drop it from third to fifth.
-  const rows = page.getByTestId('summary-result').locator('li');
+  const rows = page.getByTestId('summary-result').locator('tbody tr');
   await expect(rows).toHaveCount(10);
   await expect(rows.first()).toContainText('KOV');
   await expect(rows.first()).toContainText('20 laps');

@@ -5,8 +5,8 @@
 import { Check, ChevronDown, Copy, RefreshCw } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Hero, HeroBadge } from '../components/Hero';
 import { PillSelect } from '../components/PillSelect';
-import { TopBar } from '../components/TopBar';
 import { ACCENTS } from '../lib/appearance';
 import { newOverlayKey, overlayKey, useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
@@ -132,7 +132,12 @@ export function Stream() {
 
   return (
     <div className="page flex flex-col gap-4" data-testid="stream">
-      <TopBar title={t('stream.title')} subtitle={t('stream.subtitle')} />
+      <Hero
+        eyebrow={<HeroBadge>OBS</HeroBadge>}
+        title={t('stream.title')}
+        subtitle={t('stream.subtitle')}
+        testId="stream-hero"
+      />
 
       <details className="group rounded-panel border border-line bg-surface-1 px-4 py-3 text-sm">
         <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold">

@@ -12,6 +12,7 @@ import { HeadToHeadBars, Photo, SplitName, TeamLogo } from '../components/profil
 import { PillSelect } from '../components/PillSelect';
 import { TopBar } from '../components/TopBar';
 import { useSeason } from '../lib/api';
+import { nationalityFlag } from '../lib/f1media';
 import { SeasonState, teamName } from './Drivers';
 import { usePhotos } from '../lib/photos';
 import { YearSelect } from './Schedule';
@@ -137,6 +138,7 @@ function Body({
 
   const half = (id: string, color: string, side: 'a' | 'b') => {
     const d = names.get(id)!;
+    const flag = nationalityFlag(d.nationality, 48);
     return (
       <div
         className={`podium-card relative flex min-h-44 min-w-0 flex-1 overflow-hidden rounded-panel p-4 ${side === 'b' ? 'flex-row-reverse text-right' : ''}`}
@@ -154,11 +156,26 @@ function Body({
           className={`absolute bottom-0 h-[92%] object-contain object-bottom max-sm:opacity-40 ${side === 'a' ? 'right-0' : 'left-0 -scale-x-100'}`}
         />
         <div className={`relative flex min-w-0 flex-col ${side === 'b' ? 'items-end' : ''}`}>
-          {pick(side, id)}
+          <div className={`flex items-center gap-2 ${side === 'b' ? 'flex-row-reverse' : ''}`}>
+            {pick(side, id)}
+            {flag ? (
+              <img
+                src={flag}
+                alt={d.nationality}
+                title={d.nationality}
+                loading="lazy"
+                className="h-3.5 w-5 shrink-0 rounded-[2px] object-cover ring-1 ring-black/20"
+                data-testid="nationality-flag"
+              />
+            ) : null}
+          </div>
           <Link to={`/drivers/${id}?year=${season.year}`} className="mt-2 hover:underline">
             <SplitName name={d.name} className="text-2xl" />
           </Link>
-          <span className="text-xs text-white/75">{teamName(season, d.team)}</span>
+          <span className="text-xs text-white/75">
+            {teamName(season, d.team)}
+            {d.number ? <span className="ml-2 font-display font-bold text-white">{d.number}</span> : null}
+          </span>
           <span className="mt-auto font-display text-3xl font-black tabular">
             {c[side].points} <span className="text-xs font-semibold">{t('home.pts')}</span>
           </span>
