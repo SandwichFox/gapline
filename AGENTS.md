@@ -1,6 +1,6 @@
 # Working on Gapline
 
-This is the shared repository guide for coding agents. `CLAUDE.md` imports this file.
+This is the shared development and workflow guide for the repository.
 See `README.md` for features, configuration and user guides.
 See `CONTRIBUTING.md` for contributor setup, `docs/architecture.md` for code navigation,
 and `docs/troubleshooting.md` for common problems.
@@ -88,13 +88,13 @@ Never push or merge to `main` yourself. Every change goes through a pull request
 maintainer reviews and merges.
 
 1. Work on a branch under `testing/` with a short, descriptive English name in kebab-case,
-   for example `testing/discord-webhooks`. Never use `claude/...` branches or generated
+   for example `testing/discord-webhooks`. Never use tool-prefixed branches or random
    placeholder names such as `fervent-brahmagupta-9shmnf`. If a session starts on such a
    branch, rename it before the first push.
 2. Commit only the task's changes, run the checks above and push the branch. Do not add
-   `Co-authored-by` trailers or any AI agent attribution to commit messages.
+   `Co-authored-by` trailers or any agent/tool attribution to commit messages.
 3. Open a pull request against `main` using `.github/pull_request_template.md`, and list
-   the checks you ran and their results without any AI agent or generated-by footers.
+   the checks you ran and their results without any generated-by or agent footers.
 4. Watch the `CI` and `Docker image` runs on the pull request and fix failures on the same
    branch. If `main` has advanced, merge `origin/main` into the branch, resolve conflicts,
    rerun the checks and push again. Never force-push a branch someone else is using.
