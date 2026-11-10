@@ -6,6 +6,12 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Summary, stream overlays, driver comparison and consistency in the new design:** the session
+  summary and OBS overlay manager now open on a racing-red header, with the summary's classification
+  in the new table style with driver photos, team logos and white action pills (including a link to
+  the session's lap analysis). Driver comparison cards show each driver's nationality flag and car
+  number, the consistency matrix uses the new tabs and shows driver photos and team logos, and the
+  command palette (`Ctrl`/`⌘` `K`) includes the Season, Analysis, F1 25 and Admin pages.
 - **Analysis, F1 25, admin and settings in the new design:** these pages now open on the
   racing-red header of the start page. Analysis shows the session there with its flag, its other
   sessions and white action pills, and its fastest laps with driver photos. F1 25 progress puts the

@@ -7,8 +7,11 @@ import { ChevronLeft } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { Headshot, TeamLogo } from '../components/profile/parts';
 import { TopBar } from '../components/ui/TopBar';
 import { useSeason } from '../lib/api';
+import { teamLogo } from '../lib/f1media';
+import { usePhotos } from '../lib/photos';
 import { SeasonState, useYear } from './Drivers';
 import { YearSelect } from './Schedule';
 
@@ -18,6 +21,7 @@ export function Consistency() {
   const { t } = useTranslation();
   const [year, setYear] = useYear();
   const { data, isLoading, error } = useSeason(year);
+  const photos = usePhotos(year, data);
   const [kind, setKind] = useState<SpreadKind>('race');
   const [sort, setSort] = useState<Sort>('avg');
   const sprints = data?.rounds.some((r) => r.sprint) ?? false;
@@ -74,25 +78,22 @@ export function Consistency() {
       <SeasonState year={year} season={data} isLoading={isLoading} error={error} onYear={setYear} />
       {data?.drivers.length ? (
         <section className="rounded-panel border border-line bg-surface-1 p-4">
-          <div className="mb-3 flex flex-wrap items-center gap-3">
-            <div
-              className="inline-flex rounded-full border border-line bg-surface-2 p-0.5 text-sm"
-              role="group"
-            >
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-line">
+            <div className="seg flex text-sm md:text-base" role="group">
               {kinds.map((k) => (
                 <button
                   key={k}
                   type="button"
                   aria-pressed={shown === k}
                   onClick={() => setKind(k)}
-                  className={`rounded-full px-3 py-1 font-semibold ${shown === k ? 'bg-surface-1 text-ink-1 shadow-sm' : 'text-ink-3 hover:text-ink-1'}`}
+                  className="py-2"
                   data-testid={`consistency-${k}`}
                 >
                   {t(`consistency.kind.${k}`)}
                 </button>
               ))}
             </div>
-            <p className="text-xs text-ink-3">{t(`consistency.about.${shown}`)}</p>
+            <p className="pb-1 text-xs text-ink-3">{t(`consistency.about.${shown}`)}</p>
           </div>
           <div className="overflow-x-auto">
             <table
@@ -154,11 +155,26 @@ export function Consistency() {
                       <td className="sticky left-0 z-10 bg-surface-1 py-0.5 pr-3 whitespace-nowrap">
                         <Link
                           to={`/drivers/${r.id}?year=${year}`}
-                          className="inline-flex items-center gap-1.5 font-semibold hover:underline"
+                          className="group inline-flex items-center gap-2 font-semibold"
                         >
-                          <span className="h-3.5 w-1 rounded-sm" style={{ background: color }} />
-                          <span className="sm:hidden">{d?.code ?? r.id}</span>
-                          <span className="max-sm:hidden">{d?.name ?? r.id}</span>
+                          <Headshot
+                            urls={photos(r.id, 120)}
+                            name={d?.name ?? r.id}
+                            color={color}
+                            className="size-6 text-[0.5rem]"
+                          />
+                          {d?.team && teamLogo(d.team, year) ? (
+                            <TeamLogo
+                              id={d.team}
+                              year={year}
+                              height={48}
+                              className="h-3.5 w-4 shrink-0 max-sm:hidden"
+                            />
+                          ) : (
+                            <span className="h-3.5 w-1 shrink-0 rounded-sm" style={{ background: color }} />
+                          )}
+                          <span className="group-hover:underline sm:hidden">{d?.code ?? r.id}</span>
+                          <span className="group-hover:underline max-sm:hidden">{d?.name ?? r.id}</span>
                         </Link>
                       </td>
                       {r.counts.map((n, i) => (

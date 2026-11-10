@@ -3,9 +3,10 @@ import { Command } from 'cmdk';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { useServerStatus } from '../../lib/api';
 import { connection } from '../../lib/connection';
 import { fullscreenSupported, toggleFullscreen } from '../../lib/fullscreen';
-import { useIsGame } from '../../lib/game';
+import { useGameSessions, useIsGame } from '../../lib/game';
 import { PANEL_IDS, PRESET_IDS, useLayout } from '../../lib/layout';
 import { useSettings } from '../../lib/settings';
 import { copyShareLink } from '../../lib/share';
@@ -35,6 +36,8 @@ export function CommandPalette({
   const mode = useSession((s) => s.mode);
   // Lining up with the TV is for F1's broadcast, not the game.
   const game = useIsGame();
+  const hasGame = (useGameSessions().data?.length ?? 0) > 0;
+  const adminEnabled = useServerStatus().data?.adminEnabled;
   const rows = useMemo(() => selectDriverRows(state), [state]);
   const { select, openDrawer, setCompare, setStrategy } = useUi();
   const settings = useSettings();
@@ -244,12 +247,16 @@ export function CommandPalette({
             ['/replays', 'nav.replays'],
             ['/schedule', 'nav.schedule'],
             ['/standings', 'nav.standings'],
+            ['/season', 'nav.season'],
             ['/drivers', 'nav.drivers'],
             ['/drivers/compare', 'driverCompare.title'],
             ['/drivers/consistency', 'consistency.title'],
             ['/teams', 'nav.teams'],
             ['/teams/pitstops', 'pitSeason.title'],
+            ['/analysis', 'nav.analysis'],
+            ...(hasGame ? [['/f1-25', 'nav.game'] as const] : []),
             ['/settings', 'nav.settings'],
+            ...(adminEnabled ? [['/admin', 'admin.title'] as const] : []),
             ['/stream', 'stream.title'],
           ].map(([to, key]) => (
             <Command.Item key={to} value={`go ${t(key!)}`} onSelect={run(() => void navigate(to!))}>
