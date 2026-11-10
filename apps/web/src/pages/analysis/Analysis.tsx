@@ -7,10 +7,10 @@ import { Download as DownloadIcon, FileText, Play, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useSearchParams } from 'react-router';
-import { PillDownload, PillLink } from '../../components/PageSection';
-import { Hero, HeroBadge, HeroFlag } from '../../components/Hero';
-import { PillSelect } from '../../components/PillSelect';
-import { TopBar } from '../../components/TopBar';
+import { PillDownload, PillLink } from '../../components/ui/PageSection';
+import { Hero, HeroBadge, HeroFlag } from '../../components/ui/Hero';
+import { PillSelect } from '../../components/ui/PillSelect';
+import { TopBar } from '../../components/ui/TopBar';
 import {
   ApiError,
   deleteSession,

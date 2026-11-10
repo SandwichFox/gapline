@@ -1,9 +1,9 @@
 # Gapline token: building from source
 
 The extension is written by hand in TypeScript (`apps/extension/src`, plus
-`packages/core/src/token.ts`) and bundled with esbuild into one script for the background and one
-for the popup and settings pages. Nothing is minified, and no third-party code is bundled: esbuild
-is the only build tool, and `@types/chrome` only provides types.
+`packages/core/src/protocol/token.ts`) and bundled with esbuild into one script for the background
+and one for the popup and settings pages. Nothing is minified, and no third-party code is bundled:
+esbuild is the only build tool, and `@types/chrome` only provides types.
 
 ## Requirements
 
@@ -40,5 +40,5 @@ settings with that server's admin token. It sends nothing anywhere else.
 - `apps/extension/src/background.ts` watches the cookie and checks the dashboard every hour
 - `apps/extension/src/sync.ts` picks the newest token and sends it to the dashboard
 - `apps/extension/src/page.ts` is the popup and the settings page
-- `packages/core/src/token.ts` reads the token (a JWT) out of the cookie
+- `packages/core/src/protocol/token.ts` reads the token (a JWT) out of the cookie
 - `apps/extension/static` has the manifest, HTML, CSS, icons and translations

@@ -18,10 +18,10 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import { NextSessionHero } from '../components/NextSession';
-import { PillSelect } from '../components/PillSelect';
-import { TopBar } from '../components/TopBar';
-import { ForecastLine, WeatherAttribution } from '../components/WeatherIcon';
+import { NextSessionHero } from '../components/session/NextSession';
+import { PillSelect } from '../components/ui/PillSelect';
+import { TopBar } from '../components/ui/TopBar';
+import { ForecastLine, WeatherAttribution } from '../components/ui/WeatherIcon';
 import { useRoundWeather, useSchedule, useSeason, useServerStatus } from '../lib/api';
 import { countryFlag } from '../lib/f1media';
 import { dateSpan, formatDate, place } from '../lib/format';

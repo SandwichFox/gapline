@@ -4,7 +4,7 @@ import type {
   SeasonResult,
   SeasonRound,
   StandingsResponse,
-} from '../../packages/core/src/api';
+} from '../../packages/core/src/protocol/api';
 
 // A small season for the season page and the standings charts: three rounds raced (the second
 // with a sprint), one to come. Final order: VER 66, LEC 64, NOR 59, HAM 34, PIA 27, RUS 23.

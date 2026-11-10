@@ -14,11 +14,11 @@ import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Link, useSearchParams } from 'react-router';
-import { Card } from '../components/Card';
-import { Hero, HeroBadge, HeroTile } from '../components/Hero';
-import { LineChart, type Series } from '../components/LineChart';
-import { Chip } from '../components/Panel';
-import { PillSelect } from '../components/PillSelect';
+import { Card } from '../components/ui/Card';
+import { Hero, HeroBadge, HeroTile } from '../components/ui/Hero';
+import { LineChart, type Series } from '../components/charts/LineChart';
+import { Chip } from '../components/ui/Panel';
+import { PillSelect } from '../components/ui/PillSelect';
 import { formatDate } from '../lib/format';
 import { useGameProgress } from '../lib/game';
 

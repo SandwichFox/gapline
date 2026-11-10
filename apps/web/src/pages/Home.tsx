@@ -15,13 +15,13 @@ import { Bell, BellRing, CalendarDays, ChevronRight, Gamepad2, Play, Radio, Time
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { CircuitOutline } from '../components/CircuitOutline';
-import { Countdown } from '../components/NextSession';
-import { MoreLink, PillLink } from '../components/PageSection';
+import { CircuitOutline } from '../components/map/CircuitOutline';
+import { Countdown } from '../components/session/NextSession';
+import { MoreLink, PillLink } from '../components/ui/PageSection';
 import { Headshot, Photo, SplitName, TeamLogo } from '../components/profile/parts';
-import { ContinueWatching, SpoilerControl, SpoilerNotice } from '../components/SpoilerControl';
-import { Move, useStandingMoves } from '../components/StandingsMove';
-import { ForecastLine } from '../components/WeatherIcon';
+import { ContinueWatching, SpoilerControl, SpoilerNotice } from '../components/ui/SpoilerControl';
+import { Move, useStandingMoves } from '../components/charts/StandingsMove';
+import { ForecastLine } from '../components/ui/WeatherIcon';
 import {
   useCatalog,
   usePitStops,

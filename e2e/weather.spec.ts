@@ -1,4 +1,4 @@
-import type { RoundWeather, ScheduleResponse } from '../packages/core/src/api';
+import type { RoundWeather, ScheduleResponse } from '../packages/core/src/protocol/api';
 import { expect, test } from '@playwright/test';
 
 // The calendar's forecasts, with the schedule and Open-Meteo's answer stood in for (no network).

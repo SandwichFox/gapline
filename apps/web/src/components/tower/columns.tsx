@@ -13,8 +13,8 @@ import type { TFunction } from 'i18next';
 import type { CSSProperties, ReactNode } from 'react';
 import { formatNumber, formatSpeed } from '../../lib/format';
 import type { ColumnId, TowerView } from '../../lib/settings';
-import { Gained } from '../Gained';
-import { TyreBadge } from '../TyreBadge';
+import { Gained } from '../panels/Gained';
+import { TyreBadge } from '../ui/TyreBadge';
 import {
   BrakeCell,
   CELL_COLOR,

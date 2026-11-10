@@ -3,7 +3,7 @@
 // which only needs their type, doesn't ship zod.
 
 import { z } from 'zod';
-import { MAX_DELAY_MS } from './protocol';
+import { MAX_DELAY_MS } from './protocol/protocol';
 
 /** The key that ties overlays to the dashboard they follow (see the server's ws/channels). */
 export const OverlayChannel = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);

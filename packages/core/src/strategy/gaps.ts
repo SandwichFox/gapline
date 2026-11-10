@@ -2,9 +2,9 @@
 // point (same lap, same sector line) gives an exact time gap, also for lapped cars, where the
 // feed's GapToLeader only says "1L".
 
-import type { Derived } from '../state';
-import { parseGap } from '../time';
-import type { DriverRow } from '../selectors';
+import type { Derived } from '../state/state';
+import { parseGap } from '../state/time';
+import type { DriverRow } from '../state/selectors';
 
 /** Time (ms) by which `b` follows `a` at the latest timing point both passed; undefined without one. */
 export function gapAtCommonPoint(points: Derived['points'], a: string, b: string): number | undefined {

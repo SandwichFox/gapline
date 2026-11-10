@@ -12,7 +12,7 @@ const out = 'dist';
 const downloads = '../web/public/downloads';
 const root = '../..';
 /** The source as reviewers build it, from the repository's root (see REVIEW.md). */
-const SOURCES = ['tsconfig.base.json', 'packages/core/package.json', 'packages/core/src/token.ts'];
+const SOURCES = ['tsconfig.base.json', 'packages/core/package.json', 'packages/core/src/protocol/token.ts'];
 const OWN_SOURCES = ['package.json', 'build.mjs', 'tsconfig.json', 'REVIEW.md', 'src', 'static'];
 
 // chromeWebStore: the extension's page on the Chrome Web Store, once it is there (see store/).
