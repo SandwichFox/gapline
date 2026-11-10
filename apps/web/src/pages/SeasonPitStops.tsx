@@ -11,8 +11,8 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Headshot, Photo, SplitName, TeamLogo } from '../components/profile/parts';
-import { StatTile, StatTiles } from '../components/StatTiles';
-import { TopBar } from '../components/TopBar';
+import { StatTile, StatTiles } from '../components/ui/StatTiles';
+import { TopBar } from '../components/ui/TopBar';
 import { usePitStops, useSeason } from '../lib/api';
 import { countryFlag, nationalityFlag, teamLogo } from '../lib/f1media';
 import { usePhotos } from '../lib/photos';

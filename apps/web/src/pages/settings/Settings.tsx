@@ -5,7 +5,7 @@ import { Bell, Info, KeyRound, Palette, SlidersHorizontal, Timer, type LucideIco
 import { useEffect, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
-import { Hero, HeroBadge } from '../../components/Hero';
+import { Hero, HeroBadge } from '../../components/ui/Hero';
 import { useServerStatus } from '../../lib/api';
 import { AboutSettings } from './AboutSettings';
 import { AppearanceSettings } from './AppearanceSettings';

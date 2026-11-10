@@ -18,11 +18,12 @@ credential requirements.
 
 ## Where to look
 
-- [Core state](../packages/core/src/state.ts) and [delta merging](../packages/core/src/merge.ts):
-  turning topic updates into session state.
-- [Selectors](../packages/core/src/selectors.ts) and [strategy](../packages/core/src/strategy):
-  deriving timing and strategy information from that state.
-- [Protocol](../packages/core/src/protocol.ts): shared WebSocket message definitions.
+- [Core state](../packages/core/src/state/state.ts) and
+  [delta merging](../packages/core/src/state/merge.ts): turning topic updates into session state.
+- [Selectors](../packages/core/src/state/selectors.ts) and
+  [strategy](../packages/core/src/strategy): deriving timing and strategy information from that
+  state.
+- [Protocol](../packages/core/src/protocol/protocol.ts): shared WebSocket message definitions.
 - [Server sources](../apps/server/src/sources): replay providers and external data adapters.
 - [Timeline](../apps/server/src/timeline/timeline.ts) and
   [playback cursor](../apps/server/src/timeline/cursor.ts): reconstruction, seeking, delay and speed.

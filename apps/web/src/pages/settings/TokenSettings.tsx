@@ -8,7 +8,7 @@ import { api, ApiError, useServerStatus } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { useToast } from '../../lib/toast';
 import { bookmarklet, useTokenHandoff } from '../../lib/token-handoff';
-import { BrowserLogo, type Browser } from '../../components/BrowserLogo';
+import { BrowserLogo, type Browser } from '../../components/ui/BrowserLogo';
 import { Button, Row, Rows, StatusLine } from './controls';
 
 /**

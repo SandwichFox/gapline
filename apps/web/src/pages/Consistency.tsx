@@ -7,7 +7,7 @@ import { ChevronLeft } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { TopBar } from '../components/TopBar';
+import { TopBar } from '../components/ui/TopBar';
 import { useSeason } from '../lib/api';
 import { SeasonState, useYear } from './Drivers';
 import { YearSelect } from './Schedule';

@@ -5,8 +5,8 @@
 import { Check, ChevronDown, Copy, RefreshCw } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PillSelect } from '../components/PillSelect';
-import { TopBar } from '../components/TopBar';
+import { PillSelect } from '../components/ui/PillSelect';
+import { TopBar } from '../components/ui/TopBar';
 import { ACCENTS } from '../lib/appearance';
 import { newOverlayKey, overlayKey, useSettings } from '../lib/settings';
 import { useSession } from '../lib/store';
@@ -28,7 +28,7 @@ import {
   type Preset,
   type Widget,
 } from '../overlay/params';
-import { LanguageFlag } from '../components/LanguageFlag';
+import { LanguageFlag } from '../components/ui/LanguageFlag';
 import { isLanguage, LANGUAGE_NAMES, LANGUAGES } from '../i18n/languages';
 
 /** Browser source sizes that fit each widget at scale 1. */

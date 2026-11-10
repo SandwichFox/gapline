@@ -11,8 +11,8 @@ import {
 import { Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatNumber, formatSpeed } from '../../lib/format';
-import { TyreBadge } from '../TyreBadge';
-import { YouBadge } from '../YouBadge';
+import { TyreBadge } from '../ui/TyreBadge';
+import { YouBadge } from '../ui/YouBadge';
 
 export const CELL_COLOR: Record<CellColor, string> = {
   purple: 'text-t-purple',

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { CatalogResponse, ResultsResponse, ScheduleResponse } from '../packages/core/src/api';
+import type { CatalogResponse, ResultsResponse, ScheduleResponse } from '../packages/core/src/protocol/api';
 import { standingsFixture } from './fixtures/season';
 
 // The start page, and where the app opens: Home, or Live while a session is on.

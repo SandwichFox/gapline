@@ -13,7 +13,7 @@ import {
 import { Download, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LineChart, type Series } from '../../components/LineChart';
+import { LineChart, type Series } from '../../components/charts/LineChart';
 import { telemetryCsvUrl, useLapTelemetries } from '../../lib/api';
 import { dashedAmong } from '../../lib/focus';
 
