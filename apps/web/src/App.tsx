@@ -65,6 +65,7 @@ const PAGES = [
   Results,
   Settings,
   Stream,
+  Summary,
 ];
 
 /** The page the browser opened on, loaded: the app renders after it. */
@@ -94,6 +95,7 @@ export function loadOpeningPage(): Promise<unknown> {
     settings: Settings,
     admin: Admin,
     stream: Stream,
+    summary: Summary,
   };
   return page[first]?.preload() ?? Promise.resolve();
 }

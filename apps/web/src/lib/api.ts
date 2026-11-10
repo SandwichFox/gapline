@@ -137,6 +137,7 @@ export function useHeadshots(year: number) {
   return useQuery({
     queryKey: ['headshots', year],
     queryFn: () => api<Record<string, string>>(`/api/headshots/${year}`),
+    enabled: year >= 2023,
     staleTime: 60 * 60_000,
     retry: false,
   });
