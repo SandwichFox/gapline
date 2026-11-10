@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { PANELS } from '../panels/registry';
+import { PANELS } from '../../panels/registry';
 import { MAX_USER_PRESETS, PRESETS, restoreLayout, useLayout } from './layout';
 
 describe('user layout presets', () => {

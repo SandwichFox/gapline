@@ -21,7 +21,7 @@ import { TyreStrategy } from '../components/panels/TyreStrategy';
 import { Undercut } from '../components/panels/Undercut';
 import { Weather } from '../components/panels/Weather';
 import { WheelOfDoom } from '../components/panels/WheelOfDoom';
-import type { PanelId } from '../lib/layout';
+import type { PanelId } from '../lib/ui/layout';
 
 export interface PanelDef {
   /** i18n key of the title. */

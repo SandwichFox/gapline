@@ -2,8 +2,8 @@ import { selectDriverRows } from '@gapline/core';
 import { X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSession } from '../../lib/store';
-import { useUi } from '../../lib/ui';
+import { useSession } from '../../lib/session/store';
+import { useUi } from '../../lib/ui/ui';
 import { DriverDetails } from '../driver/DriverDetails';
 import { DriverHeader } from '../driver/DriverHeader';
 

@@ -1,7 +1,7 @@
 import { teamColor } from '@gapline/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSession } from '../../lib/store';
+import { useSession } from '../../lib/session/store';
 import { Chip, Empty } from '../ui/Panel';
 
 export function ChampionshipPrediction() {

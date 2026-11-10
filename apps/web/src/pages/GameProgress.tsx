@@ -19,8 +19,8 @@ import { Hero, HeroBadge, HeroTile } from '../components/ui/Hero';
 import { LineChart, type Series } from '../components/charts/LineChart';
 import { Chip } from '../components/ui/Panel';
 import { PillSelect } from '../components/ui/PillSelect';
-import { formatDate } from '../lib/format';
-import { useGameProgress } from '../lib/game';
+import { formatDate } from '../lib/ui/format';
+import { useGameProgress } from '../lib/data/game';
 
 const SHORT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
 

@@ -4,10 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { isGameSession, type GameProgressResponse, type SessionMeta } from '@gapline/core';
 import { api } from './api';
-import { PRESET_IDS, useLayout } from './layout';
-import { useSettings } from './settings';
-import { useSession } from './store';
-import { useUi } from './ui';
+import { PRESET_IDS, useLayout } from '../ui/layout';
+import { useSettings } from '../ui/settings';
+import { useSession } from '../session/store';
+import { useUi } from '../ui/ui';
 
 export interface GameStatus {
   enabled: boolean;

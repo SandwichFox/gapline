@@ -2,12 +2,12 @@ import { selectWeather, weatherCondition } from '@gapline/core';
 import { ArrowUp, CloudRain, Droplets, Gauge, Sun, Thermometer, Wind } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLiveWeather } from '../../lib/api';
-import { formatNumber, formatTemp } from '../../lib/format';
-import { useIsGame } from '../../lib/game';
-import { useWallNow } from '../../lib/hooks';
-import { useSettings } from '../../lib/settings';
-import { useSession } from '../../lib/store';
+import { useLiveWeather } from '../../lib/data/api';
+import { formatNumber, formatTemp } from '../../lib/ui/format';
+import { useIsGame } from '../../lib/data/game';
+import { useWallNow } from '../../lib/session/hooks';
+import { useSettings } from '../../lib/ui/settings';
+import { useSession } from '../../lib/session/store';
 import { Empty } from '../ui/Panel';
 import { ForecastLine, WeatherAttribution, WeatherIcon } from '../ui/WeatherIcon';
 

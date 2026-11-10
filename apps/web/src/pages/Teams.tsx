@@ -26,11 +26,11 @@ import {
 } from '../components/profile/parts';
 import { StatTile, StatTiles } from '../components/ui/StatTiles';
 import { TopBar } from '../components/ui/TopBar';
-import { useSeason } from '../lib/api';
-import { teamCar } from '../lib/f1media';
-import { teamFacts } from '../lib/teamfacts';
+import { useSeason } from '../lib/data/api';
+import { teamCar } from '../lib/data/f1media';
+import { teamFacts } from '../lib/data/teamfacts';
 import { SeasonState, useYear } from './Drivers';
-import { usePhotos } from '../lib/photos';
+import { usePhotos } from '../lib/data/photos';
 import { YearSelect } from './Schedule';
 
 /** The drivers who raced for a team, most races first. */

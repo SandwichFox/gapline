@@ -1,8 +1,8 @@
 import { formatLapTime, trackStatusSeverity } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { dashedSet, useFocusDrivers } from '../../lib/focus';
-import { useUi } from '../../lib/ui';
+import { dashedSet, useFocusDrivers } from '../../lib/session/focus';
+import { useUi } from '../../lib/ui/ui';
 import { LineChart, type Series } from './LineChart';
 import { Chip, Empty } from '../ui/Panel';
 

@@ -3,19 +3,19 @@ import { Command } from 'cmdk';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useServerStatus } from '../../lib/api';
-import { connection } from '../../lib/connection';
-import { fullscreenSupported, toggleFullscreen } from '../../lib/fullscreen';
-import { useGameSessions, useIsGame } from '../../lib/game';
-import { PANEL_IDS, PRESET_IDS, useLayout } from '../../lib/layout';
-import { useSettings } from '../../lib/settings';
-import { copyShareLink } from '../../lib/share';
-import { useSession } from '../../lib/store';
-import { useUi } from '../../lib/ui';
+import { useServerStatus } from '../../lib/data/api';
+import { connection } from '../../lib/session/connection';
+import { fullscreenSupported, toggleFullscreen } from '../../lib/ui/fullscreen';
+import { useGameSessions, useIsGame } from '../../lib/data/game';
+import { PANEL_IDS, PRESET_IDS, useLayout } from '../../lib/ui/layout';
+import { useSettings } from '../../lib/ui/settings';
+import { copyShareLink } from '../../lib/ui/share';
+import { useSession } from '../../lib/session/store';
+import { useUi } from '../../lib/ui/ui';
 // Not the panels' registry, nor the replay player: either would bring the whole dashboard into the
 // app's first load, which every page waits for. (A panel's title is `panels.<id>`.)
-import { replayActions, SPEEDS } from '../../lib/replay-actions';
-import { baseTheme } from '../../lib/themes';
+import { replayActions, SPEEDS } from '../../lib/session/replay-actions';
+import { baseTheme } from '../../lib/ui/themes';
 import { LANGUAGE_NAMES, LANGUAGES } from '../../i18n/languages';
 
 export function CommandPalette({

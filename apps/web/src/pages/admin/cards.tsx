@@ -6,11 +6,17 @@ import { Trash2 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { readAdmin, tokenCountdown } from '../../lib/admin';
-import { adminSettings, adminStorage, clearCaches, reconnectLive, setF1tvToken } from '../../lib/admin-api';
-import { deleteSession, useServerStatus } from '../../lib/api';
-import { formatBytes, formatDate } from '../../lib/format';
-import { deleteWebhook, listWebhooks, testWebhook } from '../../lib/webhooks';
+import { readAdmin, tokenCountdown } from '../../lib/data/admin';
+import {
+  adminSettings,
+  adminStorage,
+  clearCaches,
+  reconnectLive,
+  setF1tvToken,
+} from '../../lib/data/admin-api';
+import { deleteSession, useServerStatus } from '../../lib/data/api';
+import { formatBytes, formatDate } from '../../lib/ui/format';
+import { deleteWebhook, listWebhooks, testWebhook } from '../../lib/data/webhooks';
 import { HeroTile } from '../../components/ui/Hero';
 import { Button, Row, Rows, StatusLine } from '../settings/controls';
 

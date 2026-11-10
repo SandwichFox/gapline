@@ -1,9 +1,9 @@
 import { formatLapTime, referencePace, selectDriverRows, type DriverRow } from '@gapline/core';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { dashedSet } from '../../lib/focus';
-import { useSession } from '../../lib/store';
-import { useUi } from '../../lib/ui';
+import { dashedSet } from '../../lib/session/focus';
+import { useSession } from '../../lib/session/store';
+import { useUi } from '../../lib/ui/ui';
 import { LineChart } from '../charts/LineChart';
 import { Empty } from '../ui/Panel';
 import { TyreBadge } from '../ui/TyreBadge';

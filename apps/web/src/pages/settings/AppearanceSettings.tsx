@@ -6,8 +6,8 @@ import {
   PANEL_GAP,
   RADIUS,
   TEXT_SCALE,
-} from '../../lib/appearance';
-import { useSettings } from '../../lib/settings';
+} from '../../lib/ui/appearance';
+import { useSettings } from '../../lib/ui/settings';
 import { ThemePicker } from '../../components/ui/ThemePicker';
 import { Button, Choice, Row, Rows, Slider } from './controls';
 

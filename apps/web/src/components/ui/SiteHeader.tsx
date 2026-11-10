@@ -4,7 +4,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
-import { useSession } from '../../lib/store';
+import { useSession } from '../../lib/session/store';
 import { Mark } from './Mark';
 
 export interface PageLink {

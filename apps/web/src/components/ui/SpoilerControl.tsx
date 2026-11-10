@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useSettings } from '../../lib/settings';
-import { useReplayProgress } from '../../lib/replay-progress';
+import { useSettings } from '../../lib/ui/settings';
+import { useReplayProgress } from '../../lib/session/replay-progress';
 
 export function SpoilerControl() {
   const { t } = useTranslation();

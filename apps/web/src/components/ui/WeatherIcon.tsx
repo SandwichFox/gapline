@@ -12,8 +12,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatTemp } from '../../lib/format';
-import { useSettings } from '../../lib/settings';
+import { formatTemp } from '../../lib/ui/format';
+import { useSettings } from '../../lib/ui/settings';
 
 const ICONS: Record<WeatherCondition, LucideIcon> = {
   clear: Sun,

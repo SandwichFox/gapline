@@ -9,8 +9,8 @@ import {
   PushPermissionError,
   pushSupported,
   sendTest,
-} from '../../lib/push';
-import { useSettings } from '../../lib/settings';
+} from '../../lib/data/push';
+import { useSettings } from '../../lib/ui/settings';
 import { Button, CheckChips, Row, Rows, SwitchRow } from './controls';
 import { WebhookSettings } from './WebhookSettings';
 

@@ -31,9 +31,9 @@ import {
 } from '../components/profile/parts';
 import { StatTile, StatTiles } from '../components/ui/StatTiles';
 import { TopBar } from '../components/ui/TopBar';
-import { useSeason } from '../lib/api';
-import { teamLogo } from '../lib/f1media';
-import { usePhotos } from '../lib/photos';
+import { useSeason } from '../lib/data/api';
+import { teamLogo } from '../lib/data/f1media';
+import { usePhotos } from '../lib/data/photos';
 import { YearSelect } from './Schedule';
 
 export function useYear(): [number, (y: number) => void] {

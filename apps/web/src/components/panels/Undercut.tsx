@@ -18,9 +18,9 @@ import {
 } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { prepareReplay, useMeetingLongRuns } from '../../lib/api';
-import { useStrategy } from '../../lib/strategy';
-import { useSession } from '../../lib/store';
+import { prepareReplay, useMeetingLongRuns } from '../../lib/data/api';
+import { useStrategy } from '../../lib/session/strategy';
+import { useSession } from '../../lib/session/store';
 import { Empty } from '../ui/Panel';
 import { TyreBadge } from '../ui/TyreBadge';
 

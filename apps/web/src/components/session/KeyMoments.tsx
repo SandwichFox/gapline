@@ -25,10 +25,10 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { connection } from '../../lib/connection';
-import { usePlaybackNow } from '../../lib/hooks';
-import { useSettings, type MomentFilter } from '../../lib/settings';
-import { playbackNow, useSession } from '../../lib/store';
+import { connection } from '../../lib/session/connection';
+import { usePlaybackNow } from '../../lib/session/hooks';
+import { useSettings, type MomentFilter } from '../../lib/ui/settings';
+import { playbackNow, useSession } from '../../lib/session/store';
 import { PillSelect } from '../ui/PillSelect';
 
 export const MOMENT_FILTERS: readonly MomentFilter[] = ['all', 'passes', 'pits', 'fastest', 'control'];

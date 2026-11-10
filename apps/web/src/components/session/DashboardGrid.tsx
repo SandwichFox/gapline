@@ -4,11 +4,11 @@ import { createPortal } from 'react-dom';
 import ReactGridLayout, { useContainerWidth, type Layout } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import { useTranslation } from 'react-i18next';
-import { rowHeight } from '../../lib/appearance';
-import { PANEL_IDS, useLayout, type PanelId, type PanelPlacement } from '../../lib/layout';
-import { pipSupported, syncTheme, usePopouts } from '../../lib/popout';
-import { useSettings } from '../../lib/settings';
-import { useAppearance } from '../../lib/use-appearance';
+import { rowHeight } from '../../lib/ui/appearance';
+import { PANEL_IDS, useLayout, type PanelId, type PanelPlacement } from '../../lib/ui/layout';
+import { pipSupported, syncTheme, usePopouts } from '../../lib/ui/popout';
+import { useSettings } from '../../lib/ui/settings';
+import { useAppearance } from '../../lib/ui/use-appearance';
 import { PANELS } from '../../panels/registry';
 import { Panel } from '../ui/Panel';
 

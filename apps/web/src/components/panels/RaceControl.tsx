@@ -2,10 +2,10 @@ import { selectRaceControl, translateRc, type RcMessage } from '@gapline/core';
 import { AlertTriangle, Car, Flag, Gauge, Info, Search, ShieldAlert } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatTimeOfDay } from '../../lib/format';
-import { usePlaybackNow } from '../../lib/hooks';
-import { useSettings } from '../../lib/settings';
-import { useSession } from '../../lib/store';
+import { formatTimeOfDay } from '../../lib/ui/format';
+import { usePlaybackNow } from '../../lib/session/hooks';
+import { useSettings } from '../../lib/ui/settings';
+import { useSession } from '../../lib/session/store';
 import { Chip, Empty } from '../ui/Panel';
 
 export type RcFilter = 'all' | 'flags' | 'sc' | 'stewards' | 'limits' | 'drs';

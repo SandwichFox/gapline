@@ -4,8 +4,8 @@
 import { interpolatePosSmooth, teamColor, type DriverRow } from '@gapline/core';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { pathOf, type Geometry } from '../../lib/circuit';
-import { carFrameClock, useSession } from '../../lib/store';
+import { pathOf, type Geometry } from '../../lib/data/circuit';
+import { carFrameClock, useSession } from '../../lib/session/store';
 
 export function MiniMap({
   geometry,

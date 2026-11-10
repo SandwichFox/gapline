@@ -7,8 +7,8 @@ import { LineChart, type Series } from '../../components/charts/LineChart';
 import { Chip } from '../../components/ui/Panel';
 import { Headshot, largeHeadshot } from '../../components/profile/parts';
 import { StatTile, StatTiles } from '../../components/ui/StatTiles';
-import { useHeadshots } from '../../lib/api';
-import { dashedAmong } from '../../lib/focus';
+import { useHeadshots } from '../../lib/data/api';
+import { dashedAmong } from '../../lib/session/focus';
 
 const CUTOFFS = [0, 1.05, 1.07, 1.1];
 

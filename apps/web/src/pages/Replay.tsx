@@ -5,16 +5,16 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { CatchUp } from '../components/session/CatchUp';
 import { SpoilerControl } from '../components/ui/SpoilerControl';
-import { progressEntry, resumeTime, useReplayProgress } from '../lib/replay-progress';
-import { playbackNow } from '../lib/store';
+import { progressEntry, resumeTime, useReplayProgress } from '../lib/session/replay-progress';
+import { playbackNow } from '../lib/session/store';
 import { Dashboard } from '../components/session/Dashboard';
 import { KeyMoments } from '../components/session/KeyMoments';
 import { ReplayControls, replayActions } from '../components/session/ReplayControls';
 import { TopBar } from '../components/ui/TopBar';
-import { prepareReplay, replayDownloadUrl, useReplayStatus } from '../lib/api';
-import { connection } from '../lib/connection';
-import { useShareParams } from '../lib/share';
-import { useSession } from '../lib/store';
+import { prepareReplay, replayDownloadUrl, useReplayStatus } from '../lib/data/api';
+import { connection } from '../lib/session/connection';
+import { useShareParams } from '../lib/ui/share';
+import { useSession } from '../lib/session/store';
 
 export function Replay() {
   const { t } = useTranslation();

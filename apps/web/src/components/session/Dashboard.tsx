@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { usePlayerFocus } from '../../lib/game';
+import { usePlayerFocus } from '../../lib/data/game';
 import { DashboardGrid } from './DashboardGrid';
 import { DriverDrawer } from './DriverDrawer';
 import { LayoutToolbar } from './LayoutToolbar';

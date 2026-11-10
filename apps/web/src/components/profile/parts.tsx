@@ -4,8 +4,8 @@
 import type { ProfileRound, HeadToHead, SeasonResult } from '@gapline/core';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { nationalityFlag, teamCar, teamLogo } from '../../lib/f1media';
-import type { TeamFacts } from '../../lib/teamfacts';
+import { nationalityFlag, teamCar, teamLogo } from '../../lib/data/f1media';
+import type { TeamFacts } from '../../lib/data/teamfacts';
 
 /** formula1.com serves headshots in several sizes; the pages want a larger one than OpenF1 links. */
 export const largeHeadshot = (url: string) => url.replace('/1col/', '/3col/');

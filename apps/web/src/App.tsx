@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router';
 import { AppShell } from './components/ui/AppShell';
-import { useServerStatus } from './lib/api';
-import { useSettings } from './lib/settings';
+import { useServerStatus } from './lib/data/api';
+import { useSettings } from './lib/ui/settings';
 
 // Each page is a chunk of its own: the one the browser opens on is fetched before the first
 // render, with the language; an OBS overlay loads none of the app's pages; the rest follow once

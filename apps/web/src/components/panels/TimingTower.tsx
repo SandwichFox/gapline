@@ -10,10 +10,10 @@ import {
 } from '@gapline/core';
 import { useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { usePlaybackNow } from '../../lib/hooks';
-import { useSettings, type ColumnId } from '../../lib/settings';
-import { useSession } from '../../lib/store';
-import { useUi } from '../../lib/ui';
+import { usePlaybackNow } from '../../lib/session/hooks';
+import { useSettings, type ColumnId } from '../../lib/ui/settings';
+import { useSession } from '../../lib/session/store';
+import { useUi } from '../../lib/ui/ui';
 import { Empty } from '../ui/Panel';
 import { availableViews, towerColumns, type Column } from '../tower/columns';
 import { ViewTabs } from '../tower/ViewTabs';

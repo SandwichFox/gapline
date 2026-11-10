@@ -5,9 +5,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { applyLanguage } from '../i18n';
-import { applyAppearance, DEFAULT_APPEARANCE } from '../lib/appearance';
-import { connection } from '../lib/connection';
-import { useSession } from '../lib/store';
+import { applyAppearance, DEFAULT_APPEARANCE } from '../lib/ui/appearance';
+import { connection } from '../lib/session/connection';
+import { useSession } from '../lib/session/store';
 import {
   parseOverlay,
   POSITIONS,

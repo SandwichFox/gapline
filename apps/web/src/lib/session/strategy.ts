@@ -17,9 +17,9 @@ import {
   type WheelCar,
 } from '@gapline/core';
 import { useMemo } from 'react';
-import { useCircuit } from './circuit';
+import { useCircuit } from '../data/circuit';
 import { useSession } from './store';
-import { useUi } from './ui';
+import { useUi } from '../ui/ui';
 
 export interface StrategyContext {
   rows: DriverRow[];

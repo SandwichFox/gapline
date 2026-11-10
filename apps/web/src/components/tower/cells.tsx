@@ -10,7 +10,7 @@ import {
 } from '@gapline/core';
 import { Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatNumber, formatSpeed } from '../../lib/format';
+import { formatNumber, formatSpeed } from '../../lib/ui/format';
 import { TyreBadge } from '../ui/TyreBadge';
 import { YouBadge } from '../ui/YouBadge';
 

@@ -4,8 +4,8 @@
 import { formatLapTime, selectDriverRows, selectLongRuns, type LongRun } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSession } from '../../lib/store';
-import { useUi } from '../../lib/ui';
+import { useSession } from '../../lib/session/store';
+import { useUi } from '../../lib/ui/ui';
 import { LineChart } from '../charts/LineChart';
 import { Chip, Empty } from '../ui/Panel';
 import { TyreBadge } from '../ui/TyreBadge';

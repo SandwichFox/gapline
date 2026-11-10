@@ -22,10 +22,10 @@ import { NextSessionHero } from '../components/session/NextSession';
 import { PillSelect } from '../components/ui/PillSelect';
 import { TopBar } from '../components/ui/TopBar';
 import { ForecastLine, WeatherAttribution } from '../components/ui/WeatherIcon';
-import { useRoundWeather, useSchedule, useSeason, useServerStatus } from '../lib/api';
-import { countryFlag } from '../lib/f1media';
-import { dateSpan, formatDate, place } from '../lib/format';
-import { useWallNow } from '../lib/hooks';
+import { useRoundWeather, useSchedule, useSeason, useServerStatus } from '../lib/data/api';
+import { countryFlag } from '../lib/data/f1media';
+import { dateSpan, formatDate, place } from '../lib/ui/format';
+import { useWallNow } from '../lib/session/hooks';
 import {
   focusRound,
   forecastDue,
@@ -33,8 +33,8 @@ import {
   roundStatus,
   sessionLength,
   type RoundStatus,
-} from '../lib/schedule';
-import { useSettings } from '../lib/settings';
+} from '../lib/data/schedule';
+import { useSettings } from '../lib/ui/settings';
 
 const NO_ROUNDS: ScheduleRound[] = [];
 

@@ -4,10 +4,10 @@
 import { selectDriverRows, type GameCar } from '@gapline/core';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatTemp } from '../../lib/format';
-import { useSettings } from '../../lib/settings';
-import { useSession } from '../../lib/store';
-import { useUi } from '../../lib/ui';
+import { formatTemp } from '../../lib/ui/format';
+import { useSettings } from '../../lib/ui/settings';
+import { useSession } from '../../lib/session/store';
+import { useUi } from '../../lib/ui/ui';
 import { Empty } from '../ui/Panel';
 import { TyreBadge } from '../ui/TyreBadge';
 import { YouBadge } from '../ui/YouBadge';

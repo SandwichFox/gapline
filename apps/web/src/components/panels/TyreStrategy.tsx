@@ -2,9 +2,9 @@ import { selectDriverRows, selectStints, type StintView } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { useElementWidth } from '../../lib/hooks';
-import { useSession } from '../../lib/store';
-import { useUi } from '../../lib/ui';
+import { useElementWidth } from '../../lib/session/hooks';
+import { useSession } from '../../lib/session/store';
+import { useUi } from '../../lib/ui/ui';
 import { Empty } from '../ui/Panel';
 import { compoundColor, compoundLetter } from '../ui/TyreBadge';
 

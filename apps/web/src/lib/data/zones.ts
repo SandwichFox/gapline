@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { api } from './api';
 import type { Circuit } from './circuit';
-import { useSession } from './store';
+import { useSession } from '../session/store';
 
 /** The first season of the active aero (Straight Mode, Overtake Mode) in place of the DRS. */
 const AERO_FROM = 2026;

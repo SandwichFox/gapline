@@ -7,7 +7,7 @@ import '@fontsource-variable/saira/wdth.css';
 import { i18nReady } from './i18n';
 import './index.css';
 import { App, loadOpeningPage } from './App';
-import { registerServiceWorker } from './lib/push';
+import { registerServiceWorker } from './lib/data/push';
 
 // Rendered once the page's language and the page itself are in: no text shows untranslated, and
 // the page shows at once.

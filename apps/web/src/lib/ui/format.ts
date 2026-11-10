@@ -1,6 +1,6 @@
 import { parseGmtOffset } from '@gapline/core';
-import i18n from '../i18n';
-import { isLanguage, LOCALES } from '../i18n/languages';
+import i18n from '../../i18n';
+import { isLanguage, LOCALES } from '../../i18n/languages';
 
 export function locale(): string {
   return isLanguage(i18n.language) ? LOCALES[i18n.language] : LOCALES.en;

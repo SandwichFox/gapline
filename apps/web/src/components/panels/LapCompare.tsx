@@ -13,11 +13,11 @@ import {
 import { ArrowLeftRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLapTelemetry } from '../../lib/api';
-import { buildGeometry, useSessionCircuit } from '../../lib/circuit';
-import { similarColor } from '../../lib/focus';
-import { useSession } from '../../lib/store';
-import { useUi } from '../../lib/ui';
+import { useLapTelemetry } from '../../lib/data/api';
+import { buildGeometry, useSessionCircuit } from '../../lib/data/circuit';
+import { similarColor } from '../../lib/session/focus';
+import { useSession } from '../../lib/session/store';
+import { useUi } from '../../lib/ui/ui';
 import { LineChart, type Series } from '../charts/LineChart';
 import { Empty } from '../ui/Panel';
 

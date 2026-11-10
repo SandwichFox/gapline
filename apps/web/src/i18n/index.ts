@@ -1,6 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { useSettings } from '../lib/settings';
+import { useSettings } from '../lib/ui/settings';
 import { isLanguage, pickLanguage, type Language } from './languages';
 
 export { LANGUAGES, LANGUAGE_NAMES, type Language } from './languages';

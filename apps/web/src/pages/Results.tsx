@@ -10,10 +10,10 @@ import { CircuitOutline } from '../components/map/CircuitOutline';
 import { PillLink } from '../components/ui/PageSection';
 import { DriverCard } from '../components/profile/cards';
 import { DriverIdentity } from '../components/profile/identity';
-import { useResults, useSchedule, useSeason } from '../lib/api';
-import { countryFlag } from '../lib/f1media';
-import { formatDate } from '../lib/format';
-import { usePhotos } from '../lib/photos';
+import { useResults, useSchedule, useSeason } from '../lib/data/api';
+import { countryFlag } from '../lib/data/f1media';
+import { formatDate } from '../lib/ui/format';
+import { usePhotos } from '../lib/data/photos';
 
 type Tab = 'race' | 'sprint' | 'qualifying';
 

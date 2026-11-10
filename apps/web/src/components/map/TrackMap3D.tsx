@@ -11,11 +11,11 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Circuit, Geometry } from '../../lib/circuit';
-import { bearingFor, geoProjector, lightAt, type CircuitGeo } from '../../lib/geo';
-import { usePlaybackNow } from '../../lib/hooks';
-import { MAP3D_VIEWS, useSettings, type Map3dView } from '../../lib/settings';
-import { carFrameClock, useSession } from '../../lib/store';
+import type { Circuit, Geometry } from '../../lib/data/circuit';
+import { bearingFor, geoProjector, lightAt, type CircuitGeo } from '../../lib/data/geo';
+import { usePlaybackNow } from '../../lib/session/hooks';
+import { MAP3D_VIEWS, useSettings, type Map3dView } from '../../lib/ui/settings';
+import { carFrameClock, useSession } from '../../lib/session/store';
 import { MiniMap } from './MiniMap';
 
 /** Mapbox paints with plain CSS colours, not the theme's tokens. */

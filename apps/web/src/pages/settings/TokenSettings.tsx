@@ -3,11 +3,11 @@ import { Bookmark, Copy, Download, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { readAdmin, storeAdmin } from '../../lib/admin';
-import { api, ApiError, useServerStatus } from '../../lib/api';
-import { formatDate } from '../../lib/format';
-import { useToast } from '../../lib/toast';
-import { bookmarklet, useTokenHandoff } from '../../lib/token-handoff';
+import { readAdmin, storeAdmin } from '../../lib/data/admin';
+import { api, ApiError, useServerStatus } from '../../lib/data/api';
+import { formatDate } from '../../lib/ui/format';
+import { useToast } from '../../lib/ui/toast';
+import { bookmarklet, useTokenHandoff } from '../../lib/data/token-handoff';
 import { BrowserLogo, type Browser } from '../../components/ui/BrowserLogo';
 import { Button, Row, Rows, StatusLine } from './controls';
 

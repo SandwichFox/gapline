@@ -6,10 +6,10 @@ import { CAR, drsState, latestCarAt, type DriverRow } from '@gapline/core';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatNumber, formatSpeed, speedUnitLabel } from '../../lib/format';
-import { usePlaybackNow } from '../../lib/hooks';
-import { useSettings } from '../../lib/settings';
-import { useSession } from '../../lib/store';
+import { formatNumber, formatSpeed, speedUnitLabel } from '../../lib/ui/format';
+import { usePlaybackNow } from '../../lib/session/hooks';
+import { useSettings } from '../../lib/ui/settings';
+import { useSession } from '../../lib/session/store';
 import { TyreBadge } from '../ui/TyreBadge';
 
 /** A see-through tile over the map; the map stays usable around (and under) it. */

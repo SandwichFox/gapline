@@ -18,18 +18,18 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { connection } from '../../lib/connection';
-import { usePlaybackNow } from '../../lib/hooks';
-import { useSettings } from '../../lib/settings';
-import { copyShareLink } from '../../lib/share';
-import { useSession } from '../../lib/store';
-import { lapAt, replayActions, sessionStartOf, SPEEDS } from '../../lib/replay-actions';
+import { connection } from '../../lib/session/connection';
+import { usePlaybackNow } from '../../lib/session/hooks';
+import { useSettings } from '../../lib/ui/settings';
+import { copyShareLink } from '../../lib/ui/share';
+import { useSession } from '../../lib/session/store';
+import { lapAt, replayActions, sessionStartOf, SPEEDS } from '../../lib/session/replay-actions';
 import { seekMoment } from './KeyMoments';
 import { PillSelect } from '../ui/PillSelect';
 
 // The player's actions live apart from it, so the command palette can use them without loading
 // the player (and the dashboard around it) with the app.
-export { lapAt, replayActions, sessionStartOf, SPEEDS } from '../../lib/replay-actions';
+export { lapAt, replayActions, sessionStartOf, SPEEDS } from '../../lib/session/replay-actions';
 
 export function ReplayControls() {
   const { t } = useTranslation();

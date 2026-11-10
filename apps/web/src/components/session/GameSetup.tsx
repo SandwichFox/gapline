@@ -4,8 +4,8 @@
 import { Download, Gamepad2, KeyRound } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { readAdmin, storeAdmin } from '../../lib/admin';
-import { useGameStatus, type GameStatus } from '../../lib/game';
+import { readAdmin, storeAdmin } from '../../lib/data/admin';
+import { useGameStatus, type GameStatus } from '../../lib/data/game';
 
 const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
 

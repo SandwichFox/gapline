@@ -11,9 +11,9 @@ import {
 } from '@gapline/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useStrategy } from '../../lib/strategy';
-import { useSettings } from '../../lib/settings';
-import { useSession } from '../../lib/store';
+import { useStrategy } from '../../lib/session/strategy';
+import { useSettings } from '../../lib/ui/settings';
+import { useSession } from '../../lib/session/store';
 import { LineChart } from '../charts/LineChart';
 import { Empty } from '../ui/Panel';
 

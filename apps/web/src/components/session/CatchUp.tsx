@@ -1,10 +1,10 @@
 import { keyMoments, visibleMoments } from '@gapline/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { connection } from '../../lib/connection';
-import { usePlaybackNow } from '../../lib/hooks';
-import { useSettings } from '../../lib/settings';
-import { useSession } from '../../lib/store';
+import { connection } from '../../lib/session/connection';
+import { usePlaybackNow } from '../../lib/session/hooks';
+import { useSettings } from '../../lib/ui/settings';
+import { useSession } from '../../lib/session/store';
 import { Battles } from '../panels/Battles';
 import { momentText } from './KeyMoments';
 

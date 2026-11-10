@@ -2,7 +2,7 @@
 // A dashboard publishes what it plays under this browser's overlay key; a stream overlay follows it.
 
 import type { ClientMessage, ServerMessage } from '@gapline/core';
-import { overlayKey } from './settings';
+import { overlayKey } from '../ui/settings';
 import { playbackNow, useSession } from './store';
 
 type Join = Extract<

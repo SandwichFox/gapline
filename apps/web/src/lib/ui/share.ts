@@ -2,9 +2,9 @@
 
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
-import i18n from '../i18n';
+import i18n from '../../i18n';
 import { PRESET_IDS, useLayout, type PresetId } from './layout';
-import { playbackNow, useSession } from './store';
+import { playbackNow, useSession } from '../session/store';
 import { useToast } from './toast';
 import { useUi } from './ui';
 

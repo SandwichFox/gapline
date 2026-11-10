@@ -1,8 +1,8 @@
 import { selectDriverRows, type DriverRow, type F1State } from '@gapline/core';
 import { useMemo } from 'react';
-import { useSettings } from './settings';
+import { useSettings } from '../ui/settings';
 import { useSession } from './store';
-import { useUi } from './ui';
+import { useUi } from '../ui/ui';
 
 /** Drivers that detail charts highlight: selected, compared, favourites; else the top three. */
 export function focusDrivers(

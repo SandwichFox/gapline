@@ -11,8 +11,8 @@ import {
 } from '@gapline/core';
 import type { TFunction } from 'i18next';
 import type { CSSProperties, ReactNode } from 'react';
-import { formatNumber, formatSpeed } from '../../lib/format';
-import type { ColumnId, TowerView } from '../../lib/settings';
+import { formatNumber, formatSpeed } from '../../lib/ui/format';
+import type { ColumnId, TowerView } from '../../lib/ui/settings';
 import { Gained } from '../panels/Gained';
 import { TyreBadge } from '../ui/TyreBadge';
 import {

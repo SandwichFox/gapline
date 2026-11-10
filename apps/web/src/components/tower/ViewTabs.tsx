@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { TowerView } from '../../lib/settings';
+import type { TowerView } from '../../lib/ui/settings';
 
 /** Tabs above the tower; they stay at the left edge when the tower scrolls sideways. */
 export function ViewTabs({

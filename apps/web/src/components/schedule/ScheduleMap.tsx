@@ -9,9 +9,9 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import { Globe } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { lightAt, type LightPreset } from '../../lib/geo';
-import type { RoundStatus } from '../../lib/schedule';
-import { useSettings } from '../../lib/settings';
+import { lightAt, type LightPreset } from '../../lib/data/geo';
+import type { RoundStatus } from '../../lib/data/schedule';
+import { useSettings } from '../../lib/ui/settings';
 
 const STYLE = 'mapbox://styles/mapbox/standard';
 
