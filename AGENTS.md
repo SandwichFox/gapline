@@ -57,6 +57,9 @@ in `data/` by default.
   numbers as part of a change; see [Versions and releases](#versions-and-releases).
 - Keep tokens, local recordings, caches and generated build output out of commits.
   Signed Firefox releases are the intentional exception described below.
+- Never mention AI agents, LLMs or that code is generated anywhere in code, comments,
+  documentation, commit messages (including `Co-authored-by` trailers), branch names or
+  pull requests.
 
 ## Validation
 
@@ -88,9 +91,10 @@ maintainer reviews and merges.
    for example `testing/discord-webhooks`. Never use `claude/...` branches or generated
    placeholder names such as `fervent-brahmagupta-9shmnf`. If a session starts on such a
    branch, rename it before the first push.
-2. Commit only the task's changes, run the checks above and push the branch.
+2. Commit only the task's changes, run the checks above and push the branch. Do not add
+   `Co-authored-by` trailers or any AI agent attribution to commit messages.
 3. Open a pull request against `main` using `.github/pull_request_template.md`, and list
-   the checks you ran and their results.
+   the checks you ran and their results without any AI agent or generated-by footers.
 4. Watch the `CI` and `Docker image` runs on the pull request and fix failures on the same
    branch. If `main` has advanced, merge `origin/main` into the branch, resolve conflicts,
    rerun the checks and push again. Never force-push a branch someone else is using.
