@@ -13,11 +13,11 @@ import {
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import { Card } from '../components/Card';
+import { Card } from '../components/ui/Card';
 import { DriverCard } from '../components/profile/cards';
 import { DriverChip, DriverIdentity } from '../components/profile/identity';
 import { Headshot } from '../components/profile/parts';
-import { TopBar } from '../components/TopBar';
+import { TopBar } from '../components/ui/TopBar';
 import { useSeason } from '../lib/api';
 import { countryFlag } from '../lib/f1media';
 import { formatDate } from '../lib/format';

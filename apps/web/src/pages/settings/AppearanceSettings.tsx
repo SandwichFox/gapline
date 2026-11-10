@@ -8,7 +8,7 @@ import {
   TEXT_SCALE,
 } from '../../lib/appearance';
 import { useSettings } from '../../lib/settings';
-import { ThemePicker } from '../../components/ThemePicker';
+import { ThemePicker } from '../../components/ui/ThemePicker';
 import { Button, Choice, Row, Rows, Slider } from './controls';
 
 /** Theme, accent, density, sizes; all apply at once. */

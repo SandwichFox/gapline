@@ -7,11 +7,11 @@ import { Database, Download, FileText, Gamepad2, Play, Radio, Search } from 'luc
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import { CircuitOutline } from '../components/CircuitOutline';
-import { ContinueWatching, SpoilerControl } from '../components/SpoilerControl';
-import { PillLink, Section } from '../components/PageSection';
-import { PillSelect } from '../components/PillSelect';
-import { TopBar } from '../components/TopBar';
+import { CircuitOutline } from '../components/map/CircuitOutline';
+import { ContinueWatching, SpoilerControl } from '../components/ui/SpoilerControl';
+import { PillLink, Section } from '../components/ui/PageSection';
+import { PillSelect } from '../components/ui/PillSelect';
+import { TopBar } from '../components/ui/TopBar';
 import { replayDownloadUrl, useCatalog, useSchedule } from '../lib/api';
 import { countryFlag } from '../lib/f1media';
 import { dateSpan, formatDate, place } from '../lib/format';

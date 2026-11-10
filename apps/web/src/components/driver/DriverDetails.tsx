@@ -7,12 +7,12 @@ import { useLayout } from '../../lib/layout';
 import { teamFacts } from '../../lib/teamfacts';
 import { useSession } from '../../lib/store';
 import { useUi } from '../../lib/ui';
-import { LineChart } from '../LineChart';
-import { PitStops } from '../PitStops';
+import { LineChart } from '../charts/LineChart';
+import { PitStops } from '../panels/PitStops';
 import { TeamCar, TeamFactsList } from '../profile/parts';
-import { TeamRadio } from '../TeamRadio';
-import { Telemetry } from '../Telemetry';
-import { TyreBadge } from '../TyreBadge';
+import { TeamRadio } from '../panels/TeamRadio';
+import { Telemetry } from '../panels/Telemetry';
+import { TyreBadge } from '../ui/TyreBadge';
 
 /**
  * Everything about one driver: key figures, comparison, lap times, stints, pit stops, telemetry and

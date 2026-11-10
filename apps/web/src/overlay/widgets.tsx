@@ -37,11 +37,11 @@ import {
 import { AlertTriangle, Flag, Info, Radio, ShieldAlert, Timer } from 'lucide-react';
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Mark } from '../components/Mark';
-import { FLAG_STYLE, messageKind } from '../components/RaceControl';
-import { TrackMap } from '../components/TrackMap';
-import { STATUS_COLOR } from '../components/TrackStatusPill';
-import { compoundColor, compoundLetter, knownCompound } from '../components/TyreBadge';
+import { Mark } from '../components/ui/Mark';
+import { FLAG_STYLE, messageKind } from '../components/panels/RaceControl';
+import { TrackMap } from '../components/map/TrackMap';
+import { STATUS_COLOR } from '../components/ui/TrackStatusPill';
+import { compoundColor, compoundLetter, knownCompound } from '../components/ui/TyreBadge';
 import { useRadioTranscripts, useSchedule, useStandings } from '../lib/api';
 import { formatNumber, formatTemp } from '../lib/format';
 import { usePlaybackNow } from '../lib/hooks';

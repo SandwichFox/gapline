@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { CatalogResponse, ScheduleResponse } from '../packages/core/src/api';
-import type { CatalogEntry } from '../packages/core/src/session';
+import type { CatalogResponse, ScheduleResponse } from '../packages/core/src/protocol/api';
+import type { CatalogEntry } from '../packages/core/src/state/session';
 import { seasonFixture } from './fixtures/season';
 
 // The schedule and the replays. The schedule: a strip of every weekend to pick from and a panel on

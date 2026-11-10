@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { DriverRow } from '../selectors';
-import { pointKey, type LapRecord } from '../state';
+import type { DriverRow } from '../state/selectors';
+import { pointKey, type LapRecord } from '../state/state';
 import { detectBattles, closingRate } from './battles';
 import { gapAtCommonPoint, gapsToLeader } from './gaps';
 import { cleanLaps, fitDegradation, observedFreshGain, referencePace } from './pace';

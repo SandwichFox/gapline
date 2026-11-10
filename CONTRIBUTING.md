@@ -68,7 +68,7 @@ Build first, and keep that port free. Never put personal recordings in `e2e/.dat
 For a quicker feedback loop, pass a test path to Vitest or Playwright:
 
 ```sh
-pnpm exec vitest run packages/core/src/time.test.ts
+pnpm exec vitest run packages/core/src/state/time.test.ts
 pnpm exec playwright test e2e/game.spec.ts
 ```
 

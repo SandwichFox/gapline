@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router';
-import { AppShell } from './components/AppShell';
+import { AppShell } from './components/ui/AppShell';
 import { useServerStatus } from './lib/api';
 import { useSettings } from './lib/settings';
 

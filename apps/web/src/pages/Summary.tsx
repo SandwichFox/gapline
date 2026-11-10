@@ -7,10 +7,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { radioNames, type SessionMeta, type SessionSummary } from '@gapline/core';
-import { Card } from '../components/Card';
-import { Empty } from '../components/Panel';
-import { TopBar } from '../components/TopBar';
-import { compoundColor, compoundLetter } from '../components/TyreBadge';
+import { Card } from '../components/ui/Card';
+import { Empty } from '../components/ui/Panel';
+import { TopBar } from '../components/ui/TopBar';
+import { compoundColor, compoundLetter } from '../components/ui/TyreBadge';
 import { ApiError, useRadioTranscripts, useSessionSummary } from '../lib/api';
 import { formatDate } from '../lib/format';
 
