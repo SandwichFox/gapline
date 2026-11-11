@@ -8,6 +8,7 @@ import { usePlaybackNow } from '../../lib/session/hooks';
 import { useSettings } from '../../lib/ui/settings';
 import { useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
+import { LiveFace } from '../driver/LiveFace';
 import { Chip, Empty } from '../ui/Panel';
 
 export function radioUrl(sessionPath: string | undefined, clipPath: string): string | undefined {
@@ -117,10 +118,17 @@ export function TeamRadio({ driver }: { driver?: string }) {
                   >
                     {isPlaying ? <Pause size={13} /> : <Play size={13} className="ml-0.5" />}
                   </button>
-                  <span
-                    className="h-4 w-1 rounded-sm"
-                    style={{ background: teamColor(d?.TeamColour) }}
-                    aria-hidden
+                  <LiveFace
+                    row={
+                      d && {
+                        name: d.FullName ?? d.BroadcastName ?? c.num,
+                        team: d.TeamName ?? '',
+                        color: teamColor(d.TeamColour),
+                        headshot: d.HeadshotUrl,
+                        reference: d.Reference,
+                      }
+                    }
+                    className="size-8 text-[0.5625rem]"
                   />
                   <span className="w-9 font-bold">{d?.Tla ?? c.num}</span>
                   <span className="min-w-0 flex-1 truncate text-xs text-ink-3">{d?.TeamName}</span>
@@ -135,14 +143,14 @@ export function TeamRadio({ driver }: { driver?: string }) {
                 </div>
                 {text?.state === 'done' && text.en ? (
                   <p
-                    className="mt-1 pl-9 text-xs leading-snug text-ink-2"
+                    className="mt-1 pl-[4.75rem] text-xs leading-snug text-ink-2"
                     title={german && radioTranslate && text.de ? text.en : undefined}
                     data-testid="radio-text"
                   >
                     {german && radioTranslate && text.de ? text.de : text.en}
                   </p>
                 ) : text?.state === 'pending' ? (
-                  <p className="mt-1 pl-9 text-xs text-ink-3 italic" data-testid="radio-pending">
+                  <p className="mt-1 pl-[4.75rem] text-xs text-ink-3 italic" data-testid="radio-pending">
                     {t('radio.transcribing')}
                   </p>
                 ) : null}
