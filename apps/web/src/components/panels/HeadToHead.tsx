@@ -7,6 +7,7 @@ import { useUi } from '../../lib/ui/ui';
 import { LineChart } from '../charts/LineChart';
 import { Empty } from '../ui/Panel';
 import { TyreBadge } from '../ui/TyreBadge';
+import { LiveFace } from '../driver/LiveFace';
 
 export function HeadToHead() {
   const { t } = useTranslation();
@@ -61,11 +62,11 @@ export function HeadToHead() {
   return (
     <div className="flex flex-col gap-2 p-2" data-testid="head-to-head">
       <div className="flex items-center justify-center gap-2 text-sm">
-        <span className="h-4 w-1 rounded-sm" style={{ background: a.color }} />
+        <LiveFace row={a} className="size-9 text-[0.625rem]" />
         <Picker value={a.num} onChange={(v) => select(v)} />
         <span className="text-ink-3">vs</span>
         <Picker value={b.num} onChange={(v) => setCompare(v)} />
-        <span className="h-4 w-1 rounded-sm" style={{ background: b.color }} />
+        <LiveFace row={b} className="size-9 text-[0.625rem]" />
       </div>
       <table className="w-full text-[0.8125rem] tabular">
         <tbody>

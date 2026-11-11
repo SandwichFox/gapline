@@ -72,6 +72,7 @@ function timedSession(opts: {
       BroadcastName: `${d.first[0]} ${d.last.toUpperCase()}`,
       TeamName: d.team,
       TeamColour: d.colour,
+      CountryCode: d.country,
       Line: i + 1,
     };
     timing[d.num] = {

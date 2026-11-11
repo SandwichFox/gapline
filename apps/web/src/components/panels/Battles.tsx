@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
 import { Empty } from '../ui/Panel';
+import { LiveFace } from '../driver/LiveFace';
 
 export function Battles() {
   const { t } = useTranslation();
@@ -22,9 +23,9 @@ export function Battles() {
       <button
         type="button"
         onClick={() => select(num)}
-        className="inline-flex items-center gap-1 font-bold hover:underline"
+        className="inline-flex items-center gap-1.5 font-bold hover:underline"
       >
-        <span className="h-3.5 w-1 rounded-sm" style={{ background: r?.color }} />
+        <LiveFace row={r} />
         {r?.tla ?? num}
       </button>
     );
