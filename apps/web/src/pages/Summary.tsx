@@ -82,7 +82,12 @@ export function Summary() {
             <ShareCardButton
               light
               filename={cardFilename}
-              render={() => renderSummaryCard(s, t, carPhotos)}
+              render={() =>
+                renderSummaryCard(s, t, {
+                  photos: (c) => carPhotos(c, 640),
+                  flag: countryFlag(s.meta.country, 160),
+                })
+              }
             />
             {id !== 'live' ? (
               <>
