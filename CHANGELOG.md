@@ -6,6 +6,8 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Redesigned PNG share cards:** summary, standings and head-to-head cards now look like broadcast graphics, with a team-coloured hero panel and driver photo (or the leading team's car), a timing-tower classification with each car's tyre stints or Q1–Q3 times, the 20-driver table with points bars, and mirrored head-to-head bars. Tyre colours on the cards are fixed and the fonts load before drawing.
+
 - Make the live Weather button open radar immediately instead of adding an unseen panel below the dashboard.
 - Fix weather radar maps failing without a Mapbox token or WebGL by using a token-free tile map.
 
