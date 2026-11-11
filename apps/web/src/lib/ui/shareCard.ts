@@ -402,10 +402,7 @@ export async function renderSummaryCard(
       ctx.fillText(t('summary.strategies').toUpperCase(), rightX + 24, curY + 36);
 
       const stratRows = s.strategies.slice(0, 7);
-      const maxLaps = Math.max(
-        1,
-        ...s.strategies.map((y) => y.stints.reduce((a, b) => a + b.laps, 0)),
-      );
+      const maxLaps = Math.max(1, ...s.strategies.map((y) => y.stints.reduce((a, b) => a + b.laps, 0)));
       stratRows.forEach((st, idx) => {
         const sy = curY + 56 + idx * 36;
         ctx.textBaseline = 'middle';
@@ -537,7 +534,7 @@ export async function renderStandingsCard(opts: {
       ctx.textAlign = 'right';
       ctx.font = `800 24px ${DISPLAY_FONT}`;
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(r.positionText || String((r.position ?? idx + 4)), rx + 54, midY);
+      ctx.fillText(r.positionText || String(r.position ?? idx + 4), rx + 54, midY);
 
       ctx.fillStyle = r.color ?? '#888888';
       roundRect(ctx, rx + 70, midY - 18, 5, 36, 2);
@@ -726,10 +723,8 @@ export async function renderCompareCard(opts: {
     const vb = c.b[row.key] as number | undefined;
     const fmt = (v: number | undefined) =>
       v === undefined ? '\u2013' : row.decimals ? v.toFixed(row.decimals) : String(v);
-    const aWins =
-      va !== undefined && vb !== undefined && va !== vb && (row.lower ? va < vb : va > vb);
-    const bWins =
-      va !== undefined && vb !== undefined && va !== vb && (row.lower ? vb < va : vb > va);
+    const aWins = va !== undefined && vb !== undefined && va !== vb && (row.lower ? va < vb : va > vb);
+    const bWins = va !== undefined && vb !== undefined && va !== vb && (row.lower ? vb < va : vb > va);
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';

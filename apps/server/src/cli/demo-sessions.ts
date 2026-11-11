@@ -263,11 +263,7 @@ function timedSession(opts: {
     const out = order.slice(advance);
     for (const d of out) knockedOut.add(d.num);
     knockedOutOrder.unshift(...out.map((d) => d.num));
-    at(
-      ko.t,
-      'TimingData',
-      lines(Object.fromEntries(out.map((d) => [d.num, { KnockedOut: true }]))),
-    );
+    at(ko.t, 'TimingData', lines(Object.fromEntries(out.map((d) => [d.num, { KnockedOut: true }]))));
   }
   for (let t = pre; t < end + 300_000; t += 60_000) {
     at(t, 'WeatherData', {

@@ -114,7 +114,9 @@ describe('qualiProgression', () => {
       ],
       laps: {},
     })!;
-    expect(prog.parts.map((p) => [p.part, p.fastest?.tla, p.cutoff?.tla, p.firstOut?.tla, p.firstOut?.gapMs])).toEqual([
+    expect(
+      prog.parts.map((p) => [p.part, p.fastest?.tla, p.cutoff?.tla, p.firstOut?.tla, p.firstOut?.gapMs]),
+    ).toEqual([
       [1, 'RIV', 'SAN', 'OKA', 140],
       [2, 'RIV', 'DUB', 'SAN', 260],
       [3, 'RIV', undefined, undefined, undefined],
@@ -129,4 +131,3 @@ describe('qualiProgression', () => {
     ]);
   });
 });
-
