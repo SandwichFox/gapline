@@ -23,7 +23,7 @@ import {
   DrsCell,
   GapCell,
   GearCell,
-  SectorCell,
+  SectorsBar,
   ThrottleCell,
   TrapCell,
   TyreCell,
@@ -139,14 +139,20 @@ const lastLapColumn = (c: ColumnContext): Column => ({
   cell: (r) => <span className={CELL_COLOR[r.lastLap.color]}>{r.lastLap.value ?? '–'}</span>,
 });
 
-const sectorColumns = (minis: boolean): Column[] =>
-  [0, 1, 2].map((s) => ({
-    id: `s${s + 1}`,
-    header: `S${s + 1}`,
-    width: '3.75rem',
-    align: 'center',
-    cell: (r) => <SectorCell row={r} index={s} minis={minis} />,
-  }));
+const sectorColumns = (minis: boolean): Column[] => [
+  {
+    id: 'sectors',
+    header: (
+      <span className="grid grid-cols-3 gap-2 text-center">
+        <span>S1</span>
+        <span>S2</span>
+        <span>S3</span>
+      </span>
+    ),
+    width: '11.5rem',
+    cell: (r) => <SectorsBar row={r} minis={minis} />,
+  },
+];
 
 const lapsColumn = (c: ColumnContext): Column => ({
   id: 'laps',
