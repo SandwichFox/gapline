@@ -65,7 +65,7 @@ export function Compare() {
         {data && a && b ? (
           <ShareCardButton
             filename={`gapline_${year}_${cardSlug(a)}_vs_${cardSlug(b)}_compare.png`}
-            render={() => renderCompareCard({ season: data, a, b, t, photos: (id) => photos(id, 320) })}
+            render={() => renderCompareCard({ season: data, a, b, t, photos: (id) => photos(id, 640) })}
             testId="compare-share-card"
           />
         ) : null}
