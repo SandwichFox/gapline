@@ -75,18 +75,35 @@ test('radar opens from weather, scrubs frames and expands', async ({ page }) => 
       },
     }),
   );
-  await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
-  await page.route('https://tilecache.rainviewer.com/**', (route) => route.abort());
+  const tile = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=',
+    'base64',
+  );
+  await page.route('https://tile.openstreetmap.org/**', (route) =>
+    route.fulfill({ contentType: 'image/png', body: tile }),
+  );
+  await page.route('https://tilecache.rainviewer.com/**', (route) =>
+    route.fulfill({ contentType: 'image/png', body: tile }),
+  );
   await page.goto('/');
   await page.getByTestId('weather').getByRole('button', { name: 'Weather radar' }).click();
+  await expect(page.getByRole('dialog', { name: 'Weather radar' })).toBeVisible();
   const radar = page.getByTestId('weather-radar');
   await expect(radar).toContainText('Interlagos');
+  const tiles = radar.locator('.radar-tile img');
+  await expect(tiles.first()).toBeAttached();
+  await expect
+    .poll(() => tiles.first().evaluate((el) => (el as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(tiles.first()).toHaveAttribute('src', /radar\/2\/256/);
   await radar.getByRole('slider').fill('0');
   await expect(radar.getByRole('slider')).toHaveValue('0');
+  await expect(tiles.first()).toHaveAttribute('src', /radar\/1\/256/);
   await radar.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(radar.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
   await radar.getByRole('button', { name: 'Expand', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Weather radar' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Weather radar' }).last()).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Weather radar' })).not.toBeVisible();
 });
