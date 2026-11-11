@@ -2126,3 +2126,30 @@ h1,
 .gl-close .gl-car-dot {
   display: none;
 }
+
+/* The weather radar's Leaflet map, in the page's colours. */
+.radar-map.leaflet-container {
+  background: var(--surface-2);
+  font-family: var(--font-sans);
+}
+.radar-map .leaflet-bar a {
+  background: var(--surface-1);
+  color: var(--ink-1);
+  border-color: var(--border);
+}
+.radar-map .leaflet-bar a:hover {
+  background: var(--surface-2);
+}
+.radar-map .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--surface-1) 80%, transparent);
+  color: var(--ink-3);
+}
+.radar-map .leaflet-control-attribution a {
+  color: var(--ink-2);
+}
+.radar-ring-label {
+  color: var(--ink-2);
+  font-size: 0.625rem;
+  text-align: center;
+  text-shadow: 0 0 3px var(--page);
+}
