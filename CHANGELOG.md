@@ -6,6 +6,12 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Race prediction:** a new panel (in the Race, Strategy and F1 25 layouts) and stream overlay
+  widget give each car its chance of winning, a podium and points and its expected finish,
+  worked out from the race so far: the rest of the race is played out a thousand times with each
+  car's pace and tyre wear, the stops it still has to make, open time penalties, safety cars and
+  retirements. A chart follows the front-runners' chances lap by lap. In replays it only uses
+  the laps up to the playback position.
 - The Race, Quali and F1 25 layouts give the telemetry gauge a compact panel sized to it, so the
   charts, team radio and weather get the room it used to leave empty.
 
