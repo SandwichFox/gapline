@@ -154,8 +154,11 @@ export function Replays() {
 
         <div className="flex flex-col gap-12">
           <SpoilerControl />
-          <ContinueWatching />
-          <Watchlist />
+          {/* Side by side where there is room. */}
+          <div className="grid gap-12 empty:hidden lg:grid-cols-2" data-testid="replay-shelf">
+            <ContinueWatching listClassName="sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2" />
+            <Watchlist />
+          </div>
           <div className="flex flex-col gap-3 empty:hidden">
             {data?.sources.openf1 === 'locked' ? (
               <p
@@ -572,7 +575,7 @@ function Watchlist() {
       note={t('watchlist.count', { count: entries.length })}
       testId="watchlist"
     >
-      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
         {entries.map((e) => {
           const flag = countryFlag(e.country, 80);
           return (
