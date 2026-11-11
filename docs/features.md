@@ -106,6 +106,22 @@ See the [strategy guide](strategy.md) for the Wheel of Doom, pit windows and sce
   </tr>
   <tr>
     <td width="50%" valign="top">
+      <img src="screenshots/telemetry.webp" alt="The telemetry gauge with speed, throttle, brake, RPM and gear next to the charts, weather and team radio"><br>
+      <b>Telemetry, weather and radio:</b> the selected driver's speed, throttle, brake, RPM and gear on a gauge; weather with the rain radar a click away; team radio as text.
+    </td>
+    <td width="50%" valign="top">
+      <img src="screenshots/qualifying.webp" alt="Qualifying progression with Q1 to Q3, cut-off margins, best sectors and ideal laps"><br>
+      <b>Qualifying:</b> progression through Q1, Q2 and Q3 with each cut-off, who went out first and by how much, best sectors and ideal laps.
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <img src="screenshots/share-card.webp" alt="A 16:9 share card of the race result with the winner, the classification, tyre stints and the fastest lap"><br>
+      <b>Share cards:</b> session summaries, championship standings and driver comparisons saved as 16:9 PNG graphics, ready to post.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <img src="screenshots/light.webp" alt="The start page with the light theme"><br>
       <b>Your look:</b> the F1 design in dark or light (here the start page) or a colour theme, accent colour, density, text size and more.
     </td>
@@ -116,4 +132,4 @@ See the [strategy guide](strategy.md) for the Wheel of Doom, pit windows and sce
   </tr>
 </table>
 
-<sub>All screenshots show the made-up demo race that ships with Gapline (fictional drivers and teams).</sub>
+<sub>The screenshots show the made-up demo race that ships with Gapline (fictional drivers and teams); the start page shows the current season.</sub>
