@@ -13,6 +13,7 @@ import {
 import { compoundColor, compoundLetter } from '../../components/ui/TyreBadge';
 
 type Translate = (key: string, opts?: Record<string, unknown>) => string;
+type PhotoSources = readonly (string | undefined)[];
 
 const WIDTH = 1600;
 const HEIGHT = 900;
@@ -88,6 +89,47 @@ function hexToRgba(hex: string | undefined, alpha: number): string {
   if (!/^[0-9a-fA-F]{6}$/.test(clean)) return `rgba(225, 6, 0, ${alpha})`;
   const n = Number.parseInt(clean, 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+/** External photos need CORS for a canvas that can be saved; leave the card readable if absent. */
+async function loadPhoto(sources: PhotoSources): Promise<HTMLImageElement | undefined> {
+  const load = (url: string) =>
+    new Promise<HTMLImageElement | undefined>((resolve) => {
+      const image = new Image();
+      const timeout = setTimeout(() => resolve(undefined), 2500);
+      image.crossOrigin = 'anonymous';
+      image.onload = () => {
+        clearTimeout(timeout);
+        resolve(image);
+      };
+      image.onerror = () => {
+        clearTimeout(timeout);
+        resolve(undefined);
+      };
+      image.src = url;
+    });
+  const loaded = await Promise.all(sources.filter((url): url is string => Boolean(url)).map(load));
+  return loaded.find(Boolean);
+}
+
+function drawPortrait(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement | undefined,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
+  if (!image) return;
+  const scale = Math.min(w / image.naturalWidth, h / image.naturalHeight);
+  const iw = image.naturalWidth * scale;
+  const ih = image.naturalHeight * scale;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.drawImage(image, x + (w - iw) / 2, y + h - ih, iw, ih);
+  ctx.restore();
 }
 
 function drawFrame(
@@ -177,9 +219,11 @@ function drawFrame(
 export async function renderSummaryCard(
   s: SessionSummary & { meta: SessionMeta },
   t: Translate,
+  photos?: (car: SessionSummary['result'][number]) => PhotoSources,
 ): Promise<HTMLCanvasElement> {
   await document.fonts?.ready?.catch(() => undefined);
   const [canvas, ctx] = createCanvas();
+  const leaderPhoto = photos && s.result[0] ? await loadPhoto(photos(s.result[0])) : undefined;
 
   const badge = s.meta.round ? `R${s.meta.round} \u00b7 ${s.meta.year}` : String(s.meta.year);
   const subtitle = [s.meta.circuitName, s.meta.location, s.meta.country].filter(Boolean).join(' \u00b7 ');
@@ -290,6 +334,7 @@ export async function renderSummaryCard(
     roundRect(ctx, rightX, curY, rightW, cardH, 16);
     ctx.fillStyle = cGrad;
     ctx.fill();
+    drawPortrait(ctx, leaderPhoto, rightX + rightW - 195, curY, 185, cardH);
 
     ctx.font = `900 96px ${DISPLAY_FONT}`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
@@ -308,11 +353,11 @@ export async function renderSummaryCard(
 
     ctx.font = `900 32px ${DISPLAY_FONT}`;
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(fitText(ctx, leader.name || leader.tla, rightW - 140), rightX + 24, curY + 76);
+    ctx.fillText(fitText(ctx, leader.name || leader.tla, rightW - 230), rightX + 24, curY + 76);
 
     ctx.font = `600 18px ${BODY_FONT}`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.fillText(leader.team, rightX + 24, curY + 104);
+    ctx.fillText(fitText(ctx, leader.team, rightW - 230), rightX + 24, curY + 104);
 
     ctx.font = `800 26px ${DISPLAY_FONT}`;
     ctx.fillStyle = '#ffffff';
@@ -443,10 +488,12 @@ export async function renderStandingsCard(opts: {
   by: StandingsBy;
   rows: StandingRow[];
   t: Translate;
+  photos?: (row: StandingRow) => PhotoSources;
 }): Promise<HTMLCanvasElement> {
   await document.fonts?.ready?.catch(() => undefined);
-  const { year, round, by, rows, t } = opts;
+  const { year, round, by, rows, t, photos } = opts;
   const [canvas, ctx] = createCanvas();
+  const podiumPhotos = await Promise.all(rows.slice(0, 3).map((row) => loadPhoto(photos?.(row) ?? [])));
 
   const subtitle = round ? t('standings.afterRound', { round }) : undefined;
   drawFrame(ctx, {
@@ -472,6 +519,7 @@ export async function renderStandingsCard(opts: {
     roundRect(ctx, x, topY, cardW, cardH, 16);
     ctx.fillStyle = grad;
     ctx.fill();
+    drawPortrait(ctx, podiumPhotos[i], x + cardW - 176, topY + 8, 168, cardH - 8);
 
     ctx.font = `900 100px ${DISPLAY_FONT}`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
@@ -482,12 +530,12 @@ export async function renderStandingsCard(opts: {
     ctx.textAlign = 'left';
     ctx.font = `900 28px ${DISPLAY_FONT}`;
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(fitText(ctx, r.name, cardW - 48), x + 24, topY + 52);
+    ctx.fillText(fitText(ctx, r.name, cardW - 210), x + 24, topY + 52);
 
     if (r.team) {
       ctx.font = `600 18px ${BODY_FONT}`;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
-      ctx.fillText(fitText(ctx, r.team, cardW - 48), x + 24, topY + 82);
+      ctx.fillText(fitText(ctx, r.team, cardW - 210), x + 24, topY + 82);
     }
 
     ctx.font = `900 40px ${DISPLAY_FONT}`;
@@ -585,10 +633,12 @@ export async function renderCompareCard(opts: {
   a: string;
   b: string;
   t: Translate;
+  photos?: (id: string) => PhotoSources;
 }): Promise<HTMLCanvasElement> {
   await document.fonts?.ready?.catch(() => undefined);
-  const { season, a, b, t } = opts;
+  const { season, a, b, t, photos } = opts;
   const [canvas, ctx] = createCanvas();
+  const [photoA, photoB] = await Promise.all([loadPhoto(photos?.(a) ?? []), loadPhoto(photos?.(b) ?? [])]);
 
   const names = new Map(season.drivers.map((d) => [d.id, d]));
   const teams = new Map(season.teams.map((tm) => [tm.id, tm.name]));
@@ -613,10 +663,10 @@ export async function renderCompareCard(opts: {
   // Driver A & Driver B cards
   (
     [
-      { d: da, stat: c.a, color: ca, x: 40, align: 'left' as const },
-      { d: db, stat: c.b, color: cb, x: 40 + halfW + 16, align: 'right' as const },
+      { d: da, stat: c.a, color: ca, x: 40, align: 'left' as const, photo: photoA },
+      { d: db, stat: c.b, color: cb, x: 40 + halfW + 16, align: 'right' as const, photo: photoB },
     ] as const
-  ).forEach(({ d, stat, color, x, align }) => {
+  ).forEach(({ d, stat, color, x, align, photo }) => {
     const grad = ctx.createLinearGradient(
       align === 'left' ? x : x + halfW,
       topY,
@@ -629,6 +679,7 @@ export async function renderCompareCard(opts: {
     roundRect(ctx, x, topY, halfW, bannerH, 16);
     ctx.fillStyle = grad;
     ctx.fill();
+    drawPortrait(ctx, photo, align === 'left' ? x + halfW - 180 : x + 12, topY + 5, 168, bannerH - 5);
 
     const textX = align === 'left' ? x + 28 : x + halfW - 28;
     ctx.textAlign = align;
@@ -636,14 +687,14 @@ export async function renderCompareCard(opts: {
 
     ctx.font = `900 32px ${DISPLAY_FONT}`;
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(fitText(ctx, d.name, halfW - 56), textX, topY + 52);
+    ctx.fillText(fitText(ctx, d.name, halfW - 220), textX, topY + 52);
 
     ctx.font = `600 18px ${BODY_FONT}`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
     const teamLabel = [teams.get(d.team) ?? d.team, d.number ? `#${d.number}` : '']
       .filter(Boolean)
       .join(' \u00b7 ');
-    ctx.fillText(teamLabel, textX, topY + 84);
+    ctx.fillText(fitText(ctx, teamLabel, halfW - 220), textX, topY + 84);
 
     ctx.font = `900 44px ${DISPLAY_FONT}`;
     ctx.fillStyle = '#ffffff';

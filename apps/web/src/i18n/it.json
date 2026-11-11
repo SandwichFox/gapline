@@ -818,7 +818,10 @@
   "share": {
     "copied": "Link copiato",
     "copyManually": "Copia questo link:",
-    "copyMoment": "Copia il link a questo momento"
+    "copyMoment": "Copia il link a questo momento",
+    "saveCard": "Salva scheda PNG",
+    "cardSaved": "PNG salvato",
+    "cardFailed": "Impossibile salvare la scheda PNG."
   },
   "sync": {
     "button": "Sincronizza con la TV",
@@ -1117,7 +1120,12 @@
     "toCutoff": "Alla soglia",
     "danger": "a rischio",
     "needs": "servono {{s}}",
-    "note": "Posizioni dopo i giri in corso, con il resto di ogni giro lanciato al passo del giro migliore del pilota. “Alla soglia”: margine sulla prima vettura eliminata, o il tempo che manca ancora."
+    "note": "Posizioni dopo i giri in corso, con il resto di ogni giro lanciato al passo del giro migliore del pilota. “Alla soglia”: margine sulla prima vettura eliminata, o il tempo che manca ancora.",
+    "progression": "Progressione delle qualifiche",
+    "firstOut": "Primo eliminato",
+    "ideal": "Giro ideale",
+    "potential": "Guadagno potenziale",
+    "progressionNote": "I distacchi si riferiscono alla soglia per i piloti eliminati e alla pole nella parte finale. Il viola indica il miglior tempo di ogni parte o settore. Il giro ideale somma i migliori settori del pilota; il guadagno potenziale lo confronta con il suo miglior giro."
   },
   "push": {
     "title": "Notifiche",
