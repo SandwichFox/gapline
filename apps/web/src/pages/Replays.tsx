@@ -2,9 +2,29 @@
 // its race a click away, then every weekend of the season, the latest first, to search and narrow
 // down to one kind of session or those already on this server; the F1 25 sessions besides.
 
-import type { CatalogEntry, CatalogMeeting, Fidelity, ScheduleRound, SessionKind } from '@gapline/core';
-import { Database, Download, FileText, Gamepad2, Play, Radio, Search } from 'lucide-react';
-import { useMemo, useState, type CSSProperties } from 'react';
+import type {
+  CatalogEntry,
+  CatalogMeeting,
+  CatalogResponse,
+  Fidelity,
+  ScheduleRound,
+  SessionKind,
+} from '@gapline/core';
+import { useQueries } from '@tanstack/react-query';
+import {
+  Check,
+  Database,
+  Download,
+  FileText,
+  Gamepad2,
+  History,
+  Play,
+  Radio,
+  Search,
+  Star,
+  X,
+} from 'lucide-react';
+import { createContext, useContext, useMemo, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { CircuitOutline } from '../components/map/CircuitOutline';
@@ -12,7 +32,10 @@ import { ContinueWatching, SpoilerControl } from '../components/ui/SpoilerContro
 import { PillLink, Section } from '../components/ui/PageSection';
 import { PillSelect } from '../components/ui/PillSelect';
 import { TopBar } from '../components/ui/TopBar';
-import { replayDownloadUrl, useCatalog, useSchedule } from '../lib/data/api';
+import { ReplayPreview, type PreviewTarget } from '../components/replays/ReplayPreview';
+import { api, replayDownloadUrl, useCatalog, useSchedule } from '../lib/data/api';
+import { useReplayProgress, type ReplayProgress } from '../lib/session/replay-progress';
+import { useWatchlist } from '../lib/session/watchlist';
 import { countryFlag } from '../lib/data/f1media';
 import { dateSpan, formatDate, place } from '../lib/ui/format';
 import { useGameSessions, type GameSessionEntry } from '../lib/data/game';
@@ -32,6 +55,9 @@ const KINDS: Record<Exclude<Filter, 'all' | 'stored'>, SessionKind[]> = {
   practice: ['practice'],
 };
 
+/** Opens a session's preview: the rows and tiles of the page call it. */
+const OpenPreview = createContext<(target: PreviewTarget) => void>(() => {});
+
 const fold = (s: string) =>
   s
     .normalize('NFD')
@@ -47,21 +73,45 @@ export function Replays() {
   // The calendar gives each weekend its flag and circuit outline.
   const schedule = useSchedule(year).data;
   const roundOf = (m: CatalogMeeting) =>
-    m.round ? schedule?.rounds.find((r) => r.round === m.round) : undefined;
+    m.round && (!m.start || m.start.startsWith(String(year)))
+      ? schedule?.rounds.find((r) => r.round === m.round)
+      : undefined;
   const years = Array.from({ length: thisYear - FIRST_YEAR + 1 }, (_, i) => thisYear - i);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
+  const [allYears, setAllYears] = useState(false);
+  const [preview, setPreview] = useState<PreviewTarget>();
+  const searching = allYears && query.trim().length > 1;
+  // Every season, only while searching through all of them.
+  const otherYears = useQueries({
+    queries: years
+      .filter((y) => y !== year)
+      .map((y) => ({
+        queryKey: ['catalog', y],
+        queryFn: () => api<CatalogResponse>(`/api/catalog?year=${y}`),
+        enabled: searching,
+        staleTime: 10 * 60_000,
+      })),
+  });
+  const loadedYears = otherYears.filter((q) => q.data).length + (data ? 1 : 0);
 
   // Weekends with something to replay, the latest first; testing, without a round, by its date
   // like the rest. Those still to come are on the schedule.
   const meetings = useMemo(
     () =>
-      (data?.meetings ?? [])
+      (searching
+        ? [data, ...otherYears.map((q) => q.data)].flatMap((c) => c?.meetings ?? [])
+        : (data?.meetings ?? [])
+      )
         .filter((m) => m.sessions.some((s) => s.replayable))
         .sort((a, b) => Date.parse(b.start ?? '') - Date.parse(a.start ?? '')),
-    [data],
+    // The other seasons' queries are a new list on each render; their data is what counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [data, searching, ...otherYears.map((q) => q.data)],
   );
-  const latest = meetings.find((m) => m.round && m.sessions.some((s) => s.replayable));
+  const latest = (data?.meetings ?? [])
+    .filter((m) => m.round && m.sessions.some((s) => s.replayable))
+    .sort((a, b) => Date.parse(b.start ?? '') - Date.parse(a.start ?? ''))[0];
   const shown = useMemo(() => {
     const q = fold(query.trim());
     return meetings
@@ -82,114 +132,140 @@ export function Replays() {
   }, [meetings, filter, query]);
 
   return (
-    <div className="page">
-      <TopBar title={t('replays.title')} className="mb-4">
-        <label className="ml-auto flex items-center gap-2 text-sm text-ink-2">
-          {t('replays.season')}
-          <PillSelect
-            value={year}
-            onChange={(e) => setParams({ year: e.target.value })}
-            selectClassName="text-sm"
-            data-testid="season-select"
-          >
-            {years.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </PillSelect>
-        </label>
-      </TopBar>
-
-      <div className="flex flex-col gap-12">
-        <SpoilerControl />
-        <ContinueWatching />
-        <div className="flex flex-col gap-3 empty:hidden">
-          {data?.sources.openf1 === 'locked' ? (
-            <p
-              role="status"
-              className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-ink-2"
+    <OpenPreview.Provider value={setPreview}>
+      <div className="page">
+        <TopBar title={t('replays.title')} className="mb-4">
+          <label className="ml-auto flex items-center gap-2 text-sm text-ink-2">
+            {t('replays.season')}
+            <PillSelect
+              value={year}
+              onChange={(e) => setParams({ year: e.target.value })}
+              selectClassName="text-sm"
+              data-testid="season-select"
             >
-              {t('replays.openf1Locked')}
-            </p>
-          ) : null}
-          {year < (data?.sources.archive === 'ok' ? FIRST_ARCHIVE_YEAR : FIRST_OPENF1_YEAR) ? (
-            <p className="text-sm text-ink-3">
-              {t('replays.lapsOnlyNote', {
-                year: data?.sources.archive === 'ok' ? FIRST_ARCHIVE_YEAR : FIRST_OPENF1_YEAR,
-              })}
-            </p>
-          ) : null}
-          {latest ? (
-            <Latest meeting={latest} round={roundOf(latest)} />
-          ) : isLoading ? (
-            // The latest weekend's room while the list loads, so the weekends don't jump down.
-            <div
-              aria-hidden
-              className="placeholder min-h-[17rem] rounded-panel border border-line sm:min-h-[15.75rem] md:min-h-[16.5rem]"
-            />
-          ) : null}
-        </div>
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </PillSelect>
+          </label>
+        </TopBar>
 
-        <GameSessions />
-
-        <Section title={t('replays.weekends')} testId="replay-weekends">
-          <div className="mb-5 flex flex-wrap items-center gap-2">
-            <label className="relative flex min-w-0 items-center max-sm:w-full">
-              <Search size={15} className="pointer-events-none absolute left-3 text-ink-3" aria-hidden />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t('replays.search')}
-                aria-label={t('replays.search')}
-                data-testid="replay-search"
-                className="w-full rounded-full border border-line bg-surface-2 py-1.5 pr-3 pl-9 text-sm sm:w-64"
+        <div className="flex flex-col gap-12">
+          <SpoilerControl />
+          <ContinueWatching />
+          <Watchlist />
+          <div className="flex flex-col gap-3 empty:hidden">
+            {data?.sources.openf1 === 'locked' ? (
+              <p
+                role="status"
+                className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-ink-2"
+              >
+                {t('replays.openf1Locked')}
+              </p>
+            ) : null}
+            {year < (data?.sources.archive === 'ok' ? FIRST_ARCHIVE_YEAR : FIRST_OPENF1_YEAR) ? (
+              <p className="text-sm text-ink-3">
+                {t('replays.lapsOnlyNote', {
+                  year: data?.sources.archive === 'ok' ? FIRST_ARCHIVE_YEAR : FIRST_OPENF1_YEAR,
+                })}
+              </p>
+            ) : null}
+            {latest ? (
+              <Latest meeting={latest} round={roundOf(latest)} />
+            ) : isLoading ? (
+              // The latest weekend's room while the list loads, so the weekends don't jump down.
+              <div
+                aria-hidden
+                className="placeholder min-h-[17rem] rounded-panel border border-line sm:min-h-[15.75rem] md:min-h-[16.5rem]"
               />
-            </label>
-            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('replays.show')}>
-              {FILTERS.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  role="radio"
-                  aria-checked={filter === f}
-                  onClick={() => setFilter(f)}
-                  data-testid={`replay-filter-${f}`}
-                  className={`rounded-full px-3 py-1.5 text-sm font-semibold ${
-                    filter === f ? 'bg-ink-1 text-page' : 'bg-surface-2 text-ink-2 hover:text-ink-1'
-                  }`}
-                >
-                  {t(`replays.filter.${f}`)}
-                </button>
+            ) : null}
+          </div>
+
+          <GameSessions />
+
+          <Section title={t('replays.weekends')} testId="replay-weekends">
+            <div className="mb-5 flex flex-wrap items-center gap-2">
+              <label className="relative flex min-w-0 items-center max-sm:w-full">
+                <Search size={15} className="pointer-events-none absolute left-3 text-ink-3" aria-hidden />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t('replays.search')}
+                  aria-label={t('replays.search')}
+                  data-testid="replay-search"
+                  className="w-full rounded-full border border-line bg-surface-2 py-1.5 pr-3 pl-9 text-sm sm:w-64"
+                />
+              </label>
+              <button
+                type="button"
+                aria-pressed={allYears}
+                onClick={() => setAllYears(!allYears)}
+                data-testid="replay-all-years"
+                title={t('replays.allYearsTitle')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ${
+                  allYears ? 'bg-accent text-white' : 'bg-surface-2 text-ink-2 hover:text-ink-1'
+                }`}
+              >
+                <History size={14} /> {t('replays.allYears')}
+              </button>
+              <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('replays.show')}>
+                {FILTERS.map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    role="radio"
+                    aria-checked={filter === f}
+                    onClick={() => setFilter(f)}
+                    data-testid={`replay-filter-${f}`}
+                    className={`rounded-full px-3 py-1.5 text-sm font-semibold ${
+                      filter === f ? 'bg-ink-1 text-page' : 'bg-surface-2 text-ink-2 hover:text-ink-1'
+                    }`}
+                  >
+                    {t(`replays.filter.${f}`)}
+                  </button>
+                ))}
+              </div>
+              <span className="flex gap-3 text-xs text-ink-3 sm:ml-auto" data-testid="fidelity-legend">
+                {(['full', 'timing', 'laps'] as const).map((f) => (
+                  <span key={f} className="inline-flex items-center gap-1.5" title={t(`fidelity.${f}Title`)}>
+                    <FidelityDot fidelity={f} />
+                    {t(`fidelity.${f}`)}
+                  </span>
+                ))}
+              </span>
+            </div>
+
+            {searching && loadedYears < years.length ? (
+              <p className="mb-3 text-sm text-ink-3" role="status" data-testid="replay-search-progress">
+                {t('replays.searchingYears', { done: loadedYears, total: years.length })}
+              </p>
+            ) : null}
+            {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
+            {error ? (
+              <p className="text-s-critical">{t('common.error', { message: String(error.message) })}</p>
+            ) : null}
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="meetings">
+              {shown.map((m) => (
+                <MeetingCard
+                  key={`${m.start?.slice(0, 4)}-${m.key}`}
+                  meeting={m}
+                  round={roundOf(m)}
+                  showYear={searching}
+                />
               ))}
             </div>
-            <span className="flex gap-3 text-xs text-ink-3 sm:ml-auto" data-testid="fidelity-legend">
-              {(['full', 'timing', 'laps'] as const).map((f) => (
-                <span key={f} className="inline-flex items-center gap-1.5" title={t(`fidelity.${f}Title`)}>
-                  <FidelityDot fidelity={f} />
-                  {t(`fidelity.${f}`)}
-                </span>
-              ))}
-            </span>
-          </div>
-
-          {isLoading ? <p className="text-ink-3">{t('common.loading')}</p> : null}
-          {error ? (
-            <p className="text-s-critical">{t('common.error', { message: String(error.message) })}</p>
-          ) : null}
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="meetings">
-            {shown.map((m) => (
-              <MeetingCard key={m.key} meeting={m} round={roundOf(m)} />
-            ))}
-          </div>
-          {data && meetings.length === 0 ? <p className="text-ink-3">{t('replays.none')}</p> : null}
-          {meetings.length > 0 && shown.length === 0 ? (
-            <p className="text-ink-3">{t('replays.noMatch')}</p>
-          ) : null}
-        </Section>
+            {data && meetings.length === 0 ? <p className="text-ink-3">{t('replays.none')}</p> : null}
+            {meetings.length > 0 && shown.length === 0 ? (
+              <p className="text-ink-3">{t('replays.noMatch')}</p>
+            ) : null}
+          </Section>
+        </div>
+        {preview ? <ReplayPreview target={preview} onClose={() => setPreview(undefined)} /> : null}
       </div>
-    </div>
+    </OpenPreview.Provider>
   );
 }
 
@@ -200,6 +276,8 @@ const sessionName = (t: ReturnType<typeof useTranslation>['t'], s: { sessionName
  * its summary, and the rest of it. */
 function Latest({ meeting: m, round }: { meeting: CatalogMeeting; round?: ScheduleRound }) {
   const { t } = useTranslation();
+  const open = useContext(OpenPreview);
+  const progress = useReplayProgress((x) => x.entries);
   const playable = m.sessions.filter((s) => s.replayable);
   const main = playable.find((s) => s.kind === 'race') ?? playable.at(-1)!;
   const flag = countryFlag(round?.country ?? m.country, 80);
@@ -244,9 +322,11 @@ function Latest({ meeting: m, round }: { meeting: CatalogMeeting; round?: Schedu
           {m.sessions.map((s) => (
             <li key={s.id}>
               {s.replayable ? (
-                <Link
-                  to={`/replays/${s.id}`}
-                  className={`flex h-full flex-col rounded-lg border px-3 py-2 text-sm transition-colors hover:border-white hover:bg-white/20 ${s === main ? 'border-white bg-white/20' : 'border-white/15 bg-black/20'}`}
+                <button
+                  type="button"
+                  data-testid="latest-session"
+                  onClick={() => open({ session: s, meeting: m, round })}
+                  className={`relative flex h-full w-full flex-col overflow-hidden rounded-lg border px-3 py-2 text-left text-sm transition-colors hover:border-white hover:bg-white/20 ${s === main ? 'border-white bg-white/20' : 'border-white/15 bg-black/20'}`}
                 >
                   <span
                     className={`text-xs ${s.kind === 'race' ? 'font-semibold text-white' : 'text-white/75'}`}
@@ -258,8 +338,12 @@ function Latest({ meeting: m, round }: { meeting: CatalogMeeting; round?: Schedu
                     {s.start
                       ? formatDate(s.start, { weekday: 'short', hour: '2-digit', minute: '2-digit' })
                       : ''}
+                    {progress[s.id]?.complete ? (
+                      <Check size={12} className="ml-auto" aria-label={t('replays.seen')} />
+                    ) : null}
                   </span>
-                </Link>
+                  <ProgressLine entry={progress[s.id]} light />
+                </button>
               ) : (
                 <span className="flex h-full flex-col rounded-lg border border-white/15 px-3 py-2 text-sm text-white/60">
                   <span className="text-xs">{sessionName(t, s)}</span>
@@ -340,7 +424,15 @@ function GameSessionRow({ session: s }: { session: GameSessionEntry }) {
   );
 }
 
-function MeetingCard({ meeting: m, round }: { meeting: CatalogMeeting; round?: ScheduleRound }) {
+function MeetingCard({
+  meeting: m,
+  round,
+  showYear,
+}: {
+  meeting: CatalogMeeting;
+  round?: ScheduleRound;
+  showYear?: boolean;
+}) {
   const { t } = useTranslation();
   const flag = countryFlag(round?.country ?? m.country, 80);
   return (
@@ -353,7 +445,10 @@ function MeetingCard({ meeting: m, round }: { meeting: CatalogMeeting; round?: S
           />
         ) : null}
         <div className="flex items-baseline gap-2 font-wide text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">
-          <span>{m.round ? t('replays.round', { round: m.round }) : t('replays.testing')}</span>
+          <span>
+            {showYear && m.start ? `${m.start.slice(0, 4)} · ` : ''}
+            {m.round ? t('replays.round', { round: m.round }) : t('replays.testing')}
+          </span>
           <span className="ml-auto tabular">
             {dateSpan(m.sessions.map((s) => s.start)) ||
               (m.start ? formatDate(m.start, { day: '2-digit', month: 'short' }) : '')}
@@ -375,15 +470,26 @@ function MeetingCard({ meeting: m, round }: { meeting: CatalogMeeting; round?: S
       </header>
       <ul className="mt-auto flex flex-col border-t border-line p-2">
         {m.sessions.map((s) => (
-          <SessionRow key={s.id} session={s} />
+          <SessionRow key={s.id} session={s} meeting={m} round={round} />
         ))}
       </ul>
     </article>
   );
 }
 
-function SessionRow({ session: s }: { session: CatalogEntry }) {
+function SessionRow({
+  session: s,
+  meeting: m,
+  round,
+}: {
+  session: CatalogEntry;
+  meeting: CatalogMeeting;
+  round?: ScheduleRound;
+}) {
   const { t } = useTranslation();
+  const open = useContext(OpenPreview);
+  const progress = useReplayProgress((x) => x.entries[s.id]);
+  const saved = useWatchlist((x) => x.entries.some((e) => e.id === s.id));
   const race = s.kind === 'race';
   const content = (
     <>
@@ -393,9 +499,14 @@ function SessionRow({ session: s }: { session: CatalogEntry }) {
         }`}
         aria-hidden
       >
-        <Play size={10} className="ml-px" />
+        {progress?.complete ? <Check size={11} /> : <Play size={10} className="ml-px" />}
       </span>
       <span className={`min-w-0 flex-1 truncate ${race ? 'font-bold' : ''}`}>{sessionName(t, s)}</span>
+      {saved ? (
+        <span title={t('watchlist.saved')}>
+          <Star size={12} className="text-s-warning" fill="currentColor" />
+        </span>
+      ) : null}
       {s.sources.includes('recording') ? (
         <span title={t('replays.recorded')}>
           <Radio size={12} className="text-accent" />
@@ -410,13 +521,16 @@ function SessionRow({ session: s }: { session: CatalogEntry }) {
   return (
     <li className="flex items-center">
       {s.replayable ? (
-        <Link
-          to={`/replays/${s.id}`}
+        <button
+          type="button"
+          onClick={() => open({ session: s, meeting: m, round })}
           data-testid="session-link"
-          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-surface-2"
+          data-seen={progress?.complete ? 'true' : undefined}
+          className="relative flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden rounded-md px-2 py-1.5 text-left text-sm hover:bg-surface-2"
         >
           {content}
-        </Link>
+          <ProgressLine entry={progress} />
+        </button>
       ) : (
         <div
           className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-1.5 text-sm text-ink-3"
@@ -428,6 +542,75 @@ function SessionRow({ session: s }: { session: CatalogEntry }) {
       {/* Sessions stored on this server can be saved as a file. */}
       {s.prepared ? <DownloadLink id={s.id} /> : <span className="w-[26px]" aria-hidden />}
     </li>
+  );
+}
+
+/** How far a session was watched, as a thin line along the bottom of its row. */
+function ProgressLine({ entry, light }: { entry?: ReplayProgress; light?: boolean }) {
+  if (!entry || entry.complete || entry.t <= entry.start + 5000) return null;
+  const pct = Math.round(((entry.t - entry.start) / (entry.end - entry.start)) * 100);
+  return (
+    <span
+      className={`absolute inset-x-0 bottom-0 h-0.5 ${light ? 'bg-white/20' : 'bg-surface-3'}`}
+      data-testid="session-progress"
+      aria-hidden
+    >
+      <span className={`block h-full ${light ? 'bg-white' : 'bg-accent'}`} style={{ width: `${pct}%` }} />
+    </span>
+  );
+}
+
+/** Sessions put aside to watch later. */
+function Watchlist() {
+  const { t } = useTranslation();
+  const entries = useWatchlist((x) => x.entries);
+  const progress = useReplayProgress((x) => x.entries);
+  if (!entries.length) return null;
+  return (
+    <Section
+      title={t('watchlist.title')}
+      note={t('watchlist.count', { count: entries.length })}
+      testId="watchlist"
+    >
+      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        {entries.map((e) => {
+          const flag = countryFlag(e.country, 80);
+          return (
+            <li
+              key={e.id}
+              className="group relative flex items-center gap-3 overflow-hidden rounded-panel border border-line bg-surface-1 px-3 py-2.5"
+            >
+              {flag ? (
+                <img
+                  src={flag}
+                  alt=""
+                  className="h-5 w-7 shrink-0 rounded-[2px] object-cover ring-1 ring-black/20"
+                />
+              ) : (
+                <Star size={16} className="shrink-0 text-s-warning" />
+              )}
+              <Link to={`/replays/${e.id}`} className="min-w-0 flex-1" data-testid="watchlist-link">
+                <span className="block truncate text-sm font-bold">{e.meeting}</span>
+                <span className="block truncate text-xs text-ink-3">
+                  {t(`schedule.session.${e.session}`, { defaultValue: e.session })}
+                  {e.year ? ` · ${e.year}` : ''}
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => useWatchlist.getState().remove(e.id)}
+                aria-label={t('watchlist.remove')}
+                title={t('watchlist.remove')}
+                className="rounded-md p-1 text-ink-3 hover:bg-surface-2 hover:text-ink-1"
+              >
+                <X size={14} />
+              </button>
+              <ProgressLine entry={progress[e.id]} />
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
   );
 }
 
