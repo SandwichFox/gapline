@@ -31,7 +31,12 @@ export function SpoilerNotice() {
   );
 }
 
-export function ContinueWatching() {
+export function ContinueWatching({
+  listClassName = 'sm:grid-cols-2 xl:grid-cols-4',
+}: {
+  /** The list's columns, narrower where it shares the row. */
+  listClassName?: string;
+} = {}) {
   const { t } = useTranslation();
   const entries = useReplayProgress((s) => s.entries);
   const unfinished = Object.entries(entries)
@@ -42,7 +47,7 @@ export function ContinueWatching() {
   return (
     <section data-testid="continue-watching">
       <h2 className="section-title mb-5">{t('spoiler.continue')}</h2>
-      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className={`grid gap-2 ${listClassName}`}>
         {unfinished.map(([id, p]) => {
           const pct = Math.round(((p.t - p.start) / (p.end - p.start)) * 100);
           const [meeting, session] = p.name.split(' – ');
