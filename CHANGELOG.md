@@ -8,7 +8,8 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 - **Live dashboard in the new driver look:** a redesigned timing tower with taller rows, the
   position in a box (the leader's in red), each driver's photo with a border in their team colour,
-  their code, number and team, and status tags under the name. The team radio (with the team's
+  their code, number and team, status tags under the name, and sector times as tiles tinted in their colour with the
+  mini-sectors as a thin bar along the bottom. The team radio (with the team's
   logo), battles, race prediction, pit stops, starting grid and head-to-head panels show driver
   photos too, and the driver drawer and panel open with the same team-coloured card as the driver
   pages (photo over the team logo, flag, name and number).

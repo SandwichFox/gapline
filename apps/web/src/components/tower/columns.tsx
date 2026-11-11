@@ -143,8 +143,8 @@ const sectorColumns = (minis: boolean): Column[] =>
   [0, 1, 2].map((s) => ({
     id: `s${s + 1}`,
     header: `S${s + 1}`,
-    width: '3.7rem',
-    align: 'right',
+    width: '3.75rem',
+    align: 'center',
     cell: (r) => <SectorCell row={r} index={s} minis={minis} />,
   }));
 

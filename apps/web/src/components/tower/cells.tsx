@@ -142,17 +142,39 @@ export function GapCell({
   return <span>{value || '–'}</span>;
 }
 
+const SECTOR_TINT: Record<CellColor, string> = {
+  purple: 'var(--t-purple)',
+  green: 'var(--t-green)',
+  yellow: 'var(--t-yellow)',
+  none: 'var(--ink-3)',
+};
+
+/**
+ * A sector as a tile tinted in its colour, its mini-sectors as a thin bar along the bottom. While
+ * the car is in the sector the bar fills up and last lap's time stays in it, faded.
+ */
 export function SectorCell({ row, index, minis }: { row: DriverRow; index: number; minis: boolean }) {
   const s = row.sectors[index]!;
-  const dashes = minis && s.segments.length > 0;
-  // As much room above the time as the mini-sectors take below it, so the time is centred.
+  const done = Boolean(s.value);
+  const tint = done ? SECTOR_TINT[s.color] : undefined;
   return (
-    <div className={`flex flex-col items-end leading-none ${dashes ? 'pt-[7px]' : ''}`}>
-      <span className={s.value ? CELL_COLOR[s.color] : 'text-ink-3/60'}>{s.value ?? s.previous ?? '–'}</span>
-      {dashes ? (
-        <span className="mt-1 flex w-full gap-[2px]" aria-hidden>
+    <div
+      className="relative flex h-7 items-center justify-center overflow-hidden rounded-md px-1"
+      style={{
+        background: tint ? `color-mix(in srgb, ${tint} 16%, transparent)` : 'var(--surface-2)',
+      }}
+      data-testid="sector-tile"
+      data-color={done ? s.color : undefined}
+    >
+      <span className={done ? CELL_COLOR[s.color] : 'text-ink-3/60'}>{s.value ?? s.previous ?? '–'}</span>
+      {minis && s.segments.length > 0 ? (
+        <span className="absolute inset-x-1.5 bottom-[3px] flex gap-px" aria-hidden>
           {s.segments.map((seg, i) => (
-            <span key={i} className="h-[3px] flex-1 rounded-[1px]" style={{ background: SEGMENT_BG[seg] }} />
+            <span
+              key={i}
+              className="h-[2px] flex-1 rounded-[1px]"
+              style={{ background: SEGMENT_BG[seg], opacity: seg === 'none' ? 0.5 : 1 }}
+            />
           ))}
         </span>
       ) : null}
