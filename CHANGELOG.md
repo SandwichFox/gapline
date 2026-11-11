@@ -6,6 +6,8 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+## 0.3.0 – 2026-11-11
+
 - **Summary, stream overlays, driver comparison and consistency in the new design:** the session
   summary and OBS overlay manager now open on a racing-red header, with the summary's classification
   in the new table style with driver photos, team logos and white action pills (including a link to
