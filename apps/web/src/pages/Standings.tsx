@@ -14,6 +14,7 @@ import { TitleFight } from '../components/charts/TitleFight';
 import { TopBar } from '../components/ui/TopBar';
 import { ShareCardButton } from '../components/ui/ShareCardButton';
 import { useSchedule, useSeason, useStandings } from '../lib/data/api';
+import { teamCar } from '../lib/data/f1media';
 import { usePhotos } from '../lib/data/photos';
 import { renderStandingsCard } from '../lib/ui/shareCard';
 import { YearSelect } from './Schedule';
@@ -68,7 +69,12 @@ export function Standings() {
                 by,
                 rows,
                 t,
-                photos: (row) => (by === 'driver' && row.id ? photos(row.id, 320) : []),
+                photos: (row) =>
+                  by === 'driver'
+                    ? row.id
+                      ? photos(row.id, 640)
+                      : []
+                    : [row.id ? teamCar(row.id, year, 1200) : undefined],
               })
             }
             testId="standings-share-card"
