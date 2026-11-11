@@ -199,7 +199,7 @@ function TrackMapView({
       // Each move makes the page lay the map out again: no more often than asked.
       if (maxFps && ts - drawn < 1000 / maxFps - 2) return;
       drawn = ts;
-      const renderT = renderTime();
+      const renderT = renderTime(ts);
       if (renderT === undefined) return;
       const { telemetry } = useSession.getState();
       for (const [num, el] of dots.current) {

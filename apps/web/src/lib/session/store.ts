@@ -11,6 +11,7 @@ import {
   type ServerMessage,
   type SessionMeta,
 } from '@gapline/core';
+import { createCarClock } from './car-clock';
 import { TelemetryBuffer } from './telemetry-buffer';
 
 export interface PlaybackClock {
@@ -134,31 +135,25 @@ export function playbackNow(clock: PlaybackClock = useSession.getState().clock):
 
 /**
  * For the maps' moving cars: a function giving, each frame, the time to draw the cars at. That is
- * just behind the newest position samples (smoothed), so that there are samples either side to
- * interpolate between. Undefined before there are any.
+ * just behind the newest position samples, so that there are samples either side to interpolate
+ * between, and it runs steadily (see car-clock.ts). Undefined before there are any. Pass the
+ * frame's requestAnimationFrame timestamp where there is one.
  */
-export function carFrameClock(): () => number | undefined {
-  let lag: number | undefined;
-  let last = performance.now();
-  return () => {
+export function carFrameClock(): (frameTime?: number) => number | undefined {
+  const clockFor = createCarClock();
+  return (frameTime) => {
     const { telemetry, clock } = useSession.getState();
-    const now = playbackNow(clock);
     let newest = -Infinity;
     for (const samples of telemetry.pos.values())
       newest = Math.max(newest, samples[samples.length - 1]?.[0] ?? -Infinity);
-    if (!Number.isFinite(newest)) return undefined;
-    const wall = performance.now();
-    const dt = Math.min(1000, wall - last);
-    last = wall;
-    const observed = Math.max(0, now - newest);
-    // Samples arrive in bursts, so `observed` saws up and down by a few hundred ms. Following it
-    // closely would speed the cars up and slow them down with every burst: the lag follows its
-    // average over a few seconds instead, and jumps only when far off (a seek, a stalled feed).
-    lag =
-      lag === undefined || Math.abs(observed - lag) > 2000 * Math.max(1, clock.speed)
-        ? observed
-        : lag + (observed - lag) * (1 - Math.exp(-dt / 3000));
-    return now - lag - 300 * Math.max(1, clock.speed);
+    const wall = frameTime ?? performance.now();
+    return clockFor({
+      wall,
+      now: clock.playing ? clock.t + (wall - clock.at) * clock.speed : clock.t,
+      newest: Number.isFinite(newest) ? newest : undefined,
+      playing: clock.playing,
+      speed: clock.speed,
+    });
   };
 }
 
