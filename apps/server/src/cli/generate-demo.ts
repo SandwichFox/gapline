@@ -161,6 +161,7 @@ export function generateDemo(start = Date.UTC(2026, 0, 4, 14, 0, 0)): {
       BroadcastName: `${d.first[0]} ${d.last.toUpperCase()}`,
       TeamName: d.team,
       TeamColour: d.colour,
+      CountryCode: d.country,
       Line: i + 1,
     };
     timing[d.num] = {

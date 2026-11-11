@@ -26,6 +26,10 @@ export interface DriverRow {
   team: string;
   color: string;
   headshot?: string;
+  /** Three-letter country code ("NED"). */
+  countryCode?: string;
+  /** F1's reference for the driver ("MAXVER01"). */
+  reference?: string;
   line: number;
   position?: number;
   showPosition: boolean;
@@ -140,6 +144,8 @@ export function selectDriverRows(state: F1State): DriverRow[] {
       team: d.TeamName ?? '',
       color: teamColor(d.TeamColour),
       headshot: d.HeadshotUrl,
+      countryCode: d.CountryCode,
+      reference: d.Reference,
       line: l.Line ?? d.Line ?? 99,
       position,
       showPosition: l.ShowPosition ?? true,

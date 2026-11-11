@@ -47,7 +47,8 @@ export function teamLogo(
  * formula1.com's reference for a driver: the first three letters of the first and the family name,
  * then 01 ("arvlin01"). Taken from an OpenF1 headshot address when there is one, as that is exact.
  */
-export function driverRef(name: string, headshot?: string): string | undefined {
+export function driverRef(name: string, headshot?: string, reference?: string): string | undefined {
+  if (reference && /^[a-z]{6}\d{2}$/i.test(reference)) return reference.toLowerCase();
   const known = headshot?.match(/\/([a-z]{6}\d{2})\.png/)?.[1];
   if (known) return known;
   const words = name
@@ -64,17 +65,17 @@ export function driverRef(name: string, headshot?: string): string | undefined {
 
 /**
  * A driver's photo for a season from formula1.com, cut to head and shoulders, `size` pixels square;
- * `team` is the Jolpica id of the team they raced for.
+ * `team` is the Jolpica id of the team they raced for, `reference` the live timing's ("MAXVER01").
  */
 export function driverPhoto(
-  driver: { name: string; team: string },
+  driver: { name: string; team: string; reference?: string },
   year: number,
   size = 440,
   headshot?: string,
   now = new Date().getFullYear(),
 ): string | undefined {
   const slug = SLUGS[driver.team];
-  const ref = driverRef(driver.name, headshot);
+  const ref = driverRef(driver.name, headshot, driver.reference);
   if (!slug || !ref || year < FIRST || year > now) return undefined;
   const team = slug(year);
   return `https://media.formula1.com/image/upload/c_fill,g_north,w_${size},h_${size}/q_auto/v1740000001/common/f1/${year}/${team}/${ref}/${year}${team}${ref}right.webp`;
@@ -144,7 +145,54 @@ const FLAG_COUNTRIES: Record<string, string> = {
 /** formula1.com's flag for a nationality as Jolpica gives it ("Italian"); nothing for others. */
 export function nationalityFlag(nationality: string | undefined, width = 64): string | undefined {
   const country = nationality ? FLAG_COUNTRIES[nationality] : undefined;
-  if (!country) return undefined;
+  return country ? f1Flag(country, width) : undefined;
+}
+
+/** The live timing's three-letter driver countries and the country formula1.com names their flag after. */
+const CODE_COUNTRIES: Record<string, string> = {
+  ARG: 'Argentina',
+  AUS: 'Australia',
+  AUT: 'Austria',
+  BEL: 'Belgium',
+  BRA: 'Brazil',
+  CAN: 'Canada',
+  CHN: 'China',
+  DEN: 'Denmark',
+  ESP: 'Spain',
+  FIN: 'Finland',
+  FRA: 'France',
+  GBR: 'United Kingdom',
+  GER: 'Germany',
+  HUN: 'Hungary',
+  ITA: 'Italy',
+  JPN: 'Japan',
+  MAS: 'Malaysia',
+  MEX: 'Mexico',
+  MON: 'Monaco',
+  NED: 'Netherlands',
+  NZL: 'New Zealand',
+  POL: 'Poland',
+  POR: 'Portugal',
+  RUS: 'Russia',
+  SUI: 'Switzerland',
+  SWE: 'Sweden',
+  THA: 'Thailand',
+  USA: 'United States',
+  VEN: 'Venezuela',
+};
+
+/** formula1.com's flag for a driver's country as the live timing gives it ("NED"); nothing for others. */
+export function countryCodeFlag(code: string | undefined, width = 64): string | undefined {
+  const country = code ? CODE_COUNTRIES[code.toUpperCase()] : undefined;
+  return country ? f1Flag(country, width) : undefined;
+}
+
+/** The country's name for a live timing country code, for a flag's alt text. */
+export function countryCodeName(code: string | undefined): string | undefined {
+  return code ? CODE_COUNTRIES[code.toUpperCase()] : undefined;
+}
+
+function f1Flag(country: string, width: number) {
   return `https://media.formula1.com/image/upload/c_fit,w_${width}/q_auto/v1677245035/content/dam/fom-website/flags/${encodeURIComponent(country)}.jpg`;
 }
 
