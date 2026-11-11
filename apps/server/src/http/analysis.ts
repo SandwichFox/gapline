@@ -2,6 +2,7 @@
 // stored session (also those with lap times only) and the live one; nothing is downloaded here.
 
 import {
+  bestSectors,
   drsZonesFromTelemetry,
   lapsCsv,
   selectDriverRows,
@@ -27,15 +28,29 @@ const CACHED = 10;
 export function sessionLaps(tl: Timeline): SessionLaps | undefined {
   if (!tl.meta) return undefined;
   const state = tl.head;
-  const drivers = selectDriverRows(state).map((r) => ({
-    num: r.num,
-    tla: r.tla,
-    name: r.name,
-    team: r.team,
-    color: r.color,
-    position: r.position,
-  }));
-  return { meta: tl.meta, drivers, laps: state.derived.laps, telemetry: tl.hasCarData };
+  const drivers = selectDriverRows(state)
+    .sort((a, b) => (a.position ?? 99) - (b.position ?? 99) || a.line - b.line)
+    .map((r) => {
+      const sectors = bestSectors(state, r.num);
+      return {
+        num: r.num,
+        tla: r.tla,
+        name: r.name,
+        team: r.team,
+        color: r.color,
+        position: r.position,
+        ...(r.qualiTimes.some(Boolean) ? { qualiTimes: r.qualiTimes } : {}),
+        ...(sectors.some((s) => s !== undefined) ? { bestSectors: sectors } : {}),
+      };
+    });
+  const noEntries = state.topics.TimingData?.NoEntries;
+  return {
+    meta: tl.meta,
+    drivers,
+    laps: state.derived.laps,
+    telemetry: tl.hasCarData,
+    ...(noEntries?.length ? { noEntries } : {}),
+  };
 }
 
 /** A session in one page once it is over: result, fastest lap, tyres, penalties, movers, radio. */

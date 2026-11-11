@@ -817,7 +817,10 @@
   "share": {
     "copied": "Lien copié",
     "copyManually": "Copiez ce lien :",
-    "copyMoment": "Copier le lien vers ce moment"
+    "copyMoment": "Copier le lien vers ce moment",
+    "saveCard": "Enregistrer la carte PNG",
+    "cardSaved": "PNG enregistré",
+    "cardFailed": "Impossible d’enregistrer la carte PNG."
   },
   "sync": {
     "button": "Synchroniser avec la TV",
@@ -1115,7 +1118,12 @@
     "toCutoff": "À la limite",
     "danger": "en danger",
     "needs": "il faut {{s}}",
-    "note": "Positions après les tours en cours, la fin de chaque tour lancé au rythme du meilleur tour du pilote. « À la limite » : la marge sur la première voiture éliminée, ou le temps qu’il manque encore."
+    "note": "Positions après les tours en cours, la fin de chaque tour lancé au rythme du meilleur tour du pilote. « À la limite » : la marge sur la première voiture éliminée, ou le temps qu’il manque encore.",
+    "progression": "Progression des qualifications",
+    "firstOut": "Premier éliminé",
+    "ideal": "Tour idéal",
+    "potential": "Gain potentiel",
+    "progressionNote": "Les écarts sont calculés par rapport à la limite pour les pilotes éliminés et à la pole dans la dernière partie. Le violet indique le meilleur temps de chaque partie ou secteur. Le tour idéal additionne les meilleurs secteurs du pilote ; le gain potentiel le compare à son meilleur tour."
   },
   "push": {
     "title": "Notifications",

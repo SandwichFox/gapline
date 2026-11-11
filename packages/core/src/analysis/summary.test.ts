@@ -100,4 +100,60 @@ describe('the session summary', () => {
       ['LIN', 2, 3],
     ]);
   });
+
+  it('summarises qualifying part by part with cut-off margins', () => {
+    const quali = applyEvents(createState(), [
+      ev(0, 'SessionInfo', { Key: 2, Name: 'Qualifying', Type: 'Qualifying' }),
+      ev(0, 'DriverList', {
+        '4': { Tla: 'RIV', FullName: 'Alex RIVERA', TeamName: 'Aurora', TeamColour: '3671C6' },
+        '7': { Tla: 'DUB', FullName: 'Jules DUBOIS', TeamName: 'Comet', TeamColour: 'E8002D' },
+        '21': { Tla: 'SAN', FullName: 'Teo SANTOS', TeamName: 'Comet', TeamColour: 'E8002D' },
+        '33': { Tla: 'OKA', FullName: 'Ren OKAFOR', TeamName: 'Nimbus', TeamColour: '27F4D2' },
+      }),
+      ev(10, 'TimingData', {
+        NoEntries: [4, 3, 2],
+        Lines: {
+          '4': {
+            Position: '1',
+            Line: 1,
+            BestLapTime: { Value: '1:27.300' },
+            BestLapTimes: [{ Value: '1:27.700' }, { Value: '1:27.500' }, { Value: '1:27.300' }],
+          },
+          '7': {
+            Position: '2',
+            Line: 2,
+            BestLapTime: { Value: '1:27.420' },
+            BestLapTimes: [{ Value: '1:27.820' }, { Value: '1:27.620' }, { Value: '1:27.420' }],
+          },
+          '21': {
+            Position: '3',
+            Line: 3,
+            BestLapTime: { Value: '1:27.880' },
+            BestLapTimes: [{ Value: '1:28.080' }, { Value: '1:27.880' }, { Value: '' }],
+          },
+          '33': {
+            Position: '4',
+            Line: 4,
+            BestLapTime: { Value: '1:28.220' },
+            BestLapTimes: [{ Value: '1:28.220' }, { Value: '' }, { Value: '' }],
+          },
+        },
+      }),
+    ]);
+    const s = summarizeSession(quali);
+    expect(s.kind).toBe('quali');
+    expect(
+      s.qualiParts?.map((p) => [p.part, p.fastest?.tla, p.cutoff?.tla, p.firstOut?.tla, p.firstOut?.gap]),
+    ).toEqual([
+      [1, 'RIV', 'SAN', 'OKA', '+0.140'],
+      [2, 'RIV', 'DUB', 'SAN', '+0.260'],
+      [3, 'RIV', undefined, undefined, undefined],
+    ]);
+    expect(s.result.map((r) => [r.tla, r.result, r.gap, r.knockedOutIn, r.quali])).toEqual([
+      ['RIV', '1:27.300', undefined, undefined, ['1:27.700', '1:27.500', '1:27.300']],
+      ['DUB', '1:27.420', '+0.120', undefined, ['1:27.820', '1:27.620', '1:27.420']],
+      ['SAN', '1:27.880', '+0.260', 2, ['1:28.080', '1:27.880', undefined]],
+      ['OKA', '1:28.220', '+0.140', 1, ['1:28.220', undefined, undefined]],
+    ]);
+  });
 });

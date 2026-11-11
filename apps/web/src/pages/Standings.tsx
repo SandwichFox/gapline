@@ -12,8 +12,10 @@ import { DriverIdentity, TeamIdentity } from '../components/profile/identity';
 import { Move, useStandingMoves } from '../components/charts/StandingsMove';
 import { TitleFight } from '../components/charts/TitleFight';
 import { TopBar } from '../components/ui/TopBar';
+import { ShareCardButton } from '../components/ui/ShareCardButton';
 import { useSchedule, useSeason, useStandings } from '../lib/data/api';
 import { usePhotos } from '../lib/data/photos';
+import { renderStandingsCard } from '../lib/ui/shareCard';
 import { YearSelect } from './Schedule';
 import { Choice } from './settings/controls';
 
@@ -56,6 +58,22 @@ export function Standings() {
         subtitle={data?.round ? t('standings.afterRound', { round: data.round }) : undefined}
         className="mb-4"
       >
+        {rows?.length ? (
+          <ShareCardButton
+            filename={`gapline_${year}_${by}_standings.png`}
+            render={() =>
+              renderStandingsCard({
+                year,
+                round: data?.round,
+                by,
+                rows,
+                t,
+                photos: (row) => (by === 'driver' && row.id ? photos(row.id, 320) : []),
+              })
+            }
+            testId="standings-share-card"
+          />
+        ) : null}
         <Choice
           label={t('standings.view')}
           value={by}

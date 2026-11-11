@@ -817,7 +817,10 @@
   "share": {
     "copied": "Link copied",
     "copyManually": "Copy this link:",
-    "copyMoment": "Copy link to this moment"
+    "copyMoment": "Copy link to this moment",
+    "saveCard": "Save PNG card",
+    "cardSaved": "PNG saved",
+    "cardFailed": "Could not save PNG card."
   },
   "sync": {
     "button": "Sync with TV",
@@ -1115,7 +1118,12 @@
     "toCutoff": "To cut-off",
     "danger": "in danger",
     "needs": "needs {{s}}",
-    "note": "Positions after the laps in progress, with the rest of each push lap at the pace of the driver’s best lap. “To cut-off”: margin over the first car out, or the time still needed."
+    "note": "Positions after the laps in progress, with the rest of each push lap at the pace of the driver’s best lap. “To cut-off”: margin over the first car out, or the time still needed.",
+    "progression": "Qualifying progression",
+    "firstOut": "First out",
+    "ideal": "Ideal lap",
+    "potential": "Potential gain",
+    "progressionNote": "Gaps are to the cut-off for eliminated drivers and to pole in the final part. Purple marks the best time in each part or sector. Ideal lap adds each driver’s best sectors; potential gain compares it with their best lap."
   },
   "push": {
     "title": "Notifications",

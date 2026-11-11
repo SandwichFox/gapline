@@ -817,7 +817,10 @@
   "share": {
     "copied": "Link kopiert",
     "copyManually": "Diesen Link kopieren:",
-    "copyMoment": "Link zu diesem Moment kopieren"
+    "copyMoment": "Link zu diesem Moment kopieren",
+    "saveCard": "PNG-Karte speichern",
+    "cardSaved": "PNG gespeichert",
+    "cardFailed": "PNG-Karte konnte nicht gespeichert werden."
   },
   "sync": {
     "button": "Mit TV abgleichen",
@@ -1115,7 +1118,12 @@
     "toCutoff": "Zum Cut-off",
     "danger": "in Gefahr",
     "needs": "braucht {{s}}",
-    "note": "Positionen nach den laufenden Runden; der Rest jeder schnellen Runde im Tempo der besten Runde des Fahrers. „Zum Cut-off“: Vorsprung auf den ersten Ausscheidenden oder die noch fehlende Zeit."
+    "note": "Positionen nach den laufenden Runden; der Rest jeder schnellen Runde im Tempo der besten Runde des Fahrers. „Zum Cut-off“: Vorsprung auf den ersten Ausscheidenden oder die noch fehlende Zeit.",
+    "progression": "Qualifying-Verlauf",
+    "firstOut": "Erster Ausgeschiedener",
+    "ideal": "Ideale Runde",
+    "potential": "Möglicher Gewinn",
+    "progressionNote": "Abstände beziehen sich bei ausgeschiedenen Fahrern auf den Cut-off und im letzten Abschnitt auf die Pole-Zeit. Lila markiert die Bestzeit jedes Abschnitts oder Sektors. Die ideale Runde addiert die besten Sektoren eines Fahrers; der mögliche Gewinn vergleicht sie mit seiner besten Runde."
   },
   "push": {
     "title": "Benachrichtigungen",

@@ -21,12 +21,29 @@ export interface SummaryRow extends SummaryCar {
   position?: number;
   /** A race's gap to the winner ("+5.123", "+1 lap"), or the best time elsewhere. */
   result: string;
-  /** Outside races: the gap to the fastest. */
+  /** Outside races: the gap to the fastest, or to the part's cut-off for cars knocked out in qualifying. */
   gap?: string;
+  /** In qualifying: best time in each part (Q1–Q3 or SQ1–SQ3). */
+  quali?: (string | undefined)[];
+  /** In qualifying: which part (1 = Q1, 2 = Q2) the car was knocked out in. */
+  knockedOutIn?: 1 | 2;
   stops?: number;
   retired: boolean;
   /** Time penalties still open at the end, added to a race's result (ms). */
   penaltyMs: number;
+}
+
+export interface QualiPartSummary {
+  /** 1–3 for Q1–Q3 (or SQ1–SQ3). */
+  part: 1 | 2 | 3;
+  /** Fastest car and time in this part. */
+  fastest?: SummaryCar & { time: string };
+  /** Cars that go through to the next part (Q1 and Q2). */
+  advance?: number;
+  /** Last car through to the next part and its time (Q1 and Q2). */
+  cutoff?: SummaryCar & { position: number; time: string };
+  /** First car eliminated in this part, its time, and how much it missed the cut by. */
+  firstOut?: SummaryCar & { position: number; time: string; gap: string };
 }
 
 export interface SessionSummary {
@@ -35,6 +52,8 @@ export interface SessionSummary {
   penaltiesApplied: boolean;
   result: SummaryRow[];
   fastest?: SummaryCar & { time: string; lap?: number };
+  /** Qualifying progression (Q1–Q3): fastest in each part and cut-off margins. */
+  qualiParts?: QualiPartSummary[];
   /** A race's tyres: each car's stints, in classified order. */
   strategies: (SummaryCar & { stints: { compound: string; laps: number }[] })[];
   penalties: (SummaryCar & { penalty: string; reason?: string; served: boolean })[];
@@ -69,6 +88,7 @@ export function summarizeSession(state: F1State): SessionSummary {
 
   let result: SummaryRow[];
   let penaltiesApplied = false;
+  let qualiParts: QualiPartSummary[] | undefined;
   if (kind === 'race') {
     const classified = classifyWithPenalties(rows, penaltiesOpen);
     penaltiesApplied = classified.some((c) => c.penaltyMs > 0);
@@ -90,20 +110,82 @@ export function summarizeSession(state: F1State): SessionSummary {
     }));
   } else {
     const placed = rows.filter((r) => r.position !== undefined).sort((a, b) => a.position! - b.position!);
+    const hasQualiParts = kind === 'quali' && placed.some((r) => r.qualiTimes.some(Boolean));
+    const noEntries = state.topics.TimingData?.NoEntries;
+    const q2Cut = hasQualiParts
+      ? (noEntries?.[1] ?? placed.filter((r) => Boolean(r.qualiTimes[1])).length)
+      : 0;
+    const q3Cut = hasQualiParts
+      ? (noEntries?.[2] ?? placed.filter((r) => Boolean(r.qualiTimes[2])).length)
+      : 0;
+
+    if (hasQualiParts) {
+      const parts: QualiPartSummary[] = [];
+      for (const p of [1, 2, 3] as const) {
+        const idx = p - 1;
+        const inPart = placed
+          .map((r) => ({ r, t: r.qualiTimes[idx], ms: parseLapTime(r.qualiTimes[idx]) }))
+          .filter((x): x is { r: (typeof placed)[number]; t: string; ms: number } => x.ms !== undefined)
+          .sort((a, b) => a.ms - b.ms || (a.r.position ?? 99) - (b.r.position ?? 99));
+        if (!inPart.length) continue;
+        const top = inPart[0]!;
+        const advance = p === 1 ? q2Cut : p === 2 ? q3Cut : undefined;
+        const cut = advance && advance > 0 ? inPart[advance - 1] : undefined;
+        const out = advance && advance > 0 ? inPart[advance] : undefined;
+        parts.push({
+          part: p,
+          fastest: { ...car(top.r.num), time: top.t },
+          advance: advance && advance > 0 ? advance : undefined,
+          cutoff: cut ? { ...car(cut.r.num), position: advance!, time: cut.t } : undefined,
+          firstOut:
+            cut && out
+              ? {
+                  ...car(out.r.num),
+                  position: advance! + 1,
+                  time: out.t,
+                  gap: `+${formatLapTime(out.ms - cut.ms)}`,
+                }
+              : undefined,
+        });
+      }
+      if (parts.length) qualiParts = parts;
+    }
+
+    const q1CutMs = parseLapTime(qualiParts?.find((p) => p.part === 1)?.cutoff?.time);
+    const q2CutMs = parseLapTime(qualiParts?.find((p) => p.part === 2)?.cutoff?.time);
     const time = (r: (typeof rows)[number]) =>
-      kind === 'quali' ? r.qualiTimes.filter(Boolean).at(-1) : r.bestLap.value;
+      kind === 'quali' ? (r.qualiTimes.filter(Boolean).at(-1) ?? r.bestLap.value) : r.bestLap.value;
     const best = parseLapTime(placed[0] ? time(placed[0]) : undefined);
     result = placed.map((r, i) => {
       const t = time(r);
       const ms = parseLapTime(t);
+      const pos = r.position ?? i + 1;
+      const knockedOutIn: 1 | 2 | undefined =
+        hasQualiParts && q2Cut > 0 && pos > q2Cut
+          ? 1
+          : hasQualiParts && q3Cut > 0 && pos > q3Cut
+            ? 2
+            : undefined;
+      let gap: string | undefined;
+      if (kind === 'practice' && i > 0 && ms !== undefined && best !== undefined) {
+        gap = `+${formatLapTime(ms - best)}`;
+      } else if (hasQualiParts && ms !== undefined) {
+        if (knockedOutIn === 1 && q1CutMs !== undefined && ms >= q1CutMs) {
+          gap = `+${formatLapTime(ms - q1CutMs)}`;
+        } else if (knockedOutIn === 2 && q2CutMs !== undefined && ms >= q2CutMs) {
+          gap = `+${formatLapTime(ms - q2CutMs)}`;
+        } else if (!knockedOutIn && i > 0 && best !== undefined && ms >= best) {
+          gap = `+${formatLapTime(ms - best)}`;
+        }
+      }
       return {
         ...car(r.num),
         position: r.position,
         result: t ?? '',
-        gap:
-          kind === 'practice' && i > 0 && ms !== undefined && best !== undefined
-            ? `+${formatLapTime(ms - best)}`
-            : undefined,
+        gap,
+        ...(hasQualiParts
+          ? { quali: [r.qualiTimes[0], r.qualiTimes[1], r.qualiTimes[2]], knockedOutIn }
+          : {}),
         retired: r.retired,
         penaltyMs: 0,
       };
@@ -173,5 +255,15 @@ export function summarizeSession(state: F1State): SessionSummary {
         .map((c) => ({ ...car(c.num), path: sessionPath + c.path }))
     : [];
 
-  return { kind, penaltiesApplied, result, fastest, strategies, penalties, movers, radio };
+  return {
+    kind,
+    penaltiesApplied,
+    result,
+    fastest,
+    ...(qualiParts ? { qualiParts } : {}),
+    strategies,
+    penalties,
+    movers,
+    radio,
+  };
 }
