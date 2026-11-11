@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxStats, fastestLaps, filterLaps } from './lapanalysis';
+import { boxStats, fastestLaps, filterLaps, qualiProgression } from './lapanalysis';
 import type { LapRecord } from '../state/state';
 
 const lap = (n: number, time: number | undefined, extra: Partial<LapRecord> = {}): LapRecord => ({
@@ -56,3 +56,77 @@ describe('fastestLaps', () => {
     expect(fastestLaps(all, 3, false).map((l) => `${l.num}/${l.lap}`)).toEqual(['1/5', '44/3', '44/2']);
   });
 });
+
+describe('qualiProgression', () => {
+  it('computes Q1-Q3 cut-off margins, best sectors and ideal laps', () => {
+    const prog = qualiProgression({
+      meta: {
+        id: 'q',
+        year: 2026,
+        meetingName: 'Demo GP',
+        sessionName: 'Qualifying',
+        sessionType: 'Qualifying',
+        kind: 'qualifying',
+      },
+      noEntries: [4, 3, 2],
+      telemetry: false,
+      drivers: [
+        {
+          num: '4',
+          tla: 'RIV',
+          name: 'Alex RIVERA',
+          team: 'Aurora',
+          color: '#3671C6',
+          position: 1,
+          qualiTimes: ['1:27.700', '1:27.500', '1:27.300'],
+          bestSectors: [27_000, 31_400, 28_800],
+        },
+        {
+          num: '7',
+          tla: 'DUB',
+          name: 'Jules DUBOIS',
+          team: 'Comet',
+          color: '#E8002D',
+          position: 2,
+          qualiTimes: ['1:27.820', '1:27.620', '1:27.420'],
+          bestSectors: [27_100, 31_300, 28_900],
+        },
+        {
+          num: '21',
+          tla: 'SAN',
+          name: 'Teo SANTOS',
+          team: 'Comet',
+          color: '#E8002D',
+          position: 3,
+          qualiTimes: ['1:28.080', '1:27.880', undefined],
+          bestSectors: [27_200, 31_600, 29_080],
+        },
+        {
+          num: '33',
+          tla: 'OKA',
+          name: 'Ren OKAFOR',
+          team: 'Nimbus',
+          color: '#27F4D2',
+          position: 4,
+          qualiTimes: ['1:28.220', undefined, undefined],
+          bestSectors: [27_300, 31_700, 29_220],
+        },
+      ],
+      laps: {},
+    })!;
+    expect(prog.parts.map((p) => [p.part, p.fastest?.tla, p.cutoff?.tla, p.firstOut?.tla, p.firstOut?.gapMs])).toEqual([
+      [1, 'RIV', 'SAN', 'OKA', 140],
+      [2, 'RIV', 'DUB', 'SAN', 260],
+      [3, 'RIV', undefined, undefined, undefined],
+    ]);
+    expect(prog.bestSectors).toEqual([27_000, 31_300, 28_800]);
+    expect(prog.bestIdealMs).toBe(87_200);
+    expect(prog.rows.map((r) => [r.tla, r.knockedOutIn, r.gapMs, r.idealMs, r.gainMs])).toEqual([
+      ['RIV', undefined, undefined, 87_200, 100],
+      ['DUB', undefined, 120, 87_300, 120],
+      ['SAN', 2, 260, 87_880, 0],
+      ['OKA', 1, 140, 88_220, 0],
+    ]);
+  });
+});
+

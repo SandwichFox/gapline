@@ -150,6 +150,7 @@ function timedSession(opts: {
   const partBest: Record<string, number>[] = parts.map(() => ({}));
   const bestSectors: Record<string, number[]> = {};
   const knockedOut = new Set<string>();
+  const knockedOutOrder: string[] = [];
   let overall = Infinity;
   const partOf = (t: number) =>
     Math.max(
@@ -170,7 +171,7 @@ function timedSession(opts: {
       patch[d.num] = { Position: String(i + 1), Line: i + 1, ShowPosition: times[d.num] !== undefined };
     });
     // Knocked-out cars keep the places below.
-    [...knockedOut].forEach((num, i) => {
+    knockedOutOrder.forEach((num, i) => {
       patch[num] = { Line: order.length + i + 1 };
     });
     return patch;
@@ -185,6 +186,7 @@ function timedSession(opts: {
         .sort((a, b) => (partBest[ko.part]![a.num] ?? Infinity) - (partBest[ko.part]![b.num] ?? Infinity));
       const out = order.slice(advance);
       for (const d of out) knockedOut.add(d.num);
+      knockedOutOrder.unshift(...out.map((d) => d.num));
       at(ko.t, 'TimingData', lines(Object.fromEntries(out.map((d) => [d.num, { KnockedOut: true }]))));
     }
 
@@ -258,11 +260,13 @@ function timedSession(opts: {
     const order = [...DRIVERS]
       .filter((d) => !knockedOut.has(d.num))
       .sort((a, b) => (partBest[ko.part]![a.num] ?? Infinity) - (partBest[ko.part]![b.num] ?? Infinity));
-    for (const d of order.slice(advance)) knockedOut.add(d.num);
+    const out = order.slice(advance);
+    for (const d of out) knockedOut.add(d.num);
+    knockedOutOrder.unshift(...out.map((d) => d.num));
     at(
       ko.t,
       'TimingData',
-      lines(Object.fromEntries(order.slice(advance).map((d) => [d.num, { KnockedOut: true }]))),
+      lines(Object.fromEntries(out.map((d) => [d.num, { KnockedOut: true }]))),
     );
   }
   for (let t = pre; t < end + 300_000; t += 60_000) {
