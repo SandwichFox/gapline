@@ -46,16 +46,19 @@ export const PRESET_IDS: PresetId[] = ['race', 'quali', 'strategy', 'minimal', '
 
 const p = (i: PanelId, x: number, y: number, w: number, h: number): PanelPlacement => ({ i, x, y, w, h });
 
-/** Row height is 30px; a panel of h rows is h*30 + (h-1)*8 px tall. */
+/**
+ * Row height is 30px; a panel of h rows is h*30 + (h-1)*8 px tall. The telemetry gauge is at most
+ * 256px square, so 7 rows are enough for it.
+ */
 export const PRESETS: Record<PresetId, PanelPlacement[]> = {
   race: [
     p('timing', 0, 0, 7, 22),
     p('map', 7, 0, 5, 11),
     p('raceControl', 7, 11, 5, 11),
-    p('charts', 0, 22, 4, 11),
-    p('telemetry', 4, 22, 4, 11),
-    p('weather', 8, 22, 4, 4),
-    p('radio', 8, 26, 4, 7),
+    p('charts', 0, 22, 5, 11),
+    p('telemetry', 5, 22, 3, 7),
+    p('weather', 5, 29, 3, 4),
+    p('radio', 8, 22, 4, 11),
     p('wheel', 0, 33, 5, 16),
     p('undercut', 5, 33, 4, 10),
     p('battles', 5, 43, 4, 6),
@@ -68,10 +71,10 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
     p('qualiProjection', 8, 0, 4, 22),
     p('map', 0, 22, 4, 11),
     p('raceControl', 4, 22, 4, 11),
-    p('telemetry', 8, 22, 4, 11),
+    p('telemetry', 8, 22, 4, 7),
     p('lapCompare', 0, 33, 8, 22),
-    p('h2h', 8, 33, 4, 14),
-    p('radio', 8, 47, 4, 8),
+    p('h2h', 8, 29, 4, 14),
+    p('radio', 8, 43, 4, 12),
     p('tyres', 0, 55, 6, 14),
     p('charts', 6, 55, 6, 14),
   ],
@@ -104,11 +107,11 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
     p('timing', 0, 0, 7, 22),
     p('map', 7, 0, 5, 11),
     p('carStatus', 7, 11, 5, 17),
-    p('telemetry', 0, 22, 4, 11),
-    p('raceControl', 4, 22, 3, 11),
-    p('battles', 7, 28, 5, 6),
+    p('telemetry', 0, 22, 3, 7),
+    p('battles', 0, 29, 3, 4),
+    p('raceControl', 3, 22, 4, 11),
+    p('charts', 7, 28, 5, 17),
     p('tyres', 0, 33, 7, 12),
-    p('charts', 7, 34, 5, 11),
   ],
   minimal: [
     p('timing', 0, 0, 8, 22),
