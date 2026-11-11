@@ -64,6 +64,10 @@ pnpm e2e
 
 Playwright starts its own server on port 3100 and recreates `e2e/.data` with demo sessions.
 Build first, and keep that port free. Never put personal recordings in `e2e/.data`.
+CI splits the end-to-end tests across three jobs in the official Playwright image; run one
+part locally with `pnpm e2e --shard=1/3`. When a test has to wait for a timer in the app,
+such as a poll or a widget's turn, move the page's clock on with `page.clock` instead of
+waiting in real time.
 
 For a quicker feedback loop, pass a test path to Vitest or Playwright:
 
