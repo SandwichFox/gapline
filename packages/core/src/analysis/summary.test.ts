@@ -142,7 +142,9 @@ describe('the session summary', () => {
     ]);
     const s = summarizeSession(quali);
     expect(s.kind).toBe('quali');
-    expect(s.qualiParts?.map((p) => [p.part, p.fastest?.tla, p.cutoff?.tla, p.firstOut?.tla, p.firstOut?.gap])).toEqual([
+    expect(
+      s.qualiParts?.map((p) => [p.part, p.fastest?.tla, p.cutoff?.tla, p.firstOut?.tla, p.firstOut?.gap]),
+    ).toEqual([
       [1, 'RIV', 'SAN', 'OKA', '+0.140'],
       [2, 'RIV', 'DUB', 'SAN', '+0.260'],
       [3, 'RIV', undefined, undefined, undefined],

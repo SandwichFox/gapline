@@ -252,7 +252,8 @@ export function qualiProgression(data: SessionLaps): QualiProgression | undefine
       bestIdealMs = idealMs;
     }
     const timedLapBest = laps.reduce<number | undefined>(
-      (b, l) => (l.time !== undefined && !l.pitIn && !l.pitOut && (b === undefined || l.time < b) ? l.time : b),
+      (b, l) =>
+        l.time !== undefined && !l.pitIn && !l.pitOut && (b === undefined || l.time < b) ? l.time : b,
       undefined,
     );
     const partBest = pTimes.reduce<number | undefined>(
@@ -285,4 +286,3 @@ export function qualiProgression(data: SessionLaps): QualiProgression | undefine
 
   return { parts, rows, bestSectors, bestIdealMs };
 }
-

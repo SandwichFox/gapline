@@ -79,11 +79,7 @@ export function Summary() {
         actions={
           <>
             <CopyText text={summaryText(s, t)} />
-            <ShareCardButton
-              light
-              filename={cardFilename}
-              render={() => renderSummaryCard(s, t)}
-            />
+            <ShareCardButton light filename={cardFilename} render={() => renderSummaryCard(s, t)} />
             {id !== 'live' ? (
               <>
                 <PillLink to={`/replays/${id}`} light primary>
@@ -438,7 +434,9 @@ function Radio({ s, de }: { s: Summary; de: boolean }) {
 export function summaryText(s: Summary, t: (key: string, o?: Record<string, unknown>) => string): string {
   const lines = [`${s.meta.meetingName} \u2013 ${s.meta.sessionName}`];
   for (const r of s.result.slice(0, 10))
-    lines.push(`${r.position ?? '\u2013'} ${r.tla} ${r.result}${r.penaltyMs ? ` (+${r.penaltyMs / 1000}s)` : ''}`);
+    lines.push(
+      `${r.position ?? '\u2013'} ${r.tla} ${r.result}${r.penaltyMs ? ` (+${r.penaltyMs / 1000}s)` : ''}`,
+    );
   if (s.fastest) lines.push(`${t('summary.fastest')}: ${s.fastest.tla} ${s.fastest.time}`);
   if (s.penalties.length)
     lines.push(`${t('summary.penalties')}: ${s.penalties.map((p) => `${p.tla} ${p.penalty}`).join(', ')}`);
