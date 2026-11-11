@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  countryCodeFlag,
   countryFlag,
   driverPhoto,
   driverRef,
@@ -49,6 +50,15 @@ describe('driver photos', () => {
     expect(driverRef('Nico Hülkenberg')).toBe('nichul01');
     expect(driverRef('Andrea Kimi Antonelli')).toBe('andant01');
     expect(driverRef('Zhou')).toBeUndefined();
+  });
+
+  it('prefers the live timing’s reference', () => {
+    expect(driverRef('Max VERSTAPPEN', undefined, 'MAXVER01')).toBe('maxver01');
+    expect(driverRef('Kimi ANTONELLI', undefined, 'ANDANT01')).toBe('andant01');
+    expect(driverRef('Alex RIVERA', undefined, 'not-a-ref')).toBe('aleriv01');
+    expect(
+      driverPhoto({ name: 'Kimi ANTONELLI', team: 'mercedes', reference: 'ANDANT01' }, 2026, 96, undefined, 2026),
+    ).toMatch(/\/2026\/mercedes\/andant01\/2026mercedesandant01right\.webp$/);
   });
 
   it('points at the season’s photo for the driver’s team, cut to head and shoulders', () => {
@@ -135,6 +145,19 @@ describe('nationality flags', () => {
   it('has none for nationalities it does not know', () => {
     expect(nationalityFlag('Colombian')).toBeUndefined();
     expect(nationalityFlag(undefined)).toBeUndefined();
+  });
+});
+
+describe('live timing country flags', () => {
+  it('points at formula1.com’s flag for the three-letter code', () => {
+    expect(countryCodeFlag('NED', 48)).toBe(nationalityFlag('Dutch', 48));
+    expect(countryCodeFlag('gbr')).toMatch(/\/flags\/United%20Kingdom\.jpg$/);
+    expect(countryCodeFlag('MON')).toMatch(/\/flags\/Monaco\.jpg$/);
+  });
+
+  it('has none for codes it does not know', () => {
+    expect(countryCodeFlag('XYZ')).toBeUndefined();
+    expect(countryCodeFlag(undefined)).toBeUndefined();
   });
 });
 
