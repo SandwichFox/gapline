@@ -354,6 +354,7 @@
     "stintN": "Stint {{n}}",
     "pittedOn": "pitted on lap {{lap}}",
     "newShort": "new",
+    "usedShort": "used",
     "tyreAge": "Age",
     "tyreAgeTitle": "Laps on this set, including laps before this stint",
     "stint": "Stint",

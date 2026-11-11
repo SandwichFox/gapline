@@ -8,6 +8,7 @@ import { usePrediction } from '../../lib/session/prediction';
 import { useSession } from '../../lib/session/store';
 import { LineChart, type Series } from '../charts/LineChart';
 import { Empty } from '../ui/Panel';
+import { LiveFace } from '../driver/LiveFace';
 
 /** Cars in the chart: the likeliest winners. */
 const CHART_CARS = 5;
@@ -103,7 +104,7 @@ function Row({ o, r, before }: { o: DriverOdds; r?: DriverRow; before?: number }
     >
       <td className="py-1 pl-3">
         <span className="flex items-center gap-2">
-          <span className="h-3.5 w-1 rounded-sm" style={{ background: r?.color }} />
+          <LiveFace row={r} />
           <span className="font-semibold">{r?.tla ?? o.num}</span>
           {Math.abs(change) >= 0.02 ? (
             <span className={`text-[0.6875rem] ${change > 0 ? 'text-t-green' : 'text-s-critical'}`}>

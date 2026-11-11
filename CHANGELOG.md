@@ -19,6 +19,15 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   top three (hidden in spoiler-free mode), and can load a session not yet on the server. Sessions
   show how far they were watched, continue-watching entries show their progress, a watch-later
   list keeps sessions for later, and the search can look through every season since 1996.
+- **Live dashboard in the new driver look:** a redesigned timing tower with taller rows, the
+  position in a box (the leader's in red), each driver's photo with a border in their team colour,
+  their code, number and team, status tags under the name, and the three sectors as one slanted bar of mini-sector
+  segments with the sector times written across it,
+  the last lap as a slanted tile in its colour, the best lap with the lap it came on, and the tyre's
+  age with whether the set was new. The team radio (with the team's
+  logo), battles, race prediction, pit stops, starting grid and head-to-head panels show driver
+  photos too, and the driver drawer and panel open with the same team-coloured card as the driver
+  pages (photo over the team logo, flag, name and number).
 - **Race prediction:** a new panel (in the Race, Strategy and F1 25 layouts) and stream overlay
   widget give each car its chance of winning, a podium and points and its expected finish,
   worked out from the race so far: the rest of the race is played out a thousand times with each

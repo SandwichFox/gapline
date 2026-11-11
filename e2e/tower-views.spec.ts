@@ -13,14 +13,12 @@ test('sector, tyre, car and grid views of a race', async ({ page }) => {
   await expect(page.getByTestId('tower-view-quali')).toHaveCount(0);
 
   await page.getByTestId('tower-view-sector').click();
-  await expect(headers(page)).toHaveText(['Pos', 'Driver', 'Last', 'S1', 'S2', 'S3', 'I1', 'I2', 'FL', 'ST']);
-  await expect(cell(page, 'RIV', 6)).toHaveText(/^\d{3}$/);
-  // Sector times sit level with the other numbers; their mini-sectors hang below them.
-  const middle = async (n: number) => {
-    const box = (await cell(page, 'RIV', n).locator('span').first().boundingBox())!;
-    return box.y + box.height / 2;
-  };
-  expect(Math.abs((await middle(3)) - (await middle(6)))).toBeLessThan(1);
+  await expect(headers(page)).toHaveText(['Pos', 'Driver', 'Last', 'S1S2S3', 'I1', 'I2', 'FL', 'ST']);
+  await expect(cell(page, 'RIV', 4)).toHaveText(/^\d{3}$/);
+  // The three sector times sit above one bar of their mini-sectors.
+  const sectors = cell(page, 'RIV', 3);
+  await expect(sectors.getByTestId('sector-time')).toHaveCount(3);
+  await expect(sectors.getByTestId('sector-time').first()).toHaveText(/^\d{2}\.\d{3}$/);
 
   // RIV pitted at the end of lap 12 for hards: second stint.
   await page.getByTestId('tower-view-tire').click();
