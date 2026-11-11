@@ -70,6 +70,22 @@ describe('GET /api/analysis/:id/laps', () => {
     expect(body.penalties).toMatchObject([{ tla: 'BRE', penalty: '5 s', served: false }]);
   });
 
+  it('previews a session before it is watched: what happened, its rating, the grid', async () => {
+    const { app } = await server({
+      meta: demo.meta,
+      sources: { recording: { complete: true, updatedAt: 1 } },
+    });
+    const res = await app.inject('/api/analysis/demo-race/preview');
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.meta.id).toBe('demo-race');
+    expect(body.counts).toMatchObject({ safetyCars: 1, pits: 10 });
+    expect(body.rating).toBeGreaterThan(0);
+    expect(body.curve).toHaveLength(20);
+    expect(body.grid).toHaveLength(10);
+    expect(body.podium).toHaveLength(3);
+  });
+
   it('says when a session has to be downloaded first', async () => {
     const { app } = await server(undefined);
     const res = await app.inject('/api/analysis/11396/laps');

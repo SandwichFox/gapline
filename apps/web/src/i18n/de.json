@@ -462,7 +462,11 @@
       "qualifying": "Qualifying",
       "practice": "Training",
       "stored": "Auf diesem Server"
-    }
+    },
+    "allYears": "Alle Saisons",
+    "allYearsTitle": "Alle Saisons seit 1996 durchsuchen, nicht nur diese",
+    "searchingYears": "Durchsuche Saisons… {{done}} von {{total}}",
+    "seen": "Gesehen"
   },
   "fidelity": {
     "full": "Voll",
@@ -497,7 +501,8 @@
     },
     "notFound": "Diese Session ist nicht verfügbar.",
     "partial": "Dies ist eine unvollständige Aufzeichnung dieses Servers.",
-    "downloadFull": "Komplette Session herunterladen"
+    "downloadFull": "Komplette Session herunterladen",
+    "fine": "Fein {{factor}}"
   },
   "moments": {
     "title": "Schlüsselmomente",
@@ -1536,7 +1541,8 @@
     "hidden": "Ergebnisse und WM-Informationen sind im spoilerfreien Modus ausgeblendet.",
     "hint": "Ergebnisse und zukünftige Momente in der App ausblenden. Renn-Pushmeldungen auf diesem Gerät sind stumm; Sitzungserinnerungen bleiben aktiv.",
     "continue": "Weiterschauen",
-    "restart": "Wiederholung neu starten"
+    "restart": "Wiederholung neu starten",
+    "at": "bei {{time}}"
   },
   "briefing": {
     "title": "Was habe ich verpasst?",
@@ -1951,5 +1957,72 @@
     "out": "Ausgefallen",
     "chart": "Siegchance je Runde",
     "note": "Der Rest des Rennens ({{laps}} Runden) {{runs}}-mal durchgespielt aus den bisherigen Runden, mit Pace, Reifenabbau, offenen Stopps, Safety-Cars und Ausfällen. Eine Schätzung, keine Wettquote."
+  },
+  "guide": {
+    "chapters": "Kapitel",
+    "chapter": {
+      "start": "Start",
+      "part": "Q{{part}}",
+      "pits": "Boxenfenster",
+      "sc": "Safety Car",
+      "vsc": "Virtuelles Safety Car",
+      "red": "Rote Flagge",
+      "finale": "Schlussphase",
+      "end": "Zielflagge"
+    },
+    "follow": "Fahrer folgen",
+    "followTitle": "Nur die Momente dieses Fahrers auf der Zeitleiste, Karte und Telemetrie auf ihm",
+    "followNone": "Alle Fahrer",
+    "pace": "Tempo",
+    "paceName": {
+      "normal": "Alles",
+      "highlights": "Highlights",
+      "smart": "Ruhiges schneller"
+    },
+    "paceTitle": {
+      "normal": "Die ganze Session abspielen",
+      "highlights": "Nur die Schlüsselmomente der Filter abspielen und dazwischen weiterspringen",
+      "smart": "Ruhige Phasen viermal so schnell abspielen und vor jedem Schlüsselmoment abbremsen"
+    }
+  },
+  "preview": {
+    "play": "Ansehen",
+    "resume": "Weiter bei {{time}}",
+    "restart": "Von vorn",
+    "notStored": "Diese Session liegt noch nicht auf diesem Server. Details und die Spannungsnote gibt es, sobald sie geladen ist.",
+    "prepare": "Jetzt laden",
+    "rating": "Spannung",
+    "ratingWord": {
+      "calm": "Ruhig",
+      "decent": "Ordentlich",
+      "good": "Gutes Rennen",
+      "thriller": "Krimi"
+    },
+    "count": {
+      "overtakes": "Überholungen",
+      "leadChanges": "Führungswechsel",
+      "pits": "Boxenstopps",
+      "safetyCars": "Safety Cars",
+      "redFlags": "Rote Flaggen",
+      "retirements": "Ausfälle",
+      "penalties": "Strafen",
+      "laps": "Runden"
+    },
+    "wet": "Nass",
+    "dry": "Trocken",
+    "air": "Luft {{temp}}°",
+    "track": "Strecke {{temp}}°",
+    "grid": "Startaufstellung",
+    "result": "Ergebnis",
+    "hidden": "Im Spoilerschutz verborgen – Top 3 zeigen",
+    "unavailable": "Keine Vorschau für diese Session."
+  },
+  "watchlist": {
+    "title": "Merkliste",
+    "count_one": "{{count}} Session",
+    "count_other": "{{count}} Sessions",
+    "add": "Merken",
+    "saved": "Gemerkt",
+    "remove": "Von der Merkliste nehmen"
   }
 }

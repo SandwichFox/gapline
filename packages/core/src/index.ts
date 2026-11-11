@@ -23,6 +23,7 @@ export * from './analysis/radiotext';
 export * from './analysis/summary';
 export * from './season/title';
 export * from './analysis/moments';
+export * from './analysis/replayguide';
 export * from './analysis/sessionrun';
 export * from './state/trackzones';
 export * from './analysis/csv';

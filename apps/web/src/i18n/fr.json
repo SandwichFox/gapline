@@ -462,7 +462,11 @@
       "qualifying": "Qualifications",
       "practice": "Essais",
       "stored": "Sur ce serveur"
-    }
+    },
+    "allYears": "Toutes les saisons",
+    "allYearsTitle": "Chercher dans toutes les saisons depuis 1996, pas seulement celle-ci",
+    "searchingYears": "Recherche dans les saisons… {{done}} sur {{total}}",
+    "seen": "Vu"
   },
   "fidelity": {
     "full": "Complet",
@@ -497,7 +501,8 @@
     },
     "notFound": "Cette session n’est pas disponible.",
     "partial": "Ceci est un enregistrement partiel fait par ce serveur.",
-    "downloadFull": "Télécharger la session complète"
+    "downloadFull": "Télécharger la session complète",
+    "fine": "Précis {{factor}}"
   },
   "moments": {
     "title": "Moments clés",
@@ -1536,7 +1541,8 @@
     "hidden": "Les résultats et le championnat sont masqués en mode sans spoilers.",
     "hint": "Masquer les résultats et les moments futurs dans l’application. Les alertes de course sont coupées sur cet appareil ; les rappels restent actifs.",
     "continue": "Continuer la lecture",
-    "restart": "Recommencer la rediffusion"
+    "restart": "Recommencer la rediffusion",
+    "at": "à {{time}}"
   },
   "briefing": {
     "title": "Qu’ai-je manqué ?",
@@ -1951,5 +1957,72 @@
     "out": "Abandon",
     "chart": "Chance de victoire par tour",
     "note": "La fin de la course ({{laps}} tours) simulée {{runs}} fois à partir des tours déjà faits, avec rythme, usure des pneus, arrêts restants, voitures de sécurité et abandons. Une estimation, pas des cotes de paris."
+  },
+  "guide": {
+    "chapters": "Chapitres",
+    "chapter": {
+      "start": "Départ",
+      "part": "Q{{part}}",
+      "pits": "Fenêtre des arrêts",
+      "sc": "Voiture de sécurité",
+      "vsc": "Voiture de sécurité virtuelle",
+      "red": "Drapeau rouge",
+      "finale": "Derniers tours",
+      "end": "Drapeau"
+    },
+    "follow": "Suivre un pilote",
+    "followTitle": "Seulement les moments de ce pilote sur la frise, et la carte et la télémétrie sur lui",
+    "followNone": "Tous les pilotes",
+    "pace": "Rythme",
+    "paceName": {
+      "normal": "Tout",
+      "highlights": "Temps forts",
+      "smart": "Calme accéléré"
+    },
+    "paceTitle": {
+      "normal": "Lire toute la séance",
+      "highlights": "Lire seulement les moments clés des filtres et sauter le reste",
+      "smart": "Lire les passages calmes quatre fois plus vite et ralentir avant chaque moment clé"
+    }
+  },
+  "preview": {
+    "play": "Regarder",
+    "resume": "Reprendre à {{time}}",
+    "restart": "Depuis le début",
+    "notStored": "Cette séance n'est pas encore sur ce serveur. Les détails et la note de spectacle apparaissent une fois chargée.",
+    "prepare": "Charger maintenant",
+    "rating": "Spectacle",
+    "ratingWord": {
+      "calm": "Calme",
+      "decent": "Correcte",
+      "good": "Belle course",
+      "thriller": "Haletante"
+    },
+    "count": {
+      "overtakes": "Dépassements",
+      "leadChanges": "Changements de leader",
+      "pits": "Arrêts",
+      "safetyCars": "Voitures de sécurité",
+      "redFlags": "Drapeaux rouges",
+      "retirements": "Abandons",
+      "penalties": "Pénalités",
+      "laps": "Tours"
+    },
+    "wet": "Pluie",
+    "dry": "Sec",
+    "air": "Air {{temp}}°",
+    "track": "Piste {{temp}}°",
+    "grid": "Grille de départ",
+    "result": "Résultat",
+    "hidden": "Masqué en mode sans spoilers – afficher le top 3",
+    "unavailable": "Pas d'aperçu pour cette séance."
+  },
+  "watchlist": {
+    "title": "À regarder",
+    "count_one": "{{count}} séance",
+    "count_other": "{{count}} séances",
+    "add": "À regarder",
+    "saved": "Enregistrée",
+    "remove": "Retirer de la liste"
   }
 }
