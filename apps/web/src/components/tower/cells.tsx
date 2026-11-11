@@ -142,42 +142,53 @@ export function GapCell({
   return <span>{value || '–'}</span>;
 }
 
-const SECTOR_TINT: Record<CellColor, string> = {
-  purple: 'var(--t-purple)',
-  green: 'var(--t-green)',
-  yellow: 'var(--t-yellow)',
-  none: 'var(--ink-3)',
-};
-
 /**
- * A sector as a tile tinted in its colour, its mini-sectors as a thin bar along the bottom. While
- * the car is in the sector the bar fills up and last lap's time stays in it, faded.
+ * The three sectors as one slanted bar, each sector's mini-sectors slanted segments in it, the
+ * sector times above their part. A sector the car is in fills up segment by segment, last lap's
+ * time faded above it; without mini-sectors each part takes its sector's colour.
  */
-export function SectorCell({ row, index, minis }: { row: DriverRow; index: number; minis: boolean }) {
-  const s = row.sectors[index]!;
-  const done = Boolean(s.value);
-  const tint = done ? SECTOR_TINT[s.color] : undefined;
+export function SectorsBar({ row, minis }: { row: DriverRow; minis: boolean }) {
   return (
-    <div
-      className="relative flex h-7 items-center justify-center overflow-hidden rounded-md px-1"
-      style={{
-        background: tint ? `color-mix(in srgb, ${tint} 16%, transparent)` : 'var(--surface-2)',
-      }}
-      data-testid="sector-tile"
-      data-color={done ? s.color : undefined}
-    >
-      <span className={done ? CELL_COLOR[s.color] : 'text-ink-3/60'}>{s.value ?? s.previous ?? '–'}</span>
-      {minis && s.segments.length > 0 ? (
-        <span className="absolute inset-x-1.5 bottom-[3px] flex gap-px" aria-hidden>
-          {s.segments.map((seg, i) => (
-            <span
-              key={i}
-              className="h-[2px] flex-1 rounded-[1px]"
-              style={{ background: SEGMENT_BG[seg], opacity: seg === 'none' ? 0.5 : 1 }}
-            />
-          ))}
-        </span>
-      ) : null}
+    <div className="flex flex-col gap-1" data-testid="sectors-bar">
+      <div className="grid grid-cols-3 gap-2 text-center text-xs leading-none">
+        {row.sectors.map((s, i) => (
+          <span
+            key={i}
+            className={s.value ? CELL_COLOR[s.color] : 'text-ink-3/60'}
+            data-testid="sector-time"
+            data-color={s.value ? s.color : undefined}
+          >
+            {s.value ?? s.previous ?? '–'}
+          </span>
+        ))}
+      </div>
+      <div
+        className="mx-1 grid -skew-x-[25deg] grid-cols-3 gap-[6px] rounded-[2px] bg-surface-3/70 p-[2px]"
+        aria-hidden
+      >
+        {row.sectors.map((s, i) => (
+          <span key={i} className="flex h-2 gap-[2px]">
+            {minis && s.segments.length > 0 ? (
+              s.segments.map((seg, j) => (
+                <span
+                  key={j}
+                  className="flex-1 rounded-[1px]"
+                  style={{ background: SEGMENT_BG[seg], opacity: seg === 'none' ? 0.6 : 1 }}
+                />
+              ))
+            ) : (
+              <span
+                className="flex-1 rounded-[1px]"
+                style={{
+                  background: s.value
+                    ? `var(--t-${s.color === 'none' ? 'yellow' : s.color})`
+                    : 'var(--surface-3)',
+                }}
+              />
+            )}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
