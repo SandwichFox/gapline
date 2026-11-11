@@ -19,6 +19,7 @@ import {
   BrakeCell,
   CELL_COLOR,
   DriverCell,
+  PositionCell,
   DrsCell,
   GapCell,
   GearCell,
@@ -62,7 +63,7 @@ export interface ColumnContext {
 
 // Position and driver stay in view when the tower scrolls sideways on a narrow screen. The rows
 // have 0.5rem padding and gaps; the shadows paint the row's background over those too.
-const POS_WIDTH = '2.1rem';
+const POS_WIDTH = '1.9rem';
 const PIN_POS: CSSProperties = {
   left: '0.5rem',
   boxShadow: '-0.5rem 0 0 var(--pin-bg), 0.5rem 0 0 var(--pin-bg)',
@@ -84,12 +85,12 @@ function leadColumns(c: ColumnContext): Column[] {
       width: POS_WIDTH,
       align: 'center',
       pin: PIN_POS,
-      cell: (r) => <span className="font-bold">{r.showPosition && r.position ? r.position : '–'}</span>,
+      cell: (r) => <PositionCell row={r} />,
     },
     {
       id: 'driver',
       header: c.t('tower.driver'),
-      width: '9.4rem',
+      width: '9.6rem',
       pin: PIN_DRIVER,
       cell: (r) => (
         <DriverCell

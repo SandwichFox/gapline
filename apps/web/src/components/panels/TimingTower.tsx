@@ -98,7 +98,7 @@ export function TimingTower() {
         ) : null}
         <div
           role="row"
-          className="tower-row grid h-9 grid-rows-[100%] items-center gap-x-2 border-b border-line bg-(--row-bg) px-2 text-[0.625rem] font-semibold tracking-wide text-ink-3 uppercase [--row-bg:var(--row-base)]"
+          className="tower-row grid h-8 grid-rows-[100%] items-center gap-x-2 border-b border-line bg-(--row-bg) px-2 text-[0.625rem] font-semibold tracking-wider text-ink-3 uppercase [--row-bg:var(--row-base)]"
           style={{ gridTemplateColumns: template }}
         >
           {/* A label longer than its column (a translation, a wider font) is cut off in it. */}
@@ -136,7 +136,7 @@ export function TimingTower() {
               aria-selected={isSelected}
               onClick={() => select(isSelected ? undefined : r.num)}
               onDoubleClick={() => openDrawer(r.num)}
-              className={`tower-row grid h-[2.25rem] cursor-pointer items-center select-none gap-x-2 bg-(--row-bg) px-2 ${
+              className={`tower-row grid h-[2.75rem] cursor-pointer items-center select-none gap-x-2 bg-(--row-bg) px-2 ${
                 isSelected
                   ? '[--row-bg:var(--surface-3)]'
                   : r.player
@@ -144,7 +144,7 @@ export function TimingTower() {
                     : favorites.includes(r.tla)
                       ? '[--row-bg:var(--surface-2)]'
                       : '[--row-bg:var(--row-base)] hover:[--row-bg:var(--surface-2)]'
-              } ${out ? 'opacity-45' : ''} ${dropAfter && i === dropAfter - 1 ? 'border-b border-dashed border-s-critical' : 'border-b border-line/40'}`}
+              } ${out ? 'opacity-45' : ''} ${dropAfter && i === dropAfter - 1 ? 'border-b border-dashed border-s-critical' : 'border-b border-line/60'}`}
               style={style}
             >
               {columns.map((c) => (

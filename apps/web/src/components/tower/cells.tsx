@@ -30,6 +30,21 @@ const SEGMENT_BG: Record<SegmentColor, string> = {
   none: 'var(--surface-3)',
 };
 
+/** The position in a small box: the leader's in the accent colour, a car that is out without one. */
+export function PositionCell({ row }: { row: DriverRow }) {
+  const out = row.retired || row.stopped || row.knockedOut;
+  const pos = row.showPosition && row.position ? row.position : undefined;
+  return (
+    <span
+      className={`grid size-7 place-items-center rounded-md font-display text-sm font-black ${
+        out || !pos ? 'text-ink-3' : pos === 1 ? 'bg-accent text-white' : 'bg-surface-3 text-ink-1'
+      }`}
+    >
+      {pos ?? '–'}
+    </span>
+  );
+}
+
 export function DriverCell({
   row,
   favorite,
@@ -51,21 +66,30 @@ export function DriverCell({
           : undefined;
   return (
     <div className="group flex items-center gap-2">
-      <LiveFace row={row} className="size-6 text-[0.5rem]" />
-      <span className="font-display font-bold tracking-wide" title={`${row.name} · ${row.team}`}>
-        {row.tla}
-      </span>
-      <span className="text-[0.625rem] text-ink-3">{row.num}</span>
-      {row.player ? <YouBadge /> : null}
-      {status ? (
-        <span
-          className={`rounded px-1 text-[0.5625rem] font-bold uppercase ${
-            row.inPit || row.pitOut ? 'bg-t-pit/20 text-t-pit' : 'bg-surface-3 text-ink-2'
-          }`}
-        >
-          {status}
+      <LiveFace row={row} className="size-8 text-[0.5625rem]" />
+      <span className="flex min-w-0 flex-col leading-tight">
+        <span className="flex items-baseline gap-1.5">
+          <span
+            className="font-display text-[0.9375rem] font-extrabold tracking-wide"
+            title={`${row.name} · ${row.team}`}
+          >
+            {row.tla}
+          </span>
+          <span className="font-display text-[0.625rem] font-bold text-ink-3">{row.num}</span>
+          {row.player ? <YouBadge /> : null}
         </span>
-      ) : null}
+        {status ? (
+          <span
+            className={`w-fit rounded px-1 text-[0.5625rem] leading-[1.4] font-bold uppercase ${
+              row.inPit || row.pitOut ? 'bg-t-pit/20 text-t-pit' : 'bg-surface-3 text-ink-2'
+            }`}
+          >
+            {status}
+          </span>
+        ) : (
+          <span className="truncate text-[0.625rem] text-ink-3">{row.team}</span>
+        )}
+      </span>
       <button
         type="button"
         onClick={(e) => {
@@ -94,13 +118,18 @@ export function GapCell({
 }) {
   const { t } = useTranslation();
   if (race) {
-    if (index === 0 || row.position === 1) return <span className="text-ink-2">{t('tower.leader')}</span>;
+    if (index === 0 || row.position === 1)
+      return (
+        <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wide text-ink-2 uppercase">
+          {t('tower.leader')}
+        </span>
+      );
     const value = mode === 'interval' ? row.interval : row.gapToLeader;
     const gap = parseGap(value);
     const drs = mode === 'interval' && gap.kind === 'time' && gap.ms < 1000 && !row.inPit;
     return (
       <span
-        className={drs ? 'font-semibold text-t-green' : row.catching ? 'text-t-green' : ''}
+        className={`font-semibold ${drs ? 'text-t-green' : row.catching ? 'text-t-green' : ''}`}
         title={drs ? t('tower.drsRange') : undefined}
       >
         {value || '–'}
