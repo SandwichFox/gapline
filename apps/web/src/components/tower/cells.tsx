@@ -187,6 +187,43 @@ export function SectorsBar({ row, minis }: { row: DriverRow; minis: boolean }) {
   );
 }
 
+/** The last lap as a slanted tile in its colour, like a sector of the sector bar. */
+export function LastLapCell({ row }: { row: DriverRow }) {
+  const { value, color } = row.lastLap;
+  const tint = value && color !== 'none' ? SEGMENT_BG[segmentOf(color)] : undefined;
+  return (
+    <span
+      className="mx-1 grid h-7 -skew-x-[20deg] place-items-center rounded-[3px] px-1"
+      style={{
+        background: tint ? `color-mix(in srgb, ${tint} 30%, var(--surface-2))` : 'var(--surface-2)',
+        boxShadow: tint ? `inset 0 -3px 0 ${tint}` : undefined,
+      }}
+      data-testid="last-lap"
+      data-color={value ? color : undefined}
+    >
+      <span
+        className={`skew-x-[20deg] pb-0.5 text-xs font-bold ${
+          value ? 'text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]' : 'text-ink-3'
+        }`}
+      >
+        {value ?? '–'}
+      </span>
+    </span>
+  );
+}
+
+/** The best lap and the lap it came on; purple when it is the fastest of all. */
+export function BestLapCell({ row }: { row: DriverRow }) {
+  const { value, lap, overallBest } = row.bestLap;
+  if (!value) return <span className="text-ink-3">–</span>;
+  return (
+    <span className="flex flex-col items-end leading-tight">
+      <span className={`font-semibold ${overallBest ? 'text-t-purple' : ''}`}>{value}</span>
+      {lap ? <span className="text-[0.625rem] text-ink-3">L{lap}</span> : null}
+    </span>
+  );
+}
+
 const segmentOf = (c: CellColor): SegmentColor => (c === 'none' ? 'yellow' : c);
 
 export function TrapCell({ value, color, unit }: { value?: string; color: CellColor; unit: 'kmh' | 'mph' }) {
@@ -205,10 +242,17 @@ export function TyreCell({ row, info }: { row: DriverRow; info?: TyreInfo }) {
     .filter(Boolean)
     .join(' · ');
   return (
-    <span className="inline-flex items-center gap-1" title={title}>
-      <TyreBadge compound={row.tyre.compound} size={17} />
-      <span className="text-xs text-ink-2">{row.tyre.age ?? ''}</span>
-      {row.tyre.isNew === false ? null : <span className="sr-only">{t('tower.newTyre')}</span>}
+    <span className="inline-flex items-center gap-1.5" title={title}>
+      <TyreBadge compound={row.tyre.compound} size={19} />
+      <span className="flex flex-col leading-tight">
+        <span className="text-xs font-bold">
+          {row.tyre.age ?? '–'}
+          <span className="ml-0.5 text-[0.625rem] font-normal text-ink-3">L</span>
+        </span>
+        <span className="text-[0.5625rem] tracking-wide text-ink-3 uppercase">
+          {row.tyre.isNew === false ? t('tower.usedShort') : t('tower.newShort')}
+        </span>
+      </span>
     </span>
   );
 }
