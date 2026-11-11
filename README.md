@@ -81,6 +81,7 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 
 ## Features
 
+- **Weather radar:** add the Weather radar panel from the layout controls or Weather panel for animated RainViewer precipitation maps around the circuit. Expand it for a larger map. Radar shows current conditions, including during replays; it does not follow replay time or broadcast delay. Map tiles load directly from RainViewer and OpenStreetMap; no API key is needed. Coverage depends on the radar provider.
 - **Live timing:** timing tower, race control, track map (optionally in 3D on Mapbox), weather, tyres and pit stops, with automatic session recording.
 - **Replays:** F1 archive sessions from 2018 with a token, OpenF1 sessions from 2023, and historical races back to 1996 lap by lap. Includes key moments, spoiler-free mode and saved playback progress.
 - **Schedule:** the season on a map with every circuit, a strip of all weekends with their circuit shapes, and each weekend's sessions at your time or the track's, its forecast and, once done, its podium.
@@ -98,6 +99,7 @@ See the [full feature guide and screenshots](docs/features.md) for details.
 - OpenF1 replay downloads are free outside live sessions; downloading during a live session requires an OpenF1 access token. Available detail varies by source and season.
 - Mobile installation and push notifications require HTTPS (or localhost). On iOS, install the app on the home screen before enabling push.
 - Strategy results are estimates with editable assumptions. Team radio transcription can make mistakes; its models download on first use and run locally.
+- Race control shows dismissible dashboard notifications as messages arrive in live timing and replay playback. Toggle pop-ups and the optional chime in Settings → Timing; loading or seeking does not announce historical messages.
 - The interface supports six languages. Race control and team radio translations, and push notification texts, are available in German or English only.
 
 ## Guides

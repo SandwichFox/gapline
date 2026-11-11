@@ -298,7 +298,8 @@
     "driver": "Pilota",
     "grid": "Griglia di partenza",
     "carStatus": "Stato della vettura",
-    "sandbox": "Simulatore di strategia"
+    "sandbox": "Simulatore di strategia",
+    "radar": "Radar meteo"
   },
   "tyre": {
     "soft": "Morbida",
@@ -970,6 +971,7 @@
       "speedTrap": "Speed trap",
       "theoBest": "Migliore teorico"
     },
+    "rcNotifications": "Notifiche popup della direzione gara",
     "chime": "Segnale acustico per i nuovi messaggi",
     "favorites": "Piloti preferiti",
     "addFavorite": "Aggiungi un preferito (sigla di tre lettere)",
@@ -1866,5 +1868,20 @@
     "firstEntry": "Prima stagione",
     "titles": "Titoli mondiali",
     "source": "Come indicato da formula1.com per questa stagione."
+  },
+  "radar": {
+    "current": "Radar attuale",
+    "expand": "Espandi",
+    "close": "Chiudi",
+    "play": "Riproduci",
+    "pause": "Pausa",
+    "time": "Ora del radar",
+    "past": "Osservato",
+    "nowcast": "Previsione",
+    "intensity": "Pioggia debole → forte",
+    "unavailable": "Radar non disponibile per questo circuito.",
+    "game": "Il radar reale non è disponibile nelle sessioni di gioco.",
+    "replay": "Meteo attuale, indipendente dal replay e dal ritardo di trasmissione.",
+    "tilesFailed": "Impossibile caricare alcune parti della mappa."
   }
 }

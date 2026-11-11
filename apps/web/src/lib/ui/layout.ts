@@ -11,6 +11,7 @@ export const PANEL_IDS = [
   'map',
   'raceControl',
   'weather',
+  'radar',
   'radio',
   'charts',
   'telemetry',

@@ -1,6 +1,6 @@
 import { selectRaceControl, translateRc, type RcMessage } from '@gapline/core';
 import { AlertTriangle, Car, Flag, Gauge, Info, Search, ShieldAlert } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatTimeOfDay } from '../../lib/ui/format';
 import { usePlaybackNow } from '../../lib/session/hooks';
@@ -51,7 +51,7 @@ export function RaceControl() {
   const { t, i18n } = useTranslation();
   const state = useSession((s) => s.state);
   const gmtOffset = state.topics.SessionInfo?.GmtOffset;
-  const { timeZone, rcHideBlue, rcChime, rcTranslate, set } = useSettings();
+  const { timeZone, rcHideBlue, rcTranslate, set } = useSettings();
   // Race control writes in English; with a German interface the messages can be shown in German.
   const german = i18n.language.startsWith('de');
   const translate = german && rcTranslate;
@@ -76,8 +76,6 @@ export function RaceControl() {
       return true;
     });
   }, [messages, filter, query, rcHideBlue]);
-
-  useChime(messages, rcChime);
 
   const filters: RcFilter[] = ['all', 'flags', 'sc', 'stewards', 'limits', 'drs'];
 
@@ -159,34 +157,4 @@ export function RaceControl() {
       )}
     </div>
   );
-}
-
-/** A short beep for each new message (blue flags excluded), after the first render. */
-function useChime(messages: RcMessage[], enabled: boolean) {
-  const seen = useRef<number | undefined>(undefined);
-  useEffect(() => {
-    const newest = messages[0]?.id;
-    const prev = seen.current;
-    seen.current = newest;
-    if (!enabled || prev === undefined || newest === undefined || newest <= prev) return;
-    const fresh = messages.filter((m) => m.id > prev && !isBlueFlag(m));
-    if (fresh.length) beep();
-  }, [messages, enabled]);
-}
-
-let audio: AudioContext | undefined;
-function beep() {
-  try {
-    audio ??= new AudioContext();
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    osc.frequency.value = 880;
-    gain.gain.setValueAtTime(0.08, audio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.25);
-    osc.connect(gain).connect(audio.destination);
-    osc.start();
-    osc.stop(audio.currentTime + 0.25);
-  } catch {
-    // audio unavailable
-  }
 }

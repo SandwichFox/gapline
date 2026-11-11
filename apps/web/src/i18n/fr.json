@@ -298,7 +298,8 @@
     "driver": "Pilote",
     "grid": "Grille de départ",
     "carStatus": "État de la voiture",
-    "sandbox": "Simulation de stratégie"
+    "sandbox": "Simulation de stratégie",
+    "radar": "Radar météo"
   },
   "tyre": {
     "soft": "Tendre",
@@ -970,6 +971,7 @@
       "speedTrap": "Radar",
       "theoBest": "Meilleur théorique"
     },
+    "rcNotifications": "Notifications contextuelles de la direction de course",
     "chime": "Signal sonore pour les nouveaux messages",
     "favorites": "Pilotes favoris",
     "addFavorite": "Ajouter un favori (code à trois lettres)",
@@ -1866,5 +1868,20 @@
     "firstEntry": "Première saison",
     "titles": "Titres mondiaux",
     "source": "Selon formula1.com pour cette saison."
+  },
+  "radar": {
+    "current": "Radar actuel",
+    "expand": "Agrandir",
+    "close": "Fermer",
+    "play": "Lire",
+    "pause": "Pause",
+    "time": "Heure du radar",
+    "past": "Observé",
+    "nowcast": "Prévision",
+    "intensity": "Pluie faible → forte",
+    "unavailable": "Radar indisponible pour ce circuit.",
+    "game": "Le radar réel est indisponible pendant les sessions du jeu.",
+    "replay": "Météo actuelle, indépendante de la rediffusion et du délai de diffusion.",
+    "tilesFailed": "Certaines tuiles de carte ne se chargent pas."
   }
 }
