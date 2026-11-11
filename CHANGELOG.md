@@ -7,7 +7,7 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 ## Unreleased
 
 - **Live dashboard in the new driver look:** the timing tower (with a wider driver column),
-  team radio, battles, race prediction, pit stops, starting grid and head-to-head panels show a small photo of each driver in a ring of their team colour,
+  team radio (with the team's logo), battles, race prediction, pit stops, starting grid and head-to-head panels show a small photo of each driver in a ring of their team colour,
   and the driver drawer and panel open with the same team-coloured card as the driver pages (photo
   over the team logo, flag, name and number).
 - **Race prediction:** a new panel (in the Race, Strategy and F1 25 layouts) and stream overlay
