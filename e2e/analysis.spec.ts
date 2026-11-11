@@ -29,6 +29,18 @@ test('the session header: the weekend’s other sessions a click away, its repla
   await expect(header.getByRole('button', { name: 'Qualifying' })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('qualifying analysis shows the progression, margins and best sectors', async ({ page }) => {
+  await page.goto('/analysis/laps?year=2026&session=demo-quali');
+  const progression = page.getByTestId('quali-progression');
+  await expect(progression.getByTestId('quali-parts')).toContainText('Q1');
+  await expect(progression.getByTestId('quali-parts')).toContainText('Q2');
+  await expect(progression.getByTestId('quali-parts')).toContainText('Q3');
+  await expect(progression.getByTestId('quali-parts')).toContainText('First out');
+  await expect(progression.getByTestId('quali-table')).toContainText('Ideal lap');
+  await expect(progression.getByTestId('quali-table')).toContainText('Potential gain');
+  await expect(progression.getByTestId('quali-table').locator('tbody tr')).toHaveCount(12);
+});
+
 test('telemetry: several laps over the lap distance', async ({ page }) => {
   await page.goto('/analysis/telemetry?year=2026&session=demo-race');
   const analysis = page.getByTestId('telemetry-analysis');

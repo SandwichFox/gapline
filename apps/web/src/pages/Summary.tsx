@@ -79,7 +79,11 @@ export function Summary() {
         actions={
           <>
             <CopyText text={summaryText(s, t)} />
-            <ShareCardButton light filename={cardFilename} render={() => renderSummaryCard(s, t)} />
+            <ShareCardButton
+              light
+              filename={cardFilename}
+              render={() => renderSummaryCard(s, t, carPhotos)}
+            />
             {id !== 'live' ? (
               <>
                 <PillLink to={`/replays/${id}`} light primary>

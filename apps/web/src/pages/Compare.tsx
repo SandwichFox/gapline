@@ -11,8 +11,10 @@ import { LineChart } from '../components/charts/LineChart';
 import { HeadToHeadBars, Photo, SplitName, TeamLogo } from '../components/profile/parts';
 import { PillSelect } from '../components/ui/PillSelect';
 import { TopBar } from '../components/ui/TopBar';
+import { ShareCardButton } from '../components/ui/ShareCardButton';
 import { useSeason } from '../lib/data/api';
 import { nationalityFlag } from '../lib/data/f1media';
+import { cardSlug, renderCompareCard } from '../lib/ui/shareCard';
 import { SeasonState, teamName } from './Drivers';
 import { usePhotos } from '../lib/data/photos';
 import { YearSelect } from './Schedule';
@@ -60,6 +62,13 @@ export function Compare() {
   return (
     <div className="page" data-testid="compare">
       <TopBar title={t('driverCompare.title')} className="mb-4">
+        {data && a && b ? (
+          <ShareCardButton
+            filename={`gapline_${year}_${cardSlug(a)}_vs_${cardSlug(b)}_compare.png`}
+            render={() => renderCompareCard({ season: data, a, b, t, photos: (id) => photos(id, 320) })}
+            testId="compare-share-card"
+          />
+        ) : null}
         <Link
           to={`/drivers?year=${year}`}
           className="inline-flex items-center gap-1 text-sm text-ink-2 hover:text-ink-1"
