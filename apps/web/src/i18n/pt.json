@@ -818,7 +818,10 @@
   "share": {
     "copied": "Link copiado",
     "copyManually": "Copie este link:",
-    "copyMoment": "Copiar link para este momento"
+    "copyMoment": "Copiar link para este momento",
+    "saveCard": "Guardar cartão PNG",
+    "cardSaved": "PNG guardado",
+    "cardFailed": "Não foi possível guardar o cartão PNG."
   },
   "sync": {
     "button": "Sincronizar com a TV",
@@ -1117,7 +1120,12 @@
     "toCutoff": "Para o corte",
     "danger": "em risco",
     "needs": "precisa de {{s}}",
-    "note": "Posições depois das voltas em andamento, com o resto de cada volta rápida no ritmo da melhor volta do piloto. “Para o corte”: margem sobre o primeiro carro eliminado, ou o tempo que ainda falta."
+    "note": "Posições depois das voltas em andamento, com o resto de cada volta rápida no ritmo da melhor volta do piloto. “Para o corte”: margem sobre o primeiro carro eliminado, ou o tempo que ainda falta.",
+    "progression": "Progressão da classificação",
+    "firstOut": "Primeiro eliminado",
+    "ideal": "Volta ideal",
+    "potential": "Ganho potencial",
+    "progressionNote": "As diferenças são relativas ao corte para os pilotos eliminados e à pole na parte final. O roxo marca o melhor tempo de cada parte ou setor. A volta ideal soma os melhores setores do piloto; o ganho potencial compara-a com a sua melhor volta."
   },
   "push": {
     "title": "Notificações",

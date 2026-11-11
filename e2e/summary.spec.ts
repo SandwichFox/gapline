@@ -1,3 +1,4 @@
+import fs from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 // A session in one page once it is over: the result, the fastest lap, the tyres, the penalties,
@@ -42,4 +43,25 @@ test('a session the server does not have yet says so', async ({ page }) => {
     'href',
     '/replays/9999',
   );
+});
+
+test('qualifying summary shows each cut-off and exports a 16:9 PNG', async ({ page }) => {
+  await page.route('https://media.formula1.com/**', (route) => route.fulfill({ status: 404 }));
+  await page.goto('/summary/demo-quali');
+  const parts = page.getByTestId('summary-quali-parts');
+  await expect(parts).toContainText('Q1');
+  await expect(parts).toContainText('Q2');
+  await expect(parts).toContainText('Q3');
+  await expect(parts).toContainText('Cut-off');
+  await expect(page.getByTestId('summary-ko-q1')).toBeVisible();
+  await expect(page.getByTestId('summary-ko-q2')).toBeVisible();
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByTestId('share-card').click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('gapline_2026_demo-grand-prix-synthetic_qualifying_summary.png');
+  const png = await fs.readFile((await download.path())!);
+  expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1600, 900]);
 });
