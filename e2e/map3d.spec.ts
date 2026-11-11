@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 async function withMapbox(page: Page) {
   await page.route('**/api/status', async (route) => {
     const res = await route.fetch();
-    route.fulfill({ response: res, json: { ...(await res.json()), mapboxToken: 'pk.test' } });
+    await route.fulfill({ response: res, json: { ...(await res.json()), mapboxToken: 'pk.test' } });
   });
   await page.route('**/api/circuits/*/*/geo', (route) =>
     route.fulfill({
@@ -18,6 +18,9 @@ async function withMapbox(page: Page) {
     route.fulfill({ status: 401, json: { message: 'Not Authorized' } }),
   );
 }
+
+// A status request can still be on its way when a short test ends.
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
 
 test('without a Mapbox token the track map stays 2D', async ({ page }) => {
   await page.goto('/replays/demo-race?lap=6');
