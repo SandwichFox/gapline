@@ -143,55 +143,51 @@ export function GapCell({
 }
 
 /**
- * The three sectors as one slanted bar, each sector's mini-sectors slanted segments in it, the
- * sector times above their part. A sector the car is in fills up segment by segment, last lap's
- * time faded above it; without mini-sectors each part takes its sector's colour.
+ * The three sectors as one slanted bar, each sector's mini-sectors slanted segments in it and its
+ * time written across them. A sector the car is in fills up segment by segment, last lap's time
+ * faded in it; without mini-sectors each part takes its sector's colour.
  */
 export function SectorsBar({ row, minis }: { row: DriverRow; minis: boolean }) {
   return (
-    <div className="flex flex-col gap-1" data-testid="sectors-bar">
-      <div className="grid grid-cols-3 gap-2 text-center text-xs leading-none">
-        {row.sectors.map((s, i) => (
-          <span
-            key={i}
-            className={s.value ? CELL_COLOR[s.color] : 'text-ink-3/60'}
-            data-testid="sector-time"
-            data-color={s.value ? s.color : undefined}
-          >
-            {s.value ?? s.previous ?? '–'}
-          </span>
-        ))}
-      </div>
-      <div
-        className="mx-1 grid -skew-x-[25deg] grid-cols-3 gap-[6px] rounded-[2px] bg-surface-3/70 p-[2px]"
-        aria-hidden
-      >
-        {row.sectors.map((s, i) => (
-          <span key={i} className="flex h-2 gap-[2px]">
-            {minis && s.segments.length > 0 ? (
-              s.segments.map((seg, j) => (
-                <span
-                  key={j}
-                  className="flex-1 rounded-[1px]"
-                  style={{ background: SEGMENT_BG[seg], opacity: seg === 'none' ? 0.6 : 1 }}
-                />
-              ))
-            ) : (
+    <div
+      className="grid h-7 grid-cols-3 gap-[5px] rounded-[3px] bg-surface-3/50 p-[2px] mx-1.5 -skew-x-[20deg]"
+      data-testid="sectors-bar"
+    >
+      {row.sectors.map((s, i) => {
+        const segments =
+          minis && s.segments.length > 0 ? s.segments : [s.value ? segmentOf(s.color) : 'none'];
+        return (
+          <span key={i} className="relative flex gap-px">
+            {segments.map((seg, j) => (
               <span
+                key={j}
                 className="flex-1 rounded-[1px]"
                 style={{
-                  background: s.value
-                    ? `var(--t-${s.color === 'none' ? 'yellow' : s.color})`
-                    : 'var(--surface-3)',
+                  background:
+                    seg === 'none'
+                      ? 'var(--surface-3)'
+                      : `color-mix(in srgb, ${SEGMENT_BG[seg]} 30%, var(--surface-2))`,
+                  boxShadow: seg === 'none' ? undefined : `inset 0 -3px 0 ${SEGMENT_BG[seg]}`,
                 }}
               />
-            )}
+            ))}
+            <span
+              className={`absolute inset-0 grid skew-x-[20deg] place-items-center pb-0.5 text-xs font-bold [text-shadow:0_1px_2px_rgb(0_0_0/0.6)] ${
+                s.value ? 'text-white' : 'text-ink-3/80'
+              }`}
+              data-testid="sector-time"
+              data-color={s.value ? s.color : undefined}
+            >
+              {s.value ?? s.previous ?? '–'}
+            </span>
           </span>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
 }
+
+const segmentOf = (c: CellColor): SegmentColor => (c === 'none' ? 'yellow' : c);
 
 export function TrapCell({ value, color, unit }: { value?: string; color: CellColor; unit: 'kmh' | 'mph' }) {
   return <span className={CELL_COLOR[color]}>{value ? formatSpeed(Number(value), unit) : '–'}</span>;
