@@ -6,8 +6,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
-- **Redesigned PNG share cards:** summary, standings and head-to-head cards now look like broadcast graphics, with a team-coloured hero panel and driver photo (or the leading team's car), a timing-tower classification with each car's tyre stints or Q1–Q3 times, the 20-driver table with points bars, and mirrored head-to-head bars. Tyre colours on the cards are fixed and the fonts load before drawing.
+## 0.4.0 – 2026-11-11
 
+- **Redesigned PNG share cards:** summary, standings and head-to-head cards now look like broadcast graphics, with a team-coloured hero panel and driver photo (or the leading team's car), a timing-tower classification with each car's tyre stints or Q1–Q3 times, the 20-driver table with points bars, and mirrored head-to-head bars. Tyre colours on the cards are fixed and the fonts load before drawing.
 - **Weather radar rework:** the radar now says where the nearest rain is (distance, direction and
   intensity) and whether it is approaching, with a rough arrival time; the Weather panel shows the
   same line and opens the radar full screen. The map follows the dashboard's light or dark theme,
@@ -15,15 +16,11 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   from preloaded layers. A new timeline adds frame stepping, relative times and data age, the legend
   matches the radar's colours, and Circuit and Region views zoom the map. Works without a Mapbox
   token or WebGL.
-
 - Qualifying and sprint qualifying summaries and lap analysis now show progression through each part, cut-off margins and best sectors. Session summaries, championship standings and driver comparisons can be saved as 16:9 PNG cards.
 - **Live telemetry gauge:** the dashboard shows the selected driver's speed, throttle, brake,
   RPM and gear on a compact circular gauge, with a driver chip that can be cleared and picked again.
-
 - Add dismissible race-control notifications during live and replay playback, with a settings toggle, flag colours and optional chime. Loading history and seeking stay quiet.
-
 - Add an expandable weather radar panel with animated precipitation frames, circuit location and playback controls, powered by RainViewer.
-
 - **3D track map:** the circuit stays visible as a road when zoomed in, with a closer helicopter
   camera, adjusted chase view and a more detailed open-wheel car silhouette.
 
