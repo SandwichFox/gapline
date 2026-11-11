@@ -17,8 +17,9 @@ import { Gained } from '../panels/Gained';
 import { TyreBadge } from '../ui/TyreBadge';
 import {
   BrakeCell,
-  CELL_COLOR,
+  BestLapCell,
   DriverCell,
+  LastLapCell,
   PositionCell,
   DrsCell,
   GapCell,
@@ -90,7 +91,7 @@ function leadColumns(c: ColumnContext): Column[] {
     {
       id: 'driver',
       header: c.t('tower.driver'),
-      width: '9.6rem',
+      width: '9.2rem',
       pin: PIN_DRIVER,
       cell: (r) => (
         <DriverCell
@@ -134,9 +135,9 @@ const qualiColumn = (p: number): Column => ({
 const lastLapColumn = (c: ColumnContext): Column => ({
   id: 'last',
   header: c.t('tower.last'),
-  width: '4.6rem',
-  align: 'right',
-  cell: (r) => <span className={CELL_COLOR[r.lastLap.color]}>{r.lastLap.value ?? '–'}</span>,
+  width: '4.8rem',
+  align: 'center',
+  cell: (r) => <LastLapCell row={r} />,
 });
 
 const sectorColumns = (minis: boolean): Column[] => [
@@ -184,9 +185,7 @@ function lapView(c: ColumnContext): Column[] {
       header: t('tower.best'),
       width: '4.6rem',
       align: 'right',
-      cell: (r) => (
-        <span className={r.bestLap.overallBest ? 'text-t-purple' : ''}>{r.bestLap.value ?? '–'}</span>
-      ),
+      cell: (r) => <BestLapCell row={r} />,
     });
   if (show('sectors')) out.push(...sectorColumns(show('miniSectors')));
   if (show('theoBest'))
@@ -219,7 +218,7 @@ function lapView(c: ColumnContext): Column[] {
     out.push({
       id: 'tyre',
       header: t('tower.tyre'),
-      width: '3.4rem',
+      width: '3.6rem',
       cell: (r) => <TyreCell row={r} info={c.tyres[r.num]} />,
     });
   if (show('pits') && race)
