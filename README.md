@@ -86,7 +86,7 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 - **Replays:** F1 archive sessions from 2018 with a token, OpenF1 sessions from 2023, and historical races back to 1996 lap by lap. Includes key moments, spoiler-free mode and saved playback progress.
 - **Schedule:** the season on a map with every circuit, a strip of all weekends with their circuit shapes, and each weekend's sessions at your time or the track's, its forecast and, once done, its podium.
 - **Strategy:** Wheel of Doom, undercut/overcut estimates, pit windows and a sandbox for comparing stop plans.
-- **Analysis:** lap and telemetry comparisons, practice long runs, qualifying projections, session summaries, championship standings, driver and team pages with a head-to-head of any two drivers, a consistency table and season pit stop statistics, and CSV export of laps and telemetry.
+- **Analysis:** lap and telemetry comparisons, practice long runs, qualifying projections and Q1/Q2/Q3 progression with cut-off margins and best sectors, session summaries, championship standings, driver and team pages with a head-to-head of any two drivers, a consistency table and season pit stop statistics, CSV export of laps and telemetry, and PNG cards for summaries, standings and driver comparisons.
 - **F1 25:** your game's timing, track position, fuel, battery, tyres and damage from UDP telemetry, and your progress track by track across recorded sessions.
 - **Overlays and personalisation:** OBS widgets that follow playback, custom layouts, dark/light themes, pop-outs, mobile installation and push notifications.
 - **Webhooks:** the same alerts in a Discord, Slack or Telegram chat, an ntfy topic or as JSON for your own automations.

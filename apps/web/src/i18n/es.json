@@ -818,7 +818,10 @@
   "share": {
     "copied": "Enlace copiado",
     "copyManually": "Copia este enlace:",
-    "copyMoment": "Copiar enlace a este momento"
+    "copyMoment": "Copiar enlace a este momento",
+    "saveCard": "Guardar tarjeta PNG",
+    "cardSaved": "PNG guardado",
+    "cardFailed": "No se pudo guardar la tarjeta PNG."
   },
   "sync": {
     "button": "Sincronizar con la TV",
@@ -1117,7 +1120,12 @@
     "toCutoff": "Al corte",
     "danger": "en peligro",
     "needs": "necesita {{s}}",
-    "note": "Posiciones tras las vueltas en curso, con el resto de cada vuelta lanzada al ritmo de la mejor vuelta del piloto. “Al corte”: margen sobre el primer coche eliminado, o el tiempo que aún le falta."
+    "note": "Posiciones tras las vueltas en curso, con el resto de cada vuelta lanzada al ritmo de la mejor vuelta del piloto. “Al corte”: margen sobre el primer coche eliminado, o el tiempo que aún le falta.",
+    "progression": "Progresión de clasificación",
+    "firstOut": "Primer eliminado",
+    "ideal": "Vuelta ideal",
+    "potential": "Mejora potencial",
+    "progressionNote": "Los intervalos son respecto al corte para los eliminados y a la pole en la parte final. El morado marca el mejor tiempo de cada parte o sector. La vuelta ideal suma los mejores sectores de cada piloto; la mejora potencial la compara con su mejor vuelta."
   },
   "push": {
     "title": "Notificaciones",

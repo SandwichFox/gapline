@@ -193,9 +193,9 @@ export interface AnalysisDriver {
   color: string;
   /** Final (or current) position. */
   position?: number;
-  /** Best lap recorded in each qualifying part. */
+  /** Best lap in each qualifying part, when the timing feed provides it. */
   qualiTimes?: (string | undefined)[];
-  /** Best sector times in milliseconds. */
+  /** Best sector times in milliseconds, when available. */
   bestSectors?: (number | undefined)[];
 }
 
@@ -206,7 +206,7 @@ export interface SessionLaps {
   laps: Record<string, LapRecord[]>;
   /** Car data is stored, so laps can be compared by telemetry. */
   telemetry: boolean;
-  /** Number of entries in each qualifying part. */
+  /** Number of cars admitted to each qualifying part, as supplied by the timing feed. */
   noEntries?: number[];
 }
 

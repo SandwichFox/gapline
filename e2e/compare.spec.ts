@@ -1,3 +1,4 @@
+import fs from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { seasonFixture, standingsFixture } from './fixtures/season';
 
@@ -61,4 +62,23 @@ test('how often everyone finished and qualified where', async ({ page }) => {
   const table = page.getByTestId('consistency-table');
   await expect(table).toContainText('Q3');
   await expect(table).toContainText('Q2');
+});
+
+test('driver comparison and standings export PNG cards', async ({ page }) => {
+  await page.route('**/api/schedule?**', (route) => route.fulfill({ json: { year: YEAR, rounds: [] } }));
+  await page.goto(`/drivers/compare?year=${YEAR}`);
+  const [comparison] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByTestId('compare-share-card').click(),
+  ]);
+  const comparePng = await fs.readFile((await comparison.path())!);
+  expect([comparePng.readUInt32BE(16), comparePng.readUInt32BE(20)]).toEqual([1600, 900]);
+
+  await page.goto(`/standings?year=${YEAR}`);
+  const [standings] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByTestId('standings-share-card').click(),
+  ]);
+  const standingsPng = await fs.readFile((await standings.path())!);
+  expect([standingsPng.readUInt32BE(16), standingsPng.readUInt32BE(20)]).toEqual([1600, 900]);
 });

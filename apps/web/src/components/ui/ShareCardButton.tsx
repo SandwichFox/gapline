@@ -18,15 +18,19 @@ export function ShareCardButton({
   const { t } = useTranslation();
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const onClick = async () => {
     if (busy) return;
     setBusy(true);
+    setFailed(false);
     try {
       const canvas = await render();
       await downloadCanvasPng(canvas, filename);
       setSaved(true);
       setTimeout(() => setSaved(false), 1500);
+    } catch {
+      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -37,15 +41,22 @@ export function ShareCardButton({
     : 'rounded-full border border-line bg-surface-1 px-3 py-1.5 text-xs font-bold text-ink-1 hover:bg-surface-2';
 
   return (
-    <button
-      type="button"
-      data-testid={testId}
-      onClick={() => void onClick()}
-      disabled={busy}
-      className={`inline-flex items-center gap-1.5 ${look}`}
-    >
-      {saved ? <Check size={14} /> : <ImageDown size={14} />}
-      {saved ? t('share.cardSaved') : t('share.saveCard')}
-    </button>
+    <span className="inline-flex flex-col items-start gap-1">
+      <button
+        type="button"
+        data-testid={testId}
+        onClick={() => void onClick()}
+        disabled={busy}
+        className={`inline-flex items-center gap-1.5 ${look}`}
+      >
+        {saved ? <Check size={14} /> : <ImageDown size={14} />}
+        {saved ? t('share.cardSaved') : t('share.saveCard')}
+      </button>
+      {failed ? (
+        <span role="alert" className="text-xs text-s-critical">
+          {t('share.cardFailed')}
+        </span>
+      ) : null}
+    </span>
   );
 }

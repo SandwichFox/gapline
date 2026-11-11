@@ -6,6 +6,7 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- Qualifying and sprint qualifying summaries and lap analysis now show progression through each part, cut-off margins and best sectors. Session summaries, championship standings and driver comparisons can be saved as 16:9 PNG cards.
 - **Live telemetry gauge:** the dashboard shows the selected driver's speed, throttle, brake,
   RPM and gear on a compact circular gauge, with a driver chip that can be cleared and picked again.
 
