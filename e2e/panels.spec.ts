@@ -75,7 +75,7 @@ test('layouts can be saved under a name, and the dashboard goes fullscreen', asy
   // Back to the race layout, then key 7, the first saved layout, after a reload: Minimal's 4 panels.
   const panels = page.getByTestId('dashboard-grid').locator('section[data-testid^=panel-]');
   await page.keyboard.press('1');
-  await expect(panels).toHaveCount(12);
+  await expect(panels).toHaveCount(13);
   await page.reload();
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   await page.keyboard.press('7');

@@ -23,6 +23,7 @@ export const PANEL_IDS = [
   'battles',
   'h2h',
   'championship',
+  'prediction',
   'stopBoard',
   'lapCompare',
   'longRuns',
@@ -64,6 +65,7 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
     p('battles', 5, 43, 4, 6),
     p('pits', 9, 33, 3, 16),
     p('tyres', 0, 49, 12, 13),
+    p('prediction', 0, 62, 6, 16),
   ],
   // Weather is in the header; the cut-off panel and tyre strategy need room for a full field.
   quali: [
@@ -100,7 +102,8 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
     p('tyres', 5, 28, 7, 14),
     p('charts', 0, 42, 6, 11),
     p('raceControl', 6, 42, 6, 11),
-    p('sandbox', 0, 53, 12, 24),
+    p('prediction', 0, 53, 6, 16),
+    p('sandbox', 0, 69, 12, 24),
   ],
   // F1 25 sessions: the player's car next to the timing.
   game: [
@@ -112,6 +115,7 @@ export const PRESETS: Record<PresetId, PanelPlacement[]> = {
     p('raceControl', 3, 22, 4, 11),
     p('charts', 7, 28, 5, 17),
     p('tyres', 0, 33, 7, 12),
+    p('prediction', 0, 45, 7, 16),
   ],
   minimal: [
     p('timing', 0, 0, 8, 22),

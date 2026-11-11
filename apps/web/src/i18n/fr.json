@@ -134,7 +134,8 @@
       "championship": "Championnat",
       "telemetry": "Télémétrie",
       "grid": "Grille et premier tour",
-      "title": "Lutte pour le titre"
+      "title": "Lutte pour le titre",
+      "prediction": "Pronostic de course"
     },
     "widgetText": {
       "lap": "Les tours de jusqu’à trois voitures en cours, face au plus rapide de la session, avec les temps par secteur, comme sur F1 TV.",
@@ -149,7 +150,8 @@
       "championship": "Le classement des pilotes ou des écuries si la course s’arrêtait maintenant : les points, ce que la course ajoute et les places gagnées.",
       "telemetry": "La vitesse, le rapport, l’accélérateur, le frein et le régime d’une voiture, comme le graphisme embarqué.",
       "grid": "La grille de départ deux par deux avant la course, puis qui a le plus gagné et perdu au premier tour.",
-      "title": "Qui serait champion si la course s’arrêtait maintenant, d’après la prédiction en direct de la F1, ou qui peut encore gagner et à quelle distance."
+      "title": "Qui serait champion si la course s’arrêtait maintenant, d’après la prédiction en direct de la F1, ou qui peut encore gagner et à quelle distance.",
+      "prediction": "Les chances de chaque voiture de gagner et de monter sur le podium, simulées depuis la course jusqu'ici : rythme, pneus, arrêts restants, voitures de sécurité et abandons."
     },
     "rows": "Voitures",
     "allCars": "Toutes",
@@ -226,7 +228,8 @@
     "live": "En direct",
     "exampleNote": "Aperçus : un exemple tiré de la course de démonstration inventée.",
     "liveNote": "Aperçus : ce que lit votre tableau de bord maintenant.",
-    "titleHint": "En direct pendant les courses et les sprints ; entre les deux, d’après le classement."
+    "titleHint": "En direct pendant les courses et les sprints ; entre les deux, d’après le classement.",
+    "predictionHint": "S'affiche en course et en sprint dès le premier tour ; ailleurs l'aperçu reste vide."
   },
   "overlay": {
     "noTime": "Pas de temps",
@@ -266,7 +269,8 @@
     "lapsDown_other": "+{{count}} tours",
     "tyres": "Pneus",
     "stops_one": "{{count}} arrêt",
-    "stops_other": "{{count}} arrêts"
+    "stops_other": "{{count}} arrêts",
+    "winChance": "Chance de victoire"
   },
   "trackStatus": {
     "green": "Piste dégagée",
@@ -299,7 +303,8 @@
     "grid": "Grille de départ",
     "carStatus": "État de la voiture",
     "sandbox": "Simulation de stratégie",
-    "radar": "Radar météo"
+    "radar": "Radar météo",
+    "prediction": "Pronostic de course"
   },
   "tyre": {
     "soft": "Tendre",
@@ -1928,5 +1933,23 @@
     "game": "Le radar réel est indisponible pendant les sessions du jeu.",
     "replay": "Météo actuelle, indépendante de la rediffusion et du délai de diffusion.",
     "tilesFailed": "Certaines tuiles de carte ne se chargent pas."
+  },
+  "prediction": {
+    "onlyRaces": "Le pronostic concerne les courses et les sprints.",
+    "waiting": "Le pronostic commence quand le leader a bouclé le premier tour.",
+    "driver": "Pilote",
+    "win": "Victoire",
+    "podium": "Podium",
+    "points": "Points",
+    "expected": "Pos. Ø",
+    "expectedTitle": "Position finale moyenne",
+    "basis": "Basé sur",
+    "pace": "{{delta}} s/tour",
+    "stops_one": "{{count}} arrêt à faire",
+    "stops_other": "{{count}} arrêts à faire",
+    "penalty": "+{{s}} s de pénalité",
+    "out": "Abandon",
+    "chart": "Chance de victoire par tour",
+    "note": "La fin de la course ({{laps}} tours) simulée {{runs}} fois à partir des tours déjà faits, avec rythme, usure des pneus, arrêts restants, voitures de sécurité et abandons. Une estimation, pas des cotes de paris."
   }
 }

@@ -424,6 +424,19 @@ test('a pit stop: the car, how long it stood, the tyres and the places it lost',
   await obs.close();
 });
 
+test('the race prediction: the likeliest winners with their chances', async ({ page }) => {
+  await page.goto('/overlay/prediction?replay=demo-race&lap=12&top=5');
+  const board = page.getByTestId('ov-prediction');
+  await expect(board).toContainText('Chance to win');
+  const rows = page.getByTestId('ov-prediction-row');
+  await expect(rows).toHaveCount(5);
+  await expect(rows.first().locator('.ov-gap')).toHaveText(/^\d+%$/);
+  // Nothing outside races.
+  await page.goto('/overlay?replay=demo-quali&w=leaderboard:tl,prediction:tr');
+  await expect(page.getByTestId('ov-row').first()).toBeVisible();
+  await expect(board).toHaveCount(0);
+});
+
 test('the championship if the race ended now: points, what the race adds, places moved', async ({ page }) => {
   await page.goto('/overlay/championship?replay=demo-race&lap=12&top=5&fav=VAL');
   const board = page.getByTestId('ov-championship');

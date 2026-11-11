@@ -134,7 +134,8 @@
       "championship": "Campionato",
       "telemetry": "Telemetria",
       "grid": "Griglia e primo giro",
-      "title": "Lotta per il titolo"
+      "title": "Lotta per il titolo",
+      "prediction": "Pronostico gara"
     },
     "widgetText": {
       "lap": "I giri di fino a tre vetture mentre si svolgono, contro il più veloce della sessione, con i tempi per settore, come su F1 TV.",
@@ -149,7 +150,8 @@
       "championship": "La classifica piloti o team se la gara finisse ora: i punti, quanto aggiunge la gara e le posizioni guadagnate.",
       "telemetry": "Velocità, marcia, acceleratore, freno e giri motore di una vettura, come la grafica onboard.",
       "grid": "La griglia di partenza a coppie prima della gara, poi chi ha guadagnato e perso di più al primo giro.",
-      "title": "Chi sarebbe campione se la gara finisse ora, dalla previsione live della F1, o chi può ancora vincerlo e a quanti punti è."
+      "title": "Chi sarebbe campione se la gara finisse ora, dalla previsione live della F1, o chi può ancora vincerlo e a quanti punti è.",
+      "prediction": "Le probabilità di ogni vettura di vincere e di salire sul podio, simulate dalla gara fin qui: passo, gomme, soste da fare, safety car e ritiri."
     },
     "rows": "Vetture",
     "allCars": "Tutte",
@@ -226,7 +228,8 @@
     "live": "Live",
     "exampleNote": "Anteprime: un esempio dalla gara dimostrativa inventata.",
     "liveNote": "Anteprime: ciò che la tua dashboard riproduce ora.",
-    "titleHint": "In diretta in gare e sprint; tra una e l’altra dalla classifica."
+    "titleHint": "In diretta in gare e sprint; tra una e l’altra dalla classifica.",
+    "predictionHint": "Compare in gare e sprint dopo il primo giro; altrove l'anteprima resta vuota."
   },
   "overlay": {
     "noTime": "Nessun tempo",
@@ -266,7 +269,8 @@
     "lapsDown_other": "+{{count}} giri",
     "tyres": "Gomme",
     "stops_one": "{{count}} sosta",
-    "stops_other": "{{count}} soste"
+    "stops_other": "{{count}} soste",
+    "winChance": "Probabilità di vittoria"
   },
   "trackStatus": {
     "green": "Pista libera",
@@ -299,7 +303,8 @@
     "grid": "Griglia di partenza",
     "carStatus": "Stato della vettura",
     "sandbox": "Simulatore di strategia",
-    "radar": "Radar meteo"
+    "radar": "Radar meteo",
+    "prediction": "Pronostico gara"
   },
   "tyre": {
     "soft": "Morbida",
@@ -1928,5 +1933,23 @@
     "game": "Il radar reale non è disponibile nelle sessioni di gioco.",
     "replay": "Meteo attuale, indipendente dal replay e dal ritardo di trasmissione.",
     "tilesFailed": "Impossibile caricare alcune parti della mappa."
+  },
+  "prediction": {
+    "onlyRaces": "Il pronostico è per gare e sprint.",
+    "waiting": "Il pronostico parte quando il leader ha completato il primo giro.",
+    "driver": "Pilota",
+    "win": "Vittoria",
+    "podium": "Podio",
+    "points": "Punti",
+    "expected": "Pos. Ø",
+    "expectedTitle": "Posizione finale media",
+    "basis": "Basato su",
+    "pace": "{{delta}} s/giro",
+    "stops_one": "{{count}} sosta da fare",
+    "stops_other": "{{count}} soste da fare",
+    "penalty": "+{{s}} s di penalità",
+    "out": "Ritirato",
+    "chart": "Probabilità di vittoria per giro",
+    "note": "Il resto della gara ({{laps}} giri) simulato {{runs}} volte dai giri finora, con passo, usura gomme, soste da fare, safety car e ritiri. Una stima, non quote di scommesse."
   }
 }
