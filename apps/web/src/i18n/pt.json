@@ -134,7 +134,8 @@
       "championship": "Campeonato",
       "telemetry": "Telemetria",
       "grid": "Grid e primeira volta",
-      "title": "Briga pelo título"
+      "title": "Briga pelo título",
+      "prediction": "Previsão da corrida"
     },
     "widgetText": {
       "lap": "As voltas de até três carros enquanto acontecem, contra a mais rápida da sessão, com os tempos por setor, como na F1 TV.",
@@ -149,7 +150,8 @@
       "championship": "A classificação de pilotos ou equipes se a corrida terminasse agora: os pontos, o que a corrida soma e as posições ganhas.",
       "telemetry": "Velocidade, marcha, acelerador, freio e giro de um carro, como o gráfico onboard.",
       "grid": "O grid de largada de dois em dois antes da corrida, e depois quem mais ganhou e perdeu na primeira volta.",
-      "title": "Quem seria campeão se a corrida terminasse agora, pela previsão ao vivo da F1, ou quem ainda pode ganhar e a que distância está."
+      "title": "Quem seria campeão se a corrida terminasse agora, pela previsão ao vivo da F1, ou quem ainda pode ganhar e a que distância está.",
+      "prediction": "A probabilidade de cada carro vencer e subir ao pódio, simulada a partir da corrida até agora: ritmo, pneus, paragens por fazer, safety cars e abandonos."
     },
     "rows": "Carros",
     "allCars": "Todos",
@@ -226,7 +228,8 @@
     "live": "Ao vivo",
     "exampleNote": "Prévias: um exemplo da corrida de demonstração inventada.",
     "liveNote": "Prévias: o que o seu painel está reproduzindo agora.",
-    "titleHint": "Ao vivo em corridas e sprints; entre elas, pela classificação."
+    "titleHint": "Ao vivo em corridas e sprints; entre elas, pela classificação.",
+    "predictionHint": "Aparece em corridas e sprints após a primeira volta; noutras sessões a pré-visualização fica vazia."
   },
   "overlay": {
     "noTime": "Sem tempo",
@@ -266,7 +269,8 @@
     "lapsDown_other": "+{{count}} voltas",
     "tyres": "Pneus",
     "stops_one": "{{count}} parada",
-    "stops_other": "{{count}} paradas"
+    "stops_other": "{{count}} paradas",
+    "winChance": "Probabilidade de vitória"
   },
   "trackStatus": {
     "green": "Pista livre",
@@ -299,7 +303,8 @@
     "grid": "Grid de largada",
     "carStatus": "Estado do carro",
     "sandbox": "Simulador de estratégia",
-    "radar": "Radar meteorológico"
+    "radar": "Radar meteorológico",
+    "prediction": "Previsão da corrida"
   },
   "tyre": {
     "soft": "Macio",
@@ -1928,5 +1933,23 @@
     "game": "O radar real não está disponível nas sessões do jogo.",
     "replay": "Tempo atual, independente da repetição e do atraso da transmissão.",
     "tilesFailed": "Não foi possível carregar algumas partes do mapa."
+  },
+  "prediction": {
+    "onlyRaces": "A previsão é para corridas e sprints.",
+    "waiting": "A previsão começa quando o líder completar a primeira volta.",
+    "driver": "Piloto",
+    "win": "Vitória",
+    "podium": "Pódio",
+    "points": "Pontos",
+    "expected": "Pos. Ø",
+    "expectedTitle": "Posição final média",
+    "basis": "Com base em",
+    "pace": "{{delta}} s/volta",
+    "stops_one": "{{count}} paragem por fazer",
+    "stops_other": "{{count}} paragens por fazer",
+    "penalty": "+{{s}} s de penalização",
+    "out": "Abandonou",
+    "chart": "Probabilidade de vitória por volta",
+    "note": "O resto da corrida ({{laps}} voltas) simulado {{runs}} vezes a partir das voltas até agora, com ritmo, desgaste, paragens por fazer, safety cars e abandonos. Uma estimativa, não odds de apostas."
   }
 }
