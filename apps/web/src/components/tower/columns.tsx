@@ -89,7 +89,7 @@ function leadColumns(c: ColumnContext): Column[] {
     {
       id: 'driver',
       header: c.t('tower.driver'),
-      width: '8.4rem',
+      width: '9.4rem',
       pin: PIN_DRIVER,
       cell: (r) => (
         <DriverCell
