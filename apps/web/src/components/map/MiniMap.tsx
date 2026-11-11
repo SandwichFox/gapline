@@ -25,9 +25,9 @@ export function MiniMap({
     const win = svg.current?.ownerDocument.defaultView ?? window;
     const renderTime = carFrameClock();
     let raf = 0;
-    const frame = () => {
+    const frame = (ts: number) => {
       raf = win.requestAnimationFrame(frame);
-      const renderT = renderTime();
+      const renderT = renderTime(ts);
       if (renderT === undefined) return;
       const { telemetry } = useSession.getState();
       for (const [num, el] of dots.current) {

@@ -12,6 +12,12 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   car's pace and tyre wear, the stops it still has to make, open time penalties, safety cars and
   retirements. A chart follows the front-runners' chances lap by lap. In replays it only uses
   the laps up to the playback position.
+- **Smoother track map:** the cars on the 2D and 3D track maps (and the mini map) now move
+  steadily. They no longer jump each time the server's clock arrives or stop while waiting for
+  the next positions; their own clock keeps a steady pace and eases towards the feed instead.
+- **3D cars drawn with three.js:** close up, the 3D map's cars are new, more detailed models in
+  their teams' colours, with bands in the colour of their tyre compound and a soft shadow. They
+  move in the same frame as the map rather than lagging behind it.
 - The Race, Quali and F1 25 layouts give the telemetry gauge a compact panel sized to it, so the
   charts, team radio and weather get the room it used to leave empty.
 
