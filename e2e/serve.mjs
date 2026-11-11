@@ -39,6 +39,8 @@ const child = spawn(process.execPath, [path.join(server, 'index.js')], {
     GAME_UDP_HOST: '127.0.0.1',
     GAME_UDP_PORT: gamePort,
     F1TV_TOKEN: '',
+    // No radar unless a test stands in for it.
+    RAINVIEWER_URL: 'http://127.0.0.1:9/weather-maps.json',
   },
 });
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig));
