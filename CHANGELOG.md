@@ -6,6 +6,8 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- Qualifying and sprint qualifying summaries and lap analysis now show progression through each part, cut-off margins and best sectors. Session summaries, championship standings and driver comparisons can be saved as 16:9 PNG cards.
+
 ## 0.3.0 – 2026-11-11
 
 - **Summary, stream overlays, driver comparison and consistency in the new design:** the session

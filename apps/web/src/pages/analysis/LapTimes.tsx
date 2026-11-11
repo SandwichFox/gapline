@@ -9,6 +9,7 @@ import { Headshot, largeHeadshot } from '../../components/profile/parts';
 import { StatTile, StatTiles } from '../../components/ui/StatTiles';
 import { useHeadshots } from '../../lib/data/api';
 import { dashedAmong } from '../../lib/session/focus';
+import { QualiProgression } from './QualiProgression';
 
 const CUTOFFS = [0, 1.05, 1.07, 1.1];
 
@@ -81,9 +82,16 @@ export function LapTimes({ data }: { data: SessionLaps }) {
   const steadiest = [...boxes].sort((a, b) => a.stats.q3 - a.stats.q1 - (b.stats.q3 - b.stats.q1))[0];
   const lapCount = shown.reduce((n, d) => n + (filtered.get(d.num)?.length ?? 0), 0);
 
-  if (!drivers.length) return <p className="text-ink-3">{t('analysis.noLaps')}</p>;
+  if (!drivers.length)
+    return (
+      <div className="flex flex-col gap-4" data-testid="lap-analysis">
+        <QualiProgression data={data} />
+        <p className="text-ink-3">{t('analysis.noLaps')}</p>
+      </div>
+    );
   return (
     <div className="flex flex-col gap-4" data-testid="lap-analysis">
+      <QualiProgression data={data} />
       <StatTiles testId="lap-figures">
         {top ? (
           <StatTile
