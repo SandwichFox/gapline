@@ -48,11 +48,13 @@ export function Headshot({
   name,
   color,
   className = 'size-12',
+  style,
 }: {
   urls: (string | undefined)[];
   name: string;
   color?: string;
   className?: string;
+  style?: CSSProperties;
 }) {
   const initials = name
     .split(' ')
@@ -63,7 +65,7 @@ export function Headshot({
   return (
     <span
       className={`grid shrink-0 place-items-center overflow-hidden rounded-full font-display font-bold text-white ${className}`}
-      style={{ background: `color-mix(in srgb, ${color ?? 'var(--ink-3)'} 55%, #000)` }}
+      style={{ background: `color-mix(in srgb, ${color ?? 'var(--ink-3)'} 55%, #000)`, ...style }}
     >
       <Photo
         urls={urls}

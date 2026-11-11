@@ -9,8 +9,11 @@ import {
   type TyreInfo,
 } from '@gapline/core';
 import { Star } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import { liveDriverMedia, useSessionYear } from '../../lib/data/photos';
 import { formatNumber, formatSpeed } from '../../lib/ui/format';
+import { Headshot } from '../profile/parts';
 import { TyreBadge } from '../ui/TyreBadge';
 import { YouBadge } from '../ui/YouBadge';
 
@@ -48,10 +51,18 @@ export function DriverCell({
         : row.pitOut
           ? t('tower.pitOut')
           : undefined;
+  const year = useSessionYear();
+  const media = liveDriverMedia(row, year);
   return (
     <div className="group flex items-center gap-1.5">
-      <span className="h-4 w-1 shrink-0 rounded-sm" style={{ background: row.color }} aria-hidden />
-      <span className="font-bold tracking-wide" title={`${row.name} · ${row.team}`}>
+      <Headshot
+        urls={media.photos(64)}
+        name={row.name}
+        color={row.color}
+        className="size-5 text-[0.4375rem] ring-[1.5px]"
+        style={{ '--tw-ring-color': row.color } as CSSProperties}
+      />
+      <span className="font-display font-bold tracking-wide" title={`${row.name} · ${row.team}`}>
         {row.tla}
       </span>
       <span className="text-[0.625rem] text-ink-3">{row.num}</span>

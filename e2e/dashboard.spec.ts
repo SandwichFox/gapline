@@ -14,6 +14,18 @@ test('live dashboard follows the simulated session', async ({ page }, info) => {
   await info.attach('live', { body: await page.screenshot(), contentType: 'image/png' });
 });
 
+test('timing tower and driver drawer show drivers in the driver pages’ look', async ({ page }) => {
+  await page.goto('/replays/demo-race?lap=5');
+  const row = page.locator('[data-testid=tower-row][data-driver=RIV]');
+  // Fictional drivers have no photo: their initials stand in.
+  await expect(row).toContainText('AR');
+  await row.dblclick();
+  const header = page.getByTestId('driver-drawer').getByTestId('driver-header');
+  await expect(header).toContainText('RIVERA');
+  await expect(header).toContainText('Aurora Racing');
+  await expect(header.getByTestId('nationality-flag')).toHaveAttribute('alt', 'Spain');
+});
+
 test('replay opens at a linked lap and steps laps', async ({ page }, info) => {
   await page.goto('/replays/demo-race?lap=5');
   await expect(page.getByTestId('replay-lap')).toContainText('5');
