@@ -1870,15 +1870,60 @@
     "source": "Come indicato da formula1.com per questa stagione."
   },
   "radar": {
-    "current": "Radar attuale",
-    "expand": "Espandi",
+    "fullscreen": "Schermo intero",
     "close": "Chiudi",
     "play": "Riproduci",
     "pause": "Pausa",
+    "previous": "Immagine precedente",
+    "next": "Immagine successiva",
     "time": "Ora del radar",
-    "past": "Osservato",
-    "nowcast": "Previsione",
-    "intensity": "Pioggia debole → forte",
+    "nowcast": "Immagine di previsione",
+    "now": "Ora",
+    "ago": "{{count}} min fa",
+    "ahead": "tra {{count}} min",
+    "updated": "Aggiornato {{time}}",
+    "stale": "I dati radar risalgono a {{count}} min fa",
+    "loadingFrames": "Caricamento immagini {{loaded}}/{{total}}",
+    "noFrames": "Al momento non sono disponibili immagini radar.",
+    "legend": "Intensità della pioggia",
+    "view": "Vista mappa",
+    "views": {
+      "circuit": "Circuito",
+      "region": "Regione"
+    },
+    "level": {
+      "light": "Pioggia debole",
+      "moderate": "Pioggia moderata",
+      "heavy": "Pioggia forte",
+      "extreme": "Pioggia estrema"
+    },
+    "legendLevel": {
+      "light": "Debole",
+      "moderate": "Moderata",
+      "heavy": "Forte",
+      "extreme": "Estrema"
+    },
+    "nearby": {
+      "at": "{{rain}} sul circuito",
+      "near": "{{rain}} a {{km}} km a {{dir}}",
+      "none": "Nessuna pioggia entro {{km}} km",
+      "checking": "Ricerca di pioggia nelle vicinanze…",
+      "approaching": "in avvicinamento",
+      "eta": "in avvicinamento, circa {{count}} min",
+      "receding": "si allontana",
+      "steady": "mantiene la distanza"
+    },
+    "dir": {
+      "N": "N",
+      "NE": "NE",
+      "E": "E",
+      "SE": "SE",
+      "S": "S",
+      "SW": "SO",
+      "W": "O",
+      "NW": "NO"
+    },
+    "estimate": "Distanze e orari di arrivo sono stime ricavate dalle immagini radar.",
     "unavailable": "Radar non disponibile per questo circuito.",
     "game": "Il radar reale non è disponibile nelle sessioni di gioco.",
     "replay": "Meteo attuale, indipendente dal replay e dal ritardo di trasmissione.",

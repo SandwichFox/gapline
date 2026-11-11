@@ -1870,15 +1870,60 @@
     "source": "As listed on formula1.com for this season."
   },
   "radar": {
-    "current": "Current radar",
-    "expand": "Expand",
+    "fullscreen": "Full screen",
     "close": "Close",
     "play": "Play",
     "pause": "Pause",
+    "previous": "Previous frame",
+    "next": "Next frame",
     "time": "Radar time",
-    "past": "Observed",
-    "nowcast": "Forecast",
-    "intensity": "Light → heavy rain",
+    "nowcast": "Forecast frame",
+    "now": "Now",
+    "ago": "{{count}} min ago",
+    "ahead": "in {{count}} min",
+    "updated": "Updated {{time}}",
+    "stale": "Radar data is {{count}} min old",
+    "loadingFrames": "Loading frames {{loaded}}/{{total}}",
+    "noFrames": "No radar frames are available right now.",
+    "legend": "Rain intensity",
+    "view": "Map view",
+    "views": {
+      "circuit": "Circuit",
+      "region": "Region"
+    },
+    "level": {
+      "light": "Light rain",
+      "moderate": "Moderate rain",
+      "heavy": "Heavy rain",
+      "extreme": "Extreme rain"
+    },
+    "legendLevel": {
+      "light": "Light",
+      "moderate": "Moderate",
+      "heavy": "Heavy",
+      "extreme": "Extreme"
+    },
+    "nearby": {
+      "at": "{{rain}} at the circuit",
+      "near": "{{rain}} {{km}} km {{dir}}",
+      "none": "No rain within {{km}} km",
+      "checking": "Checking for rain nearby…",
+      "approaching": "approaching",
+      "eta": "approaching, about {{count}} min",
+      "receding": "moving away",
+      "steady": "holding its distance"
+    },
+    "dir": {
+      "N": "N",
+      "NE": "NE",
+      "E": "E",
+      "SE": "SE",
+      "S": "S",
+      "SW": "SW",
+      "W": "W",
+      "NW": "NW"
+    },
+    "estimate": "Distances and arrival times are estimates from the radar frames.",
     "unavailable": "Radar is unavailable for this circuit.",
     "game": "Real weather radar is unavailable for game sessions.",
     "replay": "Current weather, independent of replay time and broadcast delay.",

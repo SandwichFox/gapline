@@ -8,8 +8,13 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 - **Redesigned PNG share cards:** summary, standings and head-to-head cards now look like broadcast graphics, with a team-coloured hero panel and driver photo (or the leading team's car), a timing-tower classification with each car's tyre stints or Q1–Q3 times, the 20-driver table with points bars, and mirrored head-to-head bars. Tyre colours on the cards are fixed and the fonts load before drawing.
 
-- Make the live Weather button open radar immediately instead of adding an unseen panel below the dashboard.
-- Fix weather radar maps failing without a Mapbox token or WebGL by using a token-free tile map.
+- **Weather radar rework:** the radar now says where the nearest rain is (distance, direction and
+  intensity) and whether it is approaching, with a rough arrival time; the Weather panel shows the
+  same line and opens the radar full screen. The map follows the dashboard's light or dark theme,
+  draws the circuit with distance rings and a line to the nearest rain, and plays frames smoothly
+  from preloaded layers. A new timeline adds frame stepping, relative times and data age, the legend
+  matches the radar's colours, and Circuit and Region views zoom the map. Works without a Mapbox
+  token or WebGL.
 
 - Qualifying and sprint qualifying summaries and lap analysis now show progression through each part, cut-off margins and best sectors. Session summaries, championship standings and driver comparisons can be saved as 16:9 PNG cards.
 - **Live telemetry gauge:** the dashboard shows the selected driver's speed, throttle, brake,

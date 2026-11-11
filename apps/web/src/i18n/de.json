@@ -1870,15 +1870,60 @@
     "source": "Wie formula1.com sie für diese Saison angibt."
   },
   "radar": {
-    "current": "Aktuelles Radar",
-    "expand": "Vergrößern",
+    "fullscreen": "Vollbild",
     "close": "Schließen",
     "play": "Abspielen",
     "pause": "Pause",
+    "previous": "Vorheriges Bild",
+    "next": "Nächstes Bild",
     "time": "Radarzeit",
-    "past": "Beobachtet",
-    "nowcast": "Vorhersage",
-    "intensity": "Leichter → starker Regen",
+    "nowcast": "Vorhersagebild",
+    "now": "Jetzt",
+    "ago": "vor {{count}} Min.",
+    "ahead": "in {{count}} Min.",
+    "updated": "Aktualisiert {{time}}",
+    "stale": "Radardaten sind {{count}} Min. alt",
+    "loadingFrames": "Lade Bilder {{loaded}}/{{total}}",
+    "noFrames": "Gerade sind keine Radarbilder verfügbar.",
+    "legend": "Regenstärke",
+    "view": "Kartenansicht",
+    "views": {
+      "circuit": "Strecke",
+      "region": "Region"
+    },
+    "level": {
+      "light": "Leichter Regen",
+      "moderate": "Mäßiger Regen",
+      "heavy": "Starker Regen",
+      "extreme": "Extremer Regen"
+    },
+    "legendLevel": {
+      "light": "Leicht",
+      "moderate": "Mäßig",
+      "heavy": "Stark",
+      "extreme": "Extrem"
+    },
+    "nearby": {
+      "at": "{{rain}} an der Strecke",
+      "near": "{{rain}} {{km}} km {{dir}}",
+      "none": "Kein Regen im Umkreis von {{km}} km",
+      "checking": "Suche Regen in der Nähe…",
+      "approaching": "kommt näher",
+      "eta": "kommt näher, etwa {{count}} Min.",
+      "receding": "zieht ab",
+      "steady": "hält Abstand"
+    },
+    "dir": {
+      "N": "N",
+      "NE": "NO",
+      "E": "O",
+      "SE": "SO",
+      "S": "S",
+      "SW": "SW",
+      "W": "W",
+      "NW": "NW"
+    },
+    "estimate": "Entfernungen und Ankunftszeiten sind aus den Radarbildern geschätzt.",
     "unavailable": "Radar für diese Strecke nicht verfügbar.",
     "game": "Echtes Wetterradar ist in Spielsitzungen nicht verfügbar.",
     "replay": "Aktuelles Wetter, unabhängig von Wiederholungszeit und Übertragungsverzögerung.",

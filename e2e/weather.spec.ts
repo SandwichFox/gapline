@@ -1,5 +1,6 @@
 import type { RoundWeather, ScheduleResponse } from '../packages/core/src/protocol/api';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { deflateSync } from 'node:zlib';
 
 // The calendar's forecasts, with the schedule and Open-Meteo's answer stood in for (no network).
 
@@ -60,50 +61,126 @@ test('the live weather panel copes without a forecast', async ({ page }) => {
   await expect(page.getByTestId('weather')).toContainText('Dry');
 });
 
-test('radar opens from weather, scrubs frames and expands', async ({ page }) => {
+/** A one-colour 256×256 PNG (RGBA), standing in for a radar or map tile. */
+function png([r, g, b, a]: [number, number, number, number]): Buffer {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (buf: Buffer) => {
+    let c = 0xffffffff;
+    for (const byte of buf) c = crcTable[(c ^ byte) & 0xff]! ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const sum = Buffer.alloc(4);
+    sum.writeUInt32BE(crc(body));
+    return Buffer.concat([len, body, sum]);
+  };
+  const size = 256;
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(size, 0);
+  header.writeUInt32BE(size, 4);
+  header.set([8, 6, 0, 0, 0], 8);
+  const row = Buffer.concat([
+    Buffer.from([0]),
+    Buffer.from(Array.from({ length: size }, () => [r, g, b, a]).flat()),
+  ]);
+  const raw = Buffer.concat(Array.from({ length: size }, () => row));
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(raw)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+/** RainViewer and the base map stood in for: three frames, their tiles all one colour. */
+async function fakeRadar(page: Page, rain: [number, number, number, number]) {
   const now = Date.now();
   await page.route('**/api/weather/radar?**', (route) =>
     route.fulfill({
       json: {
         generated: now,
         host: 'https://tilecache.rainviewer.com',
-        place: { id: 'br-1940', name: 'Interlagos', circuit: 'Interlagos', lat: -23.7, lon: -46.7 },
+        place: {
+          id: 'br-1940',
+          name: 'Interlagos',
+          circuit: 'Interlagos',
+          lat: -23.7,
+          lon: -46.7,
+          path: [
+            [-46.7, -23.7],
+            [-46.69, -23.71],
+          ],
+        },
         frames: [
-          { t: now - 600000, path: '/v2/radar/1', kind: 'past' },
-          { t: now, path: '/v2/radar/2', kind: 'past' },
+          { t: now - 1_200_000, path: '/v2/radar/1', kind: 'past' },
+          { t: now - 600_000, path: '/v2/radar/2', kind: 'past' },
+          { t: now, path: '/v2/radar/3', kind: 'past' },
         ],
       },
     }),
   );
-  const tile = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=',
-    'base64',
+  const base = png([40, 40, 48, 255]);
+  await page.route('https://server.arcgisonline.com/**', (route) =>
+    route.fulfill({ contentType: 'image/png', body: base }),
   );
-  await page.route('https://tile.openstreetmap.org/**', (route) =>
-    route.fulfill({ contentType: 'image/png', body: tile }),
-  );
+  const tile = png(rain);
   await page.route('https://tilecache.rainviewer.com/**', (route) =>
-    route.fulfill({ contentType: 'image/png', body: tile }),
+    route.fulfill({ contentType: 'image/png', body: tile, headers: { 'access-control-allow-origin': '*' } }),
   );
+}
+
+test('the weather panel says where the rain is and opens the radar full screen', async ({ page }) => {
+  await fakeRadar(page, [0xc1, 0, 0, 255]);
   await page.goto('/');
-  await page.getByTestId('weather').getByRole('button', { name: 'Weather radar' }).click();
-  await expect(page.getByRole('dialog', { name: 'Weather radar' })).toBeVisible();
-  const radar = page.getByTestId('weather-radar');
+  const button = page.getByTestId('weather').getByRole('button', { name: /Weather radar/ });
+  await expect(button).toContainText('Heavy rain at the circuit');
+  await button.click();
+  const dialog = page.getByRole('dialog', { name: 'Weather radar' });
+  await expect(dialog).toBeVisible();
+  const radar = dialog.getByTestId('weather-radar');
   await expect(radar).toContainText('Interlagos');
-  const tiles = radar.locator('.radar-tile img');
-  await expect(tiles.first()).toBeAttached();
-  await expect
-    .poll(() => tiles.first().evaluate((el) => (el as HTMLImageElement).naturalWidth))
-    .toBeGreaterThan(0);
-  await expect(tiles.first()).toHaveAttribute('src', /radar\/2\/256/);
+  await expect(radar.getByTestId('radar-summary')).toContainText('Heavy rain at the circuit');
+  await expect(radar.getByRole('list', { name: 'Rain intensity' })).toContainText('Extreme');
+
+  // Every frame has its own layer; only the one picked shows.
+  const active = radar.locator('.radar-tile[data-active="true"]');
+  await expect(radar.locator('.radar-tile')).toHaveCount(3);
+  await expect(active).toHaveAttribute('data-frame', '/v2/radar/3');
+  await expect(active.locator('canvas').first()).toBeAttached();
+  await expect(radar.getByTestId('radar-timeline')).toContainText('Now');
+
+  await radar.getByRole('button', { name: 'Previous frame' }).click();
+  await expect(active).toHaveAttribute('data-frame', '/v2/radar/2');
+  await expect(radar.getByTestId('radar-timeline')).toContainText('10 min ago');
   await radar.getByRole('slider').fill('0');
-  await expect(radar.getByRole('slider')).toHaveValue('0');
-  await expect(tiles.first()).toHaveAttribute('src', /radar\/1\/256/);
-  await radar.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect(radar.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
-  await radar.getByRole('button', { name: 'Expand', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Weather radar' }).last()).toBeVisible();
+  await expect(active).toHaveAttribute('data-frame', '/v2/radar/1');
+  await radar.getByRole('button', { name: 'Next frame' }).click();
+  await expect(active).toHaveAttribute('data-frame', '/v2/radar/2');
+
+  await radar.getByRole('button', { name: 'Play' }).click();
+  await expect(radar.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await expect(active).toHaveAttribute('data-frame', '/v2/radar/3');
+  await radar.getByRole('button', { name: 'Pause' }).click();
+
+  await radar.getByRole('button', { name: 'Region' }).click();
+  await expect(radar.getByRole('button', { name: 'Region' })).toHaveAttribute('aria-pressed', 'true');
+
   await page.keyboard.press('Escape');
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: 'Weather radar' })).not.toBeVisible();
+  await expect(dialog).not.toBeVisible();
+  await button.click();
+  await radar.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).not.toBeVisible();
+});
+
+test('the radar says when it is dry around the circuit', async ({ page }) => {
+  await fakeRadar(page, [0, 0, 0, 0]);
+  await page.goto('/');
+  await expect(page.getByTestId('weather-radar-summary')).toContainText('No rain within 150 km');
 });
