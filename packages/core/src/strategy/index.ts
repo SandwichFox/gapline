@@ -9,3 +9,4 @@ export * from './pitwindow';
 export * from './stopcosts';
 export * from './uncertainty';
 export * from './raceplan';
+export * from './prediction';

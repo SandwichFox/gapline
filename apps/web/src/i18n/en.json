@@ -134,7 +134,8 @@
       "championship": "Championship",
       "telemetry": "Telemetry",
       "grid": "Grid and first lap",
-      "title": "Title fight"
+      "title": "Title fight",
+      "prediction": "Race prediction"
     },
     "widgetText": {
       "lap": "Up to three cars' laps as they are driven against the session's fastest, with the sector times, like F1 TV's.",
@@ -149,7 +150,8 @@
       "championship": "The drivers' or teams' standings if the race ended now: the points, what the race adds and the places moved.",
       "telemetry": "One car's speed, gear, throttle and brake and the revs, like the onboard graphic.",
       "grid": "The starting grid two by two before the race, then who gained and lost the most on the first lap.",
-      "title": "Who would be champion if the race ended now, from F1's live prediction, or who can still win it and how far behind they are."
+      "title": "Who would be champion if the race ended now, from F1's live prediction, or who can still win it and how far behind they are.",
+      "prediction": "Each car's chance of winning and of a podium, played out from the race so far: pace, tyres, stops still to make, safety cars and retirements."
     },
     "rows": "Cars",
     "allCars": "All",
@@ -226,7 +228,8 @@
     "live": "Live",
     "exampleNote": "Previews: an example from the made-up demo race.",
     "liveNote": "Previews: what your dashboard plays now.",
-    "titleHint": "Live in races and sprints; between them from the standings."
+    "titleHint": "Live in races and sprints; between them from the standings.",
+    "predictionHint": "Shows in races and sprints once the first lap is done; the preview stays empty elsewhere."
   },
   "overlay": {
     "noTime": "No Time",
@@ -266,7 +269,8 @@
     "lapsDown_other": "+{{count}} laps",
     "tyres": "Tyres",
     "stops_one": "{{count}} stop",
-    "stops_other": "{{count}} stops"
+    "stops_other": "{{count}} stops",
+    "winChance": "Chance to win"
   },
   "trackStatus": {
     "green": "Track clear",
@@ -299,7 +303,8 @@
     "grid": "Starting grid",
     "carStatus": "Car status",
     "sandbox": "Strategy sandbox",
-    "radar": "Weather radar"
+    "radar": "Weather radar",
+    "prediction": "Race prediction"
   },
   "tyre": {
     "soft": "Soft",
@@ -1928,5 +1933,23 @@
     "game": "Real weather radar is unavailable for game sessions.",
     "replay": "Current weather, independent of replay time and broadcast delay.",
     "tilesFailed": "Some map tiles could not load."
+  },
+  "prediction": {
+    "onlyRaces": "The prediction is for races and sprints.",
+    "waiting": "The prediction starts once the leader has completed the first lap.",
+    "driver": "Driver",
+    "win": "Win",
+    "podium": "Podium",
+    "points": "Points",
+    "expected": "Ø pos.",
+    "expectedTitle": "Average finishing position",
+    "basis": "Based on",
+    "pace": "{{delta}} s/lap",
+    "stops_one": "{{count}} stop to make",
+    "stops_other": "{{count}} stops to make",
+    "penalty": "+{{s}} s penalty",
+    "out": "Out",
+    "chart": "Chance to win by lap",
+    "note": "The rest of the race ({{laps}} laps) played out {{runs}} times from the laps so far, with pace, tyre wear, stops still to make, safety cars and retirements. An estimate, not betting odds."
   }
 }

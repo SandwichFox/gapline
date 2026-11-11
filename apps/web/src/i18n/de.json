@@ -134,7 +134,8 @@
       "championship": "Weltmeisterschaft",
       "telemetry": "Telemetrie",
       "grid": "Startaufstellung und erste Runde",
-      "title": "Titelkampf"
+      "title": "Titelkampf",
+      "prediction": "Rennprognose"
     },
     "widgetText": {
       "lap": "Die laufenden Runden von bis zu drei Autos gegen die schnellste der Session, mit den Sektorzeiten, wie bei F1 TV.",
@@ -149,7 +150,8 @@
       "championship": "Die Fahrer- oder Teamwertung, wenn das Rennen jetzt endete: die Punkte, was das Rennen bringt, und die Plätze, die sich ändern.",
       "telemetry": "Tempo, Gang, Gas und Bremse und die Drehzahl eines Autos, wie die Onboard-Grafik.",
       "grid": "Die Startaufstellung paarweise vor dem Rennen, danach, wer in der ersten Runde am meisten gewonnen und verloren hat.",
-      "title": "Wer Weltmeister wäre, wenn das Rennen jetzt endete, nach F1s Live-Prognose, oder wer es noch werden kann und wie weit zurück."
+      "title": "Wer Weltmeister wäre, wenn das Rennen jetzt endete, nach F1s Live-Prognose, oder wer es noch werden kann und wie weit zurück.",
+      "prediction": "Die Chancen jedes Autos auf Sieg und Podium, durchgespielt aus dem bisherigen Rennen: Pace, Reifen, offene Stopps, Safety-Cars und Ausfälle."
     },
     "rows": "Autos",
     "allCars": "Alle",
@@ -226,7 +228,8 @@
     "live": "Live",
     "exampleNote": "Vorschau: ein Beispiel aus dem erfundenen Demo-Rennen.",
     "liveNote": "Vorschau: was dein Dashboard gerade abspielt.",
-    "titleHint": "Live in Rennen und Sprints; dazwischen nach dem WM-Stand."
+    "titleHint": "Live in Rennen und Sprints; dazwischen nach dem WM-Stand.",
+    "predictionHint": "Erscheint in Rennen und Sprints ab der ersten Runde; sonst bleibt die Vorschau leer."
   },
   "overlay": {
     "noTime": "Keine Zeit",
@@ -266,7 +269,8 @@
     "lapsDown_other": "+{{count}} Runden",
     "tyres": "Reifen",
     "stops_one": "{{count}} Stopp",
-    "stops_other": "{{count}} Stopps"
+    "stops_other": "{{count}} Stopps",
+    "winChance": "Siegchance"
   },
   "trackStatus": {
     "green": "Strecke frei",
@@ -299,7 +303,8 @@
     "grid": "Startaufstellung",
     "carStatus": "Fahrzeugstatus",
     "sandbox": "Strategie-Simulation",
-    "radar": "Wetterradar"
+    "radar": "Wetterradar",
+    "prediction": "Rennprognose"
   },
   "tyre": {
     "soft": "Soft",
@@ -1928,5 +1933,23 @@
     "game": "Echtes Wetterradar ist in Spielsitzungen nicht verfügbar.",
     "replay": "Aktuelles Wetter, unabhängig von Wiederholungszeit und Übertragungsverzögerung.",
     "tilesFailed": "Einige Kartenkacheln konnten nicht geladen werden."
+  },
+  "prediction": {
+    "onlyRaces": "Die Prognose gibt es für Rennen und Sprints.",
+    "waiting": "Die Prognose startet, sobald der Führende die erste Runde beendet hat.",
+    "driver": "Fahrer",
+    "win": "Sieg",
+    "podium": "Podium",
+    "points": "Punkte",
+    "expected": "Ø Pos.",
+    "expectedTitle": "Durchschnittliche Endposition",
+    "basis": "Grundlage",
+    "pace": "{{delta}} s/Runde",
+    "stops_one": "{{count}} Stopp offen",
+    "stops_other": "{{count}} Stopps offen",
+    "penalty": "+{{s}} s Strafe",
+    "out": "Ausgefallen",
+    "chart": "Siegchance je Runde",
+    "note": "Der Rest des Rennens ({{laps}} Runden) {{runs}}-mal durchgespielt aus den bisherigen Runden, mit Pace, Reifenabbau, offenen Stopps, Safety-Cars und Ausfällen. Eine Schätzung, keine Wettquote."
   }
 }

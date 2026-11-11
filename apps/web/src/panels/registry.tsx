@@ -11,6 +11,7 @@ import { LongRuns } from '../components/panels/LongRuns';
 import { PitOpportunities } from '../components/panels/PitOpportunities';
 import { PitStops } from '../components/panels/PitStops';
 import { QualiProjection } from '../components/panels/QualiProjection';
+import { RacePrediction } from '../components/panels/RacePrediction';
 import { RaceControl } from '../components/panels/RaceControl';
 import { StartingGrid } from '../components/panels/StartingGrid';
 import { TeamRadio } from '../components/panels/TeamRadio';
@@ -85,6 +86,13 @@ export const PANELS: Record<PanelId, PanelDef> = {
     fill: true,
     minW: 2,
     minH: 5,
+  },
+  prediction: {
+    title: 'panels.prediction',
+    render: () => <RacePrediction />,
+    fill: true,
+    minW: 4,
+    minH: 10,
   },
   driver: { title: 'panels.driver', render: () => <DriverPanel />, minW: 3, minH: 8 },
   grid: { title: 'panels.grid', render: () => <StartingGrid />, minW: 3, minH: 8 },
