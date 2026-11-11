@@ -35,6 +35,11 @@ export function TimingSettings() {
           }}
         />
       </Row>
+      <SwitchRow
+        label={t('settings.rcNotifications')}
+        checked={s.rcNotifications}
+        onChange={(rcNotifications) => s.set({ rcNotifications })}
+      />
       <SwitchRow label={t('settings.chime')} checked={s.rcChime} onChange={(rcChime) => s.set({ rcChime })} />
       <SwitchRow
         label={t('rc.blueTitle')}

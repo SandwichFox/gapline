@@ -298,7 +298,8 @@
     "driver": "Piloto",
     "grid": "Parrilla de salida",
     "carStatus": "Estado del coche",
-    "sandbox": "Simulador de estrategia"
+    "sandbox": "Simulador de estrategia",
+    "radar": "Radar meteorológico"
   },
   "tyre": {
     "soft": "Blando",
@@ -970,6 +971,7 @@
       "speedTrap": "Trampa de velocidad",
       "theoBest": "Mejor teórica"
     },
+    "rcNotifications": "Notificaciones emergentes de dirección de carrera",
     "chime": "Aviso sonoro con mensajes nuevos",
     "favorites": "Pilotos favoritos",
     "addFavorite": "Añadir un favorito (código de tres letras)",
@@ -1866,5 +1868,20 @@
     "firstEntry": "Primera temporada",
     "titles": "Títulos mundiales",
     "source": "Según formula1.com para esta temporada."
+  },
+  "radar": {
+    "current": "Radar actual",
+    "expand": "Ampliar",
+    "close": "Cerrar",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "time": "Hora del radar",
+    "past": "Observado",
+    "nowcast": "Pronóstico",
+    "intensity": "Lluvia ligera → intensa",
+    "unavailable": "Radar no disponible para este circuito.",
+    "game": "El radar real no está disponible en sesiones del juego.",
+    "replay": "Tiempo actual, independiente de la repetición y del retraso de emisión.",
+    "tilesFailed": "No se pudieron cargar algunas partes del mapa."
   }
 }

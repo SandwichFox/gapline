@@ -78,6 +78,7 @@ function GridPanel({ id, poppedOut, editing }: { id: PanelId; poppedOut: boolean
     <>
       {poppedOut ? null : (
         <>
+          {def.actions?.()}
           {pipSupported() ? (
             <IconAction label={t('layout.pip')} onClick={() => void open(id, title, 'pip')}>
               <PictureInPicture2 size={13} />
@@ -169,7 +170,12 @@ function PopoutPortals() {
         const def = PANELS[id];
         return createPortal(
           <div className="h-full bg-page p-1.5 text-ink-1">
-            <Panel title={t(def.title)} className="h-full" bodyClassName={def.fill ? 'overflow-hidden' : ''}>
+            <Panel
+              title={t(def.title)}
+              actions={def.actions?.()}
+              className="h-full"
+              bodyClassName={def.fill ? 'overflow-hidden' : ''}
+            >
               {def.render()}
             </Panel>
           </div>,

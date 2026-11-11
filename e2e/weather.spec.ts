@@ -59,3 +59,34 @@ test('the live weather panel copes without a forecast', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('weather')).toContainText('Dry');
 });
+
+test('radar opens from weather, scrubs frames and expands', async ({ page }) => {
+  const now = Date.now();
+  await page.route('**/api/weather/radar?**', (route) =>
+    route.fulfill({
+      json: {
+        generated: now,
+        host: 'https://tilecache.rainviewer.com',
+        place: { id: 'br-1940', name: 'Interlagos', circuit: 'Interlagos', lat: -23.7, lon: -46.7 },
+        frames: [
+          { t: now - 600000, path: '/v2/radar/1', kind: 'past' },
+          { t: now, path: '/v2/radar/2', kind: 'past' },
+        ],
+      },
+    }),
+  );
+  await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
+  await page.route('https://tilecache.rainviewer.com/**', (route) => route.abort());
+  await page.goto('/');
+  await page.getByTestId('weather').getByRole('button', { name: 'Weather radar' }).click();
+  const radar = page.getByTestId('weather-radar');
+  await expect(radar).toContainText('Interlagos');
+  await radar.getByRole('slider').fill('0');
+  await expect(radar.getByRole('slider')).toHaveValue('0');
+  await radar.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(radar.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+  await radar.getByRole('button', { name: 'Expand', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Weather radar' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Weather radar' })).not.toBeVisible();
+});

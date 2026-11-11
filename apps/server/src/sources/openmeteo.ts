@@ -5,8 +5,9 @@ import type { ForecastHour } from '@gapline/core';
 import type { DiskCache } from '../cache/disk-cache';
 
 const BASE = process.env.OPEN_METEO_URL ?? 'https://api.open-meteo.com/v1/forecast';
-const HOURLY = 'temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m';
-const CURRENT = 'temperature_2m,precipitation,weather_code,wind_speed_10m';
+const HOURLY =
+  'temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m';
+const CURRENT = 'temperature_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m';
 
 interface Raw {
   hourly?: {
@@ -16,6 +17,8 @@ interface Raw {
     precipitation?: (number | null)[];
     weather_code?: (number | null)[];
     wind_speed_10m?: (number | null)[];
+    wind_direction_10m?: (number | null)[];
+    wind_gusts_10m?: (number | null)[];
   };
   current?: {
     time: number;
@@ -23,6 +26,8 @@ interface Raw {
     precipitation?: number;
     weather_code?: number;
     wind_speed_10m?: number;
+    wind_direction_10m?: number;
+    wind_gusts_10m?: number;
   };
 }
 
@@ -41,6 +46,8 @@ export function parseForecast(raw: Raw): Forecast {
     rainChance: value(h?.precipitation_probability?.[i]),
     rainMm: value(h?.precipitation?.[i]),
     windKmh: value(h?.wind_speed_10m?.[i]),
+    windDeg: value(h?.wind_direction_10m?.[i]),
+    windGustsKmh: value(h?.wind_gusts_10m?.[i]),
     code: value(h?.weather_code?.[i]),
   }));
   const c = raw.current;
@@ -52,6 +59,8 @@ export function parseForecast(raw: Raw): Forecast {
           tempC: c.temperature_2m,
           rainMm: c.precipitation,
           windKmh: c.wind_speed_10m,
+          windDeg: c.wind_direction_10m,
+          windGustsKmh: c.wind_gusts_10m,
           code: c.weather_code,
         }
       : undefined,
