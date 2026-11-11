@@ -25,6 +25,26 @@ test('replay opens at a linked lap and steps laps', async ({ page }, info) => {
   await info.attach('replay', { body: await page.screenshot(), contentType: 'image/png' });
 });
 
+test('telemetry gauge follows the selected driver and can be cleared', async ({ page }) => {
+  await page.goto('/replays/demo-race?lap=5');
+  await expect(page.getByTestId('tower-row')).toHaveCount(10);
+  await page.getByTestId('play-toggle').click();
+
+  const panel = page.getByTestId('panel-telemetry');
+  const gauge = panel.getByTestId('telemetry');
+  await expect(gauge.getByTestId('telemetry-speed')).not.toHaveText('–');
+  await expect(gauge.getByTestId('telemetry-rpm')).not.toHaveText('–');
+  await expect(gauge.getByTestId('telemetry-gear')).not.toHaveText('–');
+
+  await page.getByTestId('tower-row').filter({ hasText: 'RIV' }).click();
+  await expect(gauge).toHaveAttribute('data-driver', 'RIV');
+  await expect(panel.getByTestId('telemetry-driver-chip')).toContainText('RIV');
+  await panel.getByTestId('telemetry-driver-chip').click();
+  await expect(panel.getByTestId('telemetry-picker')).toBeVisible();
+  await panel.getByTestId('telemetry-pick-driver').filter({ hasText: 'RIV' }).click();
+  await expect(gauge).toHaveAttribute('data-driver', 'RIV');
+});
+
 test('command palette jumps to a driver', async ({ page }) => {
   await page.goto('/replays/demo-race?lap=3');
   await expect(page.getByTestId('tower-row')).toHaveCount(10);

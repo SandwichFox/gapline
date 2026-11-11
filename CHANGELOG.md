@@ -6,6 +6,16 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Live telemetry gauge:** the dashboard shows the selected driver's speed, throttle, brake,
+  RPM and gear on a compact circular gauge, with a driver chip that can be cleared and picked again.
+
+- Add dismissible race-control notifications during live and replay playback, with a settings toggle, flag colours and optional chime. Loading history and seeking stay quiet.
+
+- Add an expandable weather radar panel with animated precipitation frames, circuit location and playback controls, powered by RainViewer.
+
+- **3D track map:** the circuit stays visible as a road when zoomed in, with a closer helicopter
+  camera, adjusted chase view and a more detailed open-wheel car silhouette.
+
 ## 0.3.0 – 2026-11-11
 
 - **Summary, stream overlays, driver comparison and consistency in the new design:** the session

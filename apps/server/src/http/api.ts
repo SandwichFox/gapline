@@ -18,6 +18,7 @@ import { getCircuit } from '../sources/multiviewer';
 import { Dhl } from '../sources/dhl';
 import { OpenF1 } from '../sources/openf1';
 import { OpenMeteo } from '../sources/openmeteo';
+import { RainViewer } from '../sources/rainviewer';
 import { registerAdmin } from './admin';
 import { registerAnalysis } from './analysis';
 import { registerDownload } from './download';
@@ -81,7 +82,12 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
     relayKey: deps.relayKey,
     adminToken: deps.config.adminToken,
   });
-  registerWeather(app, { jolpica: deps.jolpica, openMeteo: new OpenMeteo(deps.cache), live });
+  registerWeather(app, {
+    jolpica: deps.jolpica,
+    openMeteo: new OpenMeteo(deps.cache),
+    rainViewer: new RainViewer(deps.cache),
+    live,
+  });
 
   app.get('/api/health', async () => ({ ok: true }));
 

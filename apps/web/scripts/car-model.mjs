@@ -129,13 +129,13 @@ function glb(mesh, color, name) {
 }
 
 const body = new Mesh();
-body.box([-2.0, 0.12, -0.4], [1.2, 0.62, 0.4]); // monocoque
-body.box([-1.3, 0.12, -0.8], [0.5, 0.58, 0.8], 0.7); // sidepods
+body.box([-2.0, 0.12, -0.34], [1.2, 0.52, 0.34], 0.7); // monocoque
+body.box([-1.3, 0.12, -0.8], [0.45, 0.48, 0.8], 0.65); // sidepods
 body.box([1.2, 0.18, -0.24], [2.55, 0.46, 0.24], 0.45); // nose
 body.box([2.25, 0.06, -0.95], [2.8, 0.14, 0.95]); // front wing
 body.box([2.3, 0.06, -1.0], [2.75, 0.32, -0.95]); // front wing endplates
 body.box([2.3, 0.06, 0.95], [2.75, 0.32, 1.0]);
-body.box([-1.7, 0.62, -0.22], [-0.25, 0.95, 0.22], 0.6); // engine cover and airbox
+body.box([-1.7, 0.48, -0.22], [-0.55, 0.92, 0.22], 0.5); // engine cover and airbox
 body.box([-2.45, 0.35, -0.04], [-2.25, 0.8, 0.04]); // rear wing pillar
 body.box([-2.75, 0.8, -0.52], [-2.2, 0.98, 0.52]); // rear wing
 body.box([-2.75, 0.3, -0.56], [-2.2, 1.02, -0.52]); // rear wing endplates
@@ -145,6 +145,11 @@ body.box([-2.6, 0.08, -0.5], [-2.0, 0.2, 0.5]); // diffuser
 const wheels = new Mesh();
 for (const x of [1.8, -1.65])
   for (const side of [-1, 1]) wheels.wheel([x, 0.36, side * 0.82], 0.36, x > 0 ? 0.36 : 0.42);
+// Cockpit and halo give the body its open-wheel silhouette while remaining unpainted.
+wheels.box([-0.55, 0.5, -0.22], [0.25, 0.57, 0.22]);
+wheels.box([-0.45, 0.64, -0.26], [0.35, 0.69, -0.21]);
+wheels.box([-0.45, 0.64, 0.21], [0.35, 0.69, 0.26]);
+wheels.box([0.29, 0.5, -0.035], [0.35, 0.69, 0.035]);
 
 const out = path.join(import.meta.dirname, '../public/models');
 mkdirSync(out, { recursive: true });

@@ -3,7 +3,7 @@
 // a short text of it to share.
 
 import { ChartSpline, Check, Copy, Play } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { radioNames, type SessionMeta, type SessionSummary, type SummaryCar } from '@gapline/core';
@@ -12,10 +12,12 @@ import { Card } from '../components/ui/Card';
 import { Hero, HeroBadge, HeroFlag } from '../components/ui/Hero';
 import { PillLink } from '../components/ui/PageSection';
 import { Empty } from '../components/ui/Panel';
+import { ShareCardButton } from '../components/ui/ShareCardButton';
 import { compoundColor, compoundLetter } from '../components/ui/TyreBadge';
 import { ApiError, useHeadshots, useRadioTranscripts, useSessionSummary } from '../lib/data/api';
 import { countryFlag, driverPhoto, teamIdFromName, teamLogo } from '../lib/data/f1media';
 import { formatDate, place } from '../lib/ui/format';
+import { cardSlug, renderSummaryCard } from '../lib/ui/shareCard';
 
 type Summary = SessionSummary & { meta: SessionMeta };
 
@@ -48,6 +50,10 @@ export function Summary() {
   const year = s.meta.year;
   const flag = countryFlag(s.meta.country, 80);
   const where = place(s.meta.circuitName, s.meta.location, s.meta.country);
+  const qualiPrefix = s.meta.kind === 'sprint-qualifying' ? 'SQ' : 'Q';
+  const hasQualiParts = Boolean(s.qualiParts?.length);
+  const partBest = new Map(s.qualiParts?.map((p) => [p.part, p.fastest?.time]));
+  const cardFilename = `gapline_${year}_${cardSlug(s.meta.meetingName || 'session')}_${cardSlug(s.meta.sessionName || 'summary')}_summary.png`;
   const carPhotos = (c: SummaryCar, size = 160) => {
     const teamId = teamIdFromName(c.team);
     const openf1 = shots?.[c.tla];
@@ -68,11 +74,16 @@ export function Summary() {
             {s.meta.start ? <span>{formatDate(s.meta.start, { dateStyle: 'full' })}</span> : null}
           </>
         }
-        title={`${s.meta.meetingName} – ${s.meta.sessionName}`}
+        title={`${s.meta.meetingName} \u2013 ${s.meta.sessionName}`}
         subtitle={where || undefined}
         actions={
           <>
             <CopyText text={summaryText(s, t)} />
+            <ShareCardButton
+              light
+              filename={cardFilename}
+              render={() => renderSummaryCard(s, t)}
+            />
             {id !== 'live' ? (
               <>
                 <PillLink to={`/replays/${id}`} light primary>
@@ -97,71 +108,134 @@ export function Summary() {
                 <tr>
                   <th className="w-8 pr-2 text-right">{t('tower.pos')}</th>
                   <th className="px-2 text-left">{t('tower.driver')}</th>
-                  <th className="px-2 text-right">{t('results.time')}</th>
+                  {hasQualiParts ? (
+                    <>
+                      <th className="px-2 text-right max-sm:hidden">{`${qualiPrefix}1`}</th>
+                      <th className="px-2 text-right max-sm:hidden">{`${qualiPrefix}2`}</th>
+                      <th className="px-2 text-right max-sm:hidden">{`${qualiPrefix}3`}</th>
+                      <th className="pl-2 text-right">{t('tower.gap')}</th>
+                    </>
+                  ) : (
+                    <th className="px-2 text-right">{t('results.time')}</th>
+                  )}
                   {s.kind === 'race' ? (
                     <th className="pl-2 text-right max-sm:hidden">{t('pits.stops')}</th>
                   ) : null}
                 </tr>
               </thead>
               <tbody>
-                {s.result.map((r) => {
+                {s.result.map((r, idx) => {
                   const teamId = teamIdFromName(r.team);
+                  const prev = idx > 0 ? s.result[idx - 1] : undefined;
+                  const koDivider =
+                    hasQualiParts && r.knockedOutIn && prev?.knockedOutIn !== r.knockedOutIn
+                      ? r.knockedOutIn
+                      : undefined;
                   return (
-                    <tr key={r.num} className={`hover:bg-surface-2/60 ${r.retired ? 'text-ink-3' : ''}`}>
-                      <td className="pr-2 text-right font-display text-base font-bold">
-                        {r.position ?? '–'}
-                      </td>
-                      <td className="px-2">
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <Headshot
-                            urls={carPhotos(r)}
-                            name={r.name || r.tla}
-                            color={r.color}
-                            className="size-9 text-xs"
-                          />
-                          <span className="flex min-w-0 flex-col leading-tight">
-                            <span className="flex items-center gap-1.5">
-                              <b className="font-display font-bold">{r.tla}</b>
-                              {r.name && r.name !== r.tla ? (
-                                <span className="truncate text-ink-2 max-sm:hidden">{r.name}</span>
-                              ) : null}
-                            </span>
-                            <span className="flex items-center gap-1.5 text-xs text-ink-3">
-                              {teamId && teamLogo(teamId, year) ? (
-                                <TeamLogo
-                                  id={teamId}
-                                  year={year}
-                                  height={48}
-                                  className="h-3.5 w-4 shrink-0"
-                                />
-                              ) : (
-                                <span
-                                  className="h-3 w-1 shrink-0 rounded-sm"
-                                  style={{ background: r.color }}
-                                />
-                              )}
-                              <span className="truncate">{r.team}</span>
+                    <Fragment key={r.num}>
+                      {koDivider ? (
+                        <tr
+                          className="border-t border-s-critical/40 bg-s-critical/5 text-[0.6875rem] font-bold tracking-wider text-s-critical uppercase"
+                          data-testid={`summary-ko-q${koDivider}`}
+                        >
+                          <td colSpan={6} className="px-2 py-1">
+                            {`${qualiPrefix}${koDivider} \u00b7 ${t('quali.cutoff')}`}
+                          </td>
+                        </tr>
+                      ) : null}
+                      <tr className={`hover:bg-surface-2/60 ${r.retired ? 'text-ink-3' : ''}`}>
+                        <td className="pr-2 text-right font-display text-base font-bold">
+                          {r.position ?? '\u2013'}
+                        </td>
+                        <td className="px-2">
+                          <span className="flex min-w-0 items-center gap-2.5">
+                            <Headshot
+                              urls={carPhotos(r)}
+                              name={r.name || r.tla}
+                              color={r.color}
+                              className="size-9 text-xs"
+                            />
+                            <span className="flex min-w-0 flex-col leading-tight">
+                              <span className="flex items-center gap-1.5">
+                                <b className="font-display font-bold">{r.tla}</b>
+                                {r.name && r.name !== r.tla ? (
+                                  <span className="truncate text-ink-2 max-sm:hidden">{r.name}</span>
+                                ) : null}
+                              </span>
+                              <span className="flex items-center gap-1.5 text-xs text-ink-3">
+                                {teamId && teamLogo(teamId, year) ? (
+                                  <TeamLogo
+                                    id={teamId}
+                                    year={year}
+                                    height={48}
+                                    className="h-3.5 w-4 shrink-0"
+                                  />
+                                ) : (
+                                  <span
+                                    className="h-3 w-1 shrink-0 rounded-sm"
+                                    style={{ background: r.color }}
+                                  />
+                                )}
+                                <span className="truncate">{r.team}</span>
+                              </span>
                             </span>
                           </span>
-                        </span>
-                      </td>
-                      <td className="px-2 text-right whitespace-nowrap">
-                        <span className="inline-flex items-center justify-end gap-1.5">
-                          {r.penaltyMs ? (
-                            <span className="rounded bg-[#e10600] px-1 text-xs font-bold text-white">
-                              +{r.penaltyMs / 1000}s
-                            </span>
-                          ) : null}
-                          <span className="font-display font-semibold">{r.result}</span>
-                          {r.gap ? <span className="text-ink-3">{r.gap}</span> : null}
-                        </span>
-                      </td>
-                      {s.kind === 'race' ? (
-                        <td className="pl-2 text-right text-xs text-ink-3 whitespace-nowrap max-sm:hidden">
-                          {r.stops !== undefined ? t('summary.stops', { count: r.stops }) : ''}
                         </td>
-                      ) : null}
-                    </tr>
+                        {hasQualiParts ? (
+                          <>
+                            {([1, 2, 3] as const).map((p) => {
+                              const qt = r.quali?.[p - 1];
+                              const fastestInPart = qt && partBest.get(p) === qt;
+                              return (
+                                <td
+                                  key={p}
+                                  className={`px-2 text-right font-display whitespace-nowrap max-sm:hidden ${
+                                    fastestInPart
+                                      ? 'font-bold text-t-purple'
+                                      : qt
+                                        ? 'font-semibold'
+                                        : 'text-ink-3'
+                                  }`}
+                                >
+                                  {qt ?? '\u2013'}
+                                </td>
+                              );
+                            })}
+                            <td className="pl-2 text-right whitespace-nowrap">
+                              <span className="font-display font-semibold sm:hidden">{r.result}</span>
+                              {r.gap ? (
+                                <span
+                                  className={`ml-1 text-xs ${r.knockedOutIn ? 'text-s-critical' : 'text-ink-3'}`}
+                                >
+                                  {r.gap}
+                                </span>
+                              ) : idx === 0 ? (
+                                <span className="text-xs font-bold text-t-purple max-sm:hidden">
+                                  {t('season.pole')}
+                                </span>
+                              ) : null}
+                            </td>
+                          </>
+                        ) : (
+                          <td className="px-2 text-right whitespace-nowrap">
+                            <span className="inline-flex items-center justify-end gap-1.5">
+                              {r.penaltyMs ? (
+                                <span className="rounded bg-[#e10600] px-1 text-xs font-bold text-white">
+                                  +{r.penaltyMs / 1000}s
+                                </span>
+                              ) : null}
+                              <span className="font-display font-semibold">{r.result}</span>
+                              {r.gap ? <span className="text-ink-3">{r.gap}</span> : null}
+                            </span>
+                          </td>
+                        )}
+                        {s.kind === 'race' ? (
+                          <td className="pl-2 text-right text-xs text-ink-3 whitespace-nowrap max-sm:hidden">
+                            {r.stops !== undefined ? t('summary.stops', { count: r.stops }) : ''}
+                          </td>
+                        ) : null}
+                      </tr>
+                    </Fragment>
                   );
                 })}
               </tbody>
@@ -193,6 +267,48 @@ export function Summary() {
                   </div>
                 </div>
               </div>
+            </Card>
+          ) : null}
+          {s.qualiParts?.length ? (
+            <Card title={t('results.qualifying')}>
+              <ul className="flex flex-col gap-2 text-sm tabular" data-testid="summary-quali-parts">
+                {s.qualiParts.map((p) => (
+                  <li
+                    key={p.part}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-2/60 px-3 py-2"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-display text-base font-extrabold text-accent">
+                        {`${qualiPrefix}${p.part}`}
+                      </span>
+                      {p.fastest ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className="h-3.5 w-1 shrink-0 rounded-sm"
+                            style={{ background: p.fastest.color }}
+                          />
+                          <b className="font-display font-bold">{p.fastest.tla}</b>
+                          <span className="font-display font-bold text-t-purple">{p.fastest.time}</span>
+                        </span>
+                      ) : null}
+                    </div>
+                    {p.cutoff && p.firstOut ? (
+                      <span className="text-xs text-ink-2">
+                        {t('quali.cutoff')}:{' '}
+                        <b className="font-display text-ink-1">
+                          P{p.cutoff.position} {p.cutoff.tla}
+                        </b>{' '}
+                        ·{' '}
+                        <span className="text-s-critical">
+                          P{p.firstOut.position} {p.firstOut.tla} {p.firstOut.gap}
+                        </span>
+                      </span>
+                    ) : p.part === 3 && p.fastest ? (
+                      <span className="text-xs font-semibold text-t-purple">{t('season.pole')}</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
             </Card>
           ) : null}
           {s.movers.up.length || s.movers.down.length ? (
@@ -320,15 +436,15 @@ function Radio({ s, de }: { s: Summary; de: boolean }) {
 
 /** The summary as a few lines of text, to paste into a chat. */
 export function summaryText(s: Summary, t: (key: string, o?: Record<string, unknown>) => string): string {
-  const lines = [`${s.meta.meetingName} – ${s.meta.sessionName}`];
+  const lines = [`${s.meta.meetingName} \u2013 ${s.meta.sessionName}`];
   for (const r of s.result.slice(0, 10))
-    lines.push(`${r.position ?? '–'} ${r.tla} ${r.result}${r.penaltyMs ? ` (+${r.penaltyMs / 1000}s)` : ''}`);
+    lines.push(`${r.position ?? '\u2013'} ${r.tla} ${r.result}${r.penaltyMs ? ` (+${r.penaltyMs / 1000}s)` : ''}`);
   if (s.fastest) lines.push(`${t('summary.fastest')}: ${s.fastest.tla} ${s.fastest.time}`);
   if (s.penalties.length)
     lines.push(`${t('summary.penalties')}: ${s.penalties.map((p) => `${p.tla} ${p.penalty}`).join(', ')}`);
   if (s.movers.up.length)
     lines.push(
-      `${t('summary.movers')}: ${s.movers.up.map((m) => `${m.tla} P${m.from}→P${m.to}`).join(', ')}`,
+      `${t('summary.movers')}: ${s.movers.up.map((m) => `${m.tla} P${m.from}\u2192P${m.to}`).join(', ')}`,
     );
   return lines.join('\n');
 }

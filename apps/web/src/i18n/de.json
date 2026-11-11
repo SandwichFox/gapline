@@ -298,7 +298,8 @@
     "driver": "Fahrer",
     "grid": "Startaufstellung",
     "carStatus": "Fahrzeugstatus",
-    "sandbox": "Strategie-Simulation"
+    "sandbox": "Strategie-Simulation",
+    "radar": "Wetterradar"
   },
   "tyre": {
     "soft": "Soft",
@@ -967,6 +968,7 @@
       "speedTrap": "Speedtrap",
       "theoBest": "Theoretische Bestzeit"
     },
+    "rcNotifications": "Popup-Meldungen der Rennleitung",
     "chime": "Signalton bei neuen Meldungen",
     "favorites": "Lieblingsfahrer",
     "addFavorite": "Favorit hinzufügen (Kürzel mit drei Buchstaben)",
@@ -1858,5 +1860,20 @@
     "firstEntry": "Erste Saison",
     "titles": "WM-Titel",
     "source": "Wie formula1.com sie für diese Saison angibt."
+  },
+  "radar": {
+    "current": "Aktuelles Radar",
+    "expand": "Vergrößern",
+    "close": "Schließen",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "time": "Radarzeit",
+    "past": "Beobachtet",
+    "nowcast": "Vorhersage",
+    "intensity": "Leichter → starker Regen",
+    "unavailable": "Radar für diese Strecke nicht verfügbar.",
+    "game": "Echtes Wetterradar ist in Spielsitzungen nicht verfügbar.",
+    "replay": "Aktuelles Wetter, unabhängig von Wiederholungszeit und Übertragungsverzögerung.",
+    "tilesFailed": "Einige Kartenkacheln konnten nicht geladen werden."
   }
 }

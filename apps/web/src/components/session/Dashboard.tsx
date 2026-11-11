@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { usePlayerFocus } from '../../lib/data/game';
+import { RaceControlNotifications } from './RaceControlNotifications';
 import { DashboardGrid } from './DashboardGrid';
 import { DriverDrawer } from './DriverDrawer';
 import { LayoutToolbar } from './LayoutToolbar';
@@ -23,6 +24,7 @@ export function Dashboard({
   // The session's strip runs across the page under the site header; the panels below it.
   return (
     <>
+      <RaceControlNotifications />
       <SessionHeader
         below={player}
         right={
