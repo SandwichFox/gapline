@@ -32,7 +32,10 @@ try {
   }
   const browser = await chromium.launch();
 
-  /** One screenshot, as WebP: the settings and layout it opens with, then what `go` does. */
+  /**
+   * One screenshot, as WebP: the settings and layout it opens with, then what `go` does. When `go`
+   * returns a PNG (an exported card), that image is converted instead of the page.
+   */
   async function shot(
     name,
     { viewport = { width: 1440, height: 900 }, scale = 1, settings = {}, preset, size, go },
@@ -58,10 +61,14 @@ try {
       ],
     );
     const page = await context.newPage();
-    await go(page);
-    await page.mouse.move(0, viewport.height - 1);
-    await page.waitForTimeout(800);
-    const png = (await page.screenshot()).toString('base64');
+    const exported = await go(page);
+    let png;
+    if (exported) png = exported.toString('base64');
+    else {
+      await page.mouse.move(0, viewport.height - 1);
+      await page.waitForTimeout(800);
+      png = (await page.screenshot()).toString('base64');
+    }
     // Chromium encodes the WebP, scaled to `size` where given.
     const webp = await page.evaluate(
       async ([png, size]) => {
@@ -128,6 +135,52 @@ try {
           'html,body{background:radial-gradient(circle at 28% 22%,#3a4a63,#1b2230 55%,#141821) !important}',
       });
       await p.waitForTimeout(4000);
+    },
+  });
+  // A replay playing, with the leader's speed, throttle, brake, RPM and gear on the gauge.
+  await shot('telemetry', {
+    go: async (p) => {
+      await p.goto(`${base}/replays/demo-race?lap=12`);
+      await p.getByTestId('tower-row').first().waitFor();
+      await p.getByTestId('play-toggle').click();
+      await p.getByTestId('tower-row').filter({ hasText: 'RIV' }).click();
+      await p.keyboard.press('Escape');
+      // The row of charts, telemetry, weather and team radio at the top.
+      await p.evaluate(() => {
+        const panel = document.querySelector('[data-testid="panel-telemetry"]');
+        window.scrollTo(0, panel.getBoundingClientRect().top + window.scrollY - 20);
+      });
+      await p.waitForFunction(
+        () => !/–/.test(document.querySelector('[data-testid="telemetry-speed"]')?.textContent ?? '–'),
+        null,
+        { timeout: 30_000 },
+      );
+      await p.waitForTimeout(1500);
+    },
+  });
+  await shot('qualifying', {
+    go: async (p) => {
+      await p.goto(`${base}/analysis/laps?year=2026&session=demo-quali`);
+      const progression = p.getByTestId('quali-progression');
+      await progression.waitFor({ timeout: 30_000 });
+      // From the session's header down to the progression table.
+      await p.evaluate(() => {
+        const header = document.querySelector('[data-testid="analysis-header"]');
+        window.scrollTo(0, header.getBoundingClientRect().top + window.scrollY - 20);
+      });
+      await p.waitForTimeout(1500);
+    },
+  });
+  // The race summary's 16:9 PNG card, as exported.
+  await shot('share-card', {
+    size: [1440, 810],
+    go: async (p) => {
+      await p.goto(`${base}/summary/demo-race`);
+      const [download] = await Promise.all([
+        p.waitForEvent('download', { timeout: 60_000 }),
+        p.getByTestId('share-card').click({ timeout: 30_000 }),
+      ]);
+      return fs.readFile(await download.path());
     },
   });
   await browser.close();
