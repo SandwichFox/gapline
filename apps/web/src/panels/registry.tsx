@@ -14,11 +14,12 @@ import { QualiProjection } from '../components/panels/QualiProjection';
 import { RaceControl } from '../components/panels/RaceControl';
 import { StartingGrid } from '../components/panels/StartingGrid';
 import { TeamRadio } from '../components/panels/TeamRadio';
-import { Telemetry } from '../components/panels/Telemetry';
+import { Telemetry, TelemetryActions } from '../components/panels/Telemetry';
 import { TimingTower } from '../components/panels/TimingTower';
 import { TrackMap } from '../components/map/TrackMap';
 import { TyreStrategy } from '../components/panels/TyreStrategy';
 import { Undercut } from '../components/panels/Undercut';
+import { WeatherRadar } from '../components/panels/WeatherRadar';
 import { Weather } from '../components/panels/Weather';
 import { WheelOfDoom } from '../components/panels/WheelOfDoom';
 import type { PanelId } from '../lib/ui/layout';
@@ -27,6 +28,7 @@ export interface PanelDef {
   /** i18n key of the title. */
   title: string;
   render: () => ReactNode;
+  actions?: () => ReactNode;
   /** Panels that manage their own scrolling. */
   fill?: boolean;
   minW?: number;
@@ -37,10 +39,17 @@ export const PANELS: Record<PanelId, PanelDef> = {
   timing: { title: 'panels.timing', render: () => <TimingTower />, minW: 4, minH: 8 },
   map: { title: 'panels.map', render: () => <TrackMap allow3d />, fill: true, minW: 3, minH: 6 },
   raceControl: { title: 'panels.raceControl', render: () => <RaceControl />, fill: true, minW: 3, minH: 5 },
+  radar: { title: 'panels.radar', render: () => <WeatherRadar />, fill: true, minW: 3, minH: 10 },
   weather: { title: 'panels.weather', render: () => <Weather />, minW: 3, minH: 3 },
   radio: { title: 'panels.radio', render: () => <TeamRadio />, fill: true, minW: 2, minH: 4 },
   charts: { title: 'panels.charts', render: () => <Charts />, fill: true, minW: 3, minH: 7 },
-  telemetry: { title: 'panels.telemetry', render: () => <Telemetry />, minW: 3, minH: 6 },
+  telemetry: {
+    title: 'panels.telemetry',
+    actions: () => <TelemetryActions />,
+    render: () => <Telemetry />,
+    minW: 3,
+    minH: 6,
+  },
   tyres: { title: 'panels.tyres', render: () => <TyreStrategy />, minW: 3, minH: 5 },
   pits: { title: 'panels.pits', render: () => <PitStops />, minW: 3, minH: 4 },
   wheel: { title: 'panels.wheel', render: () => <WheelOfDoom />, fill: true, minW: 3, minH: 10 },

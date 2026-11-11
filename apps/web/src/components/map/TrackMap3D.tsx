@@ -19,8 +19,8 @@ import { carFrameClock, useSession } from '../../lib/session/store';
 import { MiniMap } from './MiniMap';
 
 /** Mapbox paints with plain CSS colours, not the theme's tokens. */
-const TRACK = '#e5e7eb';
-const CASING = '#111827';
+const TRACK = '#4a4d55';
+const CASING = '#e6e7e9';
 const STATUS: Record<string, string> = {
   sc: '#f59e0b',
   vsc: '#f59e0b',
@@ -48,7 +48,7 @@ const RIDE_ZOOM = 24;
  * and how far they tilt from looking straight down (Mapbox allows up to 85°).
  */
 const RIDE: Record<'chase' | 'onboard', { back: number; up: number; pitch: number }> = {
-  chase: { back: 22, up: 7, pitch: 76 },
+  chase: { back: 12, up: 5, pitch: 72 },
   onboard: { back: -0.6, up: 1.9, pitch: 83 },
 };
 const VIEW_ICON: Record<Map3dView, LucideIcon> = {
@@ -59,16 +59,19 @@ const VIEW_ICON: Record<Map3dView, LucideIcon> = {
   onboard: ScanEye,
 };
 
-/** Close up the track line fades out, so that the road and the cars on it show (opacity by zoom). */
-const fade = (to: number): mapboxgl.ExpressionSpecification => [
-  'interpolate',
-  ['linear'],
-  ['zoom'],
-  CLOSE - 0.5,
-  1,
-  CLOSE + 0.5,
-  to,
-];
+/** Approximate a road width in metres in screen pixels at each zoom level. */
+const roadWidth = (metres: number, latitude: number): mapboxgl.ExpressionSpecification => {
+  const pixelsAtZero = (metres * 512) / (40_075_016 * Math.cos((latitude * Math.PI) / 180));
+  return [
+    'interpolate',
+    ['exponential', 2],
+    ['zoom'],
+    12,
+    pixelsAtZero * 2 ** 12,
+    22,
+    pixelsAtZero * 2 ** 22,
+  ];
+};
 
 type CarPoint = Feature<Point, { num: string; color: string; rotation: [number, number, number] }>;
 const noCars: FeatureCollection<Point> = { type: 'FeatureCollection', features: [] };
@@ -208,7 +211,7 @@ export default function TrackMap3D({
         bounds: home.bounds,
         maxBounds: home.limits,
         maxZoom: MAX_ZOOM,
-        fitBoundsOptions: { padding: 40, bearing: home.bearing, pitch: 55 },
+        fitBoundsOptions: { padding: 40, bearing: home.bearing, pitch: 52 },
         attributionControl: true,
         cooperativeGestures: false,
       });
@@ -312,8 +315,8 @@ export default function TrackMap3D({
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': CASING,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 17, 18],
-          'line-opacity': fade(0),
+          'line-width': roadWidth(19, geo.origin[1]),
+          'line-opacity': 0.6,
         },
       });
       map.addLayer({
@@ -324,11 +327,14 @@ export default function TrackMap3D({
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': TRACK,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1.5, 17, 8],
-          'line-opacity': fade(0),
-          'line-emissive-strength': 1,
+          'line-width': roadWidth(15, geo.origin[1]),
+          'line-opacity': 1,
+          'line-emissive-strength': 0.1,
         },
       });
+      // The road must sit below the car models, which are installed when the style loads.
+      map.moveLayer('gl-track-casing', 'gl-car-body');
+      map.moveLayer('gl-track', 'gl-car-body');
     }
     map.setPaintProperty('gl-track', 'line-color', (status && STATUS[status]) || TRACK);
     const markSource = map.getSource('gl-marks') as mapboxgl.GeoJSONSource | undefined;
@@ -352,13 +358,12 @@ export default function TrackMap3D({
             17,
             ['case', ['get', 'double'], 14, 10],
           ],
-          // Yellow flags and the line stay faintly in view.
-          'line-opacity': fade(0.4),
+          'line-opacity': 0.9,
           'line-emissive-strength': 1,
         },
       });
     }
-  }, [ready, track, lines, status]);
+  }, [ready, track, lines, status, geo.origin]);
 
   // The corner numbers, beside the track as on the 2D map.
   const corners = useMemo((): FeatureCollection<Point> => {
@@ -439,11 +444,11 @@ export default function TrackMap3D({
     map.setMaxZoom(riding ? RIDE_ZOOM : MAX_ZOOM);
     const instant = firstView.current;
     firstView.current = false;
-    if (view === 'global') fit(55, instant ? 0 : 800);
+    if (view === 'global') fit(52, instant ? 0 : 800);
     else if (view === 'top') fit(0, instant ? 0 : 800);
     else if (view === 'heli') {
       const at = selected ? lastAt.current.get(selected) : undefined;
-      map.easeTo({ ...(at ? { center: at } : {}), zoom: 16.8, pitch: 60, duration: instant ? 0 : 800 });
+      map.easeTo({ ...(at ? { center: at } : {}), zoom: 19, pitch: 55, duration: instant ? 0 : 800 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, viewKey]);
@@ -538,7 +543,7 @@ export default function TrackMap3D({
     /** Moves the camera with the followed car: above it (heli), or in its wake (chase, onboard). */
     const camera = (at: [number, number], heading: number) => {
       if (view === 'heli') {
-        if (!map.isMoving()) map.setCenter(at);
+        if (!map.isMoving()) map.jumpTo({ center: at, bearing: heading });
         return;
       }
       if (view !== 'chase' && view !== 'onboard') return;
@@ -617,7 +622,7 @@ export default function TrackMap3D({
 
   const choose = (v: Map3dView) => {
     // Choosing the whole circuit again brings it back into view.
-    if (v === view && (v === 'global' || v === 'top')) fit(v === 'global' ? 55 : 0);
+    if (v === view && (v === 'global' || v === 'top')) fit(v === 'global' ? 52 : 0);
     set({ map3dView: v });
   };
 

@@ -70,8 +70,47 @@ export interface ScheduleRound {
 export interface RoundWeather {
   year: number;
   round: number;
+  circuit?: string;
+  locality?: string;
+  lat?: number;
+  lon?: number;
+  timeZone?: string;
   sessions: (ScheduleSession & { forecast?: ForecastHour })[];
   current?: ForecastHour;
+  /** Hourly forecast for the next hours around now (when live). */
+  hourly?: ForecastHour[];
+  /** When the forecast was read (ms). */
+  updatedAt?: number;
+}
+
+export interface RadarFrame {
+  /** Frame timestamp (ms). */
+  t: number;
+  /** RainViewer tile path, e.g. `/v2/radar/1731322800`. */
+  path: string;
+  /** `past` for observed radar, `nowcast` for short-range forecast frames. */
+  kind: 'past' | 'nowcast';
+}
+
+export interface RadarPlace {
+  id: string;
+  name: string;
+  circuit: string;
+  lat: number;
+  lon: number;
+  timeZone?: string;
+  path?: [number, number][];
+}
+
+export interface RadarResponse {
+  /** When the radar manifest was generated (ms). */
+  generated: number;
+  /** Tile server origin, e.g. `https://tilecache.rainviewer.com`. */
+  host: string;
+  /** Ordered frames: past observed frames followed by nowcast frames. */
+  frames: RadarFrame[];
+  /** The circuit's location and outline on Earth, when requested by key or name. */
+  place?: RadarPlace;
 }
 
 export interface ScheduleResponse {
@@ -154,6 +193,10 @@ export interface AnalysisDriver {
   color: string;
   /** Final (or current) position. */
   position?: number;
+  /** Best lap recorded in each qualifying part. */
+  qualiTimes?: (string | undefined)[];
+  /** Best sector times in milliseconds. */
+  bestSectors?: (number | undefined)[];
 }
 
 /** Every lap of a session, for the lap time and telemetry analysis. */
@@ -163,6 +206,8 @@ export interface SessionLaps {
   laps: Record<string, LapRecord[]>;
   /** Car data is stored, so laps can be compared by telemetry. */
   telemetry: boolean;
+  /** Number of entries in each qualifying part. */
+  noEntries?: number[];
 }
 
 /** finished: classified (lapped cars included); nc: running at the end but not classified. */
