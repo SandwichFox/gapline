@@ -44,7 +44,7 @@ test('the game race on the dashboard, in an overlay, and as a replay', async ({ 
   await expect(page.getByTestId('game-receiving')).toHaveAttribute('data-state', 'waiting');
 
   // The game starts its session.
-  const demo = spawn(process.execPath, [DEMO, `127.0.0.1:${port}`, '--laps', '4', '--lap-ms', '8000'], {
+  const demo = spawn(process.execPath, [DEMO, `127.0.0.1:${port}`, '--laps', '4', '--lap-ms', '5000'], {
     stdio: 'ignore',
   });
   const over = new Promise((resolve) => demo.on('exit', resolve));
