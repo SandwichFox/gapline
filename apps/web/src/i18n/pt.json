@@ -1870,15 +1870,60 @@
     "source": "Conforme a formula1.com para esta temporada."
   },
   "radar": {
-    "current": "Radar atual",
-    "expand": "Expandir",
+    "fullscreen": "Ecrã inteiro",
     "close": "Fechar",
     "play": "Reproduzir",
     "pause": "Pausa",
+    "previous": "Imagem anterior",
+    "next": "Imagem seguinte",
     "time": "Hora do radar",
-    "past": "Observado",
-    "nowcast": "Previsão",
-    "intensity": "Chuva fraca → forte",
+    "nowcast": "Imagem de previsão",
+    "now": "Agora",
+    "ago": "há {{count}} min",
+    "ahead": "em {{count}} min",
+    "updated": "Atualizado {{time}}",
+    "stale": "Os dados do radar têm {{count}} min",
+    "loadingFrames": "A carregar imagens {{loaded}}/{{total}}",
+    "noFrames": "Não há imagens de radar disponíveis neste momento.",
+    "legend": "Intensidade da chuva",
+    "view": "Vista do mapa",
+    "views": {
+      "circuit": "Circuito",
+      "region": "Região"
+    },
+    "level": {
+      "light": "Chuva fraca",
+      "moderate": "Chuva moderada",
+      "heavy": "Chuva forte",
+      "extreme": "Chuva extrema"
+    },
+    "legendLevel": {
+      "light": "Fraca",
+      "moderate": "Moderada",
+      "heavy": "Forte",
+      "extreme": "Extrema"
+    },
+    "nearby": {
+      "at": "{{rain}} no circuito",
+      "near": "{{rain}} a {{km}} km a {{dir}}",
+      "none": "Sem chuva num raio de {{km}} km",
+      "checking": "A procurar chuva nas proximidades…",
+      "approaching": "a aproximar-se",
+      "eta": "a aproximar-se, cerca de {{count}} min",
+      "receding": "a afastar-se",
+      "steady": "mantém a distância"
+    },
+    "dir": {
+      "N": "N",
+      "NE": "NE",
+      "E": "E",
+      "SE": "SE",
+      "S": "S",
+      "SW": "SO",
+      "W": "O",
+      "NW": "NO"
+    },
+    "estimate": "As distâncias e horas de chegada são estimativas a partir das imagens do radar.",
     "unavailable": "Radar indisponível para este circuito.",
     "game": "O radar real não está disponível nas sessões do jogo.",
     "replay": "Tempo atual, independente da repetição e do atraso da transmissão.",
