@@ -124,3 +124,36 @@ export function WeatherRadar() {
     </>
   );
 }
+
+export function WeatherRadarButton() {
+  const { t } = useTranslation();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="chip w-full"
+        onClick={() => {
+          setOpen(true);
+          dialog.current?.showModal();
+        }}
+      >
+        {t('panels.radar')}
+      </button>
+      <dialog
+        ref={dialog}
+        onClose={() => setOpen(false)}
+        aria-label={t('panels.radar')}
+        className="h-[90vh] w-[95vw] max-w-none rounded-panel border border-line bg-surface-1 text-ink-1 backdrop:bg-black/70"
+      >
+        <div className="flex h-full flex-col">
+          <button type="button" className="chip self-end" onClick={() => dialog.current?.close()}>
+            {t('radar.close')}
+          </button>
+          <div className="min-h-0 flex-1">{open ? <WeatherRadar /> : null}</div>
+        </div>
+      </dialog>
+    </>
+  );
+}

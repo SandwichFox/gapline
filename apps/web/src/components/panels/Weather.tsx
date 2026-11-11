@@ -8,7 +8,7 @@ import { useIsGame } from '../../lib/data/game';
 import { useWallNow } from '../../lib/session/hooks';
 import { useSettings } from '../../lib/ui/settings';
 import { useSession } from '../../lib/session/store';
-import { useLayout } from '../../lib/ui/layout';
+import { WeatherRadarButton } from './WeatherRadar';
 import { Empty } from '../ui/Panel';
 import { ForecastLine, WeatherAttribution, WeatherIcon } from '../ui/WeatherIcon';
 
@@ -37,9 +37,9 @@ export function Weather() {
       className={`grid h-full grid-cols-3 text-sm ${next?.forecast ? 'grid-rows-[auto_1fr_1fr_auto]' : 'grid-rows-[auto_1fr_1fr]'}`}
       data-testid="weather"
     >
-      <button className="col-span-3 chip" onClick={() => useLayout.getState().showPanel('radar')}>
-        {t('panels.radar')}
-      </button>
+      <div className="col-span-3">
+        <WeatherRadarButton />
+      </div>
       <Tile
         icon={<Thermometer size={14} />}
         label={t('weather.track')}

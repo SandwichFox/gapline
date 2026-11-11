@@ -81,7 +81,7 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 
 ## Features
 
-- **Weather radar:** add the Weather radar panel from the layout controls or Weather panel for animated RainViewer precipitation maps around the circuit. Expand it for a larger map. Radar shows current conditions, including during replays; it does not follow replay time or broadcast delay. Map tiles load directly from RainViewer and OpenStreetMap; no API key is needed. Coverage depends on the radar provider.
+- **Weather radar:** open radar directly from Weather, or add the Weather radar panel from the layout controls for animated RainViewer precipitation maps around the circuit. Expand it for a larger map. Radar shows current conditions, including during replays; it does not follow replay time or broadcast delay. Map tiles load directly from RainViewer and OpenStreetMap; no API key is needed. Coverage depends on the radar provider.
 - **Live timing:** timing tower, race control, track map (optionally in 3D on Mapbox), weather, tyres and pit stops, with automatic session recording.
 - **Replays:** F1 archive sessions from 2018 with a token, OpenF1 sessions from 2023, and historical races back to 1996 lap by lap. Includes key moments, spoiler-free mode and saved playback progress.
 - **Schedule:** the season on a map with every circuit, a strip of all weekends with their circuit shapes, and each weekend's sessions at your time or the track's, its forecast and, once done, its podium.
