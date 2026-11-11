@@ -47,6 +47,7 @@ export interface Settings extends Appearance {
   towerView: TowerView;
   rcHideBlue: boolean;
   rcChime: boolean;
+  rcNotifications: boolean;
   /** Race control messages in German when the interface is German. */
   rcTranslate: boolean;
   /** Team radio transcripts in German (in the German interface). */
@@ -125,6 +126,7 @@ export const useSettings = create<Settings>()(
       towerView: 'lap',
       rcHideBlue: true,
       rcChime: false,
+      rcNotifications: true,
       rcTranslate: true,
       radioTranslate: true,
       liveDelayMs: 0,

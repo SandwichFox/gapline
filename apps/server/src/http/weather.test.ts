@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { LiveSource } from '../live/live-service';
 import type { Jolpica, JolpicaRace } from '../sources/jolpica';
 import { parseForecast, type OpenMeteo } from '../sources/openmeteo';
+import { parseRadar, type RainViewer } from '../sources/rainviewer';
 import { registerWeather } from './weather';
 
 const NOW = Date.UTC(2026, 9, 22, 12);
@@ -43,6 +44,18 @@ const raw = {
   current: { time: NOW / 1000, temperature_2m: 21.5, precipitation: 0, weather_code: 3, wind_speed_10m: 12 },
 };
 
+const rawRadar = {
+  generated: NOW / 1000,
+  host: 'https://tilecache.rainviewer.com',
+  radar: {
+    past: [
+      { time: (NOW - 600_000) / 1000, path: '/v2/radar/past1' },
+      { time: NOW / 1000, path: '/v2/radar/past2' },
+    ],
+    nowcast: [{ time: (NOW + 600_000) / 1000, path: '/v2/radar/cast1' }],
+  },
+};
+
 async function server(liveStart?: string) {
   let calls = 0;
   const app = Fastify();
@@ -54,6 +67,9 @@ async function server(liveStart?: string) {
         return parseForecast(raw);
       },
     } as unknown as OpenMeteo,
+    rainViewer: {
+      radar: async () => parseRadar(rawRadar),
+    } as unknown as RainViewer,
     live: { timeline: liveStart ? { meta: { start: liveStart } } : undefined } as unknown as LiveSource,
     now: () => NOW,
   });
@@ -87,11 +103,28 @@ describe('GET /api/weather', () => {
     expect((await app.inject('/api/weather/2026/99')).statusCode).toBe(404);
   });
 
-  it('gives the weather now at the live session’s circuit', async () => {
+  it("gives the weather now and the next six hours at the live session's circuit", async () => {
     const { app } = await server('2026-10-23T17:30:00Z');
     const body = (await app.inject('/api/weather/live')).json();
     expect(body.round).toBe(19);
     expect(body.current).toMatchObject({ tempC: 21.5, code: 3, windKmh: 12 });
+    expect(body.hourly).toHaveLength(6);
+    expect(body.hourly[0].t).toBe(NOW);
     expect((await (await server()).app.inject('/api/weather/live')).statusCode).toBe(404);
+  });
+
+  it('returns radar frames and the circuit location on Earth', async () => {
+    const { app } = await server();
+    const res = await app.inject('/api/weather/radar?key=14&name=Interlagos');
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.frames).toEqual([
+      { t: NOW - 600_000, path: '/v2/radar/past1', kind: 'past' },
+      { t: NOW, path: '/v2/radar/past2', kind: 'past' },
+      { t: NOW + 600_000, path: '/v2/radar/cast1', kind: 'nowcast' },
+    ]);
+    expect(body.place?.id).toBe('br-1940');
+    expect(body.place?.lat).toBeCloseTo(-23.7, 1);
+    expect(body.place?.lon).toBeCloseTo(-46.7, 1);
   });
 });
