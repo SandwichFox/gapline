@@ -7,6 +7,7 @@ import { useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
 import { Chip, Empty } from '../ui/Panel';
 import { TyreBadge } from '../ui/TyreBadge';
+import { LiveFace } from '../driver/LiveFace';
 
 const seconds = (ms: number | undefined, digits = 1) => (ms === undefined ? '–' : formatLapTime(ms, digits));
 
@@ -60,7 +61,7 @@ export function PitStops({ driver }: { driver?: string }) {
                 >
                   <td className="px-3 py-1">
                     <span className="inline-flex items-center gap-1.5 font-semibold">
-                      <span className="h-3.5 w-1 rounded-sm" style={{ background: r?.color }} />
+                      <LiveFace row={r} />
                       {r?.tla ?? s.num}
                     </span>
                   </td>
