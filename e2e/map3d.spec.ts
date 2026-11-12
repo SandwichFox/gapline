@@ -73,7 +73,7 @@ test('the 3D map’s cameras: driver views wait for a selected driver', async ({
   await expect(view.getByTestId('track-map-3d')).toBeVisible();
 
   await expect(view.getByTestId('map3d-view-global')).toHaveAttribute('aria-pressed', 'true');
-  for (const v of ['heli', 'chase', 'onboard', 'cockpit'])
+  for (const v of ['heli', 'chase', 'onboard'])
     await expect(view.getByTestId(`map3d-view-${v}`)).toBeDisabled();
   await view.getByTestId('map3d-view-top').click();
   await expect(view.getByTestId('map3d-view-top')).toHaveAttribute('aria-pressed', 'true');

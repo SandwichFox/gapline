@@ -2,10 +2,10 @@
 // and depth buffer, so they stand on the terrain among its buildings. Moving them sets a handful of
 // instance matrices each frame and draws in the same frame: no GeoJSON goes through Mapbox's
 // workers (which made the cars lag behind and stutter). The car the camera rides with is drawn on
-// its own, with its front wheels and steering wheel turning as the car steers.
+// its own, with its front wheels turning as the car steers.
 
 import mapboxgl from 'mapbox-gl';
-import type { Object3D, MeshStandardMaterial } from 'three';
+import type { Object3D } from 'three';
 import {
   AmbientLight,
   BufferGeometry,
@@ -47,12 +47,7 @@ export type CarLight = 'day' | 'dawn' | 'dusk' | 'night';
 /** The car the camera rides with: also how far its front wheels are turned (radians, left +). */
 export interface HeroPose extends CarPose {
   steer: number;
-  /** Its own size, in place of the field's. */
-  scale?: number;
 }
-
-/** How far the steering wheel turns for each degree the front wheels do. */
-const STEERING_RATIO = 9;
 
 /** Where the T-cam sits on the car (metres ahead of the axles' middle, and up), until it loads. */
 const TCAM = { x: -0.18, z: 1.16 };
@@ -112,7 +107,6 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
   private readonly heroBody = new MeshLambertMaterial({ color: '#ffffff' });
   private readonly heroBands = new MeshLambertMaterial({ color: '#ffffff', side: DoubleSide });
   private readonly steered: Object3D[] = [];
-  private steeringWheel?: Object3D;
   private readonly materials: Record<string, Material> = {
     body: new MeshLambertMaterial({ color: '#ffffff' }),
     bands: new MeshLambertMaterial({ color: '#ffffff', side: DoubleSide }),
@@ -186,21 +180,10 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
 
   /**
    * The model's parts (scripts/car-model.mjs): each part's mesh is placed by its node, at the point
-   * it turns about (the front wheels' parts, the steering wheel), and named for its material.
+   * it turns about (the front wheels' parts), and named for its material.
    */
   private build(model: Object3D): void {
     model.updateMatrixWorld(true);
-    // The steering wheel keeps the model's own materials, and only the ridden car has one: from
-    // outside it hides in the cockpit.
-    const wheel = model.getObjectByName('steering');
-    if (wheel) {
-      wheel.removeFromParent();
-      wheel.traverse((o) => {
-        if (o instanceof Mesh) o.frustumCulled = false;
-      });
-      this.hero.add(wheel);
-      this.steeringWheel = wheel;
-    }
     const parts: { name: string; kind: string; geometry: BufferGeometry; at: Vector3 }[] = [];
     model.traverse((o) => {
       if (o.name === 'tcam') this.tcam = { x: o.position.x, z: o.position.z };
@@ -260,14 +243,6 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
     shadow.dispose();
     for (const material of [...Object.values(this.materials), this.heroBody, this.heroBands])
       material.dispose();
-    this.steeringWheel?.traverse((o) => {
-      if (!(o instanceof Mesh)) return;
-      o.geometry.dispose();
-      for (const material of [o.material].flat() as MeshStandardMaterial[]) {
-        material.map?.dispose();
-        material.dispose();
-      }
-    });
     this.renderer?.dispose();
     this.renderer = undefined;
     this.map = undefined;
@@ -317,14 +292,11 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
     for (const { mesh } of this.painted) if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     this.hero.visible = Boolean(hero);
     if (hero) {
-      this.pose(hero, hero.scale ?? scale);
+      this.pose(hero, scale);
       this.m.decompose(this.hero.position, this.hero.quaternion, this.hero.scale);
       this.heroBody.color.set(hero.color);
       this.heroBands.color.set(hero.tyre);
       for (const wheel of this.steered) wheel.rotation.z = hero.steer;
-      // The steering wheel turns about its column, the car's length: turning left is anticlockwise
-      // seen from the driver, a negative turn about +x.
-      if (this.steeringWheel) this.steeringWheel.rotation.x = -hero.steer * STEERING_RATIO;
     }
     this.map?.triggerRepaint();
   }
