@@ -354,6 +354,7 @@
     "stintN": "Stint {{n}}",
     "pittedOn": "ai box al giro {{lap}}",
     "newShort": "nuova",
+    "usedShort": "usato",
     "tyreAge": "Età",
     "tyreAgeTitle": "Giri con questo treno, compresi quelli prima di questo stint",
     "stint": "Stint",
@@ -462,7 +463,11 @@
       "qualifying": "Qualifiche",
       "practice": "Libere",
       "stored": "Su questo server"
-    }
+    },
+    "allYears": "Tutte le stagioni",
+    "allYearsTitle": "Cerca in tutte le stagioni dal 1996, non solo in questa",
+    "searchingYears": "Ricerca nelle stagioni… {{done}} di {{total}}",
+    "seen": "Visto"
   },
   "fidelity": {
     "full": "Completa",
@@ -497,7 +502,8 @@
     },
     "notFound": "Questa sessione non è disponibile.",
     "partial": "Questa è una registrazione parziale fatta da questo server.",
-    "downloadFull": "Scarica la sessione completa"
+    "downloadFull": "Scarica la sessione completa",
+    "fine": "Fine {{factor}}"
   },
   "moments": {
     "title": "Momenti chiave",
@@ -1536,7 +1542,8 @@
     "hidden": "Risultati e informazioni sul campionato sono nascosti in modalità senza spoiler.",
     "hint": "Nasconde risultati e momenti futuri nell’app. Gli avvisi di gara sono silenziati su questo dispositivo; i promemoria restano attivi.",
     "continue": "Continua a guardare",
-    "restart": "Riavvia replay"
+    "restart": "Riavvia replay",
+    "at": "a {{time}}"
   },
   "briefing": {
     "title": "Cosa mi sono perso?",
@@ -1951,5 +1958,72 @@
     "out": "Ritirato",
     "chart": "Probabilità di vittoria per giro",
     "note": "Il resto della gara ({{laps}} giri) simulato {{runs}} volte dai giri finora, con passo, usura gomme, soste da fare, safety car e ritiri. Una stima, non quote di scommesse."
+  },
+  "guide": {
+    "chapters": "Capitoli",
+    "chapter": {
+      "start": "Partenza",
+      "part": "Q{{part}}",
+      "pits": "Finestra dei pit stop",
+      "sc": "Safety car",
+      "vsc": "Virtual safety car",
+      "red": "Bandiera rossa",
+      "finale": "Ultimi giri",
+      "end": "Bandiera"
+    },
+    "follow": "Segui pilota",
+    "followTitle": "Solo i momenti di questo pilota sulla timeline, e mappa e telemetria su di lui",
+    "followNone": "Tutti i piloti",
+    "pace": "Ritmo",
+    "paceName": {
+      "normal": "Tutto",
+      "highlights": "Highlights",
+      "smart": "Calma veloce"
+    },
+    "paceTitle": {
+      "normal": "Riproduci tutta la sessione",
+      "highlights": "Riproduci solo i momenti chiave dei filtri e salta il resto",
+      "smart": "Riproduci i tratti tranquilli quattro volte più veloci e rallenta prima di ogni momento chiave"
+    }
+  },
+  "preview": {
+    "play": "Guarda",
+    "resume": "Riprendi da {{time}}",
+    "restart": "Dall'inizio",
+    "notStored": "Questa sessione non è ancora su questo server. Dettagli e voto di spettacolo compaiono quando è caricata.",
+    "prepare": "Carica ora",
+    "rating": "Spettacolo",
+    "ratingWord": {
+      "calm": "Tranquilla",
+      "decent": "Discreta",
+      "good": "Bella gara",
+      "thriller": "Al cardiopalma"
+    },
+    "count": {
+      "overtakes": "Sorpassi",
+      "leadChanges": "Cambi al comando",
+      "pits": "Pit stop",
+      "safetyCars": "Safety car",
+      "redFlags": "Bandiere rosse",
+      "retirements": "Ritiri",
+      "penalties": "Penalità",
+      "laps": "Giri"
+    },
+    "wet": "Bagnato",
+    "dry": "Asciutto",
+    "air": "Aria {{temp}}°",
+    "track": "Pista {{temp}}°",
+    "grid": "Griglia di partenza",
+    "result": "Risultato",
+    "hidden": "Nascosto in modalità senza spoiler – mostra i primi tre",
+    "unavailable": "Nessuna anteprima per questa sessione."
+  },
+  "watchlist": {
+    "title": "Da guardare",
+    "count_one": "{{count}} sessione",
+    "count_other": "{{count}} sessioni",
+    "add": "Da guardare",
+    "saved": "Salvata",
+    "remove": "Togli da guardare"
   }
 }

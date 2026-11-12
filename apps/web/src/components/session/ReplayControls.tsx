@@ -1,4 +1,12 @@
-import { formatClock, type Markers } from '@gapline/core';
+import {
+  formatClock,
+  keyMoments,
+  visibleMoments,
+  type Chapter,
+  type ExcitementBin,
+  type Markers,
+  type Moment,
+} from '@gapline/core';
 import {
   ChevronsLeft,
   ChevronsRight,
@@ -9,14 +17,7 @@ import {
   RotateCcw,
   RotateCw,
 } from 'lucide-react';
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-  type ReactNode,
-} from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { connection } from '../../lib/session/connection';
 import { usePlaybackNow } from '../../lib/session/hooks';
@@ -24,7 +25,9 @@ import { useSettings } from '../../lib/ui/settings';
 import { copyShareLink } from '../../lib/ui/share';
 import { useSession } from '../../lib/session/store';
 import { lapAt, replayActions, sessionStartOf, SPEEDS } from '../../lib/session/replay-actions';
-import { seekMoment } from './KeyMoments';
+import { followed, useReplayGuide } from '../../lib/session/replay-guide';
+import { COLOR, filterMoments, ICON, momentText, seekMoment } from './KeyMoments';
+import { chapterName, useChapters } from './ReplayGuide';
 import { PillSelect } from '../ui/PillSelect';
 
 // The player's actions live apart from it, so the command palette can use them without loading
@@ -94,6 +97,26 @@ export function ReplayControls() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  // What the timeline marks: the moments the filters let through, the chapters, and how much
+  // happened when; in spoiler-free mode only what is known at the cursor.
+  const filter = useSettings((s) => s.momentFilter);
+  const follow = useReplayGuide((s) => s.follow);
+  const state = useSession((s) => s.state);
+  const known = useMemo(() => (spoilerFree ? keyMoments(state) : []), [state, spoilerFree]);
+  const ticks = useMemo(
+    () =>
+      followed(
+        filterMoments(spoilerFree ? visibleMoments(known, Math.min(now, state.t)) : markers?.moments, filter),
+        follow,
+      ),
+    [spoilerFree, known, now, state.t, markers, filter, follow],
+  );
+  const chapters = useChapters(now);
+  const heat = useMemo(
+    () => (spoilerFree ? markers?.excitement?.filter((b) => b.knownAt <= now) : markers?.excitement),
+    [spoilerFree, markers, now],
+  );
 
   if (!range) return null;
   const start = sessionStartOf(markers, range.start);
@@ -189,7 +212,16 @@ export function ReplayControls() {
         </span>
       </div>
       <div className="col-span-2 xl:order-2 xl:min-w-0 xl:flex-1">
-        <Scrubber start={range.start} end={range.end} sessionStart={start} now={now} markers={safeMarkers} />
+        <Scrubber
+          start={range.start}
+          end={range.end}
+          sessionStart={start}
+          now={now}
+          markers={safeMarkers}
+          moments={ticks}
+          chapters={chapters}
+          heat={heat}
+        />
       </div>
     </div>
   );
@@ -239,27 +271,50 @@ const NOTE_COLOR: Record<string, string> = {
   chequered: 'var(--ink-1)',
 };
 
+/** Within this many pixels the pointer snaps to a moment or chapter (hold Alt not to). */
+const SNAP_PX = 8;
+/** Dragging this far above or below the bar scrubs finer: a quarter, then a tenth as fast. */
+const FINE_PX = [40, 100] as const;
+/** A drag seeks as it goes, at most this often (ms), so the dashboard follows the finger. */
+const LIVE_SEEK_MS = 120;
+
+interface Snap {
+  t: number;
+  moment?: Moment;
+  chapter?: Chapter;
+}
+
 function Scrubber({
   start,
   end,
   sessionStart,
   now,
   markers,
+  moments,
+  chapters,
+  heat,
 }: {
   start: number;
   end: number;
   sessionStart: number;
   now: number;
   markers?: Markers;
+  moments: Moment[];
+  chapters: Chapter[];
+  heat?: ExcitementBin[];
 }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
-  const [hover, setHover] = useState<number>();
-  const [drag, setDrag] = useState<number>();
+  const [hover, setHover] = useState<Snap>();
+  const [drag, setDrag] = useState<Snap & { fine: number }>();
+  const dragRef = useRef<{ x: number; t: number; resume: boolean; lastSent: number; timer?: number }>(
+    undefined,
+  );
   const spoilerFree = useSettings((s) => s.spoilerFree);
   const bandEnd = spoilerFree ? now : end;
   const span = Math.max(1, end - start);
-  const pct = (time: number) => `${((Math.min(Math.max(time, start), end) - start) / span) * 100}%`;
+  const frac = (time: number) => (Math.min(Math.max(time, start), end) - start) / span;
+  const pct = (time: number) => `${frac(time) * 100}%`;
 
   const bands = useMemo(() => {
     const out: { from: number; to: number; status: string }[] = [];
@@ -274,15 +329,60 @@ function Scrubber({
   const laps = markers?.laps ?? [];
   const labelEvery = laps.length > 40 ? 10 : 5;
 
-  const timeAt = (e: ReactPointerEvent) => {
+  const width = () => ref.current?.getBoundingClientRect().width ?? 1;
+  const rawAt = (clientX: number) => {
     const rect = ref.current!.getBoundingClientRect();
-    return start + Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)) * span;
+    return start + Math.min(1, Math.max(0, (clientX - rect.left) / rect.width)) * span;
   };
 
-  const shown = drag ?? now;
+  /** The moment or chapter near a time, within a few pixels. */
+  const snapAt = (time: number): Snap => {
+    const reach = (SNAP_PX / width()) * span;
+    let best: Snap | undefined;
+    let dist = reach;
+    for (const c of chapters)
+      if (Math.abs(c.t - time) <= dist) {
+        dist = Math.abs(c.t - time);
+        best = { t: c.t, chapter: c };
+      }
+    for (const m of moments)
+      if (Math.abs(m.t - time) <= dist) {
+        dist = Math.abs(m.t - time);
+        best = { t: m.t, moment: m };
+      }
+    return best ?? { t: time };
+  };
+
+  const send = (time: number) => connection.send({ type: 'seek', t: time });
+  /** Seek while dragging: now, or as soon as the last one has had its time. */
+  const liveSeek = (time: number) => {
+    const d = dragRef.current;
+    if (!d) return;
+    window.clearTimeout(d.timer);
+    const wait = LIVE_SEEK_MS - (Date.now() - d.lastSent);
+    if (wait <= 0) {
+      d.lastSent = Date.now();
+      send(time);
+    } else
+      d.timer = window.setTimeout(() => {
+        d.lastSent = Date.now();
+        send(time);
+      }, wait);
+  };
+
+  const fineOf = (clientY: number) => {
+    const rect = ref.current!.getBoundingClientRect();
+    const dy = Math.max(rect.top - clientY, clientY - rect.bottom, 0);
+    return dy >= FINE_PX[1] ? 0.1 : dy >= FINE_PX[0] ? 0.25 : 1;
+  };
+
+  const shown = drag?.t ?? now;
   const tip = drag ?? hover;
   // Centred over the pointer, but slid inwards at the ends so it stays within the bar.
-  const tipShift = tip === undefined ? 0 : ((Math.min(Math.max(tip, start), end) - start) / span) * 100;
+  const tipShift = tip === undefined ? 0 : frac(tip.t) * 100;
+  const tipChapter = tip?.chapter;
+  const tipLap = tip ? lapAt(markers, tip.t) : undefined;
+  const TipIcon = tip?.moment ? ICON[tip.moment.kind] : undefined;
 
   return (
     <div
@@ -295,34 +395,109 @@ function Scrubber({
       aria-valuenow={Math.round((now - start) / 1000)}
       aria-valuetext={formatClock(now - sessionStart)}
       data-testid="scrubber"
-      className="relative h-9 cursor-pointer touch-none select-none"
+      data-dragging={drag ? 'true' : undefined}
+      className="group relative h-12 cursor-pointer touch-none select-none"
+      onKeyDown={(e) => {
+        const handled = (() => {
+          switch (e.key) {
+            case 'Home':
+              send(start);
+              return true;
+            case 'End':
+              send(end);
+              return true;
+            case 'PageUp':
+              replayActions.seekLap(-1);
+              return true;
+            case 'PageDown':
+              replayActions.seekLap(1);
+              return true;
+          }
+          return false;
+        })();
+        if (handled) e.preventDefault();
+      }}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
-        setDrag(timeAt(e));
+        const playing = useSession.getState().clock.playing;
+        // Paused while scrubbing, as a video player does; playing again on release.
+        if (playing) connection.send({ type: 'pause' });
+        const snap = e.altKey ? { t: rawAt(e.clientX) } : snapAt(rawAt(e.clientX));
+        dragRef.current = { x: e.clientX, t: snap.t, resume: playing, lastSent: 0 };
+        setDrag({ ...snap, fine: 1 });
+        liveSeek(snap.t);
       }}
       onPointerMove={(e) => {
-        const time = timeAt(e);
-        setHover(time);
-        if (drag !== undefined) setDrag(time);
+        const d = dragRef.current;
+        if (!d) {
+          setHover(e.altKey ? { t: rawAt(e.clientX) } : snapAt(rawAt(e.clientX)));
+          return;
+        }
+        const fine = fineOf(e.clientY);
+        let snap: Snap;
+        if (fine < 1) {
+          // Finer: the pointer's movement counts for less, from where the drag is now.
+          const time = Math.min(end, Math.max(start, d.t + ((e.clientX - d.x) / width()) * span * fine));
+          snap = { t: time };
+        } else {
+          snap = e.altKey ? { t: rawAt(e.clientX) } : snapAt(rawAt(e.clientX));
+        }
+        d.x = e.clientX;
+        d.t = snap.t;
+        setDrag({ ...snap, fine });
+        liveSeek(snap.t);
       }}
-      onPointerUp={(e) => {
-        if (drag === undefined) return;
-        connection.send({ type: 'seek', t: timeAt(e) });
+      onPointerUp={() => {
+        const d = dragRef.current;
+        if (!d) return;
+        window.clearTimeout(d.timer);
+        send(d.t);
+        if (d.resume) connection.send({ type: 'play' });
+        dragRef.current = undefined;
+        setDrag(undefined);
+      }}
+      onPointerCancel={() => {
+        const d = dragRef.current;
+        if (d) window.clearTimeout(d.timer);
+        if (d?.resume) connection.send({ type: 'play' });
+        dragRef.current = undefined;
         setDrag(undefined);
       }}
       onPointerLeave={() => setHover(undefined)}
     >
+      {/* how much happened when */}
+      {heat?.length ? (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-3.5"
+          data-testid="excitement"
+          aria-hidden
+        >
+          {heat.map((b) => (
+            <span
+              key={b.t}
+              className="absolute bottom-0 rounded-t-[1px]"
+              style={{
+                left: pct(b.t),
+                width: `max(1px, calc(${pct(b.end)} - ${pct(b.t)} - 1px))`,
+                height: `${Math.max(8, b.score * 100)}%`,
+                background: 'var(--accent)',
+                opacity: 0.15 + b.score * 0.75,
+              }}
+            />
+          ))}
+        </div>
+      ) : null}
       {/* note markers */}
       {markers?.notes.map((n, i) => (
         <span
           key={i}
           title={n.text}
-          className="absolute top-0 size-0 -translate-x-1/2 border-x-4 border-t-[6px] border-x-transparent"
+          className="absolute top-[14px] size-0 -translate-x-1/2 border-x-4 border-t-[6px] border-x-transparent"
           style={{ left: pct(n.t), borderTopColor: NOTE_COLOR[n.kind] }}
         />
       ))}
       {/* track */}
-      <div className="absolute inset-x-0 top-3 h-2 overflow-hidden rounded-full bg-surface-3">
+      <div className="absolute inset-x-0 top-5 h-2 overflow-hidden rounded-full bg-surface-3 transition-[height,top] group-data-[dragging]:top-[19px] group-data-[dragging]:h-2.5">
         <div className="absolute inset-y-0 left-0 bg-ink-3" style={{ width: pct(shown) }} />
         {bands.map((b, i) => (
           <div
@@ -337,11 +512,31 @@ function Scrubber({
           />
         ))}
       </div>
+      {/* chapters */}
+      {chapters.map((c) => (
+        <span
+          key={`${c.kind}-${c.t}`}
+          data-testid="chapter-tick"
+          className="pointer-events-none absolute top-4 h-4 w-0.5 -translate-x-1/2 rounded-full bg-ink-1/70"
+          style={{ left: pct(c.t) }}
+        />
+      ))}
+      {/* moments */}
+      {moments.length <= 400
+        ? moments.map((m) => (
+            <span
+              key={`${m.kind}-${m.t}-${m.cars[0] ?? ''}`}
+              data-testid="moment-tick"
+              className="pointer-events-none absolute top-[21px] size-1.5 -translate-x-1/2 rounded-full ring-1 ring-page"
+              style={{ left: pct(m.t), background: COLOR[m.kind] }}
+            />
+          ))
+        : null}
       {/* lap ticks */}
       {laps.map((l) => (
         <span
           key={l.lap}
-          className="absolute top-[22px] h-1.5 w-px"
+          className="absolute top-[30px] h-1.5 w-px"
           style={{ left: pct(l.t), background: 'var(--axis)' }}
         >
           {l.lap % labelEvery === 0 ? (
@@ -353,16 +548,33 @@ function Scrubber({
       ))}
       {/* playhead */}
       <span
-        className="absolute top-2 size-4 -translate-x-1/2 rounded-full border-2 border-page bg-ink-1 shadow"
+        className="absolute top-4 size-4 -translate-x-1/2 rounded-full border-2 border-page bg-ink-1 shadow transition-transform group-data-[dragging]:scale-125"
         style={{ left: pct(shown) }}
       />
       {tip !== undefined ? (
         <span
-          className="pointer-events-none absolute -top-7 rounded bg-surface-3 px-1.5 py-0.5 text-[0.6875rem] whitespace-nowrap tabular"
-          style={{ left: pct(tip), transform: `translateX(-${tipShift}%)` }}
+          data-testid="scrubber-tip"
+          className="pointer-events-none absolute -top-9 z-10 flex flex-col rounded-md border border-line bg-surface-1 px-2 py-1 text-[0.6875rem] whitespace-nowrap shadow-lg"
+          style={{ left: pct(tip.t), transform: `translateX(-${tipShift}%)` }}
         >
-          {formatClock(Math.abs(tip - sessionStart))}
-          {lapAt(markers, tip) !== undefined ? ` · ${t('replay.lap', { lap: lapAt(markers, tip) })}` : ''}
+          <span className="flex items-center gap-1.5 tabular">
+            <span className="font-semibold">{formatClock(Math.abs(tip.t - sessionStart))}</span>
+            {tipLap !== undefined ? (
+              <span className="text-ink-3">{t('replay.lap', { lap: tipLap })}</span>
+            ) : null}
+            {tipChapter ? <span className="text-ink-3">· {chapterName(t, tipChapter)}</span> : null}
+            {drag && drag.fine < 1 ? (
+              <span className="rounded bg-accent px-1 text-[0.625rem] font-semibold text-white">
+                {t('replay.fine', { factor: drag.fine === 0.25 ? '¼' : '⅒' })}
+              </span>
+            ) : null}
+          </span>
+          {tip.moment && TipIcon ? (
+            <span className="flex items-center gap-1.5">
+              <TipIcon size={11} style={{ color: COLOR[tip.moment.kind] }} aria-hidden />
+              {momentText(t, tip.moment)}
+            </span>
+          ) : null}
         </span>
       ) : null}
     </div>

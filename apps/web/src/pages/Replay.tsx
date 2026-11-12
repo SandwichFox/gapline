@@ -10,6 +10,8 @@ import { playbackNow } from '../lib/session/store';
 import { Dashboard } from '../components/session/Dashboard';
 import { KeyMoments } from '../components/session/KeyMoments';
 import { ReplayControls, replayActions } from '../components/session/ReplayControls';
+import { ReplayGuide } from '../components/session/ReplayGuide';
+import { useReplayGuide } from '../lib/session/replay-guide';
 import { TopBar } from '../components/ui/TopBar';
 import { prepareReplay, replayDownloadUrl, useReplayStatus } from '../lib/data/api';
 import { connection } from '../lib/session/connection';
@@ -81,6 +83,8 @@ export function Replay() {
       clearInterval(timer);
       window.removeEventListener('pagehide', save);
       connection.close();
+      // Another session has other drivers and moments: start it with everything again.
+      useReplayGuide.getState().set({ follow: undefined, pace: 'normal' });
     };
   }, [id]);
 
@@ -179,6 +183,7 @@ export function Replay() {
             </button>
           </div>
           <ReplayControls />
+          <ReplayGuide />
           <KeyMoments />
           <CatchUp />
         </>
