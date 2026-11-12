@@ -5,6 +5,7 @@ import { useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
 import { Gained } from './Gained';
 import { Empty } from '../ui/Panel';
+import { LiveFace } from '../driver/LiveFace';
 
 /** The starting grid as it is painted on the track: two staggered columns, pole on the left. */
 export function StartingGrid() {
@@ -67,7 +68,7 @@ function Slot({ row }: { row: DriverRow }) {
         } ${out ? 'opacity-45' : ''}`}
       >
         <span className="w-5 text-right text-xs font-bold text-ink-3">{row.gridPos ?? t('grid.pit')}</span>
-        <span className="h-4 w-1 shrink-0 rounded-sm" style={{ background: row.color }} aria-hidden />
+        <LiveFace row={row} className="size-6 text-[0.5rem]" />
         <span className="font-bold tracking-wide" title={`${row.name} · ${row.team}`}>
           {row.tla}
         </span>

@@ -354,6 +354,7 @@
     "stintN": "Stint {{n}}",
     "pittedOn": "parou na volta {{lap}}",
     "newShort": "novo",
+    "usedShort": "usado",
     "tyreAge": "Idade",
     "tyreAgeTitle": "Voltas com este jogo, incluindo as de antes deste stint",
     "stint": "Stint",
@@ -462,7 +463,11 @@
       "qualifying": "Classificação",
       "practice": "Treinos",
       "stored": "Neste servidor"
-    }
+    },
+    "allYears": "Todas as temporadas",
+    "allYearsTitle": "Pesquisar em todas as temporadas desde 1996, não só nesta",
+    "searchingYears": "A pesquisar temporadas… {{done}} de {{total}}",
+    "seen": "Visto"
   },
   "fidelity": {
     "full": "Completa",
@@ -497,7 +502,8 @@
     },
     "notFound": "Esta sessão não está disponível.",
     "partial": "Esta é uma gravação parcial feita por este servidor.",
-    "downloadFull": "Baixar a sessão completa"
+    "downloadFull": "Baixar a sessão completa",
+    "fine": "Fino {{factor}}"
   },
   "moments": {
     "title": "Momentos-chave",
@@ -1536,7 +1542,8 @@
     "hidden": "Resultados e informações do campeonato ficam ocultos no modo sem spoilers.",
     "hint": "Oculta resultados e momentos futuros no aplicativo. Alertas de corrida ficam silenciados neste dispositivo; lembretes continuam ativos.",
     "continue": "Continuar assistindo",
-    "restart": "Reiniciar replay"
+    "restart": "Reiniciar replay",
+    "at": "em {{time}}"
   },
   "briefing": {
     "title": "O que eu perdi?",
@@ -1951,5 +1958,72 @@
     "out": "Abandonou",
     "chart": "Probabilidade de vitória por volta",
     "note": "O resto da corrida ({{laps}} voltas) simulado {{runs}} vezes a partir das voltas até agora, com ritmo, desgaste, paragens por fazer, safety cars e abandonos. Uma estimativa, não odds de apostas."
+  },
+  "guide": {
+    "chapters": "Capítulos",
+    "chapter": {
+      "start": "Largada",
+      "part": "Q{{part}}",
+      "pits": "Janela de paradas",
+      "sc": "Safety car",
+      "vsc": "Safety car virtual",
+      "red": "Bandeira vermelha",
+      "finale": "Últimas voltas",
+      "end": "Bandeira"
+    },
+    "follow": "Seguir piloto",
+    "followTitle": "Só os momentos deste piloto na linha do tempo, e o mapa e a telemetria nele",
+    "followNone": "Todos os pilotos",
+    "pace": "Ritmo",
+    "paceName": {
+      "normal": "Tudo",
+      "highlights": "Destaques",
+      "smart": "Calma acelerada"
+    },
+    "paceTitle": {
+      "normal": "Reproduzir a sessão inteira",
+      "highlights": "Reproduzir só os momentos-chave dos filtros e saltar o resto",
+      "smart": "Reproduzir os trechos calmos quatro vezes mais rápido e abrandar antes de cada momento-chave"
+    }
+  },
+  "preview": {
+    "play": "Assistir",
+    "resume": "Continuar em {{time}}",
+    "restart": "Do início",
+    "notStored": "Esta sessão ainda não está neste servidor. Os detalhes e a nota de emoção aparecem depois de carregada.",
+    "prepare": "Carregar agora",
+    "rating": "Emoção",
+    "ratingWord": {
+      "calm": "Calma",
+      "decent": "Razoável",
+      "good": "Boa corrida",
+      "thriller": "Eletrizante"
+    },
+    "count": {
+      "overtakes": "Ultrapassagens",
+      "leadChanges": "Trocas de liderança",
+      "pits": "Paradas",
+      "safetyCars": "Safety cars",
+      "redFlags": "Bandeiras vermelhas",
+      "retirements": "Abandonos",
+      "penalties": "Penalidades",
+      "laps": "Voltas"
+    },
+    "wet": "Molhado",
+    "dry": "Seco",
+    "air": "Ar {{temp}}°",
+    "track": "Pista {{temp}}°",
+    "grid": "Grid de largada",
+    "result": "Resultado",
+    "hidden": "Oculto no modo sem spoilers – mostrar os três primeiros",
+    "unavailable": "Sem pré-visualização para esta sessão."
+  },
+  "watchlist": {
+    "title": "Ver mais tarde",
+    "count_one": "{{count}} sessão",
+    "count_other": "{{count}} sessões",
+    "add": "Ver mais tarde",
+    "saved": "Guardada",
+    "remove": "Tirar de ver mais tarde"
   }
 }

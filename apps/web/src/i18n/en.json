@@ -354,6 +354,7 @@
     "stintN": "Stint {{n}}",
     "pittedOn": "pitted on lap {{lap}}",
     "newShort": "new",
+    "usedShort": "used",
     "tyreAge": "Age",
     "tyreAgeTitle": "Laps on this set, including laps before this stint",
     "stint": "Stint",
@@ -462,7 +463,11 @@
       "qualifying": "Qualifying",
       "practice": "Practice",
       "stored": "On this server"
-    }
+    },
+    "allYears": "All seasons",
+    "allYearsTitle": "Search every season since 1996, not just this one",
+    "searchingYears": "Searching seasons… {{done}} of {{total}}",
+    "seen": "Watched"
   },
   "fidelity": {
     "full": "Full",
@@ -497,7 +502,8 @@
     },
     "notFound": "This session is not available.",
     "partial": "This is a partial recording made by this server.",
-    "downloadFull": "Download the full session"
+    "downloadFull": "Download the full session",
+    "fine": "Fine {{factor}}"
   },
   "moments": {
     "title": "Key moments",
@@ -1536,7 +1542,8 @@
     "hidden": "Results and championship information are hidden while spoiler-free mode is on.",
     "hint": "Hide results and future moments across the app. Race push alerts are muted on this device; session reminders remain active.",
     "continue": "Continue watching",
-    "restart": "Restart replay"
+    "restart": "Restart replay",
+    "at": "at {{time}}"
   },
   "briefing": {
     "title": "What did I miss?",
@@ -1951,5 +1958,72 @@
     "out": "Out",
     "chart": "Chance to win by lap",
     "note": "The rest of the race ({{laps}} laps) played out {{runs}} times from the laps so far, with pace, tyre wear, stops still to make, safety cars and retirements. An estimate, not betting odds."
+  },
+  "guide": {
+    "chapters": "Chapters",
+    "chapter": {
+      "start": "Start",
+      "part": "Q{{part}}",
+      "pits": "Pit window",
+      "sc": "Safety car",
+      "vsc": "Virtual safety car",
+      "red": "Red flag",
+      "finale": "Final laps",
+      "end": "Flag"
+    },
+    "follow": "Follow driver",
+    "followTitle": "Only this driver's moments on the timeline, and the map and telemetry on them",
+    "followNone": "All drivers",
+    "pace": "Pace",
+    "paceName": {
+      "normal": "Everything",
+      "highlights": "Highlights",
+      "smart": "Quiet faster"
+    },
+    "paceTitle": {
+      "normal": "Play the whole session",
+      "highlights": "Play only the key moments the filters show, skipping what's in between",
+      "smart": "Play quiet stretches four times faster and slow down before each key moment"
+    }
+  },
+  "preview": {
+    "play": "Watch",
+    "resume": "Resume at {{time}}",
+    "restart": "From the start",
+    "notStored": "This session isn't on this server yet. Details and the excitement rating appear once it's loaded.",
+    "prepare": "Load now",
+    "rating": "Excitement",
+    "ratingWord": {
+      "calm": "Calm",
+      "decent": "Decent",
+      "good": "Good race",
+      "thriller": "Thriller"
+    },
+    "count": {
+      "overtakes": "Overtakes",
+      "leadChanges": "Lead changes",
+      "pits": "Pit stops",
+      "safetyCars": "Safety cars",
+      "redFlags": "Red flags",
+      "retirements": "Retirements",
+      "penalties": "Penalties",
+      "laps": "Laps"
+    },
+    "wet": "Wet",
+    "dry": "Dry",
+    "air": "Air {{temp}}°",
+    "track": "Track {{temp}}°",
+    "grid": "Starting grid",
+    "result": "Result",
+    "hidden": "Hidden in spoiler-free mode – show the top three",
+    "unavailable": "No preview for this session."
+  },
+  "watchlist": {
+    "title": "Watch later",
+    "count_one": "{{count}} session",
+    "count_other": "{{count}} sessions",
+    "add": "Watch later",
+    "saved": "Saved",
+    "remove": "Remove from watch later"
   }
 }

@@ -6,6 +6,28 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Replays, reworked:** the timeline shows how much happened on each lap as a heat strip, marks
+  the key moments as dots and the session's chapters (start, safety cars, pit window, final laps,
+  the flag, or qualifying's parts) as stops to jump to. Scrubbing seeks while dragging, pauses
+  until release, snaps to moments and chapters (hold Alt not to), and gets finer when the pointer
+  moves above or below the bar; the tip names the lap, chapter and moment. Home, End, Page Up and
+  Page Down work on the focused timeline. Follow a driver to see only their moments, and pick a
+  pace: everything, only the highlights, or quiet stretches four times faster. In spoiler-free
+  mode the strip, dots and chapters only show what is already known.
+- **Replay library:** clicking a session opens a preview with its excitement rating, a curve of
+  the session, counts of passes, stops, safety cars and retirements, the weather, the grid and the
+  top three (hidden in spoiler-free mode), and can load a session not yet on the server. Sessions
+  show how far they were watched, continue-watching entries show their progress, a watch-later
+  list keeps sessions for later, and the search can look through every season since 1996.
+- **Live dashboard in the new driver look:** a redesigned timing tower with taller rows, the
+  position in a box (the leader's in red), each driver's photo with a border in their team colour,
+  their code, number and team, status tags under the name, and the three sectors as one slanted bar of mini-sector
+  segments with the sector times written across it,
+  the last lap as a slanted tile in its colour, the best lap with the lap it came on, and the tyre's
+  age with whether the set was new. The team radio (with the team's
+  logo), battles, race prediction, pit stops, starting grid and head-to-head panels show driver
+  photos too, and the driver drawer and panel open with the same team-coloured card as the driver
+  pages (photo over the team logo, flag, name and number).
 - **Race prediction:** a new panel (in the Race, Strategy and F1 25 layouts) and stream overlay
   widget give each car its chance of winning, a podium and points and its expected finish,
   worked out from the race so far: the rest of the race is played out a thousand times with each
