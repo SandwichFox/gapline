@@ -564,7 +564,7 @@
         "top": "Dall’alto",
         "heli": "Elicottero",
         "chase": "Inseguimento",
-        "onboard": "Onboard"
+        "onboard": "T-cam"
       },
       "needsDriver": "scegli prima un pilota",
       "failed": "Impossibile caricare la mappa 3D: {{reason}}",
