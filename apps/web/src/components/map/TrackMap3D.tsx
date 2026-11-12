@@ -1,13 +1,13 @@
 // The track map in 3D, on Mapbox: Mapbox's map with terrain and buildings, the circuit drawn
 // where it really is, and the cars moving on it, as dots or, close up, as 3D models in their
 // teams' colours. Its cameras show the whole circuit, look down from above, or ride along with
-// the selected car (heli, chase, the T-cam and the driver's eyes in the cockpit), and its light
+// the selected car (heli, chase and the T-cam), and its light
 // follows the sun at the circuit. The car models are drawn with three.js (car-layer.ts). Loaded
 // only when someone switches the track map to 3D (mapbox-gl and three.js are large).
 
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
 import { interpolatePosSmooth, teamColor, type DriverRow } from '@gapline/core';
-import { Car, Eye, Globe, Helicopter, Map as MapIcon, ScanEye, type LucideIcon } from 'lucide-react';
+import { Car, Globe, Helicopter, Map as MapIcon, ScanEye, type LucideIcon } from 'lucide-react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -44,13 +44,13 @@ const CLOSE = 15.5;
 /** The cars' layer, which the track's layers go below. */
 const CARS = 'gl-cars';
 /** The views that ride along with the selected car, and the ones whose camera sits in the car's wake. */
-const DRIVER_VIEWS: readonly Map3dView[] = ['heli', 'chase', 'onboard', 'cockpit'];
-const RIDING: readonly Map3dView[] = ['chase', 'onboard', 'cockpit'];
+const DRIVER_VIEWS: readonly Map3dView[] = ['heli', 'chase', 'onboard'];
+const RIDING: readonly Map3dView[] = ['chase', 'onboard'];
 /** The views from inside the car: the selected car's code would sit in the picture. */
-const INSIDE: readonly Map3dView[] = ['onboard', 'cockpit'];
+const INSIDE: readonly Map3dView[] = ['onboard'];
 /**
  * Riding along, the camera comes far closer than anyone may zoom by hand: as close as Mapbox goes
- * (25.5), or it would hold the cockpit camera back, out of the car.
+ * (25.5), or it would hold the T-cam back, behind the car.
  */
 const RIDE_ZOOM = 25.5;
 /**
@@ -60,14 +60,12 @@ const RIDE_ZOOM = 25.5;
  */
 const CHASE = { back: 12, up: 5, pitch: 72 };
 const ONBOARD_PITCH = 84;
-/** The cockpit camera: the driver's eyes, looking past the halo at the steering wheel. */
-const COCKPIT = { back: -0.2, up: 0.86, pitch: 78 };
 /** Mapbox's own vertical field of view and the wider one from inside the car, in degrees. */
 const DEFAULT_FOV = 36.87;
 const INSIDE_FOV = 60;
 /** How close another car may come before it is hidden from inside the followed one, in metres. */
 const OVERLAP_M = 6;
-/** The most the cars grow inside the car to keep the camera at eye level. */
+/** The most the cars grow so that the T-cam stays at its height on the car. */
 const MAX_INSIDE_SCALE = 3;
 const VIEW_ICON: Record<Map3dView, LucideIcon> = {
   global: Globe,
@@ -75,7 +73,6 @@ const VIEW_ICON: Record<Map3dView, LucideIcon> = {
   heli: Helicopter,
   chase: Car,
   onboard: ScanEye,
-  cockpit: Eye,
 };
 
 /** Approximate a road width in metres in screen pixels at each zoom level. */
@@ -598,14 +595,9 @@ export default function TrackMap3D({
       if (!RIDING.includes(view)) return;
       const tcam = carLayer.current?.tcam ?? { x: -0.18, z: 1.16 };
       const inside = INSIDE.includes(view);
-      const real =
-        view === 'chase'
-          ? CHASE
-          : view === 'cockpit'
-            ? COCKPIT
-            : { back: -tcam.x, up: tcam.z + 0.04, pitch: ONBOARD_PITCH };
+      const real = view === 'chase' ? CHASE : { back: -tcam.x, up: tcam.z + 0.04, pitch: ONBOARD_PITCH };
       // Mapbox keeps the camera at least as high as its distance to the centre at the closest
-      // zoom; inside the car the cars grow as much as that lifts the eye, so it stays at eye level.
+      // zoom; on the T-cam the cars grow as much as that lifts it, so it stays on the car.
       if (inside) {
         const fov = (map.getVerticalFieldOfView() * Math.PI) / 180;
         const toCentre = map.getCanvas().clientHeight / 2 / Math.tan(fov / 2);

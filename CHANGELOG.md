@@ -19,10 +19,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   ("2026 Redbull RB22" by Dave Love, CC BY 4.0), painted in each team's colour, with bands in the
   colour of their tyre compound and a soft shadow. They move in the same frame as the map rather
   than lagging behind it.
-- **T-cam and cockpit cameras:** the 3D map's onboard view now sits on the car's T-cam above the
-  driver, as on the broadcast, and a new cockpit camera rides at the driver's eye level, looking
-  past the halo at the steering wheel. The followed car steers: its front wheels and steering
-  wheel turn with the curve it drives.
+- **Onboard on the T-cam:** the 3D map's onboard view now sits on the car's T-cam above the
+  driver, with a wide lens as on the broadcast, and the followed car steers: its front wheels
+  turn with the curve it drives.
 - The Race, Quali and F1 25 layouts give the telemetry gauge a compact panel sized to it, so the
   charts, team radio and weather get the room it used to leave empty.
 
