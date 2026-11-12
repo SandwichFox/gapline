@@ -15,9 +15,10 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 - **Smoother track map:** the cars on the 2D and 3D track maps (and the mini map) now move
   steadily. They no longer jump each time the server's clock arrives or stop while waiting for
   the next positions; their own clock keeps a steady pace and eases towards the feed instead.
-- **3D cars drawn with three.js:** close up, the 3D map's cars are new, more detailed models in
-  their teams' colours, with bands in the colour of their tyre compound and a soft shadow. They
-  move in the same frame as the map rather than lagging behind it.
+- **3D cars drawn with three.js:** close up, the 3D map's cars are now a detailed 2026 car
+  ("2026 Redbull RB22" by Dave Love, CC BY 4.0), painted in each team's colour, with bands in the
+  colour of their tyre compound and a soft shadow. They move in the same frame as the map rather
+  than lagging behind it.
 - The Race, Quali and F1 25 layouts give the telemetry gauge a compact panel sized to it, so the
   charts, team radio and weather get the room it used to leave empty.
 

@@ -6,6 +6,7 @@
 import mapboxgl from 'mapbox-gl';
 import {
   AmbientLight,
+  BufferGeometry,
   CanvasTexture,
   Camera,
   Color,
@@ -24,7 +25,7 @@ import {
   WebGLRenderer,
   type Material,
 } from 'three';
-import { buildCar } from './car-model';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /**
  * A car to draw: where it is, which way it points (degrees from north), its team's colour and its
@@ -99,7 +100,10 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
   private readonly up = new Vector3(0, 0, 1);
   private readonly c = new Color();
 
-  constructor(id: string, origin: [number, number]) {
+  /** The car model has arrived: until then there is nothing to draw. */
+  private loaded = false;
+
+  constructor(id: string, origin: [number, number], modelUrl: string) {
     this.id = id;
     this.origin = mapboxgl.MercatorCoordinate.fromLngLat(origin, 0);
     this.metre = this.origin.meterInMercatorCoordinateUnits();
@@ -108,8 +112,7 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
       .makeTranslation(this.origin.x, this.origin.y, 0)
       .scale(new Vector3(this.metre, -this.metre, this.metre));
 
-    const parts = buildCar();
-    const instanced = (geometry: typeof parts.body, material: Material) => {
+    const instanced = (geometry: BufferGeometry, material: Material) => {
       const mesh = new InstancedMesh(geometry, material, MAX_CARS);
       mesh.instanceMatrix.setUsage(DynamicDrawUsage);
       mesh.frustumCulled = false;
@@ -130,8 +133,14 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
         polygonOffsetUnits: -4,
       }),
     );
-    this.body = instanced(parts.body, new MeshLambertMaterial({ color: '#ffffff' }));
-    this.bands = instanced(parts.bands, new MeshLambertMaterial({ color: '#ffffff', side: DoubleSide }));
+    // The car's parts (scripts/car-model.mjs), each in its own material, arrive with the model.
+    const part = (name: string, material: Material) => {
+      const mesh = instanced(new BufferGeometry(), material);
+      mesh.name = name;
+      return mesh;
+    };
+    this.body = part('body', new MeshLambertMaterial({ color: '#ffffff' }));
+    this.bands = part('bands', new MeshLambertMaterial({ color: '#ffffff', side: DoubleSide }));
     // Painted per car (setColorAt makes the colour buffers).
     this.body.setColorAt(0, this.c.set('#ffffff'));
     this.bands.setColorAt(0, this.c.set('#ffffff'));
@@ -139,10 +148,26 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
       this.shadow,
       this.body,
       this.bands,
-      instanced(parts.carbon, new MeshLambertMaterial({ color: '#1b1c20' })),
-      instanced(parts.tyres, new MeshLambertMaterial({ color: '#141416' })),
-      instanced(parts.details, new MeshLambertMaterial({ color: '#9a9ea6' })),
+      part('carbon', new MeshLambertMaterial({ color: '#1b1c20' })),
+      part('tyres', new MeshLambertMaterial({ color: '#141416' })),
+      part('details', new MeshLambertMaterial({ color: '#9a9ea6' })),
     ];
+    void new GLTFLoader()
+      .loadAsync(modelUrl)
+      .then((gltf) => {
+        gltf.scene.traverse((o) => {
+          const mesh = this.meshes.find((m) => m !== this.shadow && m.name === o.name);
+          if (mesh && 'geometry' in o && o.geometry instanceof BufferGeometry) {
+            mesh.geometry.dispose();
+            mesh.geometry = o.geometry;
+          }
+        });
+        this.loaded = true;
+        this.map?.triggerRepaint();
+      })
+      .catch(() => {
+        // No model: the map keeps its dots.
+      });
     this.sun.position.set(-0.5, -0.8, 1.2);
     this.scene.add(this.hemisphere, this.ambient, this.sun);
     this.setLight('day');
@@ -168,7 +193,7 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
   }
 
   render(_gl: WebGL2RenderingContext, matrix: number[]): void {
-    if (!this.renderer || !this.body.count) return;
+    if (!this.renderer || !this.loaded || !this.body.count) return;
     this.camera.projectionMatrix.fromArray(matrix).multiply(this.local);
     this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();
     this.renderer.resetState();

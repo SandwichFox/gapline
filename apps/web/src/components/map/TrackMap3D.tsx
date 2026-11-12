@@ -36,7 +36,7 @@ const STYLE = 'mapbox://styles/mapbox/standard';
 /** How far the view may move past the circuit, as a share of its size; and how close it may get. */
 const ROOM = 0.5;
 const MAX_ZOOM = 19;
-/** From this zoom on, the cars are 3D models (car-model.ts) instead of dots. */
+/** From this zoom on, the cars are 3D models (scripts/car-model.mjs) instead of dots. */
 const CLOSE = 15.5;
 /** The cars' layer, which the track's layers go below. */
 const CARS = 'gl-cars';
@@ -270,7 +270,8 @@ export default function TrackMap3D({
       }
       // The cars close up: three.js models in their teams' colours.
       if (!map.getLayer(CARS)) {
-        const layer = new CarLayer(CARS, geo.origin);
+        const model = new URL(`${import.meta.env.BASE_URL}models/car.glb`, el.ownerDocument.location.href);
+        const layer = new CarLayer(CARS, geo.origin, model.href);
         layer.setLight(lightRef.current);
         carLayer.current = layer;
         map.addLayer(layer);
@@ -568,6 +569,19 @@ export default function TrackMap3D({
       const { telemetry } = useSession.getState();
       const zoom = map.getZoom();
       const close = zoom >= CLOSE;
+      // Close up most cars are out of view: only those in it (and just outside) are drawn.
+      const seen = close ? map.getBounds() : null;
+      const inView = (at: [number, number]) => {
+        if (!seen) return true;
+        const padX = (seen.getEast() - seen.getWest()) * 0.15;
+        const padY = (seen.getNorth() - seen.getSouth()) * 0.15;
+        return (
+          at[0] > seen.getWest() - padX &&
+          at[0] < seen.getEast() + padX &&
+          at[1] > seen.getSouth() - padY &&
+          at[1] < seen.getNorth() + padY
+        );
+      };
       const cars: CarPose[] = [];
       const nowMs = performance.now();
       // About a tenth of a second to settle on a new heading, whatever the frame rate.
@@ -586,7 +600,7 @@ export default function TrackMap3D({
         const heading = at && (close || followed) ? headingOf(num, at, ahead(), ease) : undefined;
         if (at && heading !== undefined && followed) camera(at, heading);
         // Onboard, the selected car's own model would fill the camera.
-        if (at && close && heading !== undefined && !(followed && view === 'onboard'))
+        if (at && close && heading !== undefined && !(followed && view === 'onboard') && inView(at))
           cars.push({
             at,
             heading,
