@@ -558,7 +558,8 @@
         "top": "Von oben",
         "heli": "Helikopter",
         "chase": "Verfolger",
-        "onboard": "Onboard"
+        "onboard": "T-Cam",
+        "cockpit": "Cockpit"
       },
       "needsDriver": "erst einen Fahrer auswählen",
       "failed": "Die 3D-Karte konnte nicht geladen werden: {{reason}}",

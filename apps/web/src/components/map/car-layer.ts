@@ -47,6 +47,8 @@ export type CarLight = 'day' | 'dawn' | 'dusk' | 'night';
 /** The car the camera rides with: also how far its front wheels are turned (radians, left +). */
 export interface HeroPose extends CarPose {
   steer: number;
+  /** Its own size, in place of the field's. */
+  scale?: number;
 }
 
 /** How far the steering wheel turns for each degree the front wheels do. */
@@ -115,7 +117,8 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
     body: new MeshLambertMaterial({ color: '#ffffff' }),
     bands: new MeshLambertMaterial({ color: '#ffffff', side: DoubleSide }),
     carbon: new MeshLambertMaterial({ color: '#1b1c20' }),
-    steering: new MeshLambertMaterial({ color: '#1b1c20' }),
+    // Lighter than the carbon, so that it shows against the cockpit from the driver's seat.
+    steering: new MeshLambertMaterial({ color: '#6b6e76' }),
     tyres: new MeshLambertMaterial({ color: '#141416' }),
     details: new MeshLambertMaterial({ color: '#9a9ea6' }),
   };
@@ -298,7 +301,7 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
     for (const { mesh } of this.painted) if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     this.hero.visible = Boolean(hero);
     if (hero) {
-      this.pose(hero, scale);
+      this.pose(hero, hero.scale ?? scale);
       this.m.decompose(this.hero.position, this.hero.quaternion, this.hero.scale);
       this.heroBody.color.set(hero.color);
       this.heroBands.color.set(hero.tyre);
@@ -318,6 +321,11 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
     this.q.setFromAxisAngle(this.up, ((90 - car.heading) * Math.PI) / 180);
     this.s.setScalar(scale);
     this.m.compose(this.v, this.q, this.s);
+  }
+
+  /** Forgets the ground's heights: the terrain was turned on or off. */
+  resetGround(): void {
+    this.heights.clear();
   }
 
   /** The ground's height at a place, in metres (as the map draws it, exaggerated). */

@@ -558,7 +558,8 @@
         "top": "From above",
         "heli": "Helicopter",
         "chase": "Chase cam",
-        "onboard": "Onboard"
+        "onboard": "T-cam",
+        "cockpit": "Cockpit"
       },
       "needsDriver": "select a driver first",
       "failed": "The 3D map could not load: {{reason}}",

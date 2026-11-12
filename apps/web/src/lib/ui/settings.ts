@@ -93,7 +93,7 @@ export interface Settings extends Appearance {
 }
 
 /** The 3D map's cameras; heli, chase and onboard follow the selected car. */
-export const MAP3D_VIEWS = ['global', 'top', 'heli', 'chase', 'onboard'] as const;
+export const MAP3D_VIEWS = ['global', 'top', 'heli', 'chase', 'onboard', 'cockpit'] as const;
 export type Map3dView = (typeof MAP3D_VIEWS)[number];
 export const MAP3D_LIGHTS = ['realtime', 'day', 'dawn', 'dusk', 'night'] as const;
 export type Map3dLight = (typeof MAP3D_LIGHTS)[number];
