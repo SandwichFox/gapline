@@ -498,7 +498,9 @@ export default function TrackMap3D({
         const el = document.createElement('div');
         el.className = 'gl-car';
         el.setAttribute('data-testid', 'map3d-car');
-        el.innerHTML = '<span class="gl-car-dot"></span><span class="gl-car-label"></span>';
+        el.innerHTML =
+          '<span class="gl-car-dot"></span><span class="gl-car-label"><span class="gl-car-bar"></span>' +
+          '<span class="gl-car-pos"></span><span class="gl-car-code"></span></span>';
         el.style.display = 'none';
         const marker = new mapboxgl.Marker({ element: el, anchor: 'center' });
         m = { marker, el };
@@ -512,14 +514,16 @@ export default function TrackMap3D({
       };
       el.dataset.selected = isSel ? 'true' : 'false';
       el.style.opacity = r.inPit ? '0.5' : selected && !isSel ? '0.8' : '1';
-      // Onboard, the camera sits in the selected car.
-      el.style.visibility = isSel && INSIDE.includes(view) ? 'hidden' : '';
+      // Riding along, the selected car is the picture's subject (onboard, the camera sits in it):
+      // its pill would only cover it.
+      el.style.visibility = isSel && RIDING.includes(view) ? 'hidden' : '';
       el.style.zIndex = isSel ? '2' : '1';
       const colour = teamColor(r.color.slice(1));
       colours.current.set(r.num, { team: colour, tyre: TYRE[r.tyre.compound ?? ''] ?? '#5b5d63' });
       el.style.setProperty('--car', colour);
       const label = el.lastElementChild as HTMLElement;
-      label.textContent = r.tla;
+      label.querySelector('.gl-car-pos')!.textContent = r.position ? String(r.position) : '';
+      label.querySelector('.gl-car-code')!.textContent = r.tla;
       label.style.display = (showCodes && !r.inPit) || isSel ? '' : 'none';
     }
   });
@@ -734,7 +738,7 @@ export default function TrackMap3D({
       <div
         role="group"
         aria-label={t('map.threeD.camera')}
-        className="absolute bottom-8 left-2 flex overflow-hidden rounded bg-surface-2/90 text-ink-1"
+        className="absolute bottom-8 left-2 flex gap-0.5 rounded-full border border-white/12 bg-[rgb(14_14_20/0.8)] p-1 text-white shadow-xl backdrop-blur-md"
       >
         {MAP3D_VIEWS.map((v) => {
           const Icon = VIEW_ICON[v];
@@ -750,7 +754,7 @@ export default function TrackMap3D({
               title={needsDriver ? `${label}: ${t('map.threeD.needsDriver')}` : label}
               disabled={needsDriver}
               onClick={() => choose(v)}
-              className={`px-1.5 py-1 disabled:opacity-40 ${view === v ? 'bg-ink-1 text-surface-1' : 'hover:bg-surface-3'}`}
+              className={`rounded-full p-1.5 transition-colors disabled:opacity-35 ${view === v ? 'bg-white text-black' : 'text-white/80 hover:bg-white/15 hover:text-white'}`}
             >
               <Icon size={14} />
             </button>

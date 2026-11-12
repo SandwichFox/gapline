@@ -19,6 +19,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   ("2026 Redbull RB22" by Dave Love, CC BY 4.0), painted in each team's colour, with bands in the
   colour of their tyre compound and a soft shadow. They move in the same frame as the map rather
   than lagging behind it.
+- **Name pills and overlay on the map:** the 3D map's cars carry name pills as on the broadcast
+  (the team's colour, place and code), and the enlarged map's driver card, live car tile, mini map
+  and camera buttons have a new dark glass look, with the driver's photo and shift lights.
 - **Onboard on the T-cam:** the 3D map's onboard view now sits on the car's T-cam above the
   driver, with a wide lens as on the broadcast, and the followed car steers: its front wheels
   turn with the curve it drives.

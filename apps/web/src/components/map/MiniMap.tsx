@@ -49,7 +49,7 @@ export function MiniMap({
   return (
     <div
       data-testid="map3d-minimap"
-      className="pointer-events-none absolute bottom-16 left-2 h-28 w-36 rounded-lg border border-line/60 bg-surface-1/80 p-1.5 shadow-lg backdrop-blur-sm"
+      className="pointer-events-none absolute bottom-19 left-2 h-28 w-40 rounded-panel border border-white/12 bg-[rgb(14_14_20/0.8)] p-2 shadow-xl backdrop-blur-md"
     >
       <svg
         ref={svg}
@@ -61,7 +61,7 @@ export function MiniMap({
         <path
           d={pathOf(geometry.track, true)}
           fill="none"
-          stroke="var(--ink-3)"
+          stroke="rgb(255 255 255 / 0.45)"
           strokeWidth={s * 0.02}
           strokeLinejoin="round"
         />
@@ -75,7 +75,7 @@ export function MiniMap({
             style={{ display: 'none' }}
             r={s * (r.num === selected ? 0.045 : 0.028)}
             fill={teamColor(r.color.slice(1))}
-            stroke={r.num === selected ? 'var(--ink-1)' : 'var(--surface-1)'}
+            stroke={r.num === selected ? '#fff' : 'rgb(14 14 20)'}
             strokeWidth={s * (r.num === selected ? 0.012 : 0.006)}
           />
         ))}
