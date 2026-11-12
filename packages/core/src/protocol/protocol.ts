@@ -1,6 +1,7 @@
 // WebSocket protocol between server and dashboard.
 
 import type { Moment } from '../analysis/moments';
+import type { Chapter, ExcitementBin } from '../analysis/replayguide';
 import type { SessionMeta } from '../state/session';
 import type { F1State } from '../state/state';
 import type { CarBatch, PosBatch } from '../state/telemetry';
@@ -42,6 +43,10 @@ export interface Markers {
   notes: { t: number; kind: 'red' | 'sc' | 'vsc' | 'penalty' | 'chequered'; text: string }[];
   /** The session's key moments, to jump to. */
   moments?: Moment[];
+  /** How much happened on each lap (or stretch of the session), for the timeline's heat strip. */
+  excitement?: ExcitementBin[];
+  /** The session's chapters to jump to: start, safety cars, the pit window, the last laps. */
+  chapters?: Chapter[];
 }
 
 export interface TelemetrySnapshot {
