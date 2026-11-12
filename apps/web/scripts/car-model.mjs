@@ -43,7 +43,6 @@ const GROUP = {
   'sidewall.007': 'tyres',
   'redbull_wheel_hub.007': 'details',
   'discs.007': 'details',
-  'chrome.006': 'details',
   'redbull_steeringwheel.004': 'steering',
 };
 /** How many triangles each group keeps, at most. */
@@ -149,11 +148,10 @@ for (const w of wheels) {
   }
 }
 
-// A helmet in the cockpit, where the model has none: just ahead of the airbox, below the halo.
+// A helmet in the cockpit, where the model has none: just ahead of the airbox, under the halo.
 {
-  const body = box(groups.body.pos);
-  const cx = -0.35;
-  const cz = body.hi[2] - 0.42;
+  const cx = 0.2;
+  const cz = 0.8;
   const r = 0.14;
   const rings = 12;
   const segs = 16;

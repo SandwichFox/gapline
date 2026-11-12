@@ -558,7 +558,8 @@
         "top": "Vue du dessus",
         "heli": "Hélicoptère",
         "chase": "Caméra arrière",
-        "onboard": "Embarquée"
+        "onboard": "Caméra T",
+        "cockpit": "Cockpit"
       },
       "needsDriver": "choisissez d’abord un pilote",
       "failed": "La carte 3D n’a pas pu se charger : {{reason}}",

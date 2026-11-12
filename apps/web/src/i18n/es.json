@@ -558,7 +558,8 @@
         "top": "Desde arriba",
         "heli": "Helicóptero",
         "chase": "Cámara de persecución",
-        "onboard": "Onboard"
+        "onboard": "T-cam",
+        "cockpit": "Cabina"
       },
       "needsDriver": "elige primero un piloto",
       "failed": "No se pudo cargar el mapa 3D: {{reason}}",
