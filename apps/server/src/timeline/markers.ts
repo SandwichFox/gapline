@@ -1,4 +1,13 @@
-import { asList, keyMoments, parseUtc, sessionMessages, type F1State, type Markers } from '@gapline/core';
+import {
+  asList,
+  chapters,
+  excitement,
+  keyMoments,
+  parseUtc,
+  sessionMessages,
+  type F1State,
+  type Markers,
+} from '@gapline/core';
 
 /** Markers for a whole session, from its final state. */
 export function computeMarkers(head: F1State): Markers {
@@ -24,11 +33,18 @@ export function computeMarkers(head: F1State): Markers {
       notes.push({ t, kind: 'penalty', text });
   }
 
+  const lapList = [...laps.entries()].map(([lap, t]) => ({ lap, t })).sort((a, b) => a.lap - b.lap);
+  const trackStatus = d.trackStatusLog.map(({ t, status }) => ({ t, status }));
+  const moments = keyMoments(head);
+  const end = Math.max(head.t, lapList.at(-1)?.t ?? 0);
+  const start = d.sessionStatusLog[0]?.t ?? lapList[0]?.t ?? end;
   return {
-    laps: [...laps.entries()].map(([lap, t]) => ({ lap, t })).sort((a, b) => a.lap - b.lap),
-    trackStatus: d.trackStatusLog.map(({ t, status }) => ({ t, status })),
+    laps: lapList,
+    trackStatus,
     sessionStatus: d.sessionStatusLog,
     notes: notes.sort((a, b) => a.t - b.t),
-    moments: keyMoments(head),
+    moments,
+    excitement: excitement(head, moments, lapList, { start, end }),
+    chapters: chapters(head, moments, { laps: lapList, trackStatus, sessionStatus: d.sessionStatusLog }),
   };
 }

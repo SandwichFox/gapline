@@ -463,7 +463,11 @@
       "qualifying": "Clasificación",
       "practice": "Libres",
       "stored": "En este servidor"
-    }
+    },
+    "allYears": "Todas las temporadas",
+    "allYearsTitle": "Buscar en todas las temporadas desde 1996, no solo en esta",
+    "searchingYears": "Buscando temporadas… {{done}} de {{total}}",
+    "seen": "Visto"
   },
   "fidelity": {
     "full": "Completa",
@@ -498,7 +502,8 @@
     },
     "notFound": "Esta sesión no está disponible.",
     "partial": "Es una grabación parcial hecha por este servidor.",
-    "downloadFull": "Descargar la sesión completa"
+    "downloadFull": "Descargar la sesión completa",
+    "fine": "Fino {{factor}}"
   },
   "moments": {
     "title": "Momentos clave",
@@ -1537,7 +1542,8 @@
     "hidden": "Los resultados y el campeonato están ocultos en el modo sin spoilers.",
     "hint": "Oculta resultados y momentos futuros en la aplicación. Las alertas de carrera se silencian en este dispositivo; los recordatorios siguen activos.",
     "continue": "Seguir viendo",
-    "restart": "Reiniciar repetición"
+    "restart": "Reiniciar repetición",
+    "at": "en {{time}}"
   },
   "briefing": {
     "title": "¿Qué me he perdido?",
@@ -1952,5 +1958,72 @@
     "out": "Fuera",
     "chart": "Probabilidad de victoria por vuelta",
     "note": "El resto de la carrera ({{laps}} vueltas) simulado {{runs}} veces a partir de las vueltas hasta ahora, con ritmo, desgaste, paradas pendientes, coches de seguridad y abandonos. Una estimación, no cuotas de apuestas."
+  },
+  "guide": {
+    "chapters": "Capítulos",
+    "chapter": {
+      "start": "Salida",
+      "part": "Q{{part}}",
+      "pits": "Ventana de paradas",
+      "sc": "Coche de seguridad",
+      "vsc": "Coche de seguridad virtual",
+      "red": "Bandera roja",
+      "finale": "Últimas vueltas",
+      "end": "Bandera"
+    },
+    "follow": "Seguir piloto",
+    "followTitle": "Solo los momentos de este piloto en la línea de tiempo, y el mapa y la telemetría en él",
+    "followNone": "Todos los pilotos",
+    "pace": "Ritmo",
+    "paceName": {
+      "normal": "Todo",
+      "highlights": "Resumen",
+      "smart": "Calma más rápida"
+    },
+    "paceTitle": {
+      "normal": "Reproducir toda la sesión",
+      "highlights": "Reproducir solo los momentos clave de los filtros y saltar lo de en medio",
+      "smart": "Reproducir los tramos tranquilos cuatro veces más rápido y frenar antes de cada momento clave"
+    }
+  },
+  "preview": {
+    "play": "Ver",
+    "resume": "Seguir en {{time}}",
+    "restart": "Desde el principio",
+    "notStored": "Esta sesión aún no está en este servidor. Los detalles y la nota de emoción aparecen cuando se cargue.",
+    "prepare": "Cargar ahora",
+    "rating": "Emoción",
+    "ratingWord": {
+      "calm": "Tranquila",
+      "decent": "Correcta",
+      "good": "Buena carrera",
+      "thriller": "Trepidante"
+    },
+    "count": {
+      "overtakes": "Adelantamientos",
+      "leadChanges": "Cambios de líder",
+      "pits": "Paradas",
+      "safetyCars": "Coches de seguridad",
+      "redFlags": "Banderas rojas",
+      "retirements": "Abandonos",
+      "penalties": "Sanciones",
+      "laps": "Vueltas"
+    },
+    "wet": "Mojado",
+    "dry": "Seco",
+    "air": "Aire {{temp}}°",
+    "track": "Pista {{temp}}°",
+    "grid": "Parrilla de salida",
+    "result": "Resultado",
+    "hidden": "Oculto en el modo sin spoilers – mostrar los tres primeros",
+    "unavailable": "Sin vista previa para esta sesión."
+  },
+  "watchlist": {
+    "title": "Ver más tarde",
+    "count_one": "{{count}} sesión",
+    "count_other": "{{count}} sesiones",
+    "add": "Ver más tarde",
+    "saved": "Guardada",
+    "remove": "Quitar de ver más tarde"
   }
 }

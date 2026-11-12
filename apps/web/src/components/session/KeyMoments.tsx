@@ -28,6 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { connection } from '../../lib/session/connection';
 import { usePlaybackNow } from '../../lib/session/hooks';
 import { useSettings, type MomentFilter } from '../../lib/ui/settings';
+import { followed, useReplayGuide } from '../../lib/session/replay-guide';
 import { playbackNow, useSession } from '../../lib/session/store';
 import { PillSelect } from '../ui/PillSelect';
 
@@ -45,7 +46,7 @@ const GROUP: Record<MomentKind, Exclude<MomentFilter, 'all'>> = {
   chequered: 'control',
 };
 
-const ICON: Record<MomentKind, LucideIcon> = {
+export const ICON: Record<MomentKind, LucideIcon> = {
   overtake: ChevronsUp,
   pit: Wrench,
   fastest: Timer,
@@ -57,7 +58,7 @@ const ICON: Record<MomentKind, LucideIcon> = {
   chequered: Flag,
 };
 
-const COLOR: Record<MomentKind, string> = {
+export const COLOR: Record<MomentKind, string> = {
   overtake: 'var(--t-green)',
   pit: 'var(--t-pit)',
   fastest: 'var(--t-purple)',
@@ -91,7 +92,7 @@ export function seekMoment(delta: 1 | -1) {
   const moments = settings.spoilerFree
     ? visibleMoments(keyMoments(session.state), Math.min(playbackNow(), session.state.t))
     : session.markers?.moments;
-  const list = filterMoments(moments, settings.momentFilter);
+  const list = followed(filterMoments(moments, settings.momentFilter), useReplayGuide.getState().follow);
   const now = playbackNow();
   const i = currentMoment(list, now);
   // Back: to the one passed last, or, just after it, to the one before (as a player's back button).
@@ -117,7 +118,8 @@ export function KeyMoments() {
     () => (spoilerFree ? visibleMoments(known, Math.min(now, state.t)) : markers?.moments),
     [spoilerFree, known, now, state.t, markers],
   );
-  const list = useMemo(() => filterMoments(all, filter), [all, filter]);
+  const follow = useReplayGuide((s) => s.follow);
+  const list = useMemo(() => followed(filterMoments(all, filter), follow), [all, filter, follow]);
   const groups = useMemo(() => new Set((all ?? []).map((m) => GROUP[m.kind])), [all]);
   const current = currentMoment(list, now);
 
