@@ -20,12 +20,22 @@ describe('the 3D map’s car model', async () => {
       ['bands', 'body', 'carbon', 'details', 'steering', 'tyres', ...wheels].sort(),
     );
     let total = 0;
-    for (const mesh of meshes.values())
+    for (const [name, mesh] of meshes)
       for (const prim of mesh.listPrimitives()) {
         expect(prim.getAttribute('NORMAL')).not.toBeNull();
-        total += prim.getIndices()!.getCount() / 3;
+        if (name !== 'steering') total += prim.getIndices()!.getCount() / 3;
       }
     expect(total).toBeLessThan(50_000);
+  });
+
+  it('keeps the model’s own steering wheel, textured, for the ridden car alone', () => {
+    const prims = meshes.get('steering')!.listPrimitives();
+    expect(prims.length).toBeGreaterThan(1);
+    const wheel = prims.find((p) => p.getMaterial()?.getName() === 'redbull_steeringwheel.004')!;
+    expect(wheel.getAttribute('TEXCOORD_0')).not.toBeNull();
+    expect(wheel.getMaterial()!.getBaseColorTexture()?.getSize()?.[0]).toBeLessThanOrEqual(512);
+    const tris = prims.reduce((n, p) => n + p.getIndices()!.getCount() / 3, 0);
+    expect(tris).toBeLessThan(25_000);
   });
 
   it('places the steered parts at their pivots, and marks the T-cam above the driver', () => {

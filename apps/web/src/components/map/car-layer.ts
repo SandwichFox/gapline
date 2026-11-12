@@ -5,7 +5,7 @@
 // its own, with its front wheels and steering wheel turning as the car steers.
 
 import mapboxgl from 'mapbox-gl';
-import type { Object3D } from 'three';
+import type { Object3D, MeshStandardMaterial } from 'three';
 import {
   AmbientLight,
   BufferGeometry,
@@ -117,8 +117,6 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
     body: new MeshLambertMaterial({ color: '#ffffff' }),
     bands: new MeshLambertMaterial({ color: '#ffffff', side: DoubleSide }),
     carbon: new MeshLambertMaterial({ color: '#1b1c20' }),
-    // Lighter than the carbon, so that it shows against the cockpit from the driver's seat.
-    steering: new MeshLambertMaterial({ color: '#6b6e76' }),
     tyres: new MeshLambertMaterial({ color: '#141416' }),
     details: new MeshLambertMaterial({ color: '#9a9ea6' }),
   };
@@ -192,6 +190,17 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
    */
   private build(model: Object3D): void {
     model.updateMatrixWorld(true);
+    // The steering wheel keeps the model's own materials, and only the ridden car has one: from
+    // outside it hides in the cockpit.
+    const wheel = model.getObjectByName('steering');
+    if (wheel) {
+      wheel.removeFromParent();
+      wheel.traverse((o) => {
+        if (o instanceof Mesh) o.frustumCulled = false;
+      });
+      this.hero.add(wheel);
+      this.steeringWheel = wheel;
+    }
     const parts: { name: string; kind: string; geometry: BufferGeometry; at: Vector3 }[] = [];
     model.traverse((o) => {
       if (o.name === 'tcam') this.tcam = { x: o.position.x, z: o.position.z };
@@ -229,7 +238,6 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
       } else {
         heroMesh.position.copy(part.at);
         this.hero.add(heroMesh);
-        if (part.kind === 'steering') this.steeringWheel = heroMesh;
       }
     }
     this.loaded = true;
@@ -252,6 +260,14 @@ export class CarLayer implements mapboxgl.CustomLayerInterface {
     shadow.dispose();
     for (const material of [...Object.values(this.materials), this.heroBody, this.heroBands])
       material.dispose();
+    this.steeringWheel?.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      o.geometry.dispose();
+      for (const material of [o.material].flat() as MeshStandardMaterial[]) {
+        material.map?.dispose();
+        material.dispose();
+      }
+    });
     this.renderer?.dispose();
     this.renderer = undefined;
     this.map = undefined;

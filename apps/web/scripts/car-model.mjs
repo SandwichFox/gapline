@@ -7,9 +7,10 @@
 // The model's parts are sorted into the groups the map draws (car-layer.ts), each one mesh with
 // positions and normals only: the bodywork (painted in each team's colour, so the livery and its
 // decals go), the carbon parts, the tyres, the tyres' sidewall bands (rings added here, painted in
-// the compound's colour), the bright details (rims, discs and a helmet) and the steering wheel. The
-// rest of the cockpit's insides go, and each group is simplified, so that a field of 22 cars stays
-// light. The front wheels' parts and the steering wheel are meshes of their own, placed by their
+// the compound's colour) and the bright details (rims, discs and a helmet). The rest of the
+// cockpit's insides go, and each group is simplified, so that a field of 22 cars stays light. The
+// steering wheel stays as the model has it, with its own materials and textures (made smaller): only
+// the car the camera rides with draws it. The front wheels' parts and the steering wheel are meshes of their own, placed by their
 // node at the point they turn about, so that the map can steer them; an empty node, `tcam`, marks
 // the top of the T-cam above the driver's head, where the onboard camera sits.
 //
@@ -19,6 +20,7 @@
 import { Document, NodeIO } from '@gltf-transform/core';
 import { simplify, weld } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
+import sharp from 'sharp';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -43,18 +45,30 @@ const GROUP = {
   'sidewall.007': 'tyres',
   'redbull_wheel_hub.007': 'details',
   'discs.007': 'details',
-  'redbull_steeringwheel.004': 'steering',
 };
+/** The steering wheel's materials: the wheel itself, its decals, display, lights and buttons. */
+const STEERING = new Set([
+  'redbull_steeringwheel.004',
+  'sw_decals.004',
+  'gp21_LCD.003',
+  'clearled.003',
+  'kers_blue.003',
+  'black_s.006',
+]);
+/** The steering wheel's textures are made this small at most, in pixels. */
+const STEERING_TEXTURE = 512;
 /** How many triangles each group keeps, at most. */
-const BUDGET = { body: 14_000, carbon: 16_000, tyres: 4_000, details: 3_000, steering: 2_000 };
+const BUDGET = { body: 14_000, carbon: 16_000, tyres: 4_000, details: 3_000 };
 
 const io = new NodeIO();
 const input = await io.read(source);
 
 /** Each group's triangles, in the map's frame: flat lists of positions and normals. */
 const groups = Object.fromEntries(
-  ['body', 'carbon', 'tyres', 'details', 'bands', 'steering'].map((g) => [g, { pos: [], nrm: [] }]),
+  ['body', 'carbon', 'tyres', 'details', 'bands'].map((g) => [g, { pos: [], nrm: [] }]),
 );
+/** The steering wheel's parts by material, with their texture coordinates. */
+const steering = new Map();
 
 /** The model's frame (y up, nose along +z, +x to the car's left) to the map's. */
 const frame = ([x, y, z]) => [z, x, y];
@@ -72,13 +86,17 @@ for (const node of input.getRoot().listNodes()) {
     m[2] * x + m[6] * y + m[10] * z + m[14] * w,
   ];
   for (const prim of mesh.listPrimitives()) {
-    const group = GROUP[prim.getMaterial()?.getName() ?? ''];
-    if (!group) continue;
+    const material = prim.getMaterial();
+    const name = material?.getName() ?? '';
+    const group = GROUP[name];
+    if (!group && !STEERING.has(name)) continue;
     const pos = prim.getAttribute('POSITION');
     const nrm = prim.getAttribute('NORMAL');
+    const uv = prim.getAttribute('TEXCOORD_0');
     const idx = prim.getIndices();
     const count = idx ? idx.getCount() : pos.getCount();
-    const out = groups[group];
+    if (!group && !steering.has(name)) steering.set(name, { material, pos: [], nrm: [], uv: [] });
+    const out = group ? groups[group] : steering.get(name);
     const isTcam = prim.getMaterial()?.getName() === 'redbull_color.005';
     for (let k = 0; k < count; k++) {
       const i = idx ? idx.getScalar(k) : k;
@@ -88,6 +106,7 @@ for (const node of input.getRoot().listNodes()) {
       const n = frame(apply(nrm ? nrm.getElement(i, []) : [0, 1, 0], 0));
       const l = Math.hypot(...n) || 1;
       out.nrm.push(n[0] / l, n[1] / l, n[2] / l);
+      if (out.uv) out.uv.push(...(uv ? uv.getElement(i, []) : [0, 0]));
     }
   }
 }
@@ -106,7 +125,7 @@ const box = (list) => {
 const tyres = box(groups.tyres.pos);
 const all = box(Object.values(groups).flatMap((g) => g.pos));
 const shift = [-(tyres.lo[0] + tyres.hi[0]) / 2, -(all.lo[1] + all.hi[1]) / 2, -tyres.lo[2]];
-for (const g of [...Object.values(groups), tcam])
+for (const g of [...Object.values(groups), ...steering.values(), tcam])
   for (let i = 0; i < g.pos.length; i += 3) for (let a = 0; a < 3; a++) g.pos[i + a] += shift[a];
 
 // The four wheels, from the tyres' triangles by quarter: centre, radius and outer face.
@@ -204,11 +223,24 @@ for (const w of wheels.filter((w) => w.front)) {
     pivots[`${part}-${side}`] = centre;
   }
 }
-{
-  const { lo, hi } = box(groups.steering.pos);
-  const centre = [0, 1, 2].map((a) => (lo[a] + hi[a]) / 2);
-  about(groups.steering, centre);
-  pivots.steering = centre;
+// The steering wheel about its centre; of its small parts only those on the wheel (the model uses
+// some of their materials elsewhere in the cockpit too).
+const wheelBox = box(steering.get('redbull_steeringwheel.004').pos);
+const wheelCentre = [0, 1, 2].map((a) => (wheelBox.lo[a] + wheelBox.hi[a]) / 2);
+for (const [name, part] of steering) {
+  const kept = { pos: [], nrm: [], uv: [] };
+  for (let i = 0; i < part.pos.length; i += 9) {
+    const on = [0, 1, 2].every((a) => {
+      const c = (part.pos[i + a] + part.pos[i + 3 + a] + part.pos[i + 6 + a]) / 3;
+      return c > wheelBox.lo[a] - 0.03 && c < wheelBox.hi[a] + 0.03;
+    });
+    if (!on) continue;
+    kept.pos.push(...part.pos.slice(i, i + 9));
+    kept.nrm.push(...part.nrm.slice(i, i + 9));
+    kept.uv.push(...part.uv.slice((i / 3) * 2, (i / 3) * 2 + 6));
+  }
+  if (!kept.pos.length) steering.delete(name);
+  else Object.assign(part, about(kept, wheelCentre));
 }
 
 // Each group welded and simplified on its own, then one mesh per group in the output.
@@ -250,6 +282,55 @@ for (const [name, g] of Object.entries(groups)) {
       .setMesh(doc.createMesh(name).addPrimitive(outPrim)),
   );
   console.log(name.padEnd(8), `${tris} → ${indices.length / 3} triangles`);
+}
+
+// The steering wheel: one mesh, a primitive per material, as the model has them.
+{
+  const mesh = doc.createMesh('steering');
+  let tris = 0;
+  for (const [name, part] of steering) {
+    const work = new Document();
+    const workBuffer = work.createBuffer();
+    const attr = (type, array) => work.createAccessor().setType(type).setArray(array).setBuffer(workBuffer);
+    const prim = work
+      .createPrimitive()
+      .setAttribute('POSITION', attr('VEC3', new Float32Array(part.pos)))
+      .setAttribute('NORMAL', attr('VEC3', new Float32Array(part.nrm)))
+      .setAttribute('TEXCOORD_0', attr('VEC2', new Float32Array(part.uv)));
+    work.createScene().addChild(work.createNode(name).setMesh(work.createMesh(name).addPrimitive(prim)));
+    await work.transform(weld());
+    const indices = prim.getIndices().getArray();
+    const copy = (a, type) => doc.createAccessor().setType(type).setArray(a.getArray()).setBuffer(buffer);
+    const from = part.material;
+    const material = doc
+      .createMaterial(name)
+      .setBaseColorFactor(from.getBaseColorFactor())
+      .setMetallicFactor(from.getMetallicFactor())
+      .setRoughnessFactor(from.getRoughnessFactor())
+      .setAlphaMode(from.getAlphaMode());
+    const texture = from.getBaseColorTexture();
+    if (texture?.getImage()) {
+      const image = await sharp(texture.getImage())
+        .resize(STEERING_TEXTURE, STEERING_TEXTURE, { fit: 'inside', withoutEnlargement: true })
+        .png()
+        .toBuffer();
+      material.setBaseColorTexture(
+        doc.createTexture(name).setImage(new Uint8Array(image)).setMimeType('image/png'),
+      );
+    }
+    mesh.addPrimitive(
+      doc
+        .createPrimitive()
+        .setMaterial(material)
+        .setAttribute('POSITION', copy(prim.getAttribute('POSITION'), 'VEC3'))
+        .setAttribute('NORMAL', copy(prim.getAttribute('NORMAL'), 'VEC3'))
+        .setAttribute('TEXCOORD_0', copy(prim.getAttribute('TEXCOORD_0'), 'VEC2'))
+        .setIndices(doc.createAccessor().setType('SCALAR').setArray(indices).setBuffer(buffer)),
+    );
+    tris += indices.length / 3;
+  }
+  scene.addChild(doc.createNode('steering').setTranslation(wheelCentre).setMesh(mesh));
+  console.log('steering', `${tris} triangles, ${steering.size} materials`);
 }
 
 {
