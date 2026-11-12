@@ -17,7 +17,8 @@ import { bearingFor, geoProjector, lightAt, type CircuitGeo } from '../../lib/da
 import { usePlaybackNow } from '../../lib/session/hooks';
 import { MAP3D_VIEWS, useSettings, type Map3dView } from '../../lib/ui/settings';
 import { carFrameClock, useSession } from '../../lib/session/store';
-import { CarLayer, type CarPose } from './car-layer';
+import { CarLayer, type CarPose, type HeroPose } from './car-layer';
+import { steerAngle, type Metres } from './steering';
 import { MiniMap } from './MiniMap';
 
 /** Mapbox paints with plain CSS colours, not the theme's tokens. */
@@ -46,13 +47,12 @@ const RIDING: readonly Map3dView[] = ['chase', 'onboard'];
 /** Riding along, the camera comes far closer than anyone may zoom by hand. */
 const RIDE_ZOOM = 24;
 /**
- * Where the riding cameras sit: metres behind the car (negative: ahead), metres above the ground,
- * and how far they tilt from looking straight down (Mapbox allows up to 85°).
+ * Where the chase camera sits: metres behind the car, metres above the ground, and how far it
+ * tilts from looking straight down (Mapbox allows up to 85°). The onboard camera sits on the
+ * car's T-cam, above the driver's head, as on the broadcast.
  */
-const RIDE: Record<'chase' | 'onboard', { back: number; up: number; pitch: number }> = {
-  chase: { back: 12, up: 5, pitch: 72 },
-  onboard: { back: -0.6, up: 1.9, pitch: 83 },
-};
+const CHASE = { back: 12, up: 5, pitch: 72 };
+const ONBOARD_PITCH = 84;
 const VIEW_ICON: Record<Map3dView, LucideIcon> = {
   global: Globe,
   top: MapIcon,
@@ -541,6 +541,26 @@ export default function TrackMap3D({
       headings.set(num, deg);
       return deg;
     };
+    /** Metres east and north of the circuit's first point, for working out curves. */
+    const metres = ([lon, lat]: [number, number]): Metres => [
+      (lon - track[0]![0]) * cosLat * 111_320,
+      (lat - track[0]![1]) * 111_320,
+    ];
+    // The followed car's front wheels' angle, eased like its heading.
+    const steering = new Map<string, number>();
+    const steerOf = (num: string, samples: Parameters<typeof interpolatePosSmooth>[0], ease: number) => {
+      const pt = (dt: number) => {
+        const q = interpolatePosSmooth(samples, renderT + dt);
+        return q ? metres(place(q.x, q.y)) : undefined;
+      };
+      const [a, b, c] = [pt(-250), pt(0), pt(250)];
+      const target = a && b && c ? steerAngle(a, b, c) : undefined;
+      const was = steering.get(num) ?? 0;
+      const steer = target === undefined ? was : was + (target - was) * ease;
+      steering.set(num, steer);
+      return steer;
+    };
+    let renderT = 0;
     /** Moves the camera with the followed car: above it (heli), or in its wake (chase, onboard). */
     const camera = (at: [number, number], heading: number) => {
       if (view === 'heli') {
@@ -548,7 +568,9 @@ export default function TrackMap3D({
         return;
       }
       if (view !== 'chase' && view !== 'onboard') return;
-      const { back, up, pitch } = RIDE[view];
+      const tcam = carLayer.current?.tcam ?? { x: -0.18, z: 1.16 };
+      const { back, up, pitch } =
+        view === 'chase' ? CHASE : { back: -tcam.x, up: tcam.z + 0.04, pitch: ONBOARD_PITCH };
       const rad = (heading * Math.PI) / 180;
       const from: [number, number] = [
         at[0] - (Math.sin(rad) * back) / (111_320 * cosLat),
@@ -564,8 +586,9 @@ export default function TrackMap3D({
     let modelsKey = '';
     const frame = (ts: number) => {
       raf = win.requestAnimationFrame(frame);
-      const renderT = renderTime(ts);
-      if (renderT === undefined) return;
+      const t = renderTime(ts);
+      if (t === undefined) return;
+      renderT = t;
       const { telemetry } = useSession.getState();
       const zoom = map.getZoom();
       const close = zoom >= CLOSE;
@@ -583,6 +606,7 @@ export default function TrackMap3D({
         );
       };
       const cars: CarPose[] = [];
+      let hero: HeroPose | undefined;
       const nowMs = performance.now();
       // About a tenth of a second to settle on a new heading, whatever the frame rate.
       const ease = 1 - Math.exp(-(nowMs - last) / 100);
@@ -599,14 +623,16 @@ export default function TrackMap3D({
         };
         const heading = at && (close || followed) ? headingOf(num, at, ahead(), ease) : undefined;
         if (at && heading !== undefined && followed) camera(at, heading);
-        // Onboard, the selected car's own model would fill the camera.
-        if (at && close && heading !== undefined && !(followed && view === 'onboard') && inView(at))
-          cars.push({
+        const pose = at &&
+          heading !== undefined && {
             at,
             heading,
             color: colours.current.get(num)?.team ?? '#ffffff',
             tyre: colours.current.get(num)?.tyre ?? '#5b5d63',
-          });
+          };
+        // The followed car steers: its own model, with the front wheels and steering wheel turning.
+        if (pose && followed && (close || riding)) hero = { ...pose, steer: steerOf(num, samples, ease) };
+        else if (pose && close && inView(pose.at)) cars.push(pose);
         const key = at ? `${at[0].toFixed(7)},${at[1].toFixed(7)}` : '';
         if (key === placed.get(num)) continue;
         placed.set(num, key);
@@ -620,17 +646,20 @@ export default function TrackMap3D({
       }
       // The models only close up, and only when something moved: the same frame, no worker.
       const scale = modelScale(zoom);
-      const key = close
-        ? `${scale}:${cars.map((c) => `${c.at.join()},${c.heading.toFixed(1)},${c.color},${c.tyre}`).join()}`
-        : '';
+      const key =
+        close || hero
+          ? `${scale}:${[...cars, ...(hero ? [hero] : [])]
+              .map((c) => `${c.at.join()},${c.heading.toFixed(1)},${c.color},${c.tyre}`)
+              .join()}:${hero?.steer.toFixed(3)}`
+          : '';
       if (key !== modelsKey) {
         modelsKey = key;
-        carLayer.current?.setCars(cars, scale);
+        carLayer.current?.setCars(cars, riding ? 1 : scale, hero);
       }
     };
     raf = win.requestAnimationFrame(frame);
     return () => win.cancelAnimationFrame(raf);
-  }, [ready, place, track, view, selected]);
+  }, [ready, place, track, view, selected, riding]);
 
   const choose = (v: Map3dView) => {
     // Choosing the whole circuit again brings it back into view.

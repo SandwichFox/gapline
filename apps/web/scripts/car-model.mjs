@@ -7,8 +7,11 @@
 // The model's parts are sorted into the groups the map draws (car-layer.ts), each one mesh with
 // positions and normals only: the bodywork (painted in each team's colour, so the livery and its
 // decals go), the carbon parts, the tyres, the tyres' sidewall bands (rings added here, painted in
-// the compound's colour) and the bright details (rims, discs and a helmet). The cockpit's insides
-// go, and each group is simplified, so that a field of 22 cars stays light.
+// the compound's colour), the bright details (rims, discs and a helmet) and the steering wheel. The
+// rest of the cockpit's insides go, and each group is simplified, so that a field of 22 cars stays
+// light. The front wheels' parts and the steering wheel are meshes of their own, placed by their
+// node at the point they turn about, so that the map can steer them; an empty node, `tcam`, marks
+// the top of the T-cam above the driver's head, where the onboard camera sits.
 //
 // Output units are metres. The nose points along +x, +y is the car's left, +z is up, and the car
 // stands on z = 0, centred between its axles.
@@ -41,20 +44,24 @@ const GROUP = {
   'redbull_wheel_hub.007': 'details',
   'discs.007': 'details',
   'chrome.006': 'details',
+  'redbull_steeringwheel.004': 'steering',
 };
 /** How many triangles each group keeps, at most. */
-const BUDGET = { body: 14_000, carbon: 16_000, tyres: 4_000, details: 3_000 };
+const BUDGET = { body: 14_000, carbon: 16_000, tyres: 4_000, details: 3_000, steering: 2_000 };
 
 const io = new NodeIO();
 const input = await io.read(source);
 
 /** Each group's triangles, in the map's frame: flat lists of positions and normals. */
 const groups = Object.fromEntries(
-  ['body', 'carbon', 'tyres', 'details', 'bands'].map((g) => [g, { pos: [], nrm: [] }]),
+  ['body', 'carbon', 'tyres', 'details', 'bands', 'steering'].map((g) => [g, { pos: [], nrm: [] }]),
 );
 
 /** The model's frame (y up, nose along +z, +x to the car's left) to the map's. */
 const frame = ([x, y, z]) => [z, x, y];
+
+/** The T-cam: the small painted part on top of the airbox. */
+const tcam = { pos: [] };
 
 for (const node of input.getRoot().listNodes()) {
   const mesh = node.getMesh();
@@ -73,9 +80,12 @@ for (const node of input.getRoot().listNodes()) {
     const idx = prim.getIndices();
     const count = idx ? idx.getCount() : pos.getCount();
     const out = groups[group];
+    const isTcam = prim.getMaterial()?.getName() === 'redbull_color.005';
     for (let k = 0; k < count; k++) {
       const i = idx ? idx.getScalar(k) : k;
-      out.pos.push(...frame(apply(pos.getElement(i, []), 1)));
+      const at = frame(apply(pos.getElement(i, []), 1));
+      out.pos.push(...at);
+      if (isTcam) tcam.pos.push(...at);
       const n = frame(apply(nrm ? nrm.getElement(i, []) : [0, 1, 0], 0));
       const l = Math.hypot(...n) || 1;
       out.nrm.push(n[0] / l, n[1] / l, n[2] / l);
@@ -97,7 +107,7 @@ const box = (list) => {
 const tyres = box(groups.tyres.pos);
 const all = box(Object.values(groups).flatMap((g) => g.pos));
 const shift = [-(tyres.lo[0] + tyres.hi[0]) / 2, -(all.lo[1] + all.hi[1]) / 2, -tyres.lo[2]];
-for (const g of Object.values(groups))
+for (const g of [...Object.values(groups), tcam])
   for (let i = 0; i < g.pos.length; i += 3) for (let a = 0; a < 3; a++) g.pos[i + a] += shift[a];
 
 // The four wheels, from the tyres' triangles by quarter: centre, radius and outer face.
@@ -110,6 +120,9 @@ for (const front of [true, false])
       if (pos[i] > 0 === front && pos[i + 1] > 0 === left) pts.push(pos[i], pos[i + 1], pos[i + 2]);
     const { lo, hi } = box(pts);
     wheels.push({
+      front,
+      left,
+      y: (lo[1] + hi[1]) / 2,
       x: (lo[0] + hi[0]) / 2,
       z: (lo[2] + hi[2]) / 2,
       r: (hi[2] - lo[2]) / 2,
@@ -159,6 +172,47 @@ for (const w of wheels) {
     }
 }
 
+// The front wheels' tyres, rims and bands apart, each about its wheel's centre; and the steering
+// wheel about its own.
+/** Where each output mesh's node sits: the point its geometry is placed about. */
+const pivots = {};
+const take = (from, keep) => {
+  const out = { pos: [], nrm: [] };
+  const rest = { pos: [], nrm: [] };
+  for (let i = 0; i < from.pos.length; i += 9) {
+    const c = [0, 1, 2].map((a) => (from.pos[i + a] + from.pos[i + 3 + a] + from.pos[i + 6 + a]) / 3);
+    const to = keep(c) ? out : rest;
+    to.pos.push(...from.pos.slice(i, i + 9));
+    to.nrm.push(...from.nrm.slice(i, i + 9));
+  }
+  from.pos = rest.pos;
+  from.nrm = rest.nrm;
+  return out;
+};
+const about = (g, [px, py, pz]) => {
+  for (let i = 0; i < g.pos.length; i += 3) {
+    g.pos[i] -= px;
+    g.pos[i + 1] -= py;
+    g.pos[i + 2] -= pz;
+  }
+  return g;
+};
+for (const w of wheels.filter((w) => w.front)) {
+  const side = w.left ? 'fl' : 'fr';
+  const centre = [w.x, w.y, w.z];
+  const near = ([x, y, z]) => Math.hypot(x - w.x, z - w.z) < w.r + 0.05 && y > 0 === w.left && x > 0.8;
+  for (const part of ['tyres', 'details', 'bands']) {
+    groups[`${part}-${side}`] = about(take(groups[part], near), centre);
+    pivots[`${part}-${side}`] = centre;
+  }
+}
+{
+  const { lo, hi } = box(groups.steering.pos);
+  const centre = [0, 1, 2].map((a) => (lo[a] + hi[a]) / 2);
+  about(groups.steering, centre);
+  pivots.steering = centre;
+}
+
 // Each group welded and simplified on its own, then one mesh per group in the output.
 await MeshoptSimplifier.ready;
 const doc = new Document();
@@ -174,7 +228,7 @@ for (const [name, g] of Object.entries(groups)) {
     .setAttribute('NORMAL', accessor(work, workBuffer, new Float32Array(g.nrm)));
   work.createScene().addChild(work.createNode(name).setMesh(work.createMesh(name).addPrimitive(prim)));
   await work.transform(weld());
-  const budget = BUDGET[name];
+  const budget = BUDGET[name] ?? BUDGET[name.split('-')[0]] / 4;
   const tris = prim.getIndices().getCount() / 3;
   if (budget && tris > budget)
     await work.transform(simplify({ simplifier: MeshoptSimplifier, ratio: budget / tris, error: 0.01 }));
@@ -191,8 +245,19 @@ for (const [name, g] of Object.entries(groups)) {
         .setArray(indices.length > 65535 ? new Uint32Array(indices) : indices)
         .setBuffer(buffer),
     );
-  scene.addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(outPrim)));
+  scene.addChild(
+    doc
+      .createNode(name)
+      .setTranslation(pivots[name] ?? [0, 0, 0])
+      .setMesh(doc.createMesh(name).addPrimitive(outPrim)),
+  );
   console.log(name.padEnd(8), `${tris} → ${indices.length / 3} triangles`);
+}
+
+{
+  const { lo, hi } = box(tcam.pos);
+  scene.addChild(doc.createNode('tcam').setTranslation([(lo[0] + hi[0]) / 2, 0, hi[2]]));
+  console.log('tcam', ((lo[0] + hi[0]) / 2).toFixed(2), hi[2].toFixed(2));
 }
 
 const out = path.join(import.meta.dirname, '..', 'public', 'models');
