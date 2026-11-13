@@ -1387,12 +1387,27 @@
     "otherGame": "Otro juego F1 25 también está enviando datos a este servidor. Se ignora hasta que este deje de enviar.",
     "learningTrack": "Aprendiendo el circuito a partir de los coches…",
     "setup": {
+      "eyebrow": "Telemetría del juego",
       "title": "Esperando a F1 25",
       "intro": "Dirige la telemetría del juego a este servidor y empieza una sesión. El panel se abre solo.",
+      "tile": {
+        "game": "Juego",
+        "port": "Puerto UDP {{port}}",
+        "relay": "Relé",
+        "rate": "Paquetes"
+      },
+      "state": {
+        "off": "Desactivada",
+        "format": "Formato UDP {{format}}: elige 2025",
+        "receiving": "Recibiendo ({{rate}}/s)",
+        "waiting": "Esperando paquetes"
+      },
+      "relayReady": "Listo",
+      "relayOff": "Necesita ADMIN_TOKEN",
+      "recommended": "Recomendado",
+      "directLabel": "Opción A · Misma red",
+      "directTitle": "Directo a este servidor",
       "off": "La telemetría del juego está desactivada en este servidor (GAME_TELEMETRY=off).",
-      "waiting": "Aún no llega nada del juego. Escuchando en el puerto UDP {{port}}.",
-      "receiving": "Recibiendo del juego ({{rate}} paquetes/s). Esperando a que empiece una sesión…",
-      "wrongFormat": "Los paquetes llegan en formato UDP {{format}}. Pon UDP Format en 2025 en el juego.",
       "inGame": "En F1 25: Ajustes → Ajustes de telemetría",
       "udp": "UDP Telemetry",
       "on": "On",
@@ -1478,12 +1493,12 @@
       "partialTitle": "La grabación no cubre toda la sesión (entró tarde o salió antes)"
     },
     "relay": {
-      "title": "¿El servidor está en otro sitio? Envía por la conexión web",
+      "title": "Script de relé",
       "intro": "Si el juego no llega a este servidor por UDP (está en internet, o en un contenedor sin el puerto UDP), un pequeño script en tu PC de juego recoge la telemetría del juego y la envía a Gapline por la misma conexión que esta página.",
       "off": "El relé necesita un token de administrador: pon ADMIN_TOKEN en el servidor.",
       "step1": "Descarga el script del relé con tu token de administrador (el script lleva una clave propia, no el token de administrador).",
       "step2": "En el PC de juego (Windows), clic derecho en el archivo: \"Ejecutar con PowerShell\". Deja la ventana abierta mientras juegas.",
-      "step3": "En F1 25, pon UDP IP Address 127.0.0.1 y UDP Port 20777. El panel se abre cuando empieza una sesión.",
+      "step3": "En F1 25, pon Telemetría UDP activada, Modo de difusión UDP desactivado, dirección IP UDP 127.0.0.1 y puerto UDP 20777. La ventana del script muestra cuántos paquetes llegan del juego y qué revisar si no llega ninguno.",
       "download": "Descargar el script del relé",
       "downloaded": "Guardado como gapline-relay.ps1. Guárdalo para ti: su clave permite a cualquiera enviar datos del juego aquí.",
       "rotate": "Clave nueva",
@@ -1492,7 +1507,33 @@
       "wrongAdmin": "Ese token de administrador no es correcto.",
       "connected_one": "Relé conectado.",
       "connected_other": "{{count}} relés conectados.",
-      "note": "Unos 2 Mbit/s de subida a 20 Hz. Una consola puede enviar al PC de juego: arranca el script con -Lan y usa en el juego la dirección de ese PC."
+      "note": "Unos 2 Mbit/s de subida a 20 Hz. Una consola puede enviar al PC de juego: arranca el script con -Lan y usa en el juego la dirección de ese PC.",
+      "label": "Opción B · Por la conexión web"
+    },
+    "port": {
+      "off": "Desactivado",
+      "closed": "Cerrado",
+      "open": "Abierto",
+      "relay": "No hace falta",
+      "remote": "Probablemente inaccesible",
+      "quiet": "No llega nada",
+      "waiting": "Sin comprobar"
+    },
+    "advice": {
+      "closed": {
+        "title": "El puerto UDP {{port}} está cerrado en este servidor",
+        "text": "El servidor no pudo abrir el puerto ({{error}}). Puede que otro programa lo esté usando. Envía la telemetría por la conexión web con el script de relé."
+      },
+      "remote": {
+        "title": "El puerto UDP {{port}} probablemente no es accesible",
+        "text": "Abriste Gapline en {{host}}, a través de internet o de un proxy. Por esa vía, el UDP al puerto {{port}} rara vez llega al servidor. El script de relé en tu PC de juego envía la telemetría por la conexión de esta página."
+      },
+      "quiet": {
+        "title": "Nada en el puerto UDP {{port}} desde hace {{minutes}} min",
+        "text": "Si el juego ya está enviando, el puerto probablemente está cerrado: un cortafuegos, o un router o contenedor que no reenvía el puerto UDP {{port}}. Abre el puerto o usa el script de relé."
+      },
+      "container": "Gapline se ejecuta en un contenedor: publica también el puerto, por ejemplo '{{port}}:{{port}}/udp' en ports de docker-compose.yml.",
+      "useRelay": "Usar el script de relé"
     }
   },
   "summary": {
