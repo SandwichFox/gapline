@@ -200,9 +200,13 @@ test('watching stays on Live when the session ends', async ({ page }) => {
     const status = { ...(await res.json()), onAir: polls++ === 0 };
     await route.fulfill({ response: res, json: status });
   });
+  // The page's clock skips ahead to the next poll instead of waiting for it.
+  await page.clock.install();
   await page.goto('/');
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
-  await page.waitForRequest('**/api/status', { timeout: 20_000 });
+  const next = page.waitForRequest('**/api/status');
+  await page.clock.fastForward(15_000);
+  await next;
   await expect.poll(() => polls).toBeGreaterThan(1);
   await page.waitForTimeout(500);
   await expect(page).toHaveURL(/\/$/);

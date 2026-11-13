@@ -27,8 +27,10 @@ The game's UDP format is documented by EA in the "F1 25 UDP Specification". The 
 If the game can't reach the server with UDP (it runs on the internet, or in a container without the UDP port), a small script on the gaming PC takes the game's telemetry and sends it to Gapline over the web connection, the same HTTPS/WebSocket connection the dashboard uses. Browsers can't receive UDP themselves, so it takes this helper; Windows has everything it needs.
 
 1. Set `ADMIN_TOKEN` on the server: the script carries a key that lets anyone send game data, so only the admin can download it.
-2. On the Live page, switch to **F1 25**, open **Server somewhere else?** in the setup card, enter the admin token and download `gapline-relay.ps1`.
+2. On the Live page, switch to **F1 25**, enter the admin token in the **Relay script** card and download `gapline-relay.ps1`. The setup page puts the relay first and recommends it when the UDP port looks out of reach: the server could not open it, the page was opened over the internet or a proxy, or nothing has arrived for 45 seconds (in a container it also reminds you to publish the port).
 3. On the gaming PC, right-click the file: **Run with PowerShell**, and leave the window open while you play. (From a terminal: `powershell -ExecutionPolicy Bypass -File .\gapline-relay.ps1`.)
-4. In the game, set UDP IP Address `127.0.0.1` and UDP Port `20777`.
+4. In the game, set UDP Telemetry On, UDP Broadcast Mode Off, UDP IP Address `127.0.0.1` and UDP Port `20777`.
+
+The script window shows every few seconds how many packets come from the game and how many go on to Gapline. When nothing comes from the game it lists what to check: the telemetry settings above, the game picking them up (back in a session, or after a restart), and other telemetry apps such as SimHub holding the port. It listens on all of the PC's addresses, so it also hears the game when it sends to the PC's network address or as a broadcast, but without `-Lan` it only takes packets from the PC itself.
 
 The script only passes on the packets Gapline reads, about 2 Mbit/s of upload at a 20 Hz send rate. With `-Lan` it also takes telemetry from a console sending to the gaming PC. **New key** in the setup card (or `GAME_RELAY_KEY`) replaces the key; scripts downloaded before stop working.

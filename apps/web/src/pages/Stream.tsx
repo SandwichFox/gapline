@@ -43,6 +43,7 @@ const SIZES: Record<Widget | 'full', [number, number]> = {
   results: [900, 480],
   pits: [720, 130],
   championship: [380, 480],
+  prediction: [380, 480],
   telemetry: [400, 170],
   grid: [620, 520],
   title: [440, 240],
@@ -58,6 +59,7 @@ const HINTS: Partial<Record<Widget, string>> = {
   results: 'stream.resultsHint',
   pits: 'stream.pitsHint',
   championship: 'stream.championshipHint',
+  prediction: 'stream.predictionHint',
   telemetry: 'stream.telemetryHint',
   grid: 'stream.gridHint',
   title: 'stream.titleHint',
@@ -81,6 +83,7 @@ const EXAMPLES: Record<
   results: { at: 'end' },
   pits: { lap: 10, after: 30 },
   championship: { lap: 12 },
+  prediction: { lap: 12 },
   telemetry: { lap: 5, extra: { driver: undefined } },
   grid: {},
   title: { lap: 12 },
@@ -388,6 +391,7 @@ function WidgetInspector({
         {count(t('stream.top'), o.top, (top) => update({ top }))}
       </>
     ),
+    prediction: count(t('stream.top'), o.top, (top) => update({ top })),
     telemetry: carPicks(o.driver ? [o.driver] : [], 1, t('stream.driverAuto'), ([driver]) =>
       update({ driver }),
     ),

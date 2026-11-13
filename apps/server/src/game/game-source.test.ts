@@ -100,6 +100,8 @@ describe('the game source', () => {
     new DataView(p.buffer, p.byteOffset).setUint16(0, 2024, true);
     source.receive(p);
     expect(source.game).toMatchObject({ receiving: true, wrongFormat: 2024 });
+    // Not over UDP: nothing about the port yet.
+    expect(source.game.lastUdpAt).toBeUndefined();
     expect(source.timeline).toBeUndefined();
   });
 
@@ -115,6 +117,26 @@ describe('the game source', () => {
     socket.close();
     expect(tl.meta?.sessionName).toBe('Race');
     expect(source.game).toMatchObject({ listening: true, receiving: true, port: source.port });
+    // Packets over UDP show that the port is reachable.
+    expect(source.game.lastUdpAt).toBeGreaterThan(0);
+    expect(source.game.listeningSince).toBeLessThanOrEqual(source.game.lastUdpAt!);
     expect(source.status.connected).toBe(true);
+  });
+
+  it('says when it cannot open the UDP port', async () => {
+    const taken = dgram.createSocket('udp4');
+    await new Promise<void>((r) => taken.bind(0, '127.0.0.1', r));
+    const busy = new GameSource(
+      { host: '127.0.0.1', port: taken.address().port },
+      store,
+      new TrackStore(path.join(dir, 'game', 'tracks')),
+      silentLogger,
+    );
+    busy.start();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(busy.game).toMatchObject({ listening: false, error: expect.stringContaining('EADDRINUSE') });
+    expect(busy.game.listeningSince).toBeUndefined();
+    await busy.stop();
+    taken.close();
   });
 });

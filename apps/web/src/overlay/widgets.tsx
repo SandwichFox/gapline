@@ -50,6 +50,8 @@ import { pickBattle } from './battle';
 import { autoCars, lapLimit, lapView, sessionEnd, splitGap, standing, type LapView } from './lap';
 import { LAP_CARS, type OverlayOptions, type Widget } from './params';
 import { URGENCY } from './turns';
+import { usePrediction } from '../lib/session/prediction';
+import { pct } from '../components/panels/RacePrediction';
 
 export function OverlayWidget({ widget, o }: { widget: Widget; o: OverlayOptions }) {
   switch (widget) {
@@ -73,6 +75,8 @@ export function OverlayWidget({ widget, o }: { widget: Widget; o: OverlayOptions
       return <PitWidget o={o} />;
     case 'championship':
       return <ChampionshipWidget o={o} />;
+    case 'prediction':
+      return <PredictionWidget o={o} />;
     case 'telemetry':
       return <TelemetryWidget o={o} />;
     case 'grid':
@@ -851,6 +855,64 @@ function ChampionshipWidget({ o }: { o: OverlayOptions }) {
             </li>
           );
         })}
+      </ol>
+    </section>
+  );
+}
+
+/**
+ * The race prediction: the likeliest winners with their chance of winning and of a podium, as
+ * worked out from the laps up to the playback position; a favourite further back takes the last
+ * row. Nothing outside races, and nothing before the first lap is done.
+ */
+function PredictionWidget({ o }: { o: OverlayOptions }) {
+  const { t } = useTranslation();
+  const { current } = usePrediction();
+  const drivers = useSession((s) => s.state.topics.DriverList);
+  if (!current) return null;
+  const all = current.odds
+    .filter((e) => e.dnf < 1)
+    .map((e) => {
+      const d = drivers?.[e.num];
+      return {
+        ...e,
+        name: d?.Tla ?? e.num,
+        color: teamColor(d?.TeamColour),
+        fav: Boolean(d?.IsPlayer || (d?.Tla && o.favorites.includes(d.Tla))),
+      };
+    });
+  if (!all.length) return null;
+  const shown = all.slice(0, o.top);
+  const fav = all.findIndex((e) => e.fav);
+  if (fav >= o.top) shown[shown.length - 1] = all[fav]!;
+  return (
+    <section
+      className={panel(o, 'ov-board ov-champ')}
+      data-testid="ov-prediction"
+      style={{ '--ov-rows': shown.length } as CSSProperties}
+    >
+      <header className="ov-board-head ov-champ-head">
+        <Mark className="ov-mark" />
+        <span className="ov-strategy-title">{t('overlay.winChance')}</span>
+        <span className="ov-dim-text ml-auto pr-3 text-[0.75em]">{t('prediction.podium')}</span>
+      </header>
+      <ol className="ov-board-rows">
+        {shown.map((e, i) => (
+          <li
+            key={e.num}
+            data-testid="ov-prediction-row"
+            data-num={e.num}
+            className={`ov-row ${e.fav ? 'ov-fav' : ''}`}
+            style={{ transform: `translateY(${i * 100}%)` }}
+          >
+            <span className="ov-pos">{all.indexOf(e) + 1}</span>
+            <span className="ov-team" style={{ background: e.color }} />
+            <span className="ov-champ-name">{e.name}</span>
+            <span className="ov-champ-move" />
+            <span className="ov-gap">{pct(e.win)}</span>
+            <span className="ov-champ-gain ov-dim-text">{pct(e.podium)}</span>
+          </li>
+        ))}
       </ol>
     </section>
   );

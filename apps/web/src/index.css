@@ -2091,7 +2091,9 @@ h1,
   }
 }
 
-/* The 3D map's cars (TrackMap3D): a dot in the team's colour (--car) with the driver's code. */
+/* The 3D map's cars (TrackMap3D): a dot in the team's colour (--car) and a name pill as on the
+   broadcast's graphics: dark glass, a bar in the team's colour, the place and the driver's code.
+   The selected car's pill is in its team's colour. */
 .gl-car {
   position: relative;
   width: 14px;
@@ -2112,19 +2114,58 @@ h1,
 }
 .gl-car-label {
   position: absolute;
-  left: 15px;
-  bottom: 9px;
-  font: 700 11px/1 var(--font-sans, sans-serif);
+  left: 13px;
+  bottom: 11px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 8px 0 4px;
+  border-radius: 9999px;
+  background: rgb(14 14 20 / 0.82);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(6px);
   color: #fff;
-  text-shadow:
-    0 0 3px #000,
-    0 0 2px #000;
+  font: 700 11px/1 var(--font-display);
+  letter-spacing: 0.04em;
   white-space: nowrap;
   pointer-events: none;
+  transform-origin: left bottom;
 }
-/* Close up the cars are 3D models: only their codes stay as markers. */
+.gl-car-bar {
+  width: 4px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--car);
+}
+.gl-car-pos {
+  min-width: 0.9em;
+  color: rgb(255 255 255 / 0.6);
+  font-weight: 600;
+  text-align: right;
+}
+.gl-car-pos:empty {
+  display: none;
+}
+.gl-car[data-selected='true'] .gl-car-label {
+  background: color-mix(in srgb, var(--car) 72%, #000);
+  border-color: rgb(255 255 255 / 0.55);
+  transform: scale(1.12);
+}
+.gl-car[data-selected='true'] .gl-car-bar {
+  background: #fff;
+}
+.gl-car[data-selected='true'] .gl-car-pos {
+  color: rgb(255 255 255 / 0.85);
+}
+/* Close up the cars are 3D models: only their pills stay as markers, above the cars. */
 .gl-close .gl-car-dot {
   display: none;
+}
+.gl-close .gl-car-label {
+  left: -4px;
+  bottom: 16px;
 }
 
 /* The weather radar's Leaflet map, in the page's colours. */

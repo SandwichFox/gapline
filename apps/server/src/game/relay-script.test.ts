@@ -28,6 +28,17 @@ describe('the relay script', () => {
     expect(twice).toEqual([]);
   });
 
+  it('hears the game wherever it sends on this PC, and only this PC without -Lan', () => {
+    expect(script).toContain('[System.Net.IPAddress]::Any, $Port');
+    expect(script).toContain('if (-not $Lan -and -not $mine.Contains($from.Address.ToString()))');
+  });
+
+  it('says what arrives from the game and what to check when nothing does', () => {
+    expect(script).toContain('packets/s from F1 25, {2} packets/s to Gapline');
+    expect(script).toContain('UDP Broadcast Mode: Off');
+    expect(script).toContain('Set UDP Format to 2025');
+  });
+
   it('only sends the packets Gapline reads', () => {
     expect(RELAYED_PACKETS).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11]);
   });

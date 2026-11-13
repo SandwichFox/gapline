@@ -36,7 +36,7 @@ test('driver and starting grid panels', async ({ page }) => {
   await addPanel(page, 'Driver');
   const panel = page.getByTestId('driver-panel');
   await panel.getByLabel('Choose a driver').selectOption({ label: 'DUB' });
-  await expect(panel).toContainText('Jules DUBOIS');
+  await expect(panel.getByTestId('driver-header')).toContainText('DUBOIS');
   // The choice is the dashboard's selection: the grid highlights the same car.
   await expect(page.locator('[data-testid=grid-slot][data-driver=DUB]')).toHaveAttribute(
     'aria-pressed',
@@ -75,7 +75,7 @@ test('layouts can be saved under a name, and the dashboard goes fullscreen', asy
   // Back to the race layout, then key 7, the first saved layout, after a reload: Minimal's 4 panels.
   const panels = page.getByTestId('dashboard-grid').locator('section[data-testid^=panel-]');
   await page.keyboard.press('1');
-  await expect(panels).toHaveCount(12);
+  await expect(panels).toHaveCount(13);
   await page.reload();
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   await page.keyboard.press('7');

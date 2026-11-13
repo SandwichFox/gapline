@@ -1,158 +1,259 @@
-// Builds the 3D map's car (public/models/car-body.glb and car-wheels.glb): a plain open-wheel
-// race car of boxes and cylinders, our own and no particular team's. The body is white so the
-// map can paint it in the team's colour; the wheels are a model of their own, so they stay dark.
+// Builds the 3D map's car (public/models/car.glb) from the "2026 Redbull RB22" model by Dave Love
+// (https://sketchfab.com/3d-models/2026-redbull-rb22-0a3d24a58e0549d591a5a48c22eec383,
+// CC BY 4.0). Download it from Sketchfab as glTF, unpack it and run:
 //
-//   node scripts/car-model.mjs
+//   node scripts/car-model.mjs path/to/scene.gltf
 //
-// Units are metres, glTF axes: x forward (the nose), y up, z to the side. About 5.6 × 2 m.
+// The model's parts are sorted into the groups the map draws (car-layer.ts), each one mesh with
+// positions and normals only: the bodywork (painted in each team's colour, so the livery and its
+// decals go), the carbon parts, the tyres, the tyres' sidewall bands (rings added here, painted in
+// the compound's colour) and the bright details (rims, discs and a helmet). The cockpit's insides
+// go, and each group is simplified, so that a field of 22 cars stays light. The front wheels' parts
+// are meshes of their own, placed by their node at the point they turn about, so that the map can
+// steer them; an empty node, `tcam`, marks the top of the T-cam above the driver's head, where the
+// onboard camera sits.
+//
+// Output units are metres. The nose points along +x, +y is the car's left, +z is up, and the car
+// stands on z = 0, centred between its axles.
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { Document, NodeIO } from '@gltf-transform/core';
+import { simplify, weld } from '@gltf-transform/functions';
+import { MeshoptSimplifier } from 'meshoptimizer';
+import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
-/** Triangles with flat normals, built from boxes and cylinders. */
-class Mesh {
-  pos = [];
-  nrm = [];
-  /** A triangle a-b-c (anticlockwise seen from outside). */
-  tri(a, b, c) {
-    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-    const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    const l = Math.hypot(...n) || 1;
-    for (const p of [a, b, c]) {
-      this.pos.push(...p);
-      this.nrm.push(n[0] / l, n[1] / l, n[2] / l);
-    }
-  }
-  /** A quad a-b-c-d (anticlockwise seen from outside). */
-  quad(a, b, c, d) {
-    this.tri(a, b, c);
-    this.tri(a, c, d);
-  }
-  /** A box from [x0, y0, z0] to [x1, y1, z1]; `taper` narrows its front (+x) end, a factor of z. */
-  box([x0, y0, z0], [x1, y1, z1], taper = 1) {
-    const zc = (z0 + z1) / 2;
-    const zf = (z) => zc + (z - zc) * taper;
-    const p = (x, y, z) => [x, y, x === x1 ? zf(z) : z];
-    const c = [
-      p(x0, y0, z0),
-      p(x1, y0, z0),
-      p(x1, y1, z0),
-      p(x0, y1, z0),
-      p(x0, y0, z1),
-      p(x1, y0, z1),
-      p(x1, y1, z1),
-      p(x0, y1, z1),
-    ];
-    const f = (a, b, cc, d) => this.quad(c[a], c[b], c[cc], c[d]);
-    f(0, 3, 2, 1); // z0 side
-    f(4, 5, 6, 7); // z1 side
-    f(0, 1, 5, 4); // bottom
-    f(3, 7, 6, 2); // top
-    f(0, 4, 7, 3); // back
-    f(1, 2, 6, 5); // front
-  }
-  /** A wheel: a cylinder along z, centred at [x, y, z]. */
-  wheel([x, y, z], r, w, n = 20) {
-    const ring = (dz) =>
-      Array.from({ length: n }, (_, i) => {
-        const a = (i / n) * 2 * Math.PI;
-        return [x + r * Math.cos(a), y + r * Math.sin(a), z + dz];
-      });
-    const a = ring(-w / 2);
-    const b = ring(w / 2);
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n;
-      this.quad(a[i], a[j], b[j], b[i]);
-      // The caps: wedges to the centre.
-      this.tri([x, y, z - w / 2], a[j], a[i]);
-      this.tri([x, y, z + w / 2], b[i], b[j]);
+const source = process.argv[2];
+if (!source) {
+  console.error('usage: node scripts/car-model.mjs path/to/scene.gltf');
+  process.exit(1);
+}
+
+/** Which group each of the model's materials goes to (left out: the cockpit and the decals). */
+const GROUP = {
+  'redbull_paint.007': 'body',
+  'redbull_color.005': 'body',
+  'redbull_carbon1.007': 'carbon',
+  'redbull_carbon2.007': 'carbon',
+  'redbull_carbon3.007': 'carbon',
+  'redbull_detail.007': 'carbon',
+  'generics2.007': 'carbon',
+  'redbull_mirror_right.005': 'carbon',
+  'glass.005': 'carbon',
+  'rear_light_2.007': 'carbon',
+  'sidewall.007': 'tyres',
+  'redbull_wheel_hub.007': 'details',
+  'discs.007': 'details',
+};
+/** How many triangles each group keeps, at most. */
+const BUDGET = { body: 14_000, carbon: 16_000, tyres: 4_000, details: 3_000 };
+
+const io = new NodeIO();
+const input = await io.read(source);
+
+/** Each group's triangles, in the map's frame: flat lists of positions and normals. */
+const groups = Object.fromEntries(
+  ['body', 'carbon', 'tyres', 'details', 'bands'].map((g) => [g, { pos: [], nrm: [] }]),
+);
+
+/** The model's frame (y up, nose along +z, +x to the car's left) to the map's. */
+const frame = ([x, y, z]) => [z, x, y];
+
+/** The T-cam: the small painted part on top of the airbox. */
+const tcam = { pos: [] };
+
+for (const node of input.getRoot().listNodes()) {
+  const mesh = node.getMesh();
+  if (!mesh) continue;
+  const m = node.getWorldMatrix();
+  const apply = ([x, y, z], w) => [
+    m[0] * x + m[4] * y + m[8] * z + m[12] * w,
+    m[1] * x + m[5] * y + m[9] * z + m[13] * w,
+    m[2] * x + m[6] * y + m[10] * z + m[14] * w,
+  ];
+  for (const prim of mesh.listPrimitives()) {
+    const group = GROUP[prim.getMaterial()?.getName() ?? ''];
+    if (!group) continue;
+    const pos = prim.getAttribute('POSITION');
+    const nrm = prim.getAttribute('NORMAL');
+    const idx = prim.getIndices();
+    const count = idx ? idx.getCount() : pos.getCount();
+    const out = groups[group];
+    const isTcam = prim.getMaterial()?.getName() === 'redbull_color.005';
+    for (let k = 0; k < count; k++) {
+      const i = idx ? idx.getScalar(k) : k;
+      const at = frame(apply(pos.getElement(i, []), 1));
+      out.pos.push(...at);
+      if (isTcam) tcam.pos.push(...at);
+      const n = frame(apply(nrm ? nrm.getElement(i, []) : [0, 1, 0], 0));
+      const l = Math.hypot(...n) || 1;
+      out.nrm.push(n[0] / l, n[1] / l, n[2] / l);
     }
   }
 }
 
-function glb(mesh, color, name) {
-  const pos = new Float32Array(mesh.pos);
-  const nrm = new Float32Array(mesh.nrm);
-  const count = pos.length / 3;
-  const min = [Infinity, Infinity, Infinity];
-  const max = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < count; i++)
-    for (let k = 0; k < 3; k++) {
-      min[k] = Math.min(min[k], pos[i * 3 + k]);
-      max[k] = Math.max(max[k], pos[i * 3 + k]);
+// Stand the car on the ground, centred between its axles (the tyres' middle) and side to side.
+const box = (list) => {
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < list.length; i += 3)
+    for (let a = 0; a < 3; a++) {
+      lo[a] = Math.min(lo[a], list[i + a]);
+      hi[a] = Math.max(hi[a], list[i + a]);
     }
-  // Mapbox reads only indexed primitives.
-  const idx = Uint16Array.from({ length: count }, (_, i) => i);
-  const idxBytes = Buffer.from(idx.buffer);
-  const bin = Buffer.concat([
-    Buffer.from(pos.buffer),
-    Buffer.from(nrm.buffer),
-    idxBytes,
-    Buffer.alloc((4 - (idxBytes.length % 4)) % 4),
-  ]);
-  const json = {
-    asset: { version: '2.0', generator: 'gapline scripts/car-model.mjs' },
-    scene: 0,
-    scenes: [{ nodes: [0] }],
-    nodes: [{ mesh: 0, name }],
-    meshes: [{ name, primitives: [{ attributes: { POSITION: 0, NORMAL: 1 }, indices: 2, material: 0 }] }],
-    materials: [
-      { name, pbrMetallicRoughness: { baseColorFactor: color, metallicFactor: 0.2, roughnessFactor: 0.5 } },
-    ],
-    buffers: [{ byteLength: bin.length }],
-    bufferViews: [
-      { buffer: 0, byteOffset: 0, byteLength: pos.byteLength, target: 34962 },
-      { buffer: 0, byteOffset: pos.byteLength, byteLength: nrm.byteLength, target: 34962 },
-      { buffer: 0, byteOffset: pos.byteLength + nrm.byteLength, byteLength: idx.byteLength, target: 34963 },
-    ],
-    accessors: [
-      { bufferView: 0, componentType: 5126, count, type: 'VEC3', min, max },
-      { bufferView: 1, componentType: 5126, count, type: 'VEC3' },
-      { bufferView: 2, componentType: 5123, count, type: 'SCALAR' },
-    ],
-  };
-  const pad = (b, fill) => Buffer.concat([b, Buffer.alloc((4 - (b.length % 4)) % 4, fill)]);
-  const j = pad(Buffer.from(JSON.stringify(json)), 0x20);
-  const d = pad(bin, 0);
-  const header = Buffer.alloc(12);
-  header.writeUInt32LE(0x46546c67, 0);
-  header.writeUInt32LE(2, 4);
-  header.writeUInt32LE(12 + 8 + j.length + 8 + d.length, 8);
-  const chunk = (b, type) => {
-    const h = Buffer.alloc(8);
-    h.writeUInt32LE(b.length, 0);
-    h.writeUInt32LE(type, 4);
-    return Buffer.concat([h, b]);
-  };
-  return Buffer.concat([header, chunk(j, 0x4e4f534a), chunk(d, 0x004e4942)]);
+  return { lo, hi };
+};
+const tyres = box(groups.tyres.pos);
+const all = box(Object.values(groups).flatMap((g) => g.pos));
+const shift = [-(tyres.lo[0] + tyres.hi[0]) / 2, -(all.lo[1] + all.hi[1]) / 2, -tyres.lo[2]];
+for (const g of [...Object.values(groups), tcam])
+  for (let i = 0; i < g.pos.length; i += 3) for (let a = 0; a < 3; a++) g.pos[i + a] += shift[a];
+
+// The four wheels, from the tyres' triangles by quarter: centre, radius and outer face.
+const wheels = [];
+for (const front of [true, false])
+  for (const left of [true, false]) {
+    const pts = [];
+    const { pos } = groups.tyres;
+    for (let i = 0; i < pos.length; i += 3)
+      if (pos[i] > 0 === front && pos[i + 1] > 0 === left) pts.push(pos[i], pos[i + 1], pos[i + 2]);
+    const { lo, hi } = box(pts);
+    wheels.push({
+      front,
+      left,
+      y: (lo[1] + hi[1]) / 2,
+      x: (lo[0] + hi[0]) / 2,
+      z: (lo[2] + hi[2]) / 2,
+      r: (hi[2] - lo[2]) / 2,
+      side: left ? hi[1] + 0.004 : lo[1] - 0.004,
+      out: left ? 1 : -1,
+    });
+  }
+
+// A band round each tyre's outer sidewall, for the compound's colour.
+for (const w of wheels) {
+  const n = 32;
+  const [r0, r1] = [w.r * 0.74, w.r * 0.88];
+  const at = (a, r) => [w.x + Math.cos(a) * r, w.side, w.z + Math.sin(a) * r];
+  for (let k = 0; k < n; k++) {
+    const a0 = (k / n) * 2 * Math.PI;
+    const a1 = ((k + 1) / n) * 2 * Math.PI;
+    const quad = [at(a0, r0), at(a0, r1), at(a1, r1), at(a1, r0)];
+    // Facing outwards: wound anticlockwise as seen from that side.
+    const tris = w.out > 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
+    for (const t of tris) {
+      groups.bands.pos.push(...quad[t]);
+      groups.bands.nrm.push(0, w.out, 0);
+    }
+  }
 }
 
-const body = new Mesh();
-body.box([-2.0, 0.12, -0.34], [1.2, 0.52, 0.34], 0.7); // monocoque
-body.box([-1.3, 0.12, -0.8], [0.45, 0.48, 0.8], 0.65); // sidepods
-body.box([1.2, 0.18, -0.24], [2.55, 0.46, 0.24], 0.45); // nose
-body.box([2.25, 0.06, -0.95], [2.8, 0.14, 0.95]); // front wing
-body.box([2.3, 0.06, -1.0], [2.75, 0.32, -0.95]); // front wing endplates
-body.box([2.3, 0.06, 0.95], [2.75, 0.32, 1.0]);
-body.box([-1.7, 0.48, -0.22], [-0.55, 0.92, 0.22], 0.5); // engine cover and airbox
-body.box([-2.45, 0.35, -0.04], [-2.25, 0.8, 0.04]); // rear wing pillar
-body.box([-2.75, 0.8, -0.52], [-2.2, 0.98, 0.52]); // rear wing
-body.box([-2.75, 0.3, -0.56], [-2.2, 1.02, -0.52]); // rear wing endplates
-body.box([-2.75, 0.3, 0.52], [-2.2, 1.02, 0.56]);
-body.box([-2.6, 0.08, -0.5], [-2.0, 0.2, 0.5]); // diffuser
+// A helmet in the cockpit, where the model has none: just ahead of the airbox, under the halo.
+{
+  const cx = 0.2;
+  const cz = 0.8;
+  const r = 0.14;
+  const rings = 12;
+  const segs = 16;
+  const p = (i, j) => {
+    const th = (i / rings) * Math.PI;
+    const ph = (j / segs) * 2 * Math.PI;
+    return [Math.sin(th) * Math.cos(ph), Math.sin(th) * Math.sin(ph), Math.cos(th)];
+  };
+  for (let i = 0; i < rings; i++)
+    for (let j = 0; j < segs; j++) {
+      const q = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)];
+      for (const t of [0, 1, 2, 0, 2, 3]) {
+        groups.details.pos.push(cx + q[t][0] * r, q[t][1] * r, cz + q[t][2] * r);
+        groups.details.nrm.push(...q[t]);
+      }
+    }
+}
 
-const wheels = new Mesh();
-for (const x of [1.8, -1.65])
-  for (const side of [-1, 1]) wheels.wheel([x, 0.36, side * 0.82], 0.36, x > 0 ? 0.36 : 0.42);
-// Cockpit and halo give the body its open-wheel silhouette while remaining unpainted.
-wheels.box([-0.55, 0.5, -0.22], [0.25, 0.57, 0.22]);
-wheels.box([-0.45, 0.64, -0.26], [0.35, 0.69, -0.21]);
-wheels.box([-0.45, 0.64, 0.21], [0.35, 0.69, 0.26]);
-wheels.box([0.29, 0.5, -0.035], [0.35, 0.69, 0.035]);
+// The front wheels' tyres, rims and bands apart, each about its wheel's centre.
+/** Where each output mesh's node sits: the point its geometry is placed about. */
+const pivots = {};
+const take = (from, keep) => {
+  const out = { pos: [], nrm: [] };
+  const rest = { pos: [], nrm: [] };
+  for (let i = 0; i < from.pos.length; i += 9) {
+    const c = [0, 1, 2].map((a) => (from.pos[i + a] + from.pos[i + 3 + a] + from.pos[i + 6 + a]) / 3);
+    const to = keep(c) ? out : rest;
+    to.pos.push(...from.pos.slice(i, i + 9));
+    to.nrm.push(...from.nrm.slice(i, i + 9));
+  }
+  from.pos = rest.pos;
+  from.nrm = rest.nrm;
+  return out;
+};
+const about = (g, [px, py, pz]) => {
+  for (let i = 0; i < g.pos.length; i += 3) {
+    g.pos[i] -= px;
+    g.pos[i + 1] -= py;
+    g.pos[i + 2] -= pz;
+  }
+  return g;
+};
+for (const w of wheels.filter((w) => w.front)) {
+  const side = w.left ? 'fl' : 'fr';
+  const centre = [w.x, w.y, w.z];
+  const near = ([x, y, z]) => Math.hypot(x - w.x, z - w.z) < w.r + 0.05 && y > 0 === w.left && x > 0.8;
+  for (const part of ['tyres', 'details', 'bands']) {
+    groups[`${part}-${side}`] = about(take(groups[part], near), centre);
+    pivots[`${part}-${side}`] = centre;
+  }
+}
 
-const out = path.join(import.meta.dirname, '../public/models');
+// Each group welded and simplified on its own, then one mesh per group in the output.
+await MeshoptSimplifier.ready;
+const doc = new Document();
+const buffer = doc.createBuffer();
+const scene = doc.createScene();
+for (const [name, g] of Object.entries(groups)) {
+  const work = new Document();
+  const workBuffer = work.createBuffer();
+  const accessor = (d, b, array) => d.createAccessor().setType('VEC3').setArray(array).setBuffer(b);
+  const prim = work
+    .createPrimitive()
+    .setAttribute('POSITION', accessor(work, workBuffer, new Float32Array(g.pos)))
+    .setAttribute('NORMAL', accessor(work, workBuffer, new Float32Array(g.nrm)));
+  work.createScene().addChild(work.createNode(name).setMesh(work.createMesh(name).addPrimitive(prim)));
+  await work.transform(weld());
+  const budget = BUDGET[name] ?? BUDGET[name.split('-')[0]] / 4;
+  const tris = prim.getIndices().getCount() / 3;
+  if (budget && tris > budget)
+    await work.transform(simplify({ simplifier: MeshoptSimplifier, ratio: budget / tris, error: 0.01 }));
+  const done = work.getRoot().listMeshes()[0].listPrimitives()[0];
+  const indices = done.getIndices().getArray();
+  const outPrim = doc
+    .createPrimitive()
+    .setAttribute('POSITION', accessor(doc, buffer, done.getAttribute('POSITION').getArray()))
+    .setAttribute('NORMAL', accessor(doc, buffer, done.getAttribute('NORMAL').getArray()))
+    .setIndices(
+      doc
+        .createAccessor()
+        .setType('SCALAR')
+        .setArray(indices.length > 65535 ? new Uint32Array(indices) : indices)
+        .setBuffer(buffer),
+    );
+  scene.addChild(
+    doc
+      .createNode(name)
+      .setTranslation(pivots[name] ?? [0, 0, 0])
+      .setMesh(doc.createMesh(name).addPrimitive(outPrim)),
+  );
+  console.log(name.padEnd(8), `${tris} → ${indices.length / 3} triangles`);
+}
+
+{
+  const { lo, hi } = box(tcam.pos);
+  scene.addChild(doc.createNode('tcam').setTranslation([(lo[0] + hi[0]) / 2, 0, hi[2]]));
+  console.log('tcam', ((lo[0] + hi[0]) / 2).toFixed(2), hi[2].toFixed(2));
+}
+
+const out = path.join(import.meta.dirname, '..', 'public', 'models');
 mkdirSync(out, { recursive: true });
-writeFileSync(path.join(out, 'car-body.glb'), glb(body, [1, 1, 1, 1], 'body'));
-writeFileSync(path.join(out, 'car-wheels.glb'), glb(wheels, [0.06, 0.06, 0.07, 1], 'wheels'));
-console.log('wrote', out);
+await io.write(path.join(out, 'car.glb'), doc);
+console.log(
+  'wheels',
+  wheels.map((w) => `${w.x.toFixed(2)},${w.side.toFixed(2)} r${w.r.toFixed(2)}`).join('  '),
+);
