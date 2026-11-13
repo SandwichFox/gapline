@@ -1387,12 +1387,27 @@
     "otherGame": "Anche un altro gioco F1 25 sta inviando dati a questo server. Viene ignorato finché questo non smette di inviare.",
     "learningTrack": "Apprendimento del circuito dalle vetture…",
     "setup": {
+      "eyebrow": "Telemetria del gioco",
       "title": "In attesa di F1 25",
       "intro": "Indirizza la telemetria del gioco a questo server, poi avvia una sessione. La dashboard si apre da sola.",
+      "tile": {
+        "game": "Gioco",
+        "port": "Porta UDP {{port}}",
+        "relay": "Relay",
+        "rate": "Pacchetti"
+      },
+      "state": {
+        "off": "Disattivata",
+        "format": "Formato UDP {{format}}: imposta 2025",
+        "receiving": "Ricezione ({{rate}}/s)",
+        "waiting": "In attesa di pacchetti"
+      },
+      "relayReady": "Pronto",
+      "relayOff": "Serve ADMIN_TOKEN",
+      "recommended": "Consigliato",
+      "directLabel": "Opzione A · Stessa rete",
+      "directTitle": "Diretto a questo server",
       "off": "La telemetria del gioco è disattivata su questo server (GAME_TELEMETRY=off).",
-      "waiting": "Ancora niente dal gioco. In ascolto sulla porta UDP {{port}}.",
-      "receiving": "Ricezione dal gioco ({{rate}} pacchetti/s). In attesa che inizi una sessione…",
-      "wrongFormat": "I pacchetti arrivano nel formato UDP {{format}}. Imposta UDP Format su 2025 nel gioco.",
       "inGame": "In F1 25: Impostazioni → Impostazioni telemetria",
       "udp": "UDP Telemetry",
       "on": "On",
@@ -1478,12 +1493,12 @@
       "partialTitle": "La registrazione non copre l’intera sessione (entrata in ritardo o uscita prima)"
     },
     "relay": {
-      "title": "Server altrove? Invia tramite la connessione web",
+      "title": "Script relay",
       "intro": "Se il gioco non raggiunge questo server via UDP (è su internet, o in un container senza la porta UDP), un piccolo script sul tuo PC da gioco prende la telemetria del gioco e la invia a Gapline tramite la stessa connessione di questa pagina.",
       "off": "Il relay richiede un token di amministrazione: imposta ADMIN_TOKEN sul server.",
       "step1": "Scarica lo script del relay con il tuo token di amministrazione (lo script contiene una chiave propria, non il token di amministrazione).",
       "step2": "Sul PC da gioco (Windows), clic destro sul file: \"Esegui con PowerShell\". Lascia la finestra aperta mentre giochi.",
-      "step3": "In F1 25, imposta UDP IP Address su 127.0.0.1 e UDP Port su 20777. La dashboard si apre appena inizia una sessione.",
+      "step3": "In F1 25 imposta Telemetria UDP attiva, Modalità broadcast UDP disattivata, indirizzo IP UDP 127.0.0.1 e porta UDP 20777. La finestra dello script mostra quanti pacchetti arrivano dal gioco e cosa controllare se non ne arriva nessuno.",
       "download": "Scarica lo script del relay",
       "downloaded": "Salvato come gapline-relay.ps1. Tienilo per te: la sua chiave permette a chiunque di inviare qui dati di gioco.",
       "rotate": "Nuova chiave",
@@ -1492,7 +1507,33 @@
       "wrongAdmin": "Quel token di amministrazione non è corretto.",
       "connected_one": "Relay connesso.",
       "connected_other": "{{count}} relay connessi.",
-      "note": "Circa 2 Mbit/s in upload a 20 Hz. Una console può inviare al PC da gioco: avvia lo script con -Lan e usa nel gioco l’indirizzo di quel PC."
+      "note": "Circa 2 Mbit/s in upload a 20 Hz. Una console può inviare al PC da gioco: avvia lo script con -Lan e usa nel gioco l’indirizzo di quel PC.",
+      "label": "Opzione B · Tramite la connessione web"
+    },
+    "port": {
+      "off": "Disattivata",
+      "closed": "Chiusa",
+      "open": "Aperta",
+      "relay": "Non serve",
+      "remote": "Probabilmente irraggiungibile",
+      "quiet": "Non arriva nulla",
+      "waiting": "Non ancora verificata"
+    },
+    "advice": {
+      "closed": {
+        "title": "La porta UDP {{port}} è chiusa su questo server",
+        "text": "Il server non è riuscito ad aprire la porta ({{error}}). Forse la usa un altro programma. Invia invece la telemetria tramite la connessione web con lo script relay."
+      },
+      "remote": {
+        "title": "La porta UDP {{port}} probabilmente non è raggiungibile",
+        "text": "Hai aperto Gapline su {{host}}, tramite internet o un proxy. Per questa via l'UDP verso la porta {{port}} arriva raramente al server. Lo script relay sul tuo PC da gioco invia invece la telemetria tramite la connessione di questa pagina."
+      },
+      "quiet": {
+        "title": "Niente sulla porta UDP {{port}} da {{minutes}} min",
+        "text": "Se il gioco sta già inviando, la porta è probabilmente chiusa: un firewall, oppure un router o container che non inoltra la porta UDP {{port}}. Apri la porta o usa lo script relay."
+      },
+      "container": "Gapline gira in un container: pubblica anche la porta, per esempio '{{port}}:{{port}}/udp' sotto ports in docker-compose.yml.",
+      "useRelay": "Usa lo script relay"
     }
   },
   "summary": {

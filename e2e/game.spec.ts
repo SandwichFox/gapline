@@ -15,8 +15,11 @@ test('the relay script for a server the game cannot reach, for the admin', async
   await page.goto('/');
   await page.getByTestId('source-game').click();
   const relay = page.getByTestId('game-relay');
-  await relay.locator('summary').click();
   await expect(relay).toContainText('right-click the file');
+  // Nothing says the UDP port is closed yet: the game's own settings come first.
+  await expect(page.getByTestId('game-port')).toHaveAttribute('data-state', 'waiting');
+  await expect(page.getByTestId('port-advice')).toHaveCount(0);
+  await expect(relay).not.toHaveAttribute('data-recommended');
   await relay.getByLabel('Admin token').fill('wrong');
   await relay.getByTestId('relay-download').click();
   await expect(relay.getByRole('status')).toHaveText('That admin token is not right.');
@@ -29,6 +32,24 @@ test('the relay script for a server the game cannot reach, for the admin', async
   const script = await fs.readFile((await file.path())!, 'utf8');
   expect(script).toMatch(/\$Server = 'ws:\/\/localhost:\d+\/ws\/game'/);
   expect(script).toMatch(/\$Key = '[\w-]{24}'/);
+});
+
+test('offers the relay script when the UDP port is closed', async ({ page, request }) => {
+  const status = (await (await request.get('/api/game/status')).json()) as Record<string, unknown>;
+  await page.route('/api/game/status', (route) =>
+    route.fulfill({ json: { ...status, listening: false, error: 'Error: bind EADDRINUSE 0.0.0.0:20777' } }),
+  );
+  await page.goto('/');
+  await page.getByTestId('source-game').click();
+  await expect(page.getByTestId('game-port')).toHaveAttribute('data-state', 'closed');
+  const advice = page.getByTestId('port-advice');
+  await expect(advice).toContainText('EADDRINUSE');
+  // The relay comes first, recommended, and the advice leads to it.
+  const relay = page.getByTestId('game-relay');
+  await expect(relay).toHaveAttribute('data-recommended');
+  await expect(page.locator('[data-testid="game-relay"] + [data-testid="game-direct"]')).toHaveCount(1);
+  await advice.getByTestId('port-advice-relay').click();
+  await expect(relay.getByTestId('relay-download')).toBeInViewport();
 });
 
 test('the game race on the dashboard, in an overlay, and as a replay', async ({ page, browser, request }) => {
