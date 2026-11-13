@@ -6,6 +6,8 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Headline font:** headings always use Saira; the Formula1 typeface is no longer picked up when
+  it is installed on the device.
 - **Traefik support:** `docker-compose.traefik.yml` runs the dashboard behind Traefik with HTTPS
   and WebSockets through Docker labels, and the new `TRUST_PROXY` setting limits which proxies may
   set the visitor's address and protocol.
