@@ -2066,5 +2066,12 @@
     "add": "Da guardare",
     "saved": "Salvata",
     "remove": "Togli da guardare"
+  },
+  "errorPage": {
+    "title": "Questa pagina ha riscontrato un errore",
+    "notFound": "Questa pagina non esiste",
+    "body": "Qualcosa in questa pagina non ha funzionato. Ricaricare di solito risolve; il resto dell'app continua a funzionare.",
+    "reload": "Ricarica pagina",
+    "home": "Torna alla home"
   }
 }

@@ -2066,5 +2066,12 @@
     "add": "Watch later",
     "saved": "Saved",
     "remove": "Remove from watch later"
+  },
+  "errorPage": {
+    "title": "This page ran into an error",
+    "notFound": "This page doesn't exist",
+    "body": "Something on this page failed. Reloading usually fixes it; the rest of the app keeps working.",
+    "reload": "Reload page",
+    "home": "Back to home"
   }
 }
