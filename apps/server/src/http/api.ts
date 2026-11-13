@@ -4,6 +4,7 @@ import type { DiskCache } from '../cache/disk-cache';
 import type { Config } from '../config';
 import type { GameSource } from '../game/game-source';
 import type { RelayKey } from '../game/relay';
+import type { GameSettingsStore } from '../game/settings';
 import { onAir, type LiveSource } from '../live/live-service';
 import type { RadioClips } from '../radio/clips';
 import type { RadioService } from '../radio/service';
@@ -41,6 +42,8 @@ export interface ApiDeps {
   game?: GameSource;
   /** The key game relays send with (when there is a game source). */
   relayKey?: RelayKey;
+  /** F1 25 settings from the admin page (with a game source). */
+  gameSettings?: GameSettingsStore;
   replays: ReplayService;
   store: SessionStore;
   tokens: TokenStore;
@@ -105,7 +108,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
       adminEnabled: Boolean(deps.config.adminToken),
       liveSource: deps.config.liveSource,
       build: buildInfo,
-      game: deps.game ? { enabled: true, receiving: deps.game.game.receiving } : null,
+      game: deps.game?.enabled ? { enabled: true, receiving: deps.game.game.receiving } : null,
       mapboxToken: deps.config.mapboxToken ?? null,
     };
   });

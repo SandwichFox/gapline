@@ -1517,7 +1517,8 @@
       "relay": "Inutile",
       "remote": "Probablement injoignable",
       "quiet": "Rien n'arrive",
-      "waiting": "Pas encore vérifié"
+      "waiting": "Pas encore vérifié",
+      "disabled": "Désactivé"
     },
     "advice": {
       "closed": {
@@ -1533,7 +1534,11 @@
         "text": "Si le jeu envoie déjà, le port est probablement fermé : un pare-feu, ou un routeur ou conteneur qui ne transmet pas le port UDP {{port}}. Ouvre le port ou utilise le script relais."
       },
       "container": "Gapline tourne dans un conteneur : publie aussi le port, par exemple '{{port}}:{{port}}/udp' sous ports dans docker-compose.yml.",
-      "useRelay": "Utiliser le script relais"
+      "useRelay": "Utiliser le script relais",
+      "disabled": {
+        "title": "Le port UDP {{port}} est désactivé sur ce serveur",
+        "text": "Seul le script relais envoie à ce serveur : la télémétrie du jeu passe par la connexion web. Le port UDP peut être réactivé sur la page d'administration."
+      }
     }
   },
   "summary": {
@@ -1745,7 +1750,31 @@
     "reconnectUnavailable": "Uniquement pour le live timing F1 (LIVE_SOURCE=f1).",
     "reconnectButton": "Reconnecter",
     "reconnectConfirm": "Se reconnecter au live timing F1 maintenant ?",
-    "reconnecting": "Reconnexion…"
+    "reconnecting": "Reconnexion…",
+    "gameCard": {
+      "title": "F1 25",
+      "enabled": "Télémétrie du jeu",
+      "enabledHint": "Le mode F1 25 de la page En direct. Désactivée : ni port UDP ni relais.",
+      "udp": "Port UDP ouvert",
+      "udpHint": "Désactivé garde le port fermé, pour un serveur que le jeu n'atteint pas (un VPS par exemple). Les relais envoient toujours.",
+      "port": "Port UDP",
+      "portHint": "Le port vers lequel le jeu envoie (Port UDP dans ses réglages de télémétrie).",
+      "portSave": "Enregistrer",
+      "portSaved": "Port UDP {{port}} enregistré.",
+      "stateOff": "La télémétrie du jeu est désactivée.",
+      "udpClosed": "Port UDP fermé. Seuls les relais peuvent envoyer.",
+      "udpError": "Impossible d'ouvrir le port : {{error}}",
+      "udpReceiving": "À l'écoute sur le port UDP {{port}} ; le jeu l'a atteint.",
+      "udpListening": "À l'écoute sur le port UDP {{port}} ; rien n'est encore arrivé.",
+      "udpOpening": "Ouverture du port…",
+      "relay": "Relais par la connexion web",
+      "relayHint": "Les PC de jeu envoient avec le script relais, par la même connexion que le tableau de bord. Désactivé : les relais connectés sont coupés.",
+      "source": "Réglages issus de",
+      "sourceCustom": "Définis ici ; ils priment sur l'environnement du serveur (.env) et survivent aux redémarrages.",
+      "sourceEnv": "L'environnement du serveur (.env) : télémétrie {{telemetry}}, UDP {{udp}}, port {{port}}.",
+      "reset": "Revenir au .env",
+      "resetDone": "Retour à l'environnement du serveur."
+    }
   },
   "drivers": {
     "title": "Pilotes",

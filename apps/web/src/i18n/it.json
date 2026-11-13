@@ -1517,7 +1517,8 @@
       "relay": "Non serve",
       "remote": "Probabilmente irraggiungibile",
       "quiet": "Non arriva nulla",
-      "waiting": "Non ancora verificata"
+      "waiting": "Non ancora verificata",
+      "disabled": "Disattivata"
     },
     "advice": {
       "closed": {
@@ -1533,7 +1534,11 @@
         "text": "Se il gioco sta già inviando, la porta è probabilmente chiusa: un firewall, oppure un router o container che non inoltra la porta UDP {{port}}. Apri la porta o usa lo script relay."
       },
       "container": "Gapline gira in un container: pubblica anche la porta, per esempio '{{port}}:{{port}}/udp' sotto ports in docker-compose.yml.",
-      "useRelay": "Usa lo script relay"
+      "useRelay": "Usa lo script relay",
+      "disabled": {
+        "title": "La porta UDP {{port}} è disattivata su questo server",
+        "text": "Solo lo script relay invia a questo server: la telemetria del gioco arriva tramite la connessione web. La porta UDP si può riattivare nella pagina di amministrazione."
+      }
     }
   },
   "summary": {
@@ -1745,7 +1750,31 @@
     "reconnectUnavailable": "Solo per il live timing F1 (LIVE_SOURCE=f1).",
     "reconnectButton": "Riconnetti",
     "reconnectConfirm": "Riconnettersi ora al live timing F1?",
-    "reconnecting": "Riconnessione…"
+    "reconnecting": "Riconnessione…",
+    "gameCard": {
+      "title": "F1 25",
+      "enabled": "Telemetria del gioco",
+      "enabledHint": "La modalità F1 25 della pagina Live. Disattivata: nessuna porta UDP, nessun relay.",
+      "udp": "Porta UDP aperta",
+      "udpHint": "Disattivata tiene chiusa la porta, per un server che il gioco non raggiunge (per esempio un VPS). I relay continuano a inviare.",
+      "port": "Porta UDP",
+      "portHint": "La porta a cui invia il gioco (Porta UDP nelle impostazioni della telemetria).",
+      "portSave": "Salva",
+      "portSaved": "Porta UDP {{port}} salvata.",
+      "stateOff": "La telemetria del gioco è disattivata.",
+      "udpClosed": "Porta UDP chiusa. Possono inviare solo i relay.",
+      "udpError": "Impossibile aprire la porta: {{error}}",
+      "udpReceiving": "In ascolto sulla porta UDP {{port}}; il gioco l'ha raggiunta.",
+      "udpListening": "In ascolto sulla porta UDP {{port}}; non è ancora arrivato nulla.",
+      "udpOpening": "Apertura della porta…",
+      "relay": "Relay tramite la connessione web",
+      "relayHint": "I PC da gioco inviano con lo script relay, tramite la stessa connessione della dashboard. Disattivato: i relay connessi vengono scollegati.",
+      "source": "Impostazioni da",
+      "sourceCustom": "Impostate qui; hanno la precedenza sull'ambiente del server (.env) e restano dopo un riavvio.",
+      "sourceEnv": "L'ambiente del server (.env): telemetria {{telemetry}}, UDP {{udp}}, porta {{port}}.",
+      "reset": "Torna al .env",
+      "resetDone": "Tornato all'ambiente del server."
+    }
   },
   "drivers": {
     "title": "Piloti",

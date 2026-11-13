@@ -13,6 +13,7 @@ import { forgetAdmin, readAdmin, storeAdmin } from '../../lib/data/admin';
 import { checkAdmin } from '../../lib/data/admin-api';
 import { ApiError, useServerStatus } from '../../lib/data/api';
 import { Button, Row, Rows } from '../settings/controls';
+import { GameCard } from './GameCard';
 import { AdminCard, MaintenanceCard, StatusCard, StatusTiles, StorageCard, WebhooksCard } from './cards';
 
 export function Admin() {
@@ -52,6 +53,7 @@ export function Admin() {
     content = (
       <>
         <StatusCard />
+        <GameCard />
         <StorageCard />
         <WebhooksCard />
         <MaintenanceCard />

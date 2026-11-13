@@ -5,6 +5,7 @@ import Fastify from 'fastify';
 import type { AdminSetting, AdminStorage, SessionMeta } from '@gapline/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TokenStore } from '../auth/f1tv-token';
+import { GameSettingsStore } from '../game/settings';
 import { LiveService } from '../live/live-service';
 import { SessionStore } from '../timeline/store';
 import { registerAdmin } from './admin';
@@ -182,5 +183,79 @@ describe('the admin page API', () => {
     const ok = await f1.app.inject({ method: 'POST', url: '/api/admin/live/reconnect', headers: auth });
     expect(ok.json()).toEqual({ ok: true });
     expect(reconnect).toHaveBeenCalled();
+  });
+});
+
+describe('the admin page F1 25 settings', () => {
+  let dir: string;
+  beforeEach(async () => {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gapline-admin-game-'));
+  });
+  afterEach(() => fs.rm(dir, { recursive: true, force: true }));
+
+  const ENV = { enabled: true, udp: true, port: 20777, relay: true };
+  async function server() {
+    const app = Fastify();
+    const gameSettings = await GameSettingsStore.load(dir, ENV);
+    const configure = vi.fn(async () => {});
+    const game = {
+      configure,
+      get game() {
+        return { enabled: gameSettings.current.enabled, port: gameSettings.current.port, relays: 0 };
+      },
+    };
+    registerAdmin(app, {
+      config: { adminToken: 'admin', dataDir: dir },
+      game,
+      gameSettings,
+      relayKey: {},
+    } as unknown as ApiDeps);
+    await app.ready();
+    return { app, configure };
+  }
+  const auth = { authorization: 'Bearer admin' };
+
+  it('needs the admin token', async () => {
+    const { app } = await server();
+    for (const method of ['GET', 'PUT', 'DELETE'] as const)
+      expect((await app.inject({ method, url: '/api/admin/game' })).statusCode).toBe(401);
+  });
+
+  it('switches the UDP port off, moves it and goes back to the environment', async () => {
+    const { app, configure } = await server();
+    expect((await app.inject({ url: '/api/admin/game', headers: auth })).json()).toMatchObject({
+      settings: ENV,
+      custom: false,
+      relayAvailable: true,
+    });
+    const off = await app.inject({
+      method: 'PUT',
+      url: '/api/admin/game',
+      headers: auth,
+      payload: { udp: false },
+    });
+    expect(off.json()).toMatchObject({ settings: { ...ENV, udp: false }, custom: true });
+    expect(configure).toHaveBeenLastCalledWith({ ...ENV, udp: false });
+
+    const moved = await app.inject({
+      method: 'PUT',
+      url: '/api/admin/game',
+      headers: auth,
+      payload: { port: 20800 },
+    });
+    expect(moved.json()).toMatchObject({ settings: { ...ENV, udp: false, port: 20800 } });
+
+    const reset = await app.inject({ method: 'DELETE', url: '/api/admin/game', headers: auth });
+    expect(reset.json()).toMatchObject({ settings: ENV, custom: false });
+    expect(configure).toHaveBeenLastCalledWith(ENV);
+  });
+
+  it('turns away settings that are not right', async () => {
+    const { app, configure } = await server();
+    for (const payload of [{ port: 0 }, { port: 70000 }, { port: '20777' }, { udp: 'off' }]) {
+      const res = await app.inject({ method: 'PUT', url: '/api/admin/game', headers: auth, payload });
+      expect(res.statusCode).toBe(400);
+    }
+    expect(configure).not.toHaveBeenCalled();
   });
 });
