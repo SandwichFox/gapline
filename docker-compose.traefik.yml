@@ -1,0 +1,33 @@
+# Runs Gapline behind an existing Traefik (v2 or v3) instead of publishing port 3000:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.traefik.yml up -d
+#
+# Set GAPLINE_HOST in .env to the dashboard's domain. Traefik must share the external
+# network named by TRAEFIK_NETWORK (default `proxy`) and have an entry point for HTTPS
+# (TRAEFIK_ENTRYPOINT, default `websecure`) and a certificate resolver (TRAEFIK_CERTRESOLVER,
+# default `letsencrypt`). WebSockets (/ws, the game relay) need no extra configuration.
+# Needs Docker Compose 2.24.4 or later for `!override`.
+services:
+  gapline:
+    ports: !override # The game's telemetry is UDP and goes straight to the host, not through Traefik.
+      - '20777:20777/udp'
+    environment:
+      # Forwarded headers (client address, https) are only trusted from private networks such as
+      # Docker's, where Traefik connects from.
+      TRUST_PROXY: ${TRUST_PROXY:-loopback,uniquelocal}
+    networks:
+      - default
+      - proxy
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: ${TRAEFIK_NETWORK:-proxy}
+      traefik.http.routers.gapline.rule: Host(`${GAPLINE_HOST:?Set GAPLINE_HOST in .env to the dashboard's domain}`)
+      traefik.http.routers.gapline.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
+      traefik.http.routers.gapline.tls: 'true'
+      traefik.http.routers.gapline.tls.certresolver: ${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      traefik.http.services.gapline.loadbalancer.server.port: '3000'
+
+networks:
+  proxy:
+    name: ${TRAEFIK_NETWORK:-proxy}
+    external: true
