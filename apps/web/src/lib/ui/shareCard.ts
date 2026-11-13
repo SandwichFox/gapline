@@ -25,7 +25,7 @@ const PAD = 56;
 /** Content area between the header and the footer. */
 const TOP = 184;
 const BOTTOM = 824;
-const DISPLAY_FONT = "'F1 Display', 'Saira Variable', 'Titillium Web', system-ui, sans-serif";
+const DISPLAY_FONT = "'Saira Variable', 'Titillium Web', system-ui, sans-serif";
 const BODY_FONT = "'Titillium Web', system-ui, sans-serif";
 
 const C = {

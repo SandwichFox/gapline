@@ -2,30 +2,10 @@
 
 /*
  * The F1 design, after formula1.com: its colours (the carbon blacks, warm whites and F1 red of its
- * design system) and its type. Headlines use F1's own Formula1 typeface where the device has it
- * installed (it is licensed, so the app doesn't ship it), else Saira; text is Titillium Web, as on
- * formula1.com. Dark is the default theme; light is selected via data-theme or the OS setting.
+ * design system) and its type: headlines in Saira, text in Titillium Web, as on formula1.com. F1's
+ * own Formula1 typeface is never used, even where the device has it installed. Dark is the default
+ * theme; light is selected via data-theme or the OS setting.
  */
-@font-face {
-  font-family: 'F1 Display';
-  font-weight: 100 450;
-  src: local('Formula1 Display Regular'), local('Formula1-Display-Regular');
-}
-@font-face {
-  font-family: 'F1 Display';
-  font-weight: 451 750;
-  src: local('Formula1 Display Bold'), local('Formula1-Display-Bold');
-}
-@font-face {
-  font-family: 'F1 Display';
-  font-weight: 751 1000;
-  src: local('Formula1 Display Black'), local('Formula1-Display-Black');
-}
-@font-face {
-  font-family: 'F1 Wide';
-  src: local('Formula1 Display Wide'), local('Formula1-Display-Wide');
-}
-
 :root {
   color-scheme: dark;
   --page: #15151e;
@@ -204,12 +184,12 @@
   --color-s-serious: var(--s-serious);
   --color-s-critical: var(--s-critical);
   --font-sans: 'Titillium Web', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'F1 Display', 'Saira Variable', 'Titillium Web', system-ui, sans-serif;
-  --font-wide: 'F1 Wide', 'Saira Variable', 'Titillium Web', system-ui, sans-serif;
+  --font-display: 'Saira Variable', 'Titillium Web', system-ui, sans-serif;
+  --font-wide: 'Saira Variable', 'Titillium Web', system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
 }
 
-/* Formula1 Wide, or Saira at its widest. */
+/* Saira at its widest. */
 @utility font-wide {
   font-family: var(--font-wide);
   font-stretch: 125%;
@@ -611,7 +591,7 @@ h1,
 }
 
 /* Stream overlays (OBS browser sources): a transparent page, the widgets drawn as TV graphics
-   (near-black panels, the Formula1 type, flags and labels in colour), as F1 TV's of 2025 exactly
+   (near-black panels, the display type, flags and labels in colour), as F1 TV's of 2025 exactly
    (data-look='f1tv', below) or on the app's own panels (data-look='app'). Sizes are in rem, so
    ?scale= resizes everything. */
 :root[data-overlay] {
