@@ -89,4 +89,25 @@ describe('a game relay', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(game.relays).toBe(0);
   });
+
+  it('lets relays go and turns new ones away once they are switched off', async () => {
+    const ws = await connect();
+    const ok = new Promise<string>((resolve) => ws.once('message', (m) => resolve(String(m))));
+    ws.send(key.value);
+    expect(await ok).toBe('ok');
+    const gone = closed(ws);
+    await game.configure({ enabled: true, udp: false, port: 0, relay: false });
+    expect(await gone).toBe(1008);
+    const late = await connect();
+    expect(await closed(late)).toBe(1008);
+
+    // UDP off, relays on: relays still send.
+    await game.configure({ enabled: true, udp: false, port: 0, relay: true });
+    const again = await connect();
+    const answer = new Promise<string>((resolve) => again.once('message', (m) => resolve(String(m))));
+    again.send(key.value);
+    expect(await answer).toBe('ok');
+    again.close();
+    await closed(again);
+  });
 });

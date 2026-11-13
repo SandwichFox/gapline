@@ -66,7 +66,16 @@ export function registerGameRelay(
   deps: { game: GameSource; key: RelayKey; log: Logger },
 ): void {
   const { game, key, log } = deps;
+  // Relays switched off on the admin page: the ones connected are let go.
+  const open = new Set<{ close(code: number, reason: string): void }>();
+  game.on('relays-off', () => {
+    for (const socket of open) socket.close(1008, 'relays off');
+  });
   app.get(RELAY_PATH, { websocket: true }, (socket, req) => {
+    if (!game.relayEnabled) {
+      socket.close(1008, 'relays off');
+      return;
+    }
     let authed = false;
     let second = 0;
     let count = 0;
@@ -79,6 +88,7 @@ export function registerGameRelay(
           return;
         }
         authed = true;
+        open.add(socket);
         clearTimeout(timer);
         game.relays++;
         log.info({ ip: req.ip }, 'game relay connected');
@@ -94,6 +104,7 @@ export function registerGameRelay(
     });
     socket.on('close', () => {
       clearTimeout(timer);
+      open.delete(socket);
       if (authed) {
         game.relays--;
         log.info({ ip: req.ip }, 'game relay disconnected');

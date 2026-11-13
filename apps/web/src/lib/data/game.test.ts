@@ -35,6 +35,10 @@ describe('udpPort', () => {
     expect(udpPort({ enabled: false, port: 20777 }, 'localhost', 0)).toBe('off');
   });
 
+  it('says when the UDP port is switched off and only relays send', () => {
+    expect(udpPort({ ...listening, udp: false, listening: false }, 'localhost', 0)).toBe('disabled');
+  });
+
   it('is closed when the server could not open the port', () => {
     expect(
       udpPort({ ...listening, listening: false, error: 'Error: bind EADDRINUSE' }, 'localhost', 0),

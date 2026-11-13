@@ -9,6 +9,7 @@ import type { AdminSetting } from '@gapline/core';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Config } from '../config';
 import { LiveService, onAir } from '../live/live-service';
+import { isGamePort, type GameSettings } from '../game/settings';
 import type { ApiDeps } from './api';
 import { SESSION_ID } from './session-id';
 import { sizeOf, storageUsage } from './storage';
@@ -36,6 +37,7 @@ export function serverSettings(config: Config): AdminSetting[] {
     { key: 'HOST', value: config.host },
     { key: 'PORT', value: String(config.port) },
     { key: 'GAME_TELEMETRY', value: on(config.game.enabled) },
+    { key: 'GAME_UDP', value: on(config.game.udp) },
     { key: 'GAME_UDP_HOST', value: config.game.host },
     { key: 'GAME_UDP_PORT', value: String(config.game.port) },
     { key: 'REMINDERS', value: on(config.reminders) },
@@ -53,7 +55,7 @@ export function serverSettings(config: Config): AdminSetting[] {
 }
 
 export function registerAdmin(app: FastifyInstance, deps: ApiDeps): void {
-  const { config, tokens, live, archive, store, replays, preparer } = deps;
+  const { config, tokens, live, archive, store, replays, preparer, game, gameSettings } = deps;
 
   /** Answers 404 without ADMIN_TOKEN and 401 without the right one; true when the request may go on. */
   const allowed = (req: FastifyRequest, reply: FastifyReply): boolean => {
@@ -142,5 +144,44 @@ export function registerAdmin(app: FastifyInstance, deps: ApiDeps): void {
     live.reconnect();
     app.log.info('live timing reconnect requested by the admin');
     return { ok: true };
+  });
+
+  // F1 25: telemetry on or off, the UDP port (open or closed, its number) and relays, changed while
+  // the server runs and kept over restarts; reset goes back to the environment's.
+  const gameView = () => ({
+    settings: gameSettings!.current,
+    defaults: gameSettings!.defaults,
+    custom: gameSettings!.custom,
+    relayAvailable: Boolean(deps.relayKey && config.adminToken),
+    status: game!.game,
+  });
+  app.get('/api/admin/game', async (req, reply) => {
+    if (!allowed(req, reply)) return;
+    if (!game || !gameSettings) return reply.code(404).send({ error: 'no game source' });
+    return gameView();
+  });
+  app.put<{ Body: Partial<GameSettings> }>('/api/admin/game', async (req, reply) => {
+    if (!allowed(req, reply)) return;
+    if (!game || !gameSettings) return reply.code(404).send({ error: 'no game source' });
+    const body = req.body ?? {};
+    const next = { ...gameSettings.current };
+    for (const key of ['enabled', 'udp', 'relay'] as const) {
+      if (body[key] === undefined) continue;
+      if (typeof body[key] !== 'boolean')
+        return reply.code(400).send({ error: `${key} must be true or false` });
+      next[key] = body[key];
+    }
+    if (body.port !== undefined) {
+      if (!isGamePort(body.port)) return reply.code(400).send({ error: 'port must be 1 to 65535' });
+      next.port = body.port;
+    }
+    await game.configure(await gameSettings.save(next));
+    return gameView();
+  });
+  app.delete('/api/admin/game', async (req, reply) => {
+    if (!allowed(req, reply)) return;
+    if (!game || !gameSettings) return reply.code(404).send({ error: 'no game source' });
+    await game.configure(await gameSettings.reset());
+    return gameView();
   });
 }

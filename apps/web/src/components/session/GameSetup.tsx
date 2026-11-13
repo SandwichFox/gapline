@@ -115,7 +115,7 @@ export function GameSetup() {
             />
           ) : null}
           <div className="grid items-start gap-6 lg:grid-cols-2">
-            {advised ? [relay, direct] : [direct, relay]}
+            {reach === 'disabled' ? relay : advised ? [relay, direct] : [direct, relay]}
           </div>
         </>
       )}

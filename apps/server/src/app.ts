@@ -14,6 +14,7 @@ import { registerPush } from './http/push';
 import { registerWebhooks } from './http/webhooks';
 import { GameSource, realCircuit } from './game/game-source';
 import { RelayKey, registerGameRelay } from './game/relay';
+import { GameSettingsStore } from './game/settings';
 import { TrackStore } from './game/track';
 import { LiveService, type LiveSource } from './live/live-service';
 import { SimulatedLive } from './live/simulated';
@@ -77,11 +78,19 @@ export async function buildApp(
 
   // Telemetry from the F1 25 game, a source of its own next to live timing. Push notifications
   // and radio stay with F1's live timing: alerts about the race you are driving would be noise.
+  // It is made even with GAME_TELEMETRY=off, so the admin page can switch it on; settings from the
+  // admin page take precedence over the environment's.
+  const gameSettings = await GameSettingsStore.load(config.dataDir, {
+    enabled: config.game.enabled,
+    udp: config.game.udp,
+    port: config.game.port,
+    relay: true,
+  });
   let game: GameSource | undefined;
   if (opts.game !== undefined) game = opts.game || undefined;
-  else if (config.game.enabled)
+  else
     game = new GameSource(
-      config.game,
+      { ...config.game, ...gameSettings.current },
       store,
       new TrackStore(path.join(config.dataDir, 'game', 'tracks')),
       log,
@@ -157,6 +166,7 @@ export async function buildApp(
     config,
     live,
     game,
+    gameSettings,
     relayKey,
     replays,
     store,
