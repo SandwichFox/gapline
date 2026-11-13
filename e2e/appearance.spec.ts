@@ -6,12 +6,9 @@ test("the F1 design's fonts and colours, and the options", async ({ page }) => {
   await page.goto('/settings#appearance');
   const root = page.locator('html');
   const panel = page.locator('#appearance');
-  // Titillium Web for text, the Formula1 face (Saira standing in) for headlines; F1 carbon panels.
+  // Titillium Web for text, Saira for headlines (never a locally installed Formula1 face); F1 carbon panels.
   await expect(page.locator('body')).toHaveCSS('font-family', /^"Titillium Web"/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS(
-    'font-family',
-    /^"F1 Display", "Saira Variable"/,
-  );
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /^"Saira Variable"/);
   await expect.poll(() => page.evaluate(() => document.fonts.check("600 16px 'Titillium Web'"))).toBe(true);
   await expect(panel).toHaveCSS('background-color', 'rgb(31, 31, 39)');
   await expect(panel).toHaveCSS('border-radius', '8px');
