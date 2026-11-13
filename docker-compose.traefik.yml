@@ -9,8 +9,10 @@
 # Needs Docker Compose 2.24.4 or later for `!override`.
 services:
   gapline:
-    ports: !override # The game's telemetry is UDP and goes straight to the host, not through Traefik.
-      - '20777:20777/udp'
+    ports: !override
+      # The game's telemetry is UDP and goes straight to the host, not through Traefik.
+      # Set GAME_UDP_PUBLISH=127.0.0.1 when every game sends through the relay.
+      - '${GAME_UDP_PUBLISH:-0.0.0.0}:20777:20777/udp'
     environment:
       # Forwarded headers (client address, https) are only trusted from private networks such as
       # Docker's, where Traefik connects from.
