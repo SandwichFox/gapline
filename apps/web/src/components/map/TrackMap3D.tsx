@@ -166,8 +166,10 @@ export default function TrackMap3D({
   /** The 3D models, drawn with three.js. */
   const carLayer = useRef<CarLayer | null>(null);
   const [error, setError] = useState<string>();
-  // Counts the styles loaded: the circuit's layers go on with each (0: none yet).
-  const [ready, setReady] = useState(0);
+  // The map whose style has loaded, anew with each style load: the circuit's layers go on with
+  // each. It names the map, because a map made again (another circuit) renders once with the
+  // old one's state before its own style has loaded, and Mapbox refuses layers until then.
+  const [ready, setReady] = useState<{ map: mapboxgl.Map } | null>(null);
 
   const toLonLat = useMemo(() => geoProjector(geo), [geo]);
   // Car positions, through the game's fit when they are in the game's frame.
@@ -290,7 +292,7 @@ export default function TrackMap3D({
         carLayer.current = layer;
         map.addLayer(layer);
       }
-      setReady((n) => n + 1);
+      setReady({ map });
     });
     // Close up, the models stand in for the dots (the codes stay).
     const zoomed = () => el.classList.toggle('gl-close', map.getZoom() >= CLOSE);
@@ -301,7 +303,7 @@ export default function TrackMap3D({
       placedMarkers.clear();
       mapRef.current = null;
       carLayer.current = null;
-      setReady(0);
+      setReady(null);
       map.remove();
     };
     // Recreating the map counts as another map load: only for another token or circuit.
@@ -310,8 +312,8 @@ export default function TrackMap3D({
 
   // The track, its status colour, yellow sectors and the line.
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !ready) return;
+    const map = ready?.map;
+    if (!map || map !== mapRef.current) return;
     const outline: Feature<LineString> = {
       type: 'Feature',
       properties: {},
@@ -401,8 +403,8 @@ export default function TrackMap3D({
     };
   }, [circuit.corners, toLonLat]);
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !ready) return;
+    const map = ready?.map;
+    if (!map || map !== mapRef.current) return;
     const source = map.getSource('gl-corners') as mapboxgl.GeoJSONSource | undefined;
     if (source) source.setData(corners);
     else {
@@ -431,8 +433,8 @@ export default function TrackMap3D({
 
   // The light preset, as the sun moves or as chosen.
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !ready) return;
+    const map = ready?.map;
+    if (!map || map !== mapRef.current) return;
     try {
       map.setConfigProperty('basemap', 'lightPreset', light);
     } catch {
@@ -450,8 +452,8 @@ export default function TrackMap3D({
     mapRef.current?.fitBounds(home.bounds, { padding: 40, bearing: home.bearing, pitch, duration });
   const viewKey = DRIVER_VIEWS.includes(view) ? `${view}:${selected}` : view;
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !ready) return;
+    const map = ready?.map;
+    if (!map || map !== mapRef.current) return;
     // Riding along, the camera is the car's: no dragging or zooming it away.
     for (const handler of [map.dragPan, map.dragRotate, map.scrollZoom, map.touchZoomRotate, map.keyboard])
       if (riding) handler.disable();
@@ -484,8 +486,8 @@ export default function TrackMap3D({
   // A marker per car: its team colour and code; clicking selects it.
   const cars = rows.filter((r) => !r.retired);
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !ready) return;
+    const map = ready?.map;
+    if (!map || map !== mapRef.current) return;
     const keep = new Set(cars.map((r) => r.num));
     for (const [num, m] of markers.current)
       if (!keep.has(num)) {
@@ -530,8 +532,8 @@ export default function TrackMap3D({
 
   // Move the cars every frame, and keep the selected one in view when following.
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !ready) return;
+    const map = ready?.map;
+    if (!map || map !== mapRef.current) return;
     const win = box.current?.ownerDocument.defaultView ?? window;
     const renderTime = carFrameClock();
     const placed = new Map<string, string>();
