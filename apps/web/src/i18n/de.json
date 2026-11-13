@@ -1517,7 +1517,8 @@
       "relay": "Nicht nötig",
       "remote": "Vermutlich nicht erreichbar",
       "quiet": "Es kommt nichts an",
-      "waiting": "Noch nicht geprüft"
+      "waiting": "Noch nicht geprüft",
+      "disabled": "Abgeschaltet"
     },
     "advice": {
       "closed": {
@@ -1533,7 +1534,11 @@
         "text": "Sendet das Spiel schon, ist der Port vermutlich geschlossen: eine Firewall, oder ein Router oder Container, der UDP-Port {{port}} nicht weiterleitet. Öffne den Port oder nimm das Relay-Skript."
       },
       "container": "Gapline läuft in einem Container: Gib den Port auch dort frei, z. B. '{{port}}:{{port}}/udp' unter ports in der docker-compose.yml.",
-      "useRelay": "Relay-Skript nutzen"
+      "useRelay": "Relay-Skript nutzen",
+      "disabled": {
+        "title": "UDP-Port {{port}} ist auf diesem Server abgeschaltet",
+        "text": "Hier sendet nur das Relay-Skript: Die Telemetrie des Spiels kommt über die Web-Verbindung. Den UDP-Port kannst du auf der Admin-Seite wieder einschalten."
+      }
     }
   },
   "summary": {
@@ -1745,7 +1750,31 @@
     "reconnectUnavailable": "Nur für F1-Live-Timing (LIVE_SOURCE=f1).",
     "reconnectButton": "Neu verbinden",
     "reconnectConfirm": "Jetzt neu mit dem F1-Live-Timing verbinden?",
-    "reconnecting": "Verbinde neu…"
+    "reconnecting": "Verbinde neu…",
+    "gameCard": {
+      "title": "F1 25",
+      "enabled": "Spiel-Telemetrie",
+      "enabledHint": "Der F1-25-Modus auf der Live-Seite. Aus: kein UDP-Port, keine Relays.",
+      "udp": "UDP-Port offen",
+      "udpHint": "Aus hält den Port geschlossen, für einen Server, den das Spiel nicht erreicht (z. B. ein VPS). Relays senden weiter.",
+      "port": "UDP-Port",
+      "portHint": "Der Port, an den das Spiel sendet (UDP-Port in den Telemetrie-Einstellungen).",
+      "portSave": "Speichern",
+      "portSaved": "UDP-Port {{port}} gespeichert.",
+      "stateOff": "Die Spiel-Telemetrie ist aus.",
+      "udpClosed": "UDP-Port geschlossen. Nur Relays können senden.",
+      "udpError": "Der Port ließ sich nicht öffnen: {{error}}",
+      "udpReceiving": "Lauscht auf UDP-Port {{port}}; das Spiel ist angekommen.",
+      "udpListening": "Lauscht auf UDP-Port {{port}}; noch nichts angekommen.",
+      "udpOpening": "Port wird geöffnet …",
+      "relay": "Relay über die Web-Verbindung",
+      "relayHint": "Spiele-PCs senden mit dem Relay-Skript über dieselbe Verbindung wie das Dashboard. Aus: verbundene Relays werden getrennt.",
+      "source": "Herkunft der Einstellungen",
+      "sourceCustom": "Hier gesetzt; sie haben Vorrang vor der Umgebung des Servers (.env) und bleiben nach einem Neustart.",
+      "sourceEnv": "Aus der Umgebung des Servers (.env): Telemetrie {{telemetry}}, UDP {{udp}}, Port {{port}}.",
+      "reset": "Zurück zur .env",
+      "resetDone": "Zurück zur Umgebung des Servers."
+    }
   },
   "drivers": {
     "title": "Fahrer",

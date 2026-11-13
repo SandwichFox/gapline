@@ -34,10 +34,18 @@ export interface GameSourceOptions {
   host: string;
   port: number;
   capture?: string;
+  /** Off: no UDP port and no relays until it is switched on (see `configure`). */
+  enabled?: boolean;
+  /** Listen on the UDP port; off leaves it closed, for a server only relays send to. */
+  udp?: boolean;
+  /** Game PCs may send over the web connection (with ADMIN_TOKEN). */
+  relay?: boolean;
 }
 
 export interface GameStatus {
   enabled: boolean;
+  /** The UDP port is meant to be open (off: only relays send). */
+  udp: boolean;
   listening: boolean;
   host: string;
   port: number;
@@ -106,7 +114,7 @@ export class GameSource extends EventEmitter implements LiveSource {
   private captureStart = 0;
 
   constructor(
-    private readonly opts: GameSourceOptions,
+    private opts: GameSourceOptions,
     private readonly store: SessionStore,
     private readonly tracks: TrackStore,
     private readonly log: Logger,
@@ -123,7 +131,8 @@ export class GameSource extends EventEmitter implements LiveSource {
   get game(): GameStatus {
     const meta = this.timeline?.meta;
     return {
-      enabled: true,
+      enabled: this.enabled,
+      udp: this.udpEnabled,
       listening: this.listening,
       host: this.opts.host,
       port: this.port,
@@ -142,29 +151,78 @@ export class GameSource extends EventEmitter implements LiveSource {
     };
   }
 
+  /** Telemetry is on: the UDP port is open (or being opened) and relays may send. */
+  get enabled(): boolean {
+    return this.opts.enabled !== false;
+  }
+
+  /** The UDP port is to be open. */
+  get udpEnabled(): boolean {
+    return this.enabled && this.opts.udp !== false;
+  }
+
+  /** Relays may send the game's packets over the web connection. */
+  get relayEnabled(): boolean {
+    return this.enabled && this.opts.relay !== false;
+  }
+
   start(): void {
     if (this.opts.capture) {
       fs.mkdirSync(path.dirname(this.opts.capture), { recursive: true });
       this.capture = fs.createWriteStream(this.opts.capture, { flags: 'a' });
       this.captureStart = Date.now();
     }
+    this.timer = setInterval(() => this.tick(Date.now()), FLUSH_MS);
+    if (this.udpEnabled) void this.listen();
+  }
+
+  /**
+   * Switches telemetry on or off, moves it to another UDP port, or turns relays on or off, while
+   * the server runs (from the admin page). Resolves once the port is open or has failed to open.
+   */
+  async configure(next: { enabled: boolean; udp: boolean; port: number; relay: boolean }): Promise<void> {
+    const moved = next.port !== this.opts.port;
+    const relayWas = this.relayEnabled;
+    this.opts = { ...this.opts, ...next };
+    if (relayWas && !this.relayEnabled) this.emit('relays-off');
+    if (!this.udpEnabled) this.unlisten();
+    else if (moved || !this.listening) await this.listen();
+    this.log.info(next, 'game telemetry settings changed');
+  }
+
+  private unlisten(): void {
+    this.socket?.close();
+    this.socket = undefined;
+    this.listening = false;
+    this.listeningSince = undefined;
+    this.lastUdpAt = undefined;
+    this.error = undefined;
+  }
+
+  private listen(): Promise<void> {
+    this.unlisten();
     const socket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
     this.socket = socket;
     socket.on('message', (buf) => {
       this.lastUdpAt = Date.now();
       this.receive(buf);
     });
-    socket.on('error', (err) => {
-      this.error = String(err);
-      this.listening = false;
-      this.log.error({ err: String(err), port: this.opts.port }, 'game telemetry socket failed');
+    return new Promise((resolve) => {
+      socket.on('error', (err) => {
+        if (this.socket !== socket) return;
+        this.error = String(err);
+        this.listening = false;
+        this.log.error({ err: String(err), port: this.opts.port }, 'game telemetry socket failed');
+        resolve();
+      });
+      socket.bind(this.opts.port, this.opts.host, () => {
+        if (this.socket !== socket) return resolve();
+        this.listening = true;
+        this.listeningSince = Date.now();
+        this.log.info({ host: this.opts.host, port: socket.address().port }, 'listening for F1 25 telemetry');
+        resolve();
+      });
     });
-    socket.bind(this.opts.port, this.opts.host, () => {
-      this.listening = true;
-      this.listeningSince = Date.now();
-      this.log.info({ host: this.opts.host, port: socket.address().port }, 'listening for F1 25 telemetry');
-    });
-    this.timer = setInterval(() => this.tick(Date.now()), FLUSH_MS);
   }
 
   /** The UDP port in use (the configured one, or the one picked for port 0). */
@@ -174,15 +232,14 @@ export class GameSource extends EventEmitter implements LiveSource {
 
   async stop(): Promise<void> {
     clearInterval(this.timer);
-    this.socket?.close();
-    this.socket = undefined;
-    this.listening = false;
+    this.unlisten();
     await this.recorder?.close();
     this.capture?.end();
   }
 
   /** One packet from the game (public for replaying captures and tests). */
   receive(buf: Uint8Array, t = Date.now()): void {
+    if (!this.enabled) return;
     this.lastPacketAt = t;
     this.count++;
     if (this.capture) {

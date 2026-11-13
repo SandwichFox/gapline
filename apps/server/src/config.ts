@@ -32,6 +32,8 @@ export interface Config {
   /** Telemetry from the F1 25 game, sent to this UDP port. */
   game: {
     enabled: boolean;
+    /** Listen on the UDP port (off: only relays send, for a server the game can't reach). */
+    udp: boolean;
     host: string;
     port: number;
     /** Writes every packet received to this file, to look into a session later (game:replay). */
@@ -92,6 +94,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     trustProxy: parseTrustProxy(env.TRUST_PROXY),
     game: {
       enabled: env.GAME_TELEMETRY !== 'off',
+      udp: env.GAME_UDP !== 'off',
       host: env.GAME_UDP_HOST ?? '0.0.0.0',
       port: gamePort,
       capture: env.GAME_CAPTURE || undefined,

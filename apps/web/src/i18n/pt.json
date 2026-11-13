@@ -1517,7 +1517,8 @@
       "relay": "Não é preciso",
       "remote": "Provavelmente inacessível",
       "quiet": "Nada chegando",
-      "waiting": "Ainda não verificada"
+      "waiting": "Ainda não verificada",
+      "disabled": "Desligada"
     },
     "advice": {
       "closed": {
@@ -1533,7 +1534,11 @@
         "text": "Se o jogo já está enviando, a porta provavelmente está fechada: um firewall, ou um roteador ou contêiner que não encaminha a porta UDP {{port}}. Abra a porta ou use o script de relay."
       },
       "container": "O Gapline roda em um contêiner: publique a porta também, por exemplo '{{port}}:{{port}}/udp' em ports no docker-compose.yml.",
-      "useRelay": "Usar o script de relay"
+      "useRelay": "Usar o script de relay",
+      "disabled": {
+        "title": "A porta UDP {{port}} está desligada neste servidor",
+        "text": "Só o script de relay envia para este servidor: a telemetria do jogo chega pela conexão web. A porta UDP pode ser religada na página de administração."
+      }
     }
   },
   "summary": {
@@ -1745,7 +1750,31 @@
     "reconnectUnavailable": "Só para o live timing da F1 (LIVE_SOURCE=f1).",
     "reconnectButton": "Religar",
     "reconnectConfirm": "Religar agora ao live timing da F1?",
-    "reconnecting": "A religar…"
+    "reconnecting": "A religar…",
+    "gameCard": {
+      "title": "F1 25",
+      "enabled": "Telemetria do jogo",
+      "enabledHint": "O modo F1 25 da página Ao vivo. Desligada: sem porta UDP e sem relays.",
+      "udp": "Porta UDP aberta",
+      "udpHint": "Desligada mantém a porta fechada, para um servidor que o jogo não alcança (um VPS, por exemplo). Os relays continuam enviando.",
+      "port": "Porta UDP",
+      "portHint": "A porta para a qual o jogo envia (Porta UDP nas configurações de telemetria).",
+      "portSave": "Salvar",
+      "portSaved": "Porta UDP {{port}} salva.",
+      "stateOff": "A telemetria do jogo está desligada.",
+      "udpClosed": "Porta UDP fechada. Só os relays podem enviar.",
+      "udpError": "Não foi possível abrir a porta: {{error}}",
+      "udpReceiving": "Escutando na porta UDP {{port}}; o jogo chegou até ela.",
+      "udpListening": "Escutando na porta UDP {{port}}; nada chegou ainda.",
+      "udpOpening": "Abrindo a porta…",
+      "relay": "Relay pela conexão web",
+      "relayHint": "PCs de jogo enviam com o script de relay, pela mesma conexão do painel. Desligado: relays conectados são desconectados.",
+      "source": "Configurações de",
+      "sourceCustom": "Definidas aqui; têm prioridade sobre o ambiente do servidor (.env) e continuam após reiniciar.",
+      "sourceEnv": "O ambiente do servidor (.env): telemetria {{telemetry}}, UDP {{udp}}, porta {{port}}.",
+      "reset": "Voltar ao .env",
+      "resetDone": "De volta ao ambiente do servidor."
+    }
   },
   "drivers": {
     "title": "Pilotos",

@@ -61,7 +61,8 @@ the destination IP address and port 20777. The destination must be the server's 
 as reachable from the gaming device. Check that the firewall permits UDP and that another
 telemetry application has not taken the same port.
 
-Docker must publish `20777:20777/udp`. If the server cannot be reached by UDP, use the
+Docker must publish `20777:20777/udp`, and the **F1 25** card on the admin page must have
+the UDP port switched on (with the port the game sends to). If the server cannot be reached by UDP, use the
 [remote relay](game-telemetry.md#server-somewhere-else-the-relay). To isolate dashboard behavior from game configuration,
 run `pnpm --filter @gapline/server game:demo` against a local running server.
 
