@@ -6,6 +6,16 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **F1 25 setup, redesigned:** the waiting page for the game has the red header of the other pages
+  with the game's, the UDP port's and the relay's state, and shows the two ways in side by side:
+  the game's telemetry settings straight to the server, and the relay script. When the UDP port
+  looks out of reach (the server could not open it, the page came over the internet or a proxy, or
+  nothing arrived for 45 seconds), a notice says why and the relay script comes first, recommended.
+- **Relay script fixes:** it now also hears the game when it sends to the PC's network address or
+  as a broadcast, shows how many packets come from the game besides those sent to Gapline, and
+  lists what to check in the game when nothing arrives, the wrong UDP format, or packets from
+  another device without `-Lan`.
+
 - **Replays, reworked:** the timeline shows how much happened on each lap as a heat strip, marks
   the key moments as dots and the session's chapters (start, safety cars, pit window, final laps,
   the flag, or qualifying's parts) as stops to jump to. Scrubbing seeks while dragging, pauses

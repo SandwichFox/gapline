@@ -54,8 +54,17 @@ export interface GameStatus {
   addresses: string[];
   /** Relays connected: game PCs sending their packets over the web connection (see relay.ts). */
   relays: number;
+  /** The last packet that came in over UDP (not from a relay): the port is reachable. */
+  lastUdpAt?: number;
+  /** When the UDP port opened. */
+  listeningSince?: number;
+  /** The server runs in a container, where the UDP port has to be published too. */
+  container: boolean;
   error?: string;
 }
+
+/** Docker and Podman leave these files in their containers. */
+export const IN_CONTAINER = ['/.dockerenv', '/run/.containerenv'].some((f) => fs.existsSync(f));
 
 /** A game track's real circuit from MultiViewer (cached on disk), when it has one. */
 export async function realCircuit(cache: DiskCache, trackId: number): Promise<RealCircuit | undefined> {
@@ -83,6 +92,8 @@ export class GameSource extends EventEmitter implements LiveSource {
   private timer?: NodeJS.Timeout;
   private listening = false;
   private lastPacketAt?: number;
+  private lastUdpAt?: number;
+  private listeningSince?: number;
   private wrongFormat?: number;
   /** The last packet of the session followed, and of another game that was ignored. */
   private sessionAt = 0;
@@ -124,6 +135,9 @@ export class GameSource extends EventEmitter implements LiveSource {
       session: meta ? { id: meta.id, name: `${meta.meetingName} · ${meta.sessionName}` } : undefined,
       addresses: lanAddresses(),
       relays: this.relays,
+      lastUdpAt: this.lastUdpAt,
+      listeningSince: this.listeningSince,
+      container: IN_CONTAINER,
       error: this.error,
     };
   }
@@ -136,13 +150,18 @@ export class GameSource extends EventEmitter implements LiveSource {
     }
     const socket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
     this.socket = socket;
-    socket.on('message', (buf) => this.receive(buf));
+    socket.on('message', (buf) => {
+      this.lastUdpAt = Date.now();
+      this.receive(buf);
+    });
     socket.on('error', (err) => {
       this.error = String(err);
+      this.listening = false;
       this.log.error({ err: String(err), port: this.opts.port }, 'game telemetry socket failed');
     });
     socket.bind(this.opts.port, this.opts.host, () => {
       this.listening = true;
+      this.listeningSince = Date.now();
       this.log.info({ host: this.opts.host, port: socket.address().port }, 'listening for F1 25 telemetry');
     });
     this.timer = setInterval(() => this.tick(Date.now()), FLUSH_MS);
