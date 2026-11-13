@@ -6,6 +6,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Traefik support:** `docker-compose.traefik.yml` runs the dashboard behind Traefik with HTTPS
+  and WebSockets through Docker labels, and the new `TRUST_PROXY` setting limits which proxies may
+  set the visitor's address and protocol.
 - The Race, Quali and F1 25 layouts give the telemetry gauge a compact panel sized to it, so the
   charts, team radio and weather get the room it used to leave empty.
 

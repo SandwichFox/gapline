@@ -57,7 +57,39 @@ Open <http://localhost:3000>.
 - To use another port, change the left side of `ports` in `docker-compose.yml`.
 - To stay on one release instead of `latest`, use its tag, e.g. `ghcr.io/sandwichfox/gapline:0.1`; see the [changelog](CHANGELOG.md) for what changed.
 - To update, run `docker compose pull && docker compose up -d` again. To build the image from source instead, use `docker compose up -d --build`.
+- Behind Traefik, see [Behind Traefik](#behind-traefik).
 - Installs from before the rename to Gapline use `ghcr.io/sandwichfox/f1-dash`, which no longer gets updates: change `image:` in your `docker-compose.yml` to `ghcr.io/sandwichfox/gapline:latest`.
+
+### Behind Traefik
+
+[docker-compose.traefik.yml](docker-compose.traefik.yml) runs the dashboard behind an existing
+Traefik (v2 or v3) with HTTPS instead of publishing port 3000. Traefik must already run with an
+HTTPS entry point and a certificate resolver, and share an external Docker network with the
+dashboard (`docker network create proxy` if there is none yet). Set at least the domain in `.env`:
+
+```sh
+GAPLINE_HOST=f1.example.com
+# Optional, with their defaults:
+# TRAEFIK_NETWORK=proxy
+# TRAEFIK_ENTRYPOINT=websecure
+# TRAEFIK_CERTRESOLVER=letsencrypt
+```
+
+Then start it with both files (Docker Compose 2.24.4 or later):
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.traefik.yml up -d
+```
+
+- WebSockets (the live feed on `/ws` and game relays) pass through Traefik without extra settings.
+- Port 3000 is no longer published on the host; the F1 25 game's UDP port 20777 still is, because
+  Traefik only forwards it with a separate UDP entry point.
+- The server takes the visitor's address, `https` and the host name from Traefik's
+  `X-Forwarded-*` headers, from private networks only (`TRUST_PROXY=loopback,uniquelocal`).
+  Without the override file it trusts every proxy, as before; see `TRUST_PROXY` in
+  [.env.example](.env.example).
+- Using file-based Traefik configuration instead of labels, point a router for your domain at
+  `http://gapline:3000` on the shared network.
 
 ### From source
 
