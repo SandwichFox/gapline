@@ -6,6 +6,11 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **F1 25 on the admin page:** a new card switches game telemetry, the UDP port and relays on and
+  off and changes the UDP port while the server runs, shows whether the port is open and has
+  heard the game, and goes back to the environment's settings with one button. With the UDP port
+  off (or `GAME_UDP=off`) the server doesn't listen at all and only relays send, for a server the
+  game can't reach such as a VPS; the setup page then only shows the relay script.
 - **Headline font:** headings always use Saira; the Formula1 typeface is no longer picked up when
   it is installed on the device.
 - **Traefik support:** `docker-compose.traefik.yml` runs the dashboard behind Traefik with HTTPS

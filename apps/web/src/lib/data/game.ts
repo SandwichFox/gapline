@@ -11,6 +11,8 @@ import { useUi } from '../ui/ui';
 
 export interface GameStatus {
   enabled: boolean;
+  /** The UDP port is meant to be open (off: only relays send). */
+  udp?: boolean;
   port: number;
   listening?: boolean;
   receiving?: boolean;
@@ -38,6 +40,7 @@ export interface GameStatus {
 /**
  * Whether the game can reach the server's UDP port, as far as the page can tell:
  * - `off`: game telemetry is off on the server
+ * - `disabled`: the UDP port is switched off on the server; only relays send
  * - `closed`: the server could not open the port
  * - `open`: packets have come in over UDP
  * - `relay`: a relay sends instead (nothing over UDP)
@@ -45,13 +48,13 @@ export interface GameStatus {
  * - `quiet`: nothing has arrived for a while
  * - `waiting`: nothing yet, too early to say
  */
-export type UdpPort = 'off' | 'closed' | 'open' | 'relay' | 'remote' | 'quiet' | 'waiting';
+export type UdpPort = 'off' | 'disabled' | 'closed' | 'open' | 'relay' | 'remote' | 'quiet' | 'waiting';
 
 /** How long to wait for the game's first packet before counting the port as possibly closed. */
 export const QUIET_MS = 45_000;
 
 /** The relay script is the better way in for these. */
-export const RELAY_ADVISED: readonly UdpPort[] = ['closed', 'remote', 'quiet'];
+export const RELAY_ADVISED: readonly UdpPort[] = ['disabled', 'closed', 'remote', 'quiet'];
 
 const PRIVATE_V4 = [
   /^127\./,
@@ -77,6 +80,7 @@ export function isLocalHost(host: string): boolean {
 /** Whether the game reaches the UDP port; `waitedMs` is how long the page has been waiting. */
 export function udpPort(status: GameStatus | undefined, host: string, waitedMs: number): UdpPort {
   if (!status?.enabled) return 'off';
+  if (status.udp === false) return 'disabled';
   if (status.error || status.listening === false) return 'closed';
   if (status.lastUdpAt) return 'open';
   if (status.relays) return 'relay';
