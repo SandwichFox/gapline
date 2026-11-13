@@ -1517,7 +1517,8 @@
       "relay": "No hace falta",
       "remote": "Probablemente inaccesible",
       "quiet": "No llega nada",
-      "waiting": "Sin comprobar"
+      "waiting": "Sin comprobar",
+      "disabled": "Desactivado"
     },
     "advice": {
       "closed": {
@@ -1533,7 +1534,11 @@
         "text": "Si el juego ya está enviando, el puerto probablemente está cerrado: un cortafuegos, o un router o contenedor que no reenvía el puerto UDP {{port}}. Abre el puerto o usa el script de relé."
       },
       "container": "Gapline se ejecuta en un contenedor: publica también el puerto, por ejemplo '{{port}}:{{port}}/udp' en ports de docker-compose.yml.",
-      "useRelay": "Usar el script de relé"
+      "useRelay": "Usar el script de relé",
+      "disabled": {
+        "title": "El puerto UDP {{port}} está desactivado en este servidor",
+        "text": "Solo el script de relé envía a este servidor: la telemetría del juego llega por la conexión web. El puerto UDP se puede volver a activar en la página de administración."
+      }
     }
   },
   "summary": {
@@ -1745,7 +1750,31 @@
     "reconnectUnavailable": "Solo para el live timing de F1 (LIVE_SOURCE=f1).",
     "reconnectButton": "Reconectar",
     "reconnectConfirm": "¿Reconectar ahora con el live timing de F1?",
-    "reconnecting": "Reconectando…"
+    "reconnecting": "Reconectando…",
+    "gameCard": {
+      "title": "F1 25",
+      "enabled": "Telemetría del juego",
+      "enabledHint": "El modo F1 25 de la página En directo. Desactivada: sin puerto UDP ni relés.",
+      "udp": "Puerto UDP abierto",
+      "udpHint": "Desactivado mantiene el puerto cerrado, para un servidor al que el juego no llega (un VPS, por ejemplo). Los relés siguen enviando.",
+      "port": "Puerto UDP",
+      "portHint": "El puerto al que envía el juego (Puerto UDP en sus ajustes de telemetría).",
+      "portSave": "Guardar",
+      "portSaved": "Puerto UDP {{port}} guardado.",
+      "stateOff": "La telemetría del juego está desactivada.",
+      "udpClosed": "Puerto UDP cerrado. Solo pueden enviar los relés.",
+      "udpError": "No se pudo abrir el puerto: {{error}}",
+      "udpReceiving": "Escuchando en el puerto UDP {{port}}; el juego ha llegado.",
+      "udpListening": "Escuchando en el puerto UDP {{port}}; aún no ha llegado nada.",
+      "udpOpening": "Abriendo el puerto…",
+      "relay": "Relé por la conexión web",
+      "relayHint": "Los PC de juego envían con el script de relé, por la misma conexión que el panel. Desactivado: los relés conectados se desconectan.",
+      "source": "Ajustes de",
+      "sourceCustom": "Definidos aquí; tienen prioridad sobre el entorno del servidor (.env) y se conservan al reiniciar.",
+      "sourceEnv": "El entorno del servidor (.env): telemetría {{telemetry}}, UDP {{udp}}, puerto {{port}}.",
+      "reset": "Volver a .env",
+      "resetDone": "De vuelta al entorno del servidor."
+    }
   },
   "drivers": {
     "title": "Pilotos",

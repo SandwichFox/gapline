@@ -7,7 +7,9 @@ services:
     ports:
       # Change the left side to use another port on the host.
       - '3000:3000'
-      # Telemetry from the F1 25 game (Settings → Telemetry Settings → UDP Port).
+      # Telemetry from the F1 25 game (Settings → Telemetry Settings → UDP Port). Remove this line
+      # when every game sends through the relay script, and set GAME_UDP=off (or switch the UDP
+      # port off on the admin page) so the server doesn't listen either.
       - '20777:20777/udp'
     env_file:
       - path: .env

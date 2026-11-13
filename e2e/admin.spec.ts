@@ -80,3 +80,47 @@ test('the admin page lists every webhook, tests and deletes it', async ({ page }
   await hook.getByRole('button', { name: 'Delete' }).click();
   await expect(hook).toHaveCount(0);
 });
+
+test('the F1 25 card switches the UDP port and changes it', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('gapline.admin', 'e2e-admin'));
+  // The server's real settings are shown; changes go to a stand-in, so other tests keep the port.
+  const sent: unknown[] = [];
+  let view: Record<string, unknown> | undefined;
+  await page.route('/api/admin/game', async (route) => {
+    const req = route.request();
+    if (!view) view = (await (await route.fetch()).json()) as Record<string, unknown>;
+    if (req.method() === 'PUT') {
+      const change = req.postDataJSON() as Record<string, unknown>;
+      sent.push(change);
+      const settings = { ...(view.settings as object), ...change } as Record<string, unknown>;
+      view = {
+        ...view,
+        settings,
+        custom: true,
+        status: {
+          ...(view.status as object),
+          udp: settings.udp,
+          listening: settings.udp,
+          port: settings.port,
+        },
+      };
+    }
+    await route.fulfill({ json: view });
+  });
+  await page.goto('/admin');
+  const card = page.getByTestId('admin-game');
+  await expect(card.getByRole('switch', { name: /Game telemetry/ })).toBeChecked();
+  const udp = card.getByRole('switch', { name: /UDP port open/ });
+  await expect(udp).toBeChecked();
+  await expect(card.getByTestId('admin-game-udp-state')).toContainText('Listening on UDP port');
+
+  await udp.click();
+  await expect(udp).not.toBeChecked();
+  await expect(card.getByTestId('admin-game-udp-state')).toHaveText('UDP port closed. Only relays can send.');
+  await udp.click();
+  await card.getByRole('spinbutton', { name: 'UDP port' }).fill('20800');
+  await card.getByRole('button', { name: 'Save' }).click();
+  await expect(card.getByRole('status')).toHaveText('UDP port 20800 saved.');
+  expect(sent).toEqual([{ udp: false }, { udp: true }, { port: 20800 }]);
+  await expect(card.getByTestId('admin-game-reset')).toBeVisible();
+});

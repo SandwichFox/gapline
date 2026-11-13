@@ -78,8 +78,8 @@ describe('the game API', () => {
   });
 
   describe('relay script', () => {
-    const game = { game: { receiving: false } } as unknown as GameSource;
-    async function relayServer(o: { adminToken?: string; fixed?: string } = {}) {
+    async function relayServer(o: { adminToken?: string; fixed?: string; relayOff?: boolean } = {}) {
+      const game = { game: { receiving: false }, relayEnabled: !o.relayOff } as unknown as GameSource;
       const key = await RelayKey.load(dir, o.fixed);
       const app = Fastify({ trustProxy: true });
       registerGame(app, { game, store, port: 20777, relayKey: key, adminToken: o.adminToken });
@@ -101,6 +101,12 @@ describe('the game API', () => {
       const { app } = await relayServer();
       expect((await app.inject('/api/game/status')).json()).toMatchObject({ relay: 'off' });
       expect((await post(app, '/api/game/relay-script', 'x')).statusCode).toBe(404);
+    });
+
+    it('is off when relays are switched off on the admin page', async () => {
+      const { app } = await relayServer({ adminToken: 'admin', relayOff: true });
+      expect((await app.inject('/api/game/status')).json()).toMatchObject({ relay: 'off' });
+      expect((await post(app, '/api/game/relay-script', 'admin')).statusCode).toBe(404);
     });
 
     it('goes to the admin, made for this server and its key', async () => {

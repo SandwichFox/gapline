@@ -139,4 +139,44 @@ describe('the game source', () => {
     await busy.stop();
     taken.close();
   });
+
+  it('opens, moves and closes the UDP port while it runs', async () => {
+    source.start();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(source.game).toMatchObject({ enabled: true, udp: true, listening: true });
+
+    // Only relays: the port is closed.
+    await source.configure({ enabled: true, udp: false, port: 0, relay: true });
+    expect(source.game).toMatchObject({ enabled: true, udp: false, listening: false });
+    expect(source.relayEnabled).toBe(true);
+
+    // Another port.
+    const free = dgram.createSocket('udp4');
+    await new Promise<void>((r) => free.bind(0, '127.0.0.1', r));
+    const port = free.address().port;
+    await new Promise<void>((r) => free.close(() => r()));
+    await source.configure({ enabled: true, udp: true, port, relay: true });
+    expect(source.game).toMatchObject({ udp: true, listening: true, port });
+
+    // Off: nothing listens and packets are ignored.
+    await source.configure({ enabled: false, udp: true, port, relay: true });
+    expect(source.game).toMatchObject({ enabled: false, udp: false, listening: false });
+    expect(source.relayEnabled).toBe(false);
+    play(new GameSim({ laps: 1, lapMs: 5_000 }));
+    expect(source.timeline).toBeUndefined();
+  });
+
+  it('starts with the UDP port closed when told to', async () => {
+    const relayOnly = new GameSource(
+      { host: '127.0.0.1', port: 0, udp: false },
+      store,
+      new TrackStore(path.join(dir, 'game', 'tracks')),
+      silentLogger,
+    );
+    relayOnly.start();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(relayOnly.game).toMatchObject({ enabled: true, udp: false, listening: false });
+    expect(relayOnly.relayEnabled).toBe(true);
+    await relayOnly.stop();
+  });
 });

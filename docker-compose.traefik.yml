@@ -11,7 +11,8 @@ services:
   gapline:
     ports: !override
       # The game's telemetry is UDP and goes straight to the host, not through Traefik.
-      # Set GAME_UDP_PUBLISH=127.0.0.1 when every game sends through the relay.
+      # Set GAME_UDP_PUBLISH=127.0.0.1 when every game sends through the relay (and GAME_UDP=off
+      # or the admin page's switch to close the port in the server too).
       - '${GAME_UDP_PUBLISH:-0.0.0.0}:20777:20777/udp'
     environment:
       # Forwarded headers (client address, https) are only trusted from private networks such as
