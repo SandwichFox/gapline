@@ -20,6 +20,11 @@ export interface Config {
   liveSource: string;
   simulateSpeed: number;
   logLevel: string;
+  /**
+   * Which reverse proxies may set X-Forwarded-For/-Proto/-Host: all (true), none (false), or
+   * addresses, CIDR ranges and proxy-addr's names (loopback, linklocal, uniquelocal).
+   */
+  trustProxy: boolean | string[];
   /** Contact for push services (VAPID subject): a mailto: or https: URL. */
   pushSubject: string;
   /** Reminders before sessions start, for devices that asked for them. */
@@ -84,6 +89,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     reminders: env.REMINDERS !== 'off',
     simulateSpeed: Number(env.SIMULATE_SPEED ?? 1),
     logLevel: env.LOG_LEVEL ?? 'info',
+    trustProxy: parseTrustProxy(env.TRUST_PROXY),
     game: {
       enabled: env.GAME_TELEMETRY !== 'off',
       host: env.GAME_UDP_HOST ?? '0.0.0.0',
@@ -100,4 +106,22 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       mlDir: path.resolve(env.RADIO_ML_DIR ?? path.join(import.meta.dirname, '../radio-ml')),
     },
   };
+}
+
+/**
+ * TRUST_PROXY: true (default), false, or comma-separated addresses, CIDR ranges and the names
+ * loopback, linklocal and uniquelocal (private networks, e.g. Docker's).
+ */
+export function parseTrustProxy(value: string | undefined): boolean | string[] {
+  const v = value?.trim().toLowerCase();
+  if (!v || v === 'true' || v === 'on') return true;
+  if (v === 'false' || v === 'off') return false;
+  const list = v
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const named = ['loopback', 'linklocal', 'uniquelocal'];
+  if (list.some((s) => !named.includes(s) && !/^(?=.*[.:])[0-9a-f.:]+(\/\d{1,3})?$/.test(s)))
+    throw new Error(`TRUST_PROXY must be true, false or addresses/CIDRs (got ${value})`);
+  return list;
 }

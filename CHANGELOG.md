@@ -6,6 +6,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Traefik support:** `docker-compose.traefik.yml` runs the dashboard behind Traefik with HTTPS
+  and WebSockets through Docker labels, and the new `TRUST_PROXY` setting limits which proxies may
+  set the visitor's address and protocol.
 - **F1 25 setup, redesigned:** the waiting page for the game has the red header of the other pages
   with the game's, the UDP port's and the relay's state, and shows the two ways in side by side:
   the game's telemetry settings straight to the server, and the relay script. When the UDP port

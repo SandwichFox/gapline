@@ -55,7 +55,7 @@ export async function buildApp(
     webhookTransport?: WebhookTransport;
   } = {},
 ): Promise<App> {
-  const server = Fastify({ logger: { level: config.logLevel }, trustProxy: true });
+  const server = Fastify({ logger: { level: config.logLevel }, trustProxy: config.trustProxy });
   const log = server.log;
   const store = new SessionStore(config.dataDir);
   const tokens = new TokenStore(config.dataDir, config.f1tvToken);
