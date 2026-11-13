@@ -424,6 +424,19 @@ test('a pit stop: the car, how long it stood, the tyres and the places it lost',
   await obs.close();
 });
 
+test('the race prediction: the likeliest winners with their chances', async ({ page }) => {
+  await page.goto('/overlay/prediction?replay=demo-race&lap=12&top=5');
+  const board = page.getByTestId('ov-prediction');
+  await expect(board).toContainText('Chance to win');
+  const rows = page.getByTestId('ov-prediction-row');
+  await expect(rows).toHaveCount(5);
+  await expect(rows.first().locator('.ov-gap')).toHaveText(/^\d+%$/);
+  // Nothing outside races.
+  await page.goto('/overlay?replay=demo-quali&w=leaderboard:tl,prediction:tr');
+  await expect(page.getByTestId('ov-row').first()).toBeVisible();
+  await expect(board).toHaveCount(0);
+});
+
 test('the championship if the race ended now: points, what the race adds, places moved', async ({ page }) => {
   await page.goto('/overlay/championship?replay=demo-race&lap=12&top=5&fav=VAL');
   const board = page.getByTestId('ov-championship');
@@ -533,11 +546,12 @@ test('the tyres: each car’s stints along the race, its set and its stops', asy
 test('automatically, the widget that matters most takes the spot', async ({ page, browser }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   // Lap 5: a fight within a second matters more than the tyres, and keeps the spot past their turn.
+  await page.clock.install();
   await page.goto('/overlay?replay=demo-race&lap=5&w=battle:bc,strategy:bc&cycle=5&auto=1');
   const battle = page.getByTestId('ov-size-battle');
   await expect(battle).toHaveAttribute('data-turn', 'on');
   await expect(page.getByTestId('ov-battle')).toHaveAttribute('data-urgency', '50');
-  await page.waitForTimeout(7000);
+  await page.clock.runFor(7000);
   await expect(battle).toHaveAttribute('data-turn', 'on');
 
   // The session bar keeps its place beside them.
@@ -566,6 +580,8 @@ test('automatically, the widget that matters most takes the spot', async ({ page
 test('widgets on one spot take turns, passing over one with nothing to show', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   // Lap 5 of the race: a fight within a second, and the tyres.
+  // The page's clock runs the turns through instead of waiting for them.
+  await page.clock.install();
   await page.goto('/overlay?replay=demo-race&lap=5&w=battle:bc,strategy:bc&cycle=5');
   const battle = page.getByTestId('ov-size-battle');
   const tyres = page.getByTestId('ov-size-strategy');
@@ -573,15 +589,17 @@ test('widgets on one spot take turns, passing over one with nothing to show', as
   await expect(page.getByTestId('ov-battle')).toBeVisible();
   await expect(page.getByTestId('ov-strategy')).toBeHidden();
   // Five seconds on, the tyres' turn; then the battle's again.
-  await expect(tyres).toHaveAttribute('data-turn', 'on', { timeout: 8000 });
+  await page.clock.runFor(5000);
+  await expect(tyres).toHaveAttribute('data-turn', 'on');
   await expect(page.getByTestId('ov-strategy')).toBeVisible();
   await expect(page.getByTestId('ov-battle')).toBeHidden();
-  await expect(battle).toHaveAttribute('data-turn', 'on', { timeout: 8000 });
+  await page.clock.runFor(5000);
+  await expect(battle).toHaveAttribute('data-turn', 'on');
 
   // Qualifying has no fights: the tyres keep the spot.
   await page.goto('/overlay?replay=demo-quali&w=battle:bc,strategy:bc&cycle=5');
   await expect(tyres).toHaveAttribute('data-turn', 'on');
-  await page.waitForTimeout(6000);
+  await page.clock.runFor(6000);
   await expect(tyres).toHaveAttribute('data-turn', 'on');
   await expect(page.getByTestId('ov-strategy')).toBeVisible();
 });

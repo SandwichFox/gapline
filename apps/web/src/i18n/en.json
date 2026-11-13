@@ -134,7 +134,8 @@
       "championship": "Championship",
       "telemetry": "Telemetry",
       "grid": "Grid and first lap",
-      "title": "Title fight"
+      "title": "Title fight",
+      "prediction": "Race prediction"
     },
     "widgetText": {
       "lap": "Up to three cars' laps as they are driven against the session's fastest, with the sector times, like F1 TV's.",
@@ -149,7 +150,8 @@
       "championship": "The drivers' or teams' standings if the race ended now: the points, what the race adds and the places moved.",
       "telemetry": "One car's speed, gear, throttle and brake and the revs, like the onboard graphic.",
       "grid": "The starting grid two by two before the race, then who gained and lost the most on the first lap.",
-      "title": "Who would be champion if the race ended now, from F1's live prediction, or who can still win it and how far behind they are."
+      "title": "Who would be champion if the race ended now, from F1's live prediction, or who can still win it and how far behind they are.",
+      "prediction": "Each car's chance of winning and of a podium, played out from the race so far: pace, tyres, stops still to make, safety cars and retirements."
     },
     "rows": "Cars",
     "allCars": "All",
@@ -226,7 +228,8 @@
     "live": "Live",
     "exampleNote": "Previews: an example from the made-up demo race.",
     "liveNote": "Previews: what your dashboard plays now.",
-    "titleHint": "Live in races and sprints; between them from the standings."
+    "titleHint": "Live in races and sprints; between them from the standings.",
+    "predictionHint": "Shows in races and sprints once the first lap is done; the preview stays empty elsewhere."
   },
   "overlay": {
     "noTime": "No Time",
@@ -266,7 +269,8 @@
     "lapsDown_other": "+{{count}} laps",
     "tyres": "Tyres",
     "stops_one": "{{count}} stop",
-    "stops_other": "{{count}} stops"
+    "stops_other": "{{count}} stops",
+    "winChance": "Chance to win"
   },
   "trackStatus": {
     "green": "Track clear",
@@ -299,7 +303,8 @@
     "grid": "Starting grid",
     "carStatus": "Car status",
     "sandbox": "Strategy sandbox",
-    "radar": "Weather radar"
+    "radar": "Weather radar",
+    "prediction": "Race prediction"
   },
   "tyre": {
     "soft": "Soft",
@@ -349,6 +354,7 @@
     "stintN": "Stint {{n}}",
     "pittedOn": "pitted on lap {{lap}}",
     "newShort": "new",
+    "usedShort": "used",
     "tyreAge": "Age",
     "tyreAgeTitle": "Laps on this set, including laps before this stint",
     "stint": "Stint",
@@ -457,7 +463,11 @@
       "qualifying": "Qualifying",
       "practice": "Practice",
       "stored": "On this server"
-    }
+    },
+    "allYears": "All seasons",
+    "allYearsTitle": "Search every season since 1996, not just this one",
+    "searchingYears": "Searching seasons… {{done}} of {{total}}",
+    "seen": "Watched"
   },
   "fidelity": {
     "full": "Full",
@@ -492,7 +502,8 @@
     },
     "notFound": "This session is not available.",
     "partial": "This is a partial recording made by this server.",
-    "downloadFull": "Download the full session"
+    "downloadFull": "Download the full session",
+    "fine": "Fine {{factor}}"
   },
   "moments": {
     "title": "Key moments",
@@ -553,7 +564,7 @@
         "top": "From above",
         "heli": "Helicopter",
         "chase": "Chase cam",
-        "onboard": "Onboard"
+        "onboard": "T-cam"
       },
       "needsDriver": "select a driver first",
       "failed": "The 3D map could not load: {{reason}}",
@@ -1376,12 +1387,27 @@
     "otherGame": "Another F1 25 game is sending to this server too. It's ignored until this one stops sending.",
     "learningTrack": "Learning the track from the cars…",
     "setup": {
+      "eyebrow": "Game telemetry",
       "title": "Waiting for F1 25",
       "intro": "Point the game's telemetry at this server, then start a session. The dashboard opens by itself.",
+      "tile": {
+        "game": "Game",
+        "port": "UDP port {{port}}",
+        "relay": "Relay",
+        "rate": "Packets"
+      },
+      "state": {
+        "off": "Off",
+        "format": "UDP format {{format}}: set 2025",
+        "receiving": "Receiving ({{rate}}/s)",
+        "waiting": "Waiting for packets"
+      },
+      "relayReady": "Ready",
+      "relayOff": "Needs ADMIN_TOKEN",
+      "recommended": "Recommended",
+      "directLabel": "Option A · Same network",
+      "directTitle": "Straight to this server",
       "off": "Game telemetry is off on this server (GAME_TELEMETRY=off).",
-      "waiting": "Nothing from the game yet. Listening on UDP port {{port}}.",
-      "receiving": "Receiving from the game ({{rate}} packets/s). Waiting for a session to start…",
-      "wrongFormat": "Packets arrive in UDP format {{format}}. Set UDP Format to 2025 in the game.",
       "inGame": "In F1 25: Settings → Telemetry Settings",
       "udp": "UDP Telemetry",
       "on": "On",
@@ -1467,12 +1493,12 @@
       "partialTitle": "The recording doesn't cover the whole session (joined late or quit early)"
     },
     "relay": {
-      "title": "Server somewhere else? Send over the web connection",
+      "title": "Relay script",
       "intro": "If the game can't reach this server with UDP (it runs on the internet, or in a container without the UDP port), a small script on your gaming PC takes the game's telemetry and sends it to Gapline over the same connection as this page.",
       "off": "The relay needs an admin token: set ADMIN_TOKEN on the server.",
       "step1": "Download the relay script with your admin token (the script holds a key of its own, not the admin token).",
       "step2": "On the gaming PC (Windows), right-click the file: \"Run with PowerShell\". Leave the window open while you play.",
-      "step3": "In F1 25, set UDP IP Address 127.0.0.1 and UDP Port 20777. The dashboard opens once a session starts.",
+      "step3": "In F1 25, set UDP Telemetry On, UDP Broadcast Mode Off, UDP IP Address 127.0.0.1 and UDP Port 20777. The script window shows how many packets arrive from the game and what to check if none do.",
       "download": "Download relay script",
       "downloaded": "Saved as gapline-relay.ps1. Keep it to yourself: its key lets anyone send game data here.",
       "rotate": "New key",
@@ -1481,7 +1507,33 @@
       "wrongAdmin": "That admin token is not right.",
       "connected_one": "Relay connected.",
       "connected_other": "{{count}} relays connected.",
-      "note": "About 2 Mbit/s upload at a 20 Hz send rate. A console can send to the gaming PC instead: start the script with -Lan and use that PC's address in the game."
+      "note": "About 2 Mbit/s upload at a 20 Hz send rate. A console can send to the gaming PC instead: start the script with -Lan and use that PC's address in the game.",
+      "label": "Option B · Over the web connection"
+    },
+    "port": {
+      "off": "Off",
+      "closed": "Closed",
+      "open": "Open",
+      "relay": "Not needed",
+      "remote": "Probably unreachable",
+      "quiet": "Nothing arriving",
+      "waiting": "Not checked yet"
+    },
+    "advice": {
+      "closed": {
+        "title": "UDP port {{port}} is closed on this server",
+        "text": "The server could not open the port ({{error}}). Another program may be using it. Send the game's telemetry over the web connection with the relay script instead."
+      },
+      "remote": {
+        "title": "UDP port {{port}} is probably out of reach",
+        "text": "You opened Gapline at {{host}}, over the internet or a proxy. UDP to port {{port}} rarely gets through to the server that way. The relay script on your gaming PC sends the telemetry over this page's connection instead."
+      },
+      "quiet": {
+        "title": "Nothing on UDP port {{port}} for {{minutes}} min",
+        "text": "If the game is already sending, the port is probably closed: a firewall, or a router or container that doesn't pass UDP port {{port}} on. Open the port, or use the relay script."
+      },
+      "container": "Gapline runs in a container: publish the port as well, for example '{{port}}:{{port}}/udp' under ports in docker-compose.yml.",
+      "useRelay": "Use the relay script"
     }
   },
   "summary": {
@@ -1531,7 +1583,8 @@
     "hidden": "Results and championship information are hidden while spoiler-free mode is on.",
     "hint": "Hide results and future moments across the app. Race push alerts are muted on this device; session reminders remain active.",
     "continue": "Continue watching",
-    "restart": "Restart replay"
+    "restart": "Restart replay",
+    "at": "at {{time}}"
   },
   "briefing": {
     "title": "What did I miss?",
@@ -1928,5 +1981,90 @@
     "game": "Real weather radar is unavailable for game sessions.",
     "replay": "Current weather, independent of replay time and broadcast delay.",
     "tilesFailed": "Some map tiles could not load."
+  },
+  "prediction": {
+    "onlyRaces": "The prediction is for races and sprints.",
+    "waiting": "The prediction starts once the leader has completed the first lap.",
+    "driver": "Driver",
+    "win": "Win",
+    "podium": "Podium",
+    "points": "Points",
+    "expected": "Ø pos.",
+    "expectedTitle": "Average finishing position",
+    "basis": "Based on",
+    "pace": "{{delta}} s/lap",
+    "stops_one": "{{count}} stop to make",
+    "stops_other": "{{count}} stops to make",
+    "penalty": "+{{s}} s penalty",
+    "out": "Out",
+    "chart": "Chance to win by lap",
+    "note": "The rest of the race ({{laps}} laps) played out {{runs}} times from the laps so far, with pace, tyre wear, stops still to make, safety cars and retirements. An estimate, not betting odds."
+  },
+  "guide": {
+    "chapters": "Chapters",
+    "chapter": {
+      "start": "Start",
+      "part": "Q{{part}}",
+      "pits": "Pit window",
+      "sc": "Safety car",
+      "vsc": "Virtual safety car",
+      "red": "Red flag",
+      "finale": "Final laps",
+      "end": "Flag"
+    },
+    "follow": "Follow driver",
+    "followTitle": "Only this driver's moments on the timeline, and the map and telemetry on them",
+    "followNone": "All drivers",
+    "pace": "Pace",
+    "paceName": {
+      "normal": "Everything",
+      "highlights": "Highlights",
+      "smart": "Quiet faster"
+    },
+    "paceTitle": {
+      "normal": "Play the whole session",
+      "highlights": "Play only the key moments the filters show, skipping what's in between",
+      "smart": "Play quiet stretches four times faster and slow down before each key moment"
+    }
+  },
+  "preview": {
+    "play": "Watch",
+    "resume": "Resume at {{time}}",
+    "restart": "From the start",
+    "notStored": "This session isn't on this server yet. Details and the excitement rating appear once it's loaded.",
+    "prepare": "Load now",
+    "rating": "Excitement",
+    "ratingWord": {
+      "calm": "Calm",
+      "decent": "Decent",
+      "good": "Good race",
+      "thriller": "Thriller"
+    },
+    "count": {
+      "overtakes": "Overtakes",
+      "leadChanges": "Lead changes",
+      "pits": "Pit stops",
+      "safetyCars": "Safety cars",
+      "redFlags": "Red flags",
+      "retirements": "Retirements",
+      "penalties": "Penalties",
+      "laps": "Laps"
+    },
+    "wet": "Wet",
+    "dry": "Dry",
+    "air": "Air {{temp}}°",
+    "track": "Track {{temp}}°",
+    "grid": "Starting grid",
+    "result": "Result",
+    "hidden": "Hidden in spoiler-free mode – show the top three",
+    "unavailable": "No preview for this session."
+  },
+  "watchlist": {
+    "title": "Watch later",
+    "count_one": "{{count}} session",
+    "count_other": "{{count}} sessions",
+    "add": "Watch later",
+    "saved": "Saved",
+    "remove": "Remove from watch later"
   }
 }

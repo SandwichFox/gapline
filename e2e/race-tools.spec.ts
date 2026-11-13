@@ -64,3 +64,20 @@ test('strategy scenarios stay frozen and recalculate when stop assumptions chang
   await expect(sandbox).toContainText('Frozen at lap 8');
   await expect(page.getByTestId('strategy-uncertainty')).toContainText('not statistical confidence');
 });
+
+test('the race prediction gives each car its chances from the laps so far', async ({ page }) => {
+  await page.goto('/replays/demo-race?lap=7');
+  await expect(page.getByTestId('replay-lap')).toContainText('Lap 7');
+  await page.keyboard.press('3');
+  const panel = page.getByTestId('race-prediction');
+  const rows = panel.getByTestId('prediction-row');
+  await expect(rows.first()).toBeVisible();
+  expect(await rows.count()).toBeGreaterThan(5);
+  // The chances to win add up to all of it.
+  const wins = await panel.getByTestId('prediction-win').allInnerTexts();
+  const sum = wins.reduce((a, w) => a + (Number(w.replace(/[<%]/g, '')) || 0), 0);
+  expect(sum).toBeGreaterThan(95);
+  expect(sum).toBeLessThan(105);
+  await expect(panel.getByTestId('prediction-chart')).toBeVisible();
+  await expect(panel).toContainText('An estimate, not betting odds.');
+});

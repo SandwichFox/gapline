@@ -134,7 +134,8 @@
       "championship": "Campeonato",
       "telemetry": "Telemetría",
       "grid": "Parrilla y primera vuelta",
-      "title": "Lucha por el título"
+      "title": "Lucha por el título",
+      "prediction": "Pronóstico de carrera"
     },
     "widgetText": {
       "lap": "Las vueltas de hasta tres coches mientras se dan, frente a la más rápida de la sesión, con los tiempos por sector, como en F1 TV.",
@@ -149,7 +150,8 @@
       "championship": "La clasificación de pilotos o equipos si la carrera terminara ahora: los puntos, lo que suma la carrera y las posiciones ganadas.",
       "telemetry": "La velocidad, la marcha, el acelerador, el freno y las revoluciones de un coche, como el gráfico onboard.",
       "grid": "La parrilla de salida de dos en dos antes de la carrera, y después quién ganó y perdió más en la primera vuelta.",
-      "title": "Quién sería campeón si la carrera terminara ahora, según la predicción en directo de F1, o quién puede ganarlo aún y a cuánto está."
+      "title": "Quién sería campeón si la carrera terminara ahora, según la predicción en directo de F1, o quién puede ganarlo aún y a cuánto está.",
+      "prediction": "La probabilidad de cada coche de ganar y de subir al podio, simulada a partir de la carrera hasta ahora: ritmo, neumáticos, paradas pendientes, coches de seguridad y abandonos."
     },
     "rows": "Coches",
     "allCars": "Todos",
@@ -226,7 +228,8 @@
     "live": "En directo",
     "exampleNote": "Vistas previas: un ejemplo de la carrera de demostración inventada.",
     "liveNote": "Vistas previas: lo que reproduce ahora tu panel.",
-    "titleHint": "En directo en carreras y sprints; entre ellas, según la clasificación."
+    "titleHint": "En directo en carreras y sprints; entre ellas, según la clasificación.",
+    "predictionHint": "Aparece en carreras y sprints tras la primera vuelta; en otras sesiones la vista previa queda vacía."
   },
   "overlay": {
     "noTime": "Sin tiempo",
@@ -266,7 +269,8 @@
     "lapsDown_other": "+{{count}} vueltas",
     "tyres": "Neumáticos",
     "stops_one": "{{count}} parada",
-    "stops_other": "{{count}} paradas"
+    "stops_other": "{{count}} paradas",
+    "winChance": "Probabilidad de victoria"
   },
   "trackStatus": {
     "green": "Pista libre",
@@ -299,7 +303,8 @@
     "grid": "Parrilla de salida",
     "carStatus": "Estado del coche",
     "sandbox": "Simulador de estrategia",
-    "radar": "Radar meteorológico"
+    "radar": "Radar meteorológico",
+    "prediction": "Pronóstico de carrera"
   },
   "tyre": {
     "soft": "Blando",
@@ -349,6 +354,7 @@
     "stintN": "Stint {{n}}",
     "pittedOn": "paró en la vuelta {{lap}}",
     "newShort": "nuevo",
+    "usedShort": "usado",
     "tyreAge": "Edad",
     "tyreAgeTitle": "Vueltas con este juego, incluidas las anteriores a este stint",
     "stint": "Stint",
@@ -457,7 +463,11 @@
       "qualifying": "Clasificación",
       "practice": "Libres",
       "stored": "En este servidor"
-    }
+    },
+    "allYears": "Todas las temporadas",
+    "allYearsTitle": "Buscar en todas las temporadas desde 1996, no solo en esta",
+    "searchingYears": "Buscando temporadas… {{done}} de {{total}}",
+    "seen": "Visto"
   },
   "fidelity": {
     "full": "Completa",
@@ -492,7 +502,8 @@
     },
     "notFound": "Esta sesión no está disponible.",
     "partial": "Es una grabación parcial hecha por este servidor.",
-    "downloadFull": "Descargar la sesión completa"
+    "downloadFull": "Descargar la sesión completa",
+    "fine": "Fino {{factor}}"
   },
   "moments": {
     "title": "Momentos clave",
@@ -553,7 +564,7 @@
         "top": "Desde arriba",
         "heli": "Helicóptero",
         "chase": "Cámara de persecución",
-        "onboard": "Onboard"
+        "onboard": "T-cam"
       },
       "needsDriver": "elige primero un piloto",
       "failed": "No se pudo cargar el mapa 3D: {{reason}}",
@@ -1376,12 +1387,27 @@
     "otherGame": "Otro juego F1 25 también está enviando datos a este servidor. Se ignora hasta que este deje de enviar.",
     "learningTrack": "Aprendiendo el circuito a partir de los coches…",
     "setup": {
+      "eyebrow": "Telemetría del juego",
       "title": "Esperando a F1 25",
       "intro": "Dirige la telemetría del juego a este servidor y empieza una sesión. El panel se abre solo.",
+      "tile": {
+        "game": "Juego",
+        "port": "Puerto UDP {{port}}",
+        "relay": "Relé",
+        "rate": "Paquetes"
+      },
+      "state": {
+        "off": "Desactivada",
+        "format": "Formato UDP {{format}}: elige 2025",
+        "receiving": "Recibiendo ({{rate}}/s)",
+        "waiting": "Esperando paquetes"
+      },
+      "relayReady": "Listo",
+      "relayOff": "Necesita ADMIN_TOKEN",
+      "recommended": "Recomendado",
+      "directLabel": "Opción A · Misma red",
+      "directTitle": "Directo a este servidor",
       "off": "La telemetría del juego está desactivada en este servidor (GAME_TELEMETRY=off).",
-      "waiting": "Aún no llega nada del juego. Escuchando en el puerto UDP {{port}}.",
-      "receiving": "Recibiendo del juego ({{rate}} paquetes/s). Esperando a que empiece una sesión…",
-      "wrongFormat": "Los paquetes llegan en formato UDP {{format}}. Pon UDP Format en 2025 en el juego.",
       "inGame": "En F1 25: Ajustes → Ajustes de telemetría",
       "udp": "UDP Telemetry",
       "on": "On",
@@ -1467,12 +1493,12 @@
       "partialTitle": "La grabación no cubre toda la sesión (entró tarde o salió antes)"
     },
     "relay": {
-      "title": "¿El servidor está en otro sitio? Envía por la conexión web",
+      "title": "Script de relé",
       "intro": "Si el juego no llega a este servidor por UDP (está en internet, o en un contenedor sin el puerto UDP), un pequeño script en tu PC de juego recoge la telemetría del juego y la envía a Gapline por la misma conexión que esta página.",
       "off": "El relé necesita un token de administrador: pon ADMIN_TOKEN en el servidor.",
       "step1": "Descarga el script del relé con tu token de administrador (el script lleva una clave propia, no el token de administrador).",
       "step2": "En el PC de juego (Windows), clic derecho en el archivo: \"Ejecutar con PowerShell\". Deja la ventana abierta mientras juegas.",
-      "step3": "En F1 25, pon UDP IP Address 127.0.0.1 y UDP Port 20777. El panel se abre cuando empieza una sesión.",
+      "step3": "En F1 25, pon Telemetría UDP activada, Modo de difusión UDP desactivado, dirección IP UDP 127.0.0.1 y puerto UDP 20777. La ventana del script muestra cuántos paquetes llegan del juego y qué revisar si no llega ninguno.",
       "download": "Descargar el script del relé",
       "downloaded": "Guardado como gapline-relay.ps1. Guárdalo para ti: su clave permite a cualquiera enviar datos del juego aquí.",
       "rotate": "Clave nueva",
@@ -1481,7 +1507,33 @@
       "wrongAdmin": "Ese token de administrador no es correcto.",
       "connected_one": "Relé conectado.",
       "connected_other": "{{count}} relés conectados.",
-      "note": "Unos 2 Mbit/s de subida a 20 Hz. Una consola puede enviar al PC de juego: arranca el script con -Lan y usa en el juego la dirección de ese PC."
+      "note": "Unos 2 Mbit/s de subida a 20 Hz. Una consola puede enviar al PC de juego: arranca el script con -Lan y usa en el juego la dirección de ese PC.",
+      "label": "Opción B · Por la conexión web"
+    },
+    "port": {
+      "off": "Desactivado",
+      "closed": "Cerrado",
+      "open": "Abierto",
+      "relay": "No hace falta",
+      "remote": "Probablemente inaccesible",
+      "quiet": "No llega nada",
+      "waiting": "Sin comprobar"
+    },
+    "advice": {
+      "closed": {
+        "title": "El puerto UDP {{port}} está cerrado en este servidor",
+        "text": "El servidor no pudo abrir el puerto ({{error}}). Puede que otro programa lo esté usando. Envía la telemetría por la conexión web con el script de relé."
+      },
+      "remote": {
+        "title": "El puerto UDP {{port}} probablemente no es accesible",
+        "text": "Abriste Gapline en {{host}}, a través de internet o de un proxy. Por esa vía, el UDP al puerto {{port}} rara vez llega al servidor. El script de relé en tu PC de juego envía la telemetría por la conexión de esta página."
+      },
+      "quiet": {
+        "title": "Nada en el puerto UDP {{port}} desde hace {{minutes}} min",
+        "text": "Si el juego ya está enviando, el puerto probablemente está cerrado: un cortafuegos, o un router o contenedor que no reenvía el puerto UDP {{port}}. Abre el puerto o usa el script de relé."
+      },
+      "container": "Gapline se ejecuta en un contenedor: publica también el puerto, por ejemplo '{{port}}:{{port}}/udp' en ports de docker-compose.yml.",
+      "useRelay": "Usar el script de relé"
     }
   },
   "summary": {
@@ -1531,7 +1583,8 @@
     "hidden": "Los resultados y el campeonato están ocultos en el modo sin spoilers.",
     "hint": "Oculta resultados y momentos futuros en la aplicación. Las alertas de carrera se silencian en este dispositivo; los recordatorios siguen activos.",
     "continue": "Seguir viendo",
-    "restart": "Reiniciar repetición"
+    "restart": "Reiniciar repetición",
+    "at": "en {{time}}"
   },
   "briefing": {
     "title": "¿Qué me he perdido?",
@@ -1928,5 +1981,90 @@
     "game": "El radar real no está disponible en sesiones del juego.",
     "replay": "Tiempo actual, independiente de la repetición y del retraso de emisión.",
     "tilesFailed": "No se pudieron cargar algunas partes del mapa."
+  },
+  "prediction": {
+    "onlyRaces": "El pronóstico es para carreras y sprints.",
+    "waiting": "El pronóstico empieza cuando el líder completa la primera vuelta.",
+    "driver": "Piloto",
+    "win": "Victoria",
+    "podium": "Podio",
+    "points": "Puntos",
+    "expected": "Pos. Ø",
+    "expectedTitle": "Posición final media",
+    "basis": "Basado en",
+    "pace": "{{delta}} s/vuelta",
+    "stops_one": "{{count}} parada pendiente",
+    "stops_other": "{{count}} paradas pendientes",
+    "penalty": "+{{s}} s de sanción",
+    "out": "Fuera",
+    "chart": "Probabilidad de victoria por vuelta",
+    "note": "El resto de la carrera ({{laps}} vueltas) simulado {{runs}} veces a partir de las vueltas hasta ahora, con ritmo, desgaste, paradas pendientes, coches de seguridad y abandonos. Una estimación, no cuotas de apuestas."
+  },
+  "guide": {
+    "chapters": "Capítulos",
+    "chapter": {
+      "start": "Salida",
+      "part": "Q{{part}}",
+      "pits": "Ventana de paradas",
+      "sc": "Coche de seguridad",
+      "vsc": "Coche de seguridad virtual",
+      "red": "Bandera roja",
+      "finale": "Últimas vueltas",
+      "end": "Bandera"
+    },
+    "follow": "Seguir piloto",
+    "followTitle": "Solo los momentos de este piloto en la línea de tiempo, y el mapa y la telemetría en él",
+    "followNone": "Todos los pilotos",
+    "pace": "Ritmo",
+    "paceName": {
+      "normal": "Todo",
+      "highlights": "Resumen",
+      "smart": "Calma más rápida"
+    },
+    "paceTitle": {
+      "normal": "Reproducir toda la sesión",
+      "highlights": "Reproducir solo los momentos clave de los filtros y saltar lo de en medio",
+      "smart": "Reproducir los tramos tranquilos cuatro veces más rápido y frenar antes de cada momento clave"
+    }
+  },
+  "preview": {
+    "play": "Ver",
+    "resume": "Seguir en {{time}}",
+    "restart": "Desde el principio",
+    "notStored": "Esta sesión aún no está en este servidor. Los detalles y la nota de emoción aparecen cuando se cargue.",
+    "prepare": "Cargar ahora",
+    "rating": "Emoción",
+    "ratingWord": {
+      "calm": "Tranquila",
+      "decent": "Correcta",
+      "good": "Buena carrera",
+      "thriller": "Trepidante"
+    },
+    "count": {
+      "overtakes": "Adelantamientos",
+      "leadChanges": "Cambios de líder",
+      "pits": "Paradas",
+      "safetyCars": "Coches de seguridad",
+      "redFlags": "Banderas rojas",
+      "retirements": "Abandonos",
+      "penalties": "Sanciones",
+      "laps": "Vueltas"
+    },
+    "wet": "Mojado",
+    "dry": "Seco",
+    "air": "Aire {{temp}}°",
+    "track": "Pista {{temp}}°",
+    "grid": "Parrilla de salida",
+    "result": "Resultado",
+    "hidden": "Oculto en el modo sin spoilers – mostrar los tres primeros",
+    "unavailable": "Sin vista previa para esta sesión."
+  },
+  "watchlist": {
+    "title": "Ver más tarde",
+    "count_one": "{{count}} sesión",
+    "count_other": "{{count}} sesiones",
+    "add": "Ver más tarde",
+    "saved": "Guardada",
+    "remove": "Quitar de ver más tarde"
   }
 }

@@ -9,6 +9,57 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 - **Traefik support:** `docker-compose.traefik.yml` runs the dashboard behind Traefik with HTTPS
   and WebSockets through Docker labels, and the new `TRUST_PROXY` setting limits which proxies may
   set the visitor's address and protocol.
+- **F1 25 setup, redesigned:** the waiting page for the game has the red header of the other pages
+  with the game's, the UDP port's and the relay's state, and shows the two ways in side by side:
+  the game's telemetry settings straight to the server, and the relay script. When the UDP port
+  looks out of reach (the server could not open it, the page came over the internet or a proxy, or
+  nothing arrived for 45 seconds), a notice says why and the relay script comes first, recommended.
+- **Relay script fixes:** it now also hears the game when it sends to the PC's network address or
+  as a broadcast, shows how many packets come from the game besides those sent to Gapline, and
+  lists what to check in the game when nothing arrives, the wrong UDP format, or packets from
+  another device without `-Lan`.
+
+- **Replays, reworked:** the timeline shows how much happened on each lap as a heat strip, marks
+  the key moments as dots and the session's chapters (start, safety cars, pit window, final laps,
+  the flag, or qualifying's parts) as stops to jump to. Scrubbing seeks while dragging, pauses
+  until release, snaps to moments and chapters (hold Alt not to), and gets finer when the pointer
+  moves above or below the bar; the tip names the lap, chapter and moment. Home, End, Page Up and
+  Page Down work on the focused timeline. Follow a driver to see only their moments, and pick a
+  pace: everything, only the highlights, or quiet stretches four times faster. In spoiler-free
+  mode the strip, dots and chapters only show what is already known.
+- **Replay library:** clicking a session opens a preview with its excitement rating, a curve of
+  the session, counts of passes, stops, safety cars and retirements, the weather, the grid and the
+  top three (hidden in spoiler-free mode), and can load a session not yet on the server. Sessions
+  show how far they were watched, continue-watching entries show their progress, a watch-later
+  list keeps sessions for later, and the search can look through every season since 1996.
+- **Live dashboard in the new driver look:** a redesigned timing tower with taller rows, the
+  position in a box (the leader's in red), each driver's photo with a border in their team colour,
+  their code, number and team, status tags under the name, and the three sectors as one slanted bar of mini-sector
+  segments with the sector times written across it,
+  the last lap as a slanted tile in its colour, the best lap with the lap it came on, and the tyre's
+  age with whether the set was new. The team radio (with the team's
+  logo), battles, race prediction, pit stops, starting grid and head-to-head panels show driver
+  photos too, and the driver drawer and panel open with the same team-coloured card as the driver
+  pages (photo over the team logo, flag, name and number).
+- **Race prediction:** a new panel (in the Race, Strategy and F1 25 layouts) and stream overlay
+  widget give each car its chance of winning, a podium and points and its expected finish,
+  worked out from the race so far: the rest of the race is played out a thousand times with each
+  car's pace and tyre wear, the stops it still has to make, open time penalties, safety cars and
+  retirements. A chart follows the front-runners' chances lap by lap. In replays it only uses
+  the laps up to the playback position.
+- **Smoother track map:** the cars on the 2D and 3D track maps (and the mini map) now move
+  steadily. They no longer jump each time the server's clock arrives or stop while waiting for
+  the next positions; their own clock keeps a steady pace and eases towards the feed instead.
+- **3D cars drawn with three.js:** close up, the 3D map's cars are now a detailed 2026 car
+  ("2026 Redbull RB22" by Dave Love, CC BY 4.0), painted in each team's colour, with bands in the
+  colour of their tyre compound and a soft shadow. They move in the same frame as the map rather
+  than lagging behind it.
+- **Name pills and overlay on the map:** the 3D map's cars carry name pills as on the broadcast
+  (the team's colour, place and code), and the enlarged map's driver card, live car tile, mini map
+  and camera buttons have a new dark glass look, with the driver's photo and shift lights.
+- **Onboard on the T-cam:** the 3D map's onboard view now sits on the car's T-cam above the
+  driver, with a wide lens as on the broadcast, and the followed car steers: its front wheels
+  turn with the curve it drives.
 - The Race, Quali and F1 25 layouts give the telemetry gauge a compact panel sized to it, so the
   charts, team radio and weather get the room it used to leave empty.
 

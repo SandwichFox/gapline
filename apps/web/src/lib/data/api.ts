@@ -15,6 +15,7 @@ import type {
   SeasonResponse,
   SessionLaps,
   SessionMeta,
+  SessionPreview,
   SessionSummary,
   StandingsResponse,
   TokenStatus,
@@ -54,6 +55,7 @@ export function useReplayStatus(id: string) {
   return useQuery({
     queryKey: ['replay', id],
     queryFn: () => api<PrepareStatus>(`/api/replays/${encodeURIComponent(id)}`),
+    enabled: Boolean(id),
     // Poll while a download is running.
     refetchInterval: (q) =>
       q.state.data?.state === 'preparing' || q.state.data?.state === 'missing' ? 1000 : false,
@@ -233,6 +235,18 @@ export function useSessionLaps(id: string | undefined) {
 }
 
 /** A session in one page once it is over; a 404 means it isn't stored on the server yet. */
+/** A stored session at a glance before it is watched; none until it is on this server. */
+export function useReplayPreview(id: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ['replay-preview', id],
+    queryFn: () =>
+      api<SessionPreview & { meta: SessionMeta }>(`/api/analysis/${encodeURIComponent(id!)}/preview`),
+    enabled: Boolean(id) && enabled,
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
 export function useSessionSummary(id: string | undefined) {
   return useQuery({
     queryKey: ['summary', id],

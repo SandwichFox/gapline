@@ -6,9 +6,11 @@ import {
   drsZonesFromTelemetry,
   lapsCsv,
   selectDriverRows,
+  sessionPreview,
   summarizeSession,
   type SessionLaps,
   type SessionMeta,
+  type SessionPreview,
   type SessionSummary,
   type TrackZones,
 } from '@gapline/core';
@@ -17,6 +19,7 @@ import { getCircuit } from '../sources/multiviewer';
 import type { FastifyInstance } from 'fastify';
 import type { LiveSource } from '../live/live-service';
 import { pickSource, type ReplayService } from '../timeline/replays';
+import { computeMarkers } from '../timeline/markers';
 import type { SessionStore } from '../timeline/store';
 import type { Timeline } from '../timeline/timeline';
 import { sendCsv } from './csv';
@@ -56,6 +59,13 @@ export function sessionLaps(tl: Timeline): SessionLaps | undefined {
 /** A session in one page once it is over: result, fastest lap, tyres, penalties, movers, radio. */
 export function sessionSummary(tl: Timeline): (SessionSummary & { meta: SessionMeta }) | undefined {
   return tl.meta ? { meta: tl.meta, ...summarizeSession(tl.head) } : undefined;
+}
+
+/** A session at a glance before it is watched: what happened, the weather, the grid. */
+export function replayPreview(tl: Timeline): (SessionPreview & { meta: SessionMeta }) | undefined {
+  if (!tl.meta) return undefined;
+  const markers = (tl.markers ??= computeMarkers(tl.head));
+  return { meta: tl.meta, ...sessionPreview(tl.head, markers.moments ?? [], markers.excitement ?? []) };
 }
 
 /**
@@ -106,6 +116,7 @@ export function registerAnalysis(
   };
   serve('laps', sessionLaps);
   serve('summary', sessionSummary);
+  serve('preview', replayPreview);
 
   // Every lap as a CSV file, from the same laps as the analysis shows.
   app.get<{ Params: { id: string } }>('/api/analysis/:id/laps.csv', async (req, reply) => {

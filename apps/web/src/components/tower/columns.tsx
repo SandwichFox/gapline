@@ -17,12 +17,14 @@ import { Gained } from '../panels/Gained';
 import { TyreBadge } from '../ui/TyreBadge';
 import {
   BrakeCell,
-  CELL_COLOR,
+  BestLapCell,
   DriverCell,
+  LastLapCell,
+  PositionCell,
   DrsCell,
   GapCell,
   GearCell,
-  SectorCell,
+  SectorsBar,
   ThrottleCell,
   TrapCell,
   TyreCell,
@@ -62,7 +64,7 @@ export interface ColumnContext {
 
 // Position and driver stay in view when the tower scrolls sideways on a narrow screen. The rows
 // have 0.5rem padding and gaps; the shadows paint the row's background over those too.
-const POS_WIDTH = '2.1rem';
+const POS_WIDTH = '1.9rem';
 const PIN_POS: CSSProperties = {
   left: '0.5rem',
   boxShadow: '-0.5rem 0 0 var(--pin-bg), 0.5rem 0 0 var(--pin-bg)',
@@ -84,12 +86,12 @@ function leadColumns(c: ColumnContext): Column[] {
       width: POS_WIDTH,
       align: 'center',
       pin: PIN_POS,
-      cell: (r) => <span className="font-bold">{r.showPosition && r.position ? r.position : '–'}</span>,
+      cell: (r) => <PositionCell row={r} />,
     },
     {
       id: 'driver',
       header: c.t('tower.driver'),
-      width: '7.2rem',
+      width: '9.2rem',
       pin: PIN_DRIVER,
       cell: (r) => (
         <DriverCell
@@ -133,19 +135,25 @@ const qualiColumn = (p: number): Column => ({
 const lastLapColumn = (c: ColumnContext): Column => ({
   id: 'last',
   header: c.t('tower.last'),
-  width: '4.6rem',
-  align: 'right',
-  cell: (r) => <span className={CELL_COLOR[r.lastLap.color]}>{r.lastLap.value ?? '–'}</span>,
+  width: '4.8rem',
+  align: 'center',
+  cell: (r) => <LastLapCell row={r} />,
 });
 
-const sectorColumns = (minis: boolean): Column[] =>
-  [0, 1, 2].map((s) => ({
-    id: `s${s + 1}`,
-    header: `S${s + 1}`,
-    width: '3.7rem',
-    align: 'right',
-    cell: (r) => <SectorCell row={r} index={s} minis={minis} />,
-  }));
+const sectorColumns = (minis: boolean): Column[] => [
+  {
+    id: 'sectors',
+    header: (
+      <span className="grid grid-cols-3 gap-2 text-center">
+        <span>S1</span>
+        <span>S2</span>
+        <span>S3</span>
+      </span>
+    ),
+    width: '11.5rem',
+    cell: (r) => <SectorsBar row={r} minis={minis} />,
+  },
+];
 
 const lapsColumn = (c: ColumnContext): Column => ({
   id: 'laps',
@@ -177,9 +185,7 @@ function lapView(c: ColumnContext): Column[] {
       header: t('tower.best'),
       width: '4.6rem',
       align: 'right',
-      cell: (r) => (
-        <span className={r.bestLap.overallBest ? 'text-t-purple' : ''}>{r.bestLap.value ?? '–'}</span>
-      ),
+      cell: (r) => <BestLapCell row={r} />,
     });
   if (show('sectors')) out.push(...sectorColumns(show('miniSectors')));
   if (show('theoBest'))
@@ -212,7 +218,7 @@ function lapView(c: ColumnContext): Column[] {
     out.push({
       id: 'tyre',
       header: t('tower.tyre'),
-      width: '3.4rem',
+      width: '3.6rem',
       cell: (r) => <TyreCell row={r} info={c.tyres[r.num]} />,
     });
   if (show('pits') && race)

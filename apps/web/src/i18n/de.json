@@ -134,7 +134,8 @@
       "championship": "Weltmeisterschaft",
       "telemetry": "Telemetrie",
       "grid": "Startaufstellung und erste Runde",
-      "title": "Titelkampf"
+      "title": "Titelkampf",
+      "prediction": "Rennprognose"
     },
     "widgetText": {
       "lap": "Die laufenden Runden von bis zu drei Autos gegen die schnellste der Session, mit den Sektorzeiten, wie bei F1 TV.",
@@ -149,7 +150,8 @@
       "championship": "Die Fahrer- oder Teamwertung, wenn das Rennen jetzt endete: die Punkte, was das Rennen bringt, und die Plätze, die sich ändern.",
       "telemetry": "Tempo, Gang, Gas und Bremse und die Drehzahl eines Autos, wie die Onboard-Grafik.",
       "grid": "Die Startaufstellung paarweise vor dem Rennen, danach, wer in der ersten Runde am meisten gewonnen und verloren hat.",
-      "title": "Wer Weltmeister wäre, wenn das Rennen jetzt endete, nach F1s Live-Prognose, oder wer es noch werden kann und wie weit zurück."
+      "title": "Wer Weltmeister wäre, wenn das Rennen jetzt endete, nach F1s Live-Prognose, oder wer es noch werden kann und wie weit zurück.",
+      "prediction": "Die Chancen jedes Autos auf Sieg und Podium, durchgespielt aus dem bisherigen Rennen: Pace, Reifen, offene Stopps, Safety-Cars und Ausfälle."
     },
     "rows": "Autos",
     "allCars": "Alle",
@@ -226,7 +228,8 @@
     "live": "Live",
     "exampleNote": "Vorschau: ein Beispiel aus dem erfundenen Demo-Rennen.",
     "liveNote": "Vorschau: was dein Dashboard gerade abspielt.",
-    "titleHint": "Live in Rennen und Sprints; dazwischen nach dem WM-Stand."
+    "titleHint": "Live in Rennen und Sprints; dazwischen nach dem WM-Stand.",
+    "predictionHint": "Erscheint in Rennen und Sprints ab der ersten Runde; sonst bleibt die Vorschau leer."
   },
   "overlay": {
     "noTime": "Keine Zeit",
@@ -266,7 +269,8 @@
     "lapsDown_other": "+{{count}} Runden",
     "tyres": "Reifen",
     "stops_one": "{{count}} Stopp",
-    "stops_other": "{{count}} Stopps"
+    "stops_other": "{{count}} Stopps",
+    "winChance": "Siegchance"
   },
   "trackStatus": {
     "green": "Strecke frei",
@@ -299,7 +303,8 @@
     "grid": "Startaufstellung",
     "carStatus": "Fahrzeugstatus",
     "sandbox": "Strategie-Simulation",
-    "radar": "Wetterradar"
+    "radar": "Wetterradar",
+    "prediction": "Rennprognose"
   },
   "tyre": {
     "soft": "Soft",
@@ -349,6 +354,7 @@
     "stintN": "Stint {{n}}",
     "pittedOn": "Stopp in Runde {{lap}}",
     "newShort": "neu",
+    "usedShort": "gebr.",
     "tyreAge": "Alter",
     "tyreAgeTitle": "Runden auf diesem Satz, auch die vor diesem Stint",
     "stint": "Stint",
@@ -457,7 +463,11 @@
       "qualifying": "Qualifying",
       "practice": "Training",
       "stored": "Auf diesem Server"
-    }
+    },
+    "allYears": "Alle Saisons",
+    "allYearsTitle": "Alle Saisons seit 1996 durchsuchen, nicht nur diese",
+    "searchingYears": "Durchsuche Saisons… {{done}} von {{total}}",
+    "seen": "Gesehen"
   },
   "fidelity": {
     "full": "Voll",
@@ -492,7 +502,8 @@
     },
     "notFound": "Diese Session ist nicht verfügbar.",
     "partial": "Dies ist eine unvollständige Aufzeichnung dieses Servers.",
-    "downloadFull": "Komplette Session herunterladen"
+    "downloadFull": "Komplette Session herunterladen",
+    "fine": "Fein {{factor}}"
   },
   "moments": {
     "title": "Schlüsselmomente",
@@ -553,7 +564,7 @@
         "top": "Von oben",
         "heli": "Helikopter",
         "chase": "Verfolger",
-        "onboard": "Onboard"
+        "onboard": "T-Cam"
       },
       "needsDriver": "erst einen Fahrer auswählen",
       "failed": "Die 3D-Karte konnte nicht geladen werden: {{reason}}",
@@ -1376,12 +1387,27 @@
     "otherGame": "Ein weiteres F1-25-Spiel sendet ebenfalls an diesen Server. Es wird ignoriert, bis dieses hier aufhört zu senden.",
     "learningTrack": "Strecke wird aus den Fahrten gelernt …",
     "setup": {
+      "eyebrow": "Spiel-Telemetrie",
       "title": "Warte auf F1 25",
       "intro": "Richte die Telemetrie des Spiels auf diesen Server und starte eine Session. Das Dashboard öffnet sich von selbst.",
+      "tile": {
+        "game": "Spiel",
+        "port": "UDP-Port {{port}}",
+        "relay": "Relay",
+        "rate": "Pakete"
+      },
+      "state": {
+        "off": "Aus",
+        "format": "UDP-Format {{format}}: 2025 einstellen",
+        "receiving": "Empfange ({{rate}}/s)",
+        "waiting": "Warte auf Pakete"
+      },
+      "relayReady": "Bereit",
+      "relayOff": "Braucht ADMIN_TOKEN",
+      "recommended": "Empfohlen",
+      "directLabel": "Option A · Gleiches Netzwerk",
+      "directTitle": "Direkt an diesen Server",
       "off": "Die Spiel-Telemetrie ist auf diesem Server ausgeschaltet (GAME_TELEMETRY=off).",
-      "waiting": "Noch nichts vom Spiel empfangen. Lausche auf UDP-Port {{port}}.",
-      "receiving": "Empfange Daten vom Spiel ({{rate}} Pakete/s). Warte auf den Start einer Session …",
-      "wrongFormat": "Es kommen Pakete im UDP-Format {{format}} an. Stelle im Spiel UDP-Format auf 2025.",
       "inGame": "In F1 25: Einstellungen → Telemetrie-Einstellungen",
       "udp": "UDP-Telemetrie",
       "on": "Ein",
@@ -1467,12 +1493,12 @@
       "partialTitle": "Die Aufzeichnung deckt nicht die ganze Session ab (später eingestiegen oder vorher beendet)"
     },
     "relay": {
-      "title": "Server woanders? Über die Web-Verbindung senden",
+      "title": "Relay-Skript",
       "intro": "Wenn das Spiel diesen Server nicht per UDP erreicht (er läuft im Internet oder in einem Container ohne UDP-Port), nimmt ein kleines Skript auf deinem Spiele-PC die Telemetrie an und schickt sie über dieselbe Verbindung wie diese Seite an Gapline.",
       "off": "Das Relay braucht einen Admin-Token: Setze ADMIN_TOKEN am Server.",
       "step1": "Lade das Relay-Skript mit deinem Admin-Token herunter (das Skript enthält einen eigenen Schlüssel, nicht den Admin-Token).",
       "step2": "Auf dem Spiele-PC (Windows) per Rechtsklick auf die Datei: „Mit PowerShell ausführen“. Lass das Fenster beim Spielen offen.",
-      "step3": "In F1 25 als UDP-IP-Adresse 127.0.0.1 und als UDP-Port 20777 eintragen. Das Dashboard öffnet sich, sobald eine Session startet.",
+      "step3": "In F1 25: UDP-Telemetrie Ein, UDP-Broadcast-Modus Aus, UDP-IP-Adresse 127.0.0.1 und UDP-Port 20777. Das Skriptfenster zeigt, wie viele Pakete vom Spiel ankommen, und was zu prüfen ist, wenn keine kommen.",
       "download": "Relay-Skript herunterladen",
       "downloaded": "Als gapline-relay.ps1 gespeichert. Behalte es für dich: Mit seinem Schlüssel kann jeder Spieldaten hierher schicken.",
       "rotate": "Neuer Schlüssel",
@@ -1481,7 +1507,33 @@
       "wrongAdmin": "Dieser Admin-Token stimmt nicht.",
       "connected_one": "Relay verbunden.",
       "connected_other": "{{count}} Relays verbunden.",
-      "note": "Etwa 2 Mbit/s Upload bei 20 Hz Senderate. Eine Konsole kann stattdessen an den Spiele-PC senden: Starte das Skript mit -Lan und trage im Spiel die Adresse dieses PCs ein."
+      "note": "Etwa 2 Mbit/s Upload bei 20 Hz Senderate. Eine Konsole kann stattdessen an den Spiele-PC senden: Starte das Skript mit -Lan und trage im Spiel die Adresse dieses PCs ein.",
+      "label": "Option B · Über die Web-Verbindung"
+    },
+    "port": {
+      "off": "Aus",
+      "closed": "Geschlossen",
+      "open": "Offen",
+      "relay": "Nicht nötig",
+      "remote": "Vermutlich nicht erreichbar",
+      "quiet": "Es kommt nichts an",
+      "waiting": "Noch nicht geprüft"
+    },
+    "advice": {
+      "closed": {
+        "title": "UDP-Port {{port}} ist auf diesem Server geschlossen",
+        "text": "Der Server konnte den Port nicht öffnen ({{error}}). Vielleicht belegt ihn ein anderes Programm. Schicke die Telemetrie stattdessen mit dem Relay-Skript über die Web-Verbindung."
+      },
+      "remote": {
+        "title": "UDP-Port {{port}} ist vermutlich nicht erreichbar",
+        "text": "Du hast Gapline über {{host}} geöffnet, also übers Internet oder einen Proxy. Auf diesem Weg kommt UDP an Port {{port}} selten beim Server an. Das Relay-Skript auf deinem Spiele-PC schickt die Telemetrie stattdessen über die Verbindung dieser Seite."
+      },
+      "quiet": {
+        "title": "Seit {{minutes}} Min. nichts auf UDP-Port {{port}}",
+        "text": "Sendet das Spiel schon, ist der Port vermutlich geschlossen: eine Firewall, oder ein Router oder Container, der UDP-Port {{port}} nicht weiterleitet. Öffne den Port oder nimm das Relay-Skript."
+      },
+      "container": "Gapline läuft in einem Container: Gib den Port auch dort frei, z. B. '{{port}}:{{port}}/udp' unter ports in der docker-compose.yml.",
+      "useRelay": "Relay-Skript nutzen"
     }
   },
   "summary": {
@@ -1531,7 +1583,8 @@
     "hidden": "Ergebnisse und WM-Informationen sind im spoilerfreien Modus ausgeblendet.",
     "hint": "Ergebnisse und zukünftige Momente in der App ausblenden. Renn-Pushmeldungen auf diesem Gerät sind stumm; Sitzungserinnerungen bleiben aktiv.",
     "continue": "Weiterschauen",
-    "restart": "Wiederholung neu starten"
+    "restart": "Wiederholung neu starten",
+    "at": "bei {{time}}"
   },
   "briefing": {
     "title": "Was habe ich verpasst?",
@@ -1928,5 +1981,90 @@
     "game": "Echtes Wetterradar ist in Spielsitzungen nicht verfügbar.",
     "replay": "Aktuelles Wetter, unabhängig von Wiederholungszeit und Übertragungsverzögerung.",
     "tilesFailed": "Einige Kartenkacheln konnten nicht geladen werden."
+  },
+  "prediction": {
+    "onlyRaces": "Die Prognose gibt es für Rennen und Sprints.",
+    "waiting": "Die Prognose startet, sobald der Führende die erste Runde beendet hat.",
+    "driver": "Fahrer",
+    "win": "Sieg",
+    "podium": "Podium",
+    "points": "Punkte",
+    "expected": "Ø Pos.",
+    "expectedTitle": "Durchschnittliche Endposition",
+    "basis": "Grundlage",
+    "pace": "{{delta}} s/Runde",
+    "stops_one": "{{count}} Stopp offen",
+    "stops_other": "{{count}} Stopps offen",
+    "penalty": "+{{s}} s Strafe",
+    "out": "Ausgefallen",
+    "chart": "Siegchance je Runde",
+    "note": "Der Rest des Rennens ({{laps}} Runden) {{runs}}-mal durchgespielt aus den bisherigen Runden, mit Pace, Reifenabbau, offenen Stopps, Safety-Cars und Ausfällen. Eine Schätzung, keine Wettquote."
+  },
+  "guide": {
+    "chapters": "Kapitel",
+    "chapter": {
+      "start": "Start",
+      "part": "Q{{part}}",
+      "pits": "Boxenfenster",
+      "sc": "Safety Car",
+      "vsc": "Virtuelles Safety Car",
+      "red": "Rote Flagge",
+      "finale": "Schlussphase",
+      "end": "Zielflagge"
+    },
+    "follow": "Fahrer folgen",
+    "followTitle": "Nur die Momente dieses Fahrers auf der Zeitleiste, Karte und Telemetrie auf ihm",
+    "followNone": "Alle Fahrer",
+    "pace": "Tempo",
+    "paceName": {
+      "normal": "Alles",
+      "highlights": "Highlights",
+      "smart": "Ruhiges schneller"
+    },
+    "paceTitle": {
+      "normal": "Die ganze Session abspielen",
+      "highlights": "Nur die Schlüsselmomente der Filter abspielen und dazwischen weiterspringen",
+      "smart": "Ruhige Phasen viermal so schnell abspielen und vor jedem Schlüsselmoment abbremsen"
+    }
+  },
+  "preview": {
+    "play": "Ansehen",
+    "resume": "Weiter bei {{time}}",
+    "restart": "Von vorn",
+    "notStored": "Diese Session liegt noch nicht auf diesem Server. Details und die Spannungsnote gibt es, sobald sie geladen ist.",
+    "prepare": "Jetzt laden",
+    "rating": "Spannung",
+    "ratingWord": {
+      "calm": "Ruhig",
+      "decent": "Ordentlich",
+      "good": "Gutes Rennen",
+      "thriller": "Krimi"
+    },
+    "count": {
+      "overtakes": "Überholungen",
+      "leadChanges": "Führungswechsel",
+      "pits": "Boxenstopps",
+      "safetyCars": "Safety Cars",
+      "redFlags": "Rote Flaggen",
+      "retirements": "Ausfälle",
+      "penalties": "Strafen",
+      "laps": "Runden"
+    },
+    "wet": "Nass",
+    "dry": "Trocken",
+    "air": "Luft {{temp}}°",
+    "track": "Strecke {{temp}}°",
+    "grid": "Startaufstellung",
+    "result": "Ergebnis",
+    "hidden": "Im Spoilerschutz verborgen – Top 3 zeigen",
+    "unavailable": "Keine Vorschau für diese Session."
+  },
+  "watchlist": {
+    "title": "Merkliste",
+    "count_one": "{{count}} Session",
+    "count_other": "{{count}} Sessions",
+    "add": "Merken",
+    "saved": "Gemerkt",
+    "remove": "Von der Merkliste nehmen"
   }
 }

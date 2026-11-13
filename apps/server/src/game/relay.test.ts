@@ -82,6 +82,8 @@ describe('a game relay', () => {
     await timeline;
     expect(game.timeline?.meta?.sessionName).toBe('Race');
     expect(game.game).toMatchObject({ receiving: true, relays: 1 });
+    // The relay's packets say nothing about the UDP port.
+    expect(game.game.lastUdpAt).toBeUndefined();
     ws.close();
     await closed(ws);
     await new Promise((resolve) => setTimeout(resolve, 20));
