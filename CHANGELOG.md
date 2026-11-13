@@ -6,6 +6,10 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **3D map crash fixed:** the 3D track map could take the whole page down with "Style is not done
+  loading" when it was made anew for another circuit. A failing 3D map now stays in its panel with
+  a notice, and a page that fails shows an error inside the app, with reload and home buttons,
+  instead of the bare error screen.
 - **Headline font:** headings always use Saira; the Formula1 typeface is no longer picked up when
   it is installed on the device.
 - **Traefik support:** `docker-compose.traefik.yml` runs the dashboard behind Traefik with HTTPS
