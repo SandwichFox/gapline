@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router';
 import { AppShell } from './components/ui/AppShell';
+import { RouteError } from './components/ui/RouteError';
 import { useServerStatus } from './lib/data/api';
 import { useSettings } from './lib/ui/settings';
 
@@ -114,35 +115,42 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60
 const router = createBrowserRouter([
   {
     element: <Shell />,
+    errorElement: <RouteError />,
     children: [
-      { index: true, element: <Opening /> },
-      { path: 'home', element: <Home /> },
-      { path: 'replays', element: <Replays /> },
-      { path: 'replays/:id', element: <Replay /> },
-      { path: 'schedule', element: <Schedule /> },
-      { path: 'standings', element: <Standings /> },
-      { path: 'season', element: <Season /> },
-      { path: 'drivers', element: <Drivers /> },
-      { path: 'drivers/compare', element: <Compare /> },
-      { path: 'drivers/consistency', element: <Consistency /> },
-      { path: 'drivers/:id', element: <DriverProfile /> },
-      { path: 'teams', element: <Teams /> },
-      { path: 'teams/pitstops', element: <SeasonPitStops /> },
-      { path: 'teams/:id', element: <TeamProfile /> },
-      { path: 'analysis', element: <Navigate to="/analysis/laps" replace /> },
-      { path: 'analysis/laps', element: <Analysis tab="laps" /> },
-      { path: 'analysis/telemetry', element: <Analysis tab="telemetry" /> },
-      { path: 'f1-25', element: <GameProgress /> },
-      { path: 'results/:year/:round', element: <Results /> },
-      { path: 'settings', element: <Settings /> },
-      { path: 'admin', element: <Admin /> },
-      { path: 'stream', element: <Stream /> },
-      { path: 'summary/:id', element: <Summary /> },
+      // A page that fails shows the error inside the app, with the navigation still there.
+      {
+        errorElement: <RouteError />,
+        children: [
+          { index: true, element: <Opening /> },
+          { path: 'home', element: <Home /> },
+          { path: 'replays', element: <Replays /> },
+          { path: 'replays/:id', element: <Replay /> },
+          { path: 'schedule', element: <Schedule /> },
+          { path: 'standings', element: <Standings /> },
+          { path: 'season', element: <Season /> },
+          { path: 'drivers', element: <Drivers /> },
+          { path: 'drivers/compare', element: <Compare /> },
+          { path: 'drivers/consistency', element: <Consistency /> },
+          { path: 'drivers/:id', element: <DriverProfile /> },
+          { path: 'teams', element: <Teams /> },
+          { path: 'teams/pitstops', element: <SeasonPitStops /> },
+          { path: 'teams/:id', element: <TeamProfile /> },
+          { path: 'analysis', element: <Navigate to="/analysis/laps" replace /> },
+          { path: 'analysis/laps', element: <Analysis tab="laps" /> },
+          { path: 'analysis/telemetry', element: <Analysis tab="telemetry" /> },
+          { path: 'f1-25', element: <GameProgress /> },
+          { path: 'results/:year/:round', element: <Results /> },
+          { path: 'settings', element: <Settings /> },
+          { path: 'admin', element: <Admin /> },
+          { path: 'stream', element: <Stream /> },
+          { path: 'summary/:id', element: <Summary /> },
+        ],
+      },
     ],
   },
   // Stream overlays: transparent pages without the app around them.
-  { path: 'overlay', element: <Overlay /> },
-  { path: 'overlay/:widget', element: <Overlay /> },
+  { path: 'overlay', element: <Overlay />, errorElement: <RouteError /> },
+  { path: 'overlay/:widget', element: <Overlay />, errorElement: <RouteError /> },
 ]);
 
 function Shell() {

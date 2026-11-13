@@ -76,3 +76,12 @@ test('on a tablet the pages are in a tab bar at the bottom', async ({ page }) =>
   await tabs.getByRole('link', { name: 'Schedule' }).click();
   await expect(page).toHaveURL(/\/schedule/);
 });
+
+test('an unknown address shows an error page with a way back', async ({ page }) => {
+  await page.goto('/no-such-page');
+  const error = page.getByTestId('route-error');
+  await expect(error).toBeVisible();
+  await expect(error.getByRole('heading')).toHaveText("This page doesn't exist");
+  await error.getByRole('link').click();
+  await expect(page).toHaveURL(/\/home$/);
+});

@@ -6,6 +6,10 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **3D map crash fixed:** the 3D track map could take the whole page down with "Style is not done
+  loading" when it was made anew for another circuit. A failing 3D map now stays in its panel with
+  a notice, and a page that fails shows an error inside the app, with reload and home buttons,
+  instead of the bare error screen.
 - **F1 25 on the admin page:** a new card switches game telemetry, the UDP port and relays on and
   off and changes the UDP port while the server runs, shows whether the port is open and has
   heard the game, and goes back to the environment's settings with one button. With the UDP port

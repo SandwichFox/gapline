@@ -2095,5 +2095,12 @@
     "add": "Merken",
     "saved": "Gemerkt",
     "remove": "Von der Merkliste nehmen"
+  },
+  "errorPage": {
+    "title": "Auf dieser Seite ist ein Fehler aufgetreten",
+    "notFound": "Diese Seite gibt es nicht",
+    "body": "Etwas auf dieser Seite ist fehlgeschlagen. Neu laden behebt das meist; der Rest der App funktioniert weiter.",
+    "reload": "Seite neu laden",
+    "home": "Zur Startseite"
   }
 }

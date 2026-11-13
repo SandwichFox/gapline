@@ -27,6 +27,7 @@ import { useTrackZones } from '../../lib/data/zones';
 import { carFrameClock, useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
 import { MapDriverOverlay } from './MapDriverOverlay';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { Empty } from '../ui/Panel';
 
 // mapbox-gl is large: it loads only once someone switches the map to 3D.
@@ -227,20 +228,30 @@ function TrackMapView({
   if (show3d && circuit.data)
     return (
       <div className="relative h-full min-h-[280px]">
-        <Suspense fallback={<Empty>{t('common.loading')}</Empty>}>
-          <TrackMap3D
-            token={token!}
-            circuit={circuit.data}
-            geometry={geometry}
-            geo={geo.data!}
-            rows={rows}
-            selected={selected}
-            onSelect={select}
-            status={status}
-            yellow={yellow}
-            labels={labels}
-          />
-        </Suspense>
+        {/* A failing 3D map stays in its panel: the 2D map is a click away on the toggle. */}
+        <ErrorBoundary
+          resetKey={circuit.data}
+          fallback={(e) => (
+            <Empty>
+              <span data-testid="map3d-error">{t('map.threeD.failed', { reason: e.message })}</span>
+            </Empty>
+          )}
+        >
+          <Suspense fallback={<Empty>{t('common.loading')}</Empty>}>
+            <TrackMap3D
+              token={token!}
+              circuit={circuit.data}
+              geometry={geometry}
+              geo={geo.data!}
+              rows={rows}
+              selected={selected}
+              onSelect={select}
+              status={status}
+              yellow={yellow}
+              labels={labels}
+            />
+          </Suspense>
+        </ErrorBoundary>
         {toggle3d}
       </div>
     );

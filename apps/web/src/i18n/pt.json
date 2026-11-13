@@ -2095,5 +2095,12 @@
     "add": "Ver mais tarde",
     "saved": "Guardada",
     "remove": "Tirar de ver mais tarde"
+  },
+  "errorPage": {
+    "title": "Esta página encontrou um erro",
+    "notFound": "Esta página não existe",
+    "body": "Algo nesta página falhou. Recarregar costuma resolver; o resto da aplicação continua a funcionar.",
+    "reload": "Recarregar página",
+    "home": "Voltar ao início"
   }
 }
