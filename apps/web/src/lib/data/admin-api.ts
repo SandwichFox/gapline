@@ -3,6 +3,7 @@
 import type { AdminSetting, AdminStorage } from '@gapline/core';
 import { readAdmin } from './admin';
 import { api } from './api';
+import type { GameStatus } from './game';
 
 function adminApi<T>(path: string, init: RequestInit = {}, token = readAdmin().value): Promise<T> {
   const headers = new Headers(init.headers);
@@ -28,3 +29,34 @@ export const setF1tvToken = (token: string) =>
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ token }),
   });
+
+/** The F1 25 settings: telemetry, the UDP port (open or closed, its number) and relays. */
+export interface GameSettings {
+  enabled: boolean;
+  udp: boolean;
+  port: number;
+  relay: boolean;
+}
+
+export interface AdminGame {
+  /** In force now. */
+  settings: GameSettings;
+  /** From the server's environment. */
+  defaults: GameSettings;
+  /** Set on the admin page, over the environment's. */
+  custom: boolean;
+  /** Relays can be used at all (ADMIN_TOKEN is set). */
+  relayAvailable: boolean;
+  status: GameStatus;
+}
+
+export const adminGame = () => adminApi<AdminGame>('/api/admin/game');
+
+export const setAdminGame = (change: Partial<GameSettings>) =>
+  adminApi<AdminGame>('/api/admin/game', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(change),
+  });
+
+export const resetAdminGame = () => adminApi<AdminGame>('/api/admin/game', { method: 'DELETE' });

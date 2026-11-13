@@ -1517,7 +1517,8 @@
       "relay": "Not needed",
       "remote": "Probably unreachable",
       "quiet": "Nothing arriving",
-      "waiting": "Not checked yet"
+      "waiting": "Not checked yet",
+      "disabled": "Switched off"
     },
     "advice": {
       "closed": {
@@ -1533,7 +1534,11 @@
         "text": "If the game is already sending, the port is probably closed: a firewall, or a router or container that doesn't pass UDP port {{port}} on. Open the port, or use the relay script."
       },
       "container": "Gapline runs in a container: publish the port as well, for example '{{port}}:{{port}}/udp' under ports in docker-compose.yml.",
-      "useRelay": "Use the relay script"
+      "useRelay": "Use the relay script",
+      "disabled": {
+        "title": "UDP port {{port}} is switched off on this server",
+        "text": "Only the relay script sends to this server: the game's telemetry comes over the web connection. The UDP port can be switched on again on the admin page."
+      }
     }
   },
   "summary": {
@@ -1745,7 +1750,31 @@
     "reconnectUnavailable": "Only for F1 live timing (LIVE_SOURCE=f1).",
     "reconnectButton": "Reconnect",
     "reconnectConfirm": "Reconnect to F1 live timing now?",
-    "reconnecting": "Reconnecting…"
+    "reconnecting": "Reconnecting…",
+    "gameCard": {
+      "title": "F1 25",
+      "enabled": "Game telemetry",
+      "enabledHint": "The F1 25 mode on the Live page. Off: no UDP port, no relays.",
+      "udp": "UDP port open",
+      "udpHint": "Off keeps the port closed, for a server the game can't reach (a VPS, say). Relays still send.",
+      "port": "UDP port",
+      "portHint": "The port the game sends to (UDP Port in its telemetry settings).",
+      "portSave": "Save",
+      "portSaved": "UDP port {{port}} saved.",
+      "stateOff": "Game telemetry is off.",
+      "udpClosed": "UDP port closed. Only relays can send.",
+      "udpError": "The port could not be opened: {{error}}",
+      "udpReceiving": "Listening on UDP port {{port}}; the game has reached it.",
+      "udpListening": "Listening on UDP port {{port}}; nothing has arrived yet.",
+      "udpOpening": "Opening the port…",
+      "relay": "Relay over the web connection",
+      "relayHint": "Game PCs send with the relay script, over the same connection as the dashboard. Off: connected relays are dropped.",
+      "source": "Settings from",
+      "sourceCustom": "Set here; they take precedence over the server's environment (.env) and survive restarts.",
+      "sourceEnv": "The server's environment (.env): telemetry {{telemetry}}, UDP {{udp}}, port {{port}}.",
+      "reset": "Back to .env",
+      "resetDone": "Back to the server's environment."
+    }
   },
   "drivers": {
     "title": "Drivers",

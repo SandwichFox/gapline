@@ -36,14 +36,17 @@ export function registerGame(
     adminToken?: string;
   },
 ): void {
-  const relay = deps.game && deps.relayKey && deps.adminToken ? deps.relayKey : undefined;
+  // Relays need a game source and ADMIN_TOKEN, and can be switched off on the admin page.
+  const relayKey = deps.game && deps.relayKey && deps.adminToken ? deps.relayKey : undefined;
+  const relayOn = () => Boolean(relayKey && deps.game?.relayEnabled);
 
   app.get('/api/game/status', async () => ({
     ...(deps.game?.game ?? { enabled: false, port: deps.port, relays: 0 }),
-    relay: relay ? 'on' : 'off',
+    relay: relayOn() ? 'on' : 'off',
   }));
 
   app.post('/api/game/relay-script', async (req, reply) => {
+    const relay = relayOn() ? relayKey : undefined;
     if (!relay) return reply.code(404).send({ error: 'relay off (set ADMIN_TOKEN)' });
     if (!isAdmin(req, deps.adminToken)) return reply.code(401).send({ error: 'unauthorised' });
     if (!HOST.test(req.host)) return reply.code(400).send({ error: 'unexpected host' });
@@ -56,6 +59,7 @@ export function registerGame(
   });
 
   app.post('/api/game/relay-key', async (req, reply) => {
+    const relay = relayOn() ? relayKey : undefined;
     if (!relay) return reply.code(404).send({ error: 'relay off (set ADMIN_TOKEN)' });
     if (!isAdmin(req, deps.adminToken)) return reply.code(401).send({ error: 'unauthorised' });
     if (relay.fixed) return reply.code(409).send({ error: 'the key is set by GAME_RELAY_KEY' });
