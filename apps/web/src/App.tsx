@@ -3,7 +3,18 @@ import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router';
 import { AppShell } from './components/ui/AppShell';
 import { RouteError } from './components/ui/RouteError';
-import { useServerStatus } from './lib/data/api';
+import {
+  catalogQuery,
+  headshotsQuery,
+  pitStopsQuery,
+  scheduleQuery,
+  seasonQuery,
+  standingsQuery,
+  statusQuery,
+  useServerStatus,
+  type ServerStatus,
+} from './lib/data/api';
+import { persistQueries } from './lib/data/persist';
 import { useSettings } from './lib/ui/settings';
 
 // Each page is a chunk of its own: the one the browser opens on is fetched before the first
@@ -69,12 +80,46 @@ const PAGES = [
   Summary,
 ];
 
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 1 } } });
+persistQueries(queryClient, __BUILD_ID__);
+
+/** Opening the app shows Live while a session is on or the game is sending (see Opening). */
+const opensLive = (s: ServerStatus) => s.onAir || Boolean(s.game?.receiving);
+
+/**
+ * Live or Home for the app's address, as Opening will decide: Home at once (where most visits
+ * end up), Live once the server's status says it is the one, or as set.
+ */
+function loadOpening(): Promise<unknown> {
+  const { openOn, spoilerFree } = useSettings.getState();
+  if (spoilerFree || openOn === 'home') return Home.preload();
+  if (openOn === 'live') return Live.preload();
+  return Promise.all([
+    Home.preload(),
+    queryClient.fetchQuery(statusQuery).then(
+      (s) => (opensLive(s) ? Live.preload() : undefined),
+      () => Live.preload(),
+    ),
+  ]);
+}
+
+/** The start page's season data, asked for while the page's code is still loading. */
+function prefetchHome() {
+  const year = new Date().getFullYear();
+  void queryClient.prefetchQuery(scheduleQuery(year));
+  void queryClient.prefetchQuery(seasonQuery(year));
+  void queryClient.prefetchQuery(standingsQuery(year));
+  void queryClient.prefetchQuery(pitStopsQuery(year));
+  void queryClient.prefetchQuery(headshotsQuery(year));
+  void queryClient.prefetchQuery(catalogQuery(year));
+}
+
 /** The page the browser opened on, loaded: the app renders after it. */
 export function loadOpeningPage(): Promise<unknown> {
   const [, first = '', second] = location.pathname.split('/');
+  if (first === '' || first === 'home') prefetchHome();
   const page: Record<string, { preload: () => Promise<unknown> } | undefined> = {
-    // Live, or Home if the app opens there: both, they are small.
-    '': { preload: () => Promise.all([Live.preload(), Home.preload()]) },
+    '': { preload: loadOpening },
     overlay: OverlayPage,
     home: Home,
     replays: second ? Replay : Replays,
@@ -101,16 +146,23 @@ export function loadOpeningPage(): Promise<unknown> {
   return page[first]?.preload() ?? Promise.resolve();
 }
 
-/** The app's other pages, fetched in the background once the one shown has settled. */
+/**
+ * The app's other pages, fetched in the background once the one shown has settled: a few seconds
+ * in, so they don't take the bandwidth from its data and pictures.
+ */
 function usePreloadPages() {
   useEffect(() => {
-    const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2000));
-    const id = idle(() => PAGES.forEach((p) => void p.preload()));
-    return () => (window.cancelIdleCallback ?? clearTimeout)(id);
+    const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 0));
+    let id: number | undefined;
+    const timer = setTimeout(() => {
+      id = idle(() => PAGES.forEach((p) => void p.preload()), { timeout: 5000 }) as number;
+    }, 3000);
+    return () => {
+      clearTimeout(timer);
+      if (id !== undefined) (window.cancelIdleCallback ?? clearTimeout)(id);
+    };
   }, []);
 }
-
-const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 1 } } });
 
 const router = createBrowserRouter([
   {
@@ -183,7 +235,7 @@ function Opening() {
     if (!opening || openOn === 'live') choice = 'live';
     else if (openOn === 'home') choice = 'home';
     else if (status.isPending) return null;
-    else choice = status.isError || status.data.onAir || status.data.game?.receiving ? 'live' : 'home';
+    else choice = status.isError || opensLive(status.data) ? 'live' : 'home';
     setShown(choice);
   }
   return choice === 'live' ? <Live /> : <Navigate to="/home" replace />;
