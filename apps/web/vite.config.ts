@@ -32,8 +32,46 @@ function preloadFonts(): Plugin {
   };
 }
 
+/**
+ * The start page's code, preloaded from the page: the app loads the page it opens on only once
+ * its own code runs, a second round trip that the start page (where most visits begin) then
+ * doesn't wait for.
+ */
+function preloadHome(): Plugin {
+  return {
+    name: 'gapline:preload-home',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        const bundle = ctx.bundle ?? {};
+        const chunks = Object.values(bundle).flatMap((c) => (c.type === 'chunk' ? [c] : []));
+        const home = chunks.find((c) => c.facadeModuleId?.endsWith('/src/pages/Home.tsx'));
+        const entry = chunks.find((c) => c.isEntry);
+        if (!home) return [];
+        // The page's chunk and what it imports, less what the entry loads anyway.
+        const loaded = new Set([entry?.fileName, ...(entry?.imports ?? [])]);
+        const files = new Set<string>();
+        const visit = (file: string) => {
+          if (files.has(file) || loaded.has(file)) return;
+          files.add(file);
+          const c = bundle[file];
+          if (c?.type === 'chunk') c.imports.forEach(visit);
+        };
+        visit(home.fileName);
+        return [...files].map((f) => ({
+          tag: 'link',
+          attrs: { rel: 'modulepreload', crossorigin: '', href: `/${f}` },
+          injectTo: 'head',
+        }));
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), preloadFonts()],
+  plugins: [react(), tailwindcss(), preloadFonts(), preloadHome()],
+  define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   server: {
     port: 5173,
     proxy: {

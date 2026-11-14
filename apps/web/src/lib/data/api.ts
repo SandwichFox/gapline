@@ -1,4 +1,4 @@
-import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useQueries, useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
 import type {
   CarSample,
@@ -44,11 +44,14 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-export function useCatalog(year: number) {
-  return useQuery({
+export const catalogQuery = (year: number) =>
+  queryOptions({
     queryKey: ['catalog', year],
     queryFn: () => api<CatalogResponse>(`/api/catalog?year=${year}`),
   });
+
+export function useCatalog(year: number) {
+  return useQuery(catalogQuery(year));
 }
 
 export function useReplayStatus(id: string) {
@@ -85,12 +88,14 @@ export const lapsCsvUrl = (id: string) => `/api/analysis/${encodeURIComponent(id
 export const telemetryCsvUrl = (session: string, driver: string, lap: number) =>
   `/api/telemetry/${encodeURIComponent(session)}/${encodeURIComponent(driver)}/${lap}/csv`;
 
-export function useSchedule(year: number, enabled = true) {
-  return useQuery({
+export const scheduleQuery = (year: number) =>
+  queryOptions({
     queryKey: ['schedule', year],
     queryFn: () => api<ScheduleResponse>(`/api/schedule?year=${year}`),
-    enabled,
   });
+
+export function useSchedule(year: number, enabled = true) {
+  return useQuery({ ...scheduleQuery(year), enabled });
 }
 
 /** Forecasts for a weekend's sessions; only fetched for weekends within the forecast horizon. */
@@ -117,39 +122,51 @@ export function useLiveWeather(enabled = true) {
 }
 
 /** A season's results round by round (Jolpica). */
-export function useSeason(year: number) {
-  return useQuery({
+export const seasonQuery = (year: number) =>
+  queryOptions({
     queryKey: ['season', year],
     queryFn: () => api<SeasonResponse>(`/api/season/${year}`),
     staleTime: 15 * 60_000,
   });
+
+export function useSeason(year: number) {
+  return useQuery(seasonQuery(year));
 }
 
 /** A season's pit stops race by race (Jolpica, from 2012). */
-export function usePitStops(year: number) {
-  return useQuery({
+export const pitStopsQuery = (year: number) =>
+  queryOptions({
     queryKey: ['pitstops', year],
     queryFn: () => api<PitStopsResponse>(`/api/pitstops/${year}`),
     staleTime: 15 * 60_000,
   });
+
+export function usePitStops(year: number) {
+  return useQuery(pitStopsQuery(year));
 }
 
 /** Driver headshots by three-letter code (OpenF1, from 2023); empty when unavailable. */
-export function useHeadshots(year: number) {
-  return useQuery({
+export const headshotsQuery = (year: number) =>
+  queryOptions({
     queryKey: ['headshots', year],
     queryFn: () => api<Record<string, string>>(`/api/headshots/${year}`),
     enabled: year >= 2023,
     staleTime: 60 * 60_000,
     retry: false,
   });
+
+export function useHeadshots(year: number) {
+  return useQuery(headshotsQuery(year));
 }
 
-export function useStandings(year: number) {
-  return useQuery({
+export const standingsQuery = (year: number) =>
+  queryOptions({
     queryKey: ['standings', year],
     queryFn: () => api<StandingsResponse>(`/api/standings?year=${year}`),
   });
+
+export function useStandings(year: number) {
+  return useQuery(standingsQuery(year));
 }
 
 export function useResults(year: number, round: number, enabled = true) {
@@ -177,12 +194,13 @@ export interface ServerStatus {
   mapboxToken?: string | null;
 }
 
+export const statusQuery = queryOptions({
+  queryKey: ['status'],
+  queryFn: () => api<ServerStatus>('/api/status'),
+});
+
 export function useServerStatus() {
-  return useQuery({
-    queryKey: ['status'],
-    queryFn: () => api<ServerStatus>('/api/status'),
-    refetchInterval: 15_000,
-  });
+  return useQuery({ ...statusQuery, refetchInterval: 15_000 });
 }
 
 export interface LapTelemetry {
