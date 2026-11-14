@@ -3,9 +3,10 @@
 
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { useSession } from '../../lib/session/store';
 import { Mark } from './Mark';
+import { NavIndicator } from './NavIndicator';
 
 export interface PageLink {
   to: string;
@@ -16,11 +17,12 @@ export interface PageLink {
 
 export function SiteHeader({ links }: { links: PageLink[] }) {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
   return (
     <header className="site-header z-30" data-testid="site-header">
       <div className="mx-auto flex h-14 max-w-[100rem] items-stretch gap-6 px-4 md:px-8 lg:h-16 lg:px-12">
         <Brand />
-        <nav aria-label={t('nav.pages')} className="hidden items-stretch gap-1 lg:flex xl:gap-3">
+        <nav aria-label={t('nav.pages')} className="relative hidden items-stretch gap-1 lg:flex xl:gap-3">
           {links.map((l) => (
             <NavLink
               key={l.to}
@@ -35,6 +37,7 @@ export function SiteHeader({ links }: { links: PageLink[] }) {
               {l.label}
             </NavLink>
           ))}
+          <NavIndicator watch={pathname} className="nav-indicator-under" />
         </nav>
       </div>
     </header>

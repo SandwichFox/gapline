@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { matchPath, NavLink, useLocation } from 'react-router';
 import { useServerStatus } from '../../lib/data/api';
+import { NavIndicator } from './NavIndicator';
 import type { PageLink } from './SiteHeader';
 
 /** On a phone, the tabs before More. */
@@ -91,7 +92,7 @@ export function TabBar({ links, hidden }: { links: PageLink[]; hidden: boolean }
         aria-label={t('nav.pages')}
         className="tab-bar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface-1 pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <div className="mx-auto flex max-w-4xl">
+        <div className="relative mx-auto flex max-w-4xl">
           {links.map((l, i) => (
             <NavLink
               key={l.to}
@@ -130,6 +131,7 @@ export function TabBar({ links, hidden }: { links: PageLink[]; hidden: boolean }
             <Ellipsis size={20} />
             <span>{t('nav.more')}</span>
           </button>
+          <NavIndicator watch={`${pathname} ${open} ${hidden}`} className="nav-indicator-over" />
         </div>
       </nav>
     </>
