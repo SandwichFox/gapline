@@ -27,6 +27,7 @@ import { GameProgress } from '../game/progress';
 import { registerGame } from './game';
 import { registerHeadshots } from './headshots';
 import { registerInfo } from './info';
+import { MediaCache, registerMedia } from './media';
 import { registerMeetings } from './meetings';
 import { registerRadio } from './radio';
 import { registerPitStops } from './pitstops';
@@ -77,6 +78,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   const openf1 = new OpenF1(deps.cache, deps.config.openf1ApiKey);
   registerPitStops(app, { jolpica: deps.jolpica, openf1, dhl: new Dhl(deps.cache), log: app.log });
   registerHeadshots(app, { openf1 });
+  registerMedia(app, new MediaCache(deps.config.dataDir));
   registerGame(app, {
     game: deps.game,
     store: deps.store,

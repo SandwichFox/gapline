@@ -6,6 +6,12 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Faster page loads:** team logos, driver photos, cars and flags now come through the server,
+  which keeps a copy of each on disk, so they load from your server after the first visit and
+  browsers keep them for a year. The season's pit stops (Jolpica and DHL) and the headshots are
+  kept ready in memory and refreshed in the background instead of while the page waits, and the
+  server fetches the start page's season data shortly after it starts and every 15 minutes
+  (`CACHE_WARM=off` turns that off).
 - **3D map crash fixed:** the 3D track map could take the whole page down with "Style is not done
   loading" when it was made anew for another circuit. A failing 3D map now stays in its panel with
   a notice, and a page that fails shows an error inside the app, with reload and home buttons,

@@ -179,7 +179,11 @@ tracks before the server has fitted the real circuit, stay 2D. The same token pu
 opens); without it the schedule shows the picked circuit's shape instead.
 
 Recordings, downloaded replays, caches and stored credentials live in `DATA_DIR` (`./data`
-by default). In Docker, Compose fixes the container's bind address, port and data path;
+by default). Team logos, driver photos, cars and flags pass through the server, which keeps a copy
+of each in `DATA_DIR/cache/media`, so after the first visit they load from your server and browsers
+keep them for a year. Shortly after it starts, and every 15 minutes, the server also fetches the
+start page's season data (schedule, standings, headshots and the season's pit stops from Jolpica
+and DHL) ahead of visitors; set `CACHE_WARM=off` to leave that to the first visitor. In Docker, Compose fixes the container's bind address, port and data path;
 change host ports and storage mounts in [docker-compose.yml](docker-compose.yml).
 
 <a id="behind-a-proxy"></a>
