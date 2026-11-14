@@ -6,6 +6,10 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Animated navigation:** the red line under the page shown in the site header (and over it in
+  the tab bar on phones and tablets) now slides to the page chosen, the other pages draw a faint
+  line on hover, and the chosen tab's icon gives a short hop. With reduced motion turned on in the
+  system, everything changes without movement.
 - **Start page loads sooner:** the browser asks for the start page's code with the page itself and
   for its season data while that code is still loading, and opening the app no longer fetches the
   live dashboard unless a session is on. Season data (calendar, standings, results, pit stops) is
