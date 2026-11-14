@@ -203,7 +203,7 @@ function Table({
                 </td>
                 <td className="px-2">
                   {r.id ? (
-                    <Link to={link(r.id)} className="group block min-w-0" aria-label={r.name}>
+                    <Link to={link(r.id)} className="group block min-w-0">
                       {identity(r)}
                     </Link>
                   ) : (
