@@ -6,6 +6,12 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Start page loads sooner:** the browser asks for the start page's code with the page itself and
+  for its season data while that code is still loading, and opening the app no longer fetches the
+  live dashboard unless a session is on. Season data (calendar, standings, results, pit stops) is
+  kept in the browser for up to three days, so on the next visit the pages show it at once and
+  refresh it in the background. The other pages are fetched in the background a few seconds later,
+  leaving the bandwidth to the page's data and pictures first.
 - **Faster page loads:** team logos, driver photos, cars and flags now come through the server,
   which keeps a copy of each on disk, so they load from your server after the first visit and
   browsers keep them for a year. The season's pit stops (Jolpica and DHL) and the headshots are
