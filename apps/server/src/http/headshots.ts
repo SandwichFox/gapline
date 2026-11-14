@@ -3,6 +3,7 @@
 // formula1.com's media server; only their addresses pass through here.
 
 import type { FastifyInstance } from 'fastify';
+import { Memo } from '../cache/memo';
 import type { ODriver, OpenF1, OSession } from '../sources/openf1';
 
 /** The Grands Prix to take drivers from: the first and the latest that have started. */
@@ -28,16 +29,20 @@ export function registerHeadshots(
   deps: { openf1: Pick<OpenF1, 'sessions' | 'drivers'>; now?: () => number },
 ): void {
   const now = deps.now ?? Date.now;
+  // Kept for an hour, then looked up again behind the list already sent.
+  const memo = new Memo<Record<string, string>>(3600_000, 16, now);
   app.get<{ Params: { year: string } }>('/api/headshots/:year', async (req, reply) => {
     const year = Number(req.params.year);
     if (!Number.isInteger(year) || year < 1950 || year > 2100)
       return reply.code(400).send({ error: 'invalid year' });
     if (year < 2023) return {};
     try {
-      const keys = headshotSessions(await deps.openf1.sessions(year), now());
-      const lists = await Promise.all(keys.map((k) => deps.openf1.drivers(k)));
+      const map = await memo.get(String(year), async () => {
+        const keys = headshotSessions(await deps.openf1.sessions(year), now());
+        return headshotMap(await Promise.all(keys.map((k) => deps.openf1.drivers(k))));
+      });
       reply.header('cache-control', 'public, max-age=3600');
-      return headshotMap(lists);
+      return map;
     } catch (err) {
       // Pictures are a nicety: without OpenF1 (offline, or locked during a live session) the pages
       // show initials instead.

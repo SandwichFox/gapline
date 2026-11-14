@@ -34,6 +34,7 @@ const child = spawn(process.execPath, [path.join(server, 'index.js')], {
     SIMULATE_SPEED: '10',
     LOG_LEVEL: 'warn',
     REMINDERS: 'off',
+    CACHE_WARM: 'off',
     RADIO_TRANSCRIBE: 'off',
     ADMIN_TOKEN: 'e2e-admin',
     GAME_UDP_HOST: '127.0.0.1',

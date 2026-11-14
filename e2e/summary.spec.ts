@@ -46,7 +46,7 @@ test('a session the server does not have yet says so', async ({ page }) => {
 });
 
 test('qualifying summary shows each cut-off and exports a 16:9 PNG', async ({ page }) => {
-  await page.route('https://media.formula1.com/**', (route) => route.fulfill({ status: 404 }));
+  await page.route('**/api/media/media.formula1.com/**', (route) => route.fulfill({ status: 404 }));
   await page.goto('/summary/demo-quali');
   const parts = page.getByTestId('summary-quali-parts');
   await expect(parts).toContainText('Q1');
