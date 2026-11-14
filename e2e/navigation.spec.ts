@@ -85,3 +85,23 @@ test('an unknown address shows an error page with a way back', async ({ page }) 
   await error.getByRole('link').click();
   await expect(page).toHaveURL(/\/home$/);
 });
+
+test('a red line marks the page in the header and slides to the page chosen', async ({ page }) => {
+  await page.goto('/schedule');
+  const nav = page.getByTestId('site-header').getByRole('navigation', { name: 'Pages' });
+  const line = nav.getByTestId('nav-indicator');
+  const under = async (name: string) => {
+    const link = (await nav.getByRole('link', { name, exact: true }).boundingBox())!;
+    await expect(line).toHaveAttribute('data-state', 'shown');
+    await expect
+      .poll(async () => {
+        const box = (await line.boundingBox())!;
+        return Math.abs(box.x - link.x) + Math.abs(box.width - link.width);
+      })
+      .toBeLessThan(1);
+  };
+  await under('Schedule');
+  await nav.getByRole('link', { name: 'Replays', exact: true }).click();
+  await expect(page).toHaveURL(/\/replays/);
+  await under('Replays');
+});
