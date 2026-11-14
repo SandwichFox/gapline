@@ -77,6 +77,13 @@ test('the schedule: every weekend in the strip, the next one picked, a weekend d
   // Step back a weekend.
   await page.getByRole('button', { name: 'Previous round' }).click();
   await expect(panel).toContainText('Saudi Arabian Grand Prix');
+
+  // Without the globe the circuit lies tilted, a car lapping it; with reduced motion it waits.
+  const car = page.getByTestId('schedule-stage-car');
+  await expect(page.getByTestId('schedule-stage-track')).toBeVisible();
+  await expect(car).toHaveCSS('animation-name', 'track-stage-lap');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(car).toHaveCSS('animation-name', 'none');
 });
 
 test('on a phone the schedule loads the globe only when asked', async ({ page }) => {

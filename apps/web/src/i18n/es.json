@@ -897,7 +897,9 @@
     "nextRound": "Ronda siguiente",
     "podium": "Podio",
     "showGlobe": "Mostrar el globo",
-    "loadGlobe": "Cargar el globo"
+    "loadGlobe": "Cargar el globo",
+    "driveLap": "Dar una vuelta",
+    "stopLap": "Terminar la vuelta"
   },
   "standings": {
     "title": "Clasificación",

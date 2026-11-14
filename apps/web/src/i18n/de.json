@@ -897,7 +897,9 @@
     "nextRound": "Nächste Runde",
     "podium": "Podium",
     "showGlobe": "Globus zeigen",
-    "loadGlobe": "Globus laden"
+    "loadGlobe": "Globus laden",
+    "driveLap": "Runde fahren",
+    "stopLap": "Runde beenden"
   },
   "standings": {
     "title": "Wertung",
