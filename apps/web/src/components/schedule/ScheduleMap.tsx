@@ -1,15 +1,17 @@
 // The calendar's map, a globe on Mapbox Standard as the 3D track map: every weekend of the season as
 // a dot where its circuit is, coloured by where it stands, and a flight around the globe down to the
-// circuit picked, tilted over its terrain and buildings, lit as the track map's setting says. Loaded only where a Mapbox token is set (mapbox-gl
-// is large).
+// circuit picked, tilted over its terrain and buildings, lit as the track map's setting says. Once
+// there, a car laps the circuit with a trail behind it, and on request the camera rides along for a
+// lap. Loaded only where a Mapbox token is set (mapbox-gl is large).
 
 import type { ScheduleRound } from '@gapline/core';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { Globe } from 'lucide-react';
+import { Globe, Play, Square } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lightAt, type LightPreset } from '../../lib/data/geo';
+import { headingAt, pointAt, stretch, trackLap, turnTowards } from '../../lib/data/track-drive';
 import type { RoundStatus } from '../../lib/data/schedule';
 import { useSettings } from '../../lib/ui/settings';
 
@@ -34,6 +36,34 @@ const lineOf = (path: [number, number][] | undefined): GeoJSON.FeatureCollection
 
 /** How far the view tilts over a circuit, so that its terrain and buildings show in 3D. */
 const CIRCUIT_PITCH = 55;
+
+/** The car going round, seen from above: a lap in about 20 s on a 5 km circuit. */
+const LAP_SPEED = 260;
+/** Riding along: about 330 km/h, close behind and low over the track. */
+const RIDE_SPEED = 92;
+const RIDE_ZOOM = 16.8;
+const RIDE_PITCH = 64;
+/** How long the camera takes to get behind the car before it sets off. */
+const RIDE_EASE = 1600;
+/** The car shows only this close in, where the circuit itself is in view. */
+const CAR_ZOOM = 11;
+
+const NO_TRAIL: GeoJSON.Feature<GeoJSON.LineString> = {
+  type: 'Feature',
+  properties: {},
+  geometry: { type: 'LineString', coordinates: [] },
+};
+
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const m = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const on = () => setReduced(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return reduced;
+}
 
 export default function ScheduleMap({
   token,
@@ -76,6 +106,18 @@ export default function ScheduleMap({
   const path = target?.path;
   const pathRef = useRef(path);
   pathRef.current = path;
+  const reduced = useReducedMotion();
+  // Riding along for a lap, and the flight back out to the whole circuit once it is done.
+  const [riding, setRiding] = useState(false);
+  const ridingRef = useRef(false);
+  ridingRef.current = riding;
+  const ride = (on: boolean) => {
+    ridingRef.current = on;
+    setRiding(on);
+  };
+  const rideRef = useRef(ride);
+  rideRef.current = ride;
+  const flyHome = useRef<() => void>(() => {});
 
   // The map, once per token.
   useEffect(() => {
@@ -134,6 +176,32 @@ export default function ScheduleMap({
             layout: { 'line-join': 'round', 'line-cap': 'round' },
             paint: paint(color, width),
           });
+      // The car's trail: fading in from behind up to the car.
+      if (!map.getSource('circuit-trail'))
+        map.addSource('circuit-trail', { type: 'geojson', data: NO_TRAIL, lineMetrics: true });
+      if (!map.getLayer('circuit-trail'))
+        map.addLayer({
+          id: 'circuit-trail',
+          type: 'line',
+          source: 'circuit-trail',
+          slot: 'top',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, 1, 16, 9],
+            'line-emissive-strength': 1,
+            'line-gradient': [
+              'interpolate',
+              ['linear'],
+              ['line-progress'],
+              0,
+              'rgba(255,255,255,0)',
+              0.7,
+              'rgba(255,214,210,0.75)',
+              1,
+              '#ffffff',
+            ],
+          },
+        });
     });
     map.on('error', (e) => {
       const code = (e.error as { status?: number } | undefined)?.status;
@@ -229,8 +297,102 @@ export default function ScheduleMap({
         essential: true,
       });
     };
+    flyHome.current = fly;
+    rideRef.current(false);
     fly();
   }, [map, ready, lat, lon, pad]);
+
+  // A car round the circuit picked, from its start line, and the camera behind it when riding along.
+  useEffect(() => {
+    if (!map || !ready) return;
+    const trail = map.getSource('circuit-trail') as mapboxgl.GeoJSONSource | undefined;
+    const lap = reduced ? undefined : trackLap(path);
+    if (!lap || !trail) return;
+    const el = document.createElement('div');
+    el.className = 'schedule-car';
+    el.setAttribute('aria-hidden', 'true');
+    const car = new mapboxgl.Marker({ element: el, anchor: 'center', pitchAlignment: 'map' })
+      .setLngLat(lap.points[0]!)
+      .addTo(map);
+    let d = 0;
+    let last = performance.now();
+    let shown = true;
+    let rideFrom: number | undefined;
+    let rideStart = 0;
+    let bearing = 0;
+    let frame = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(now - last, 100) / 1000;
+      last = now;
+      frame = requestAnimationFrame(tick);
+      const ride = ridingRef.current;
+      if (ride && rideFrom === undefined) {
+        // Behind the car where it is, then off.
+        rideFrom = d;
+        rideStart = now;
+        bearing = headingAt(lap, d);
+        map.easeTo({
+          center: pointAt(lap, d),
+          zoom: RIDE_ZOOM,
+          pitch: RIDE_PITCH,
+          bearing,
+          padding: { top: 0, bottom: 0, left: 0, right: 0 },
+          duration: RIDE_EASE,
+          essential: true,
+        });
+      } else if (!ride && rideFrom !== undefined) rideFrom = undefined;
+      const moving = rideFrom === undefined || now - rideStart > RIDE_EASE;
+      if (moving) d += dt * (rideFrom === undefined ? LAP_SPEED : RIDE_SPEED);
+      const pos = pointAt(lap, d);
+      if (rideFrom !== undefined && moving) {
+        if (d - rideFrom >= lap.length) {
+          // A lap done: back out to the whole circuit.
+          rideFrom = undefined;
+          rideRef.current(false);
+          flyHome.current();
+        } else {
+          bearing = turnTowards(bearing, headingAt(lap, d, 90), 1 - Math.exp(-dt / 0.45));
+          map.jumpTo({ center: pos, bearing, zoom: RIDE_ZOOM, pitch: RIDE_PITCH });
+        }
+      }
+      const show = map.getZoom() >= CAR_ZOOM;
+      if (show !== shown) {
+        shown = show;
+        el.style.display = show ? '' : 'none';
+        if (!show) trail.setData(NO_TRAIL);
+      }
+      if (!show) return;
+      car.setLngLat(pos);
+      // The trail every other frame: plenty for the eye, half the work.
+      if (frame % 2 === 0) {
+        const back = rideFrom === undefined ? lap.length * 0.14 : 220;
+        trail.setData({
+          type: 'Feature',
+          properties: {},
+          geometry: { type: 'LineString', coordinates: stretch(lap, d, back) },
+        });
+      }
+    };
+    frame = requestAnimationFrame(tick);
+    // Taking the map in hand ends the ride where it is.
+    const takeOver = (e: { originalEvent?: unknown }) => {
+      if (!e.originalEvent || !ridingRef.current) return;
+      rideRef.current(false);
+    };
+    map.on('dragstart', takeOver);
+    map.on('wheel', takeOver);
+    map.on('touchstart', takeOver);
+    return () => {
+      cancelAnimationFrame(frame);
+      car.remove();
+      map.off('dragstart', takeOver);
+      map.off('wheel', takeOver);
+      map.off('touchstart', takeOver);
+      if (map.getSource('circuit-trail')) trail.setData(NO_TRAIL);
+    };
+  }, [map, ready, path, reduced]);
+
+  const canRide = Boolean(map && ready && !reduced && path && path.length > 1);
 
   return (
     <div className="absolute inset-0">
@@ -240,7 +402,8 @@ export default function ScheduleMap({
           type="button"
           title={t('schedule.showGlobe')}
           aria-label={t('schedule.showGlobe')}
-          onClick={() =>
+          onClick={() => {
+            ride(false);
             map.flyTo({
               center: lon !== undefined && lat !== undefined ? [lon, lat] : map.getCenter(),
               zoom: GLOBE_ZOOM,
@@ -250,11 +413,26 @@ export default function ScheduleMap({
               speed: 1.6,
               curve: 1.6,
               essential: true,
-            })
-          }
+            });
+          }}
           className="absolute top-[5.25rem] right-2.5 grid size-[29px] place-items-center rounded-[4px] bg-white text-[#333] shadow-[0_0_0_2px_rgb(0_0_0/0.1)] hover:bg-[#f2f2f2]"
         >
           <Globe size={16} />
+        </button>
+      ) : null}
+      {canRide ? (
+        <button
+          type="button"
+          aria-pressed={riding}
+          onClick={() => {
+            ride(!riding);
+            if (riding) flyHome.current();
+          }}
+          className="absolute right-2.5 bottom-9 flex min-h-9 items-center gap-2 rounded-full border border-line bg-surface-1/90 px-3 text-sm font-semibold text-ink-1 shadow-lg backdrop-blur hover:bg-surface-2"
+          data-testid="schedule-ride"
+        >
+          {riding ? <Square size={14} aria-hidden /> : <Play size={14} aria-hidden />}
+          {riding ? t('schedule.stopLap') : t('schedule.driveLap')}
         </button>
       ) : null}
       {error ? (
