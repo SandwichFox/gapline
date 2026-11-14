@@ -896,7 +896,8 @@
     "previousRound": "Vorherige Runde",
     "nextRound": "Nächste Runde",
     "podium": "Podium",
-    "showGlobe": "Globus zeigen"
+    "showGlobe": "Globus zeigen",
+    "loadGlobe": "Globus laden"
   },
   "standings": {
     "title": "Wertung",
