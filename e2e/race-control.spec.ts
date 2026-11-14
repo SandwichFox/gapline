@@ -26,7 +26,12 @@ test('race control notifications announce new messages, dismiss, and clear on se
     send = (message) => socket.send(message);
     server.onMessage((message) => socket.send(message));
   });
-  await page.goto('/replays/demo-race?lap=18&pause=1');
+  await page.goto('/replays/demo-race?lap=18');
+  // The jump to lap 18 arrives as a second snapshot after the join, and a snapshot clears the
+  // notifications: wait for it before announcing anything, then hold the replay still.
+  await expect(page.getByTestId('replay-lap')).toContainText('Lap 18');
+  await page.getByTestId('play-toggle').click();
+  await expect(page.getByRole('button', { name: 'Play (space)' })).toBeVisible();
   await expect(page.getByTestId('rc-message').first()).toBeVisible();
   await expect(page.getByTestId('rc-notification')).toHaveCount(0);
   const announce = (id: number, Message: string, Flag?: string) =>
@@ -52,7 +57,7 @@ test('race control notifications announce new messages, dismiss, and clear on se
   announce(1003, 'TEST RED FLAG', 'RED');
   await expect(card).toContainText('TEST RED FLAG');
   await page.keyboard.press('.');
-  await expect(page.getByTestId('replay-lap')).toContainText('19');
+  await expect(page.getByTestId('replay-lap')).toContainText('Lap 19');
   await expect(card).toHaveCount(0);
 });
 
