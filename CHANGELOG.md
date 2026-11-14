@@ -6,6 +6,13 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Lighter schedule on phones:** on narrow screens the schedule shows the picked circuit's shape
+  with a **Load the globe** button instead of opening the Mapbox globe right away, which kept slow
+  phones busy for seconds. Desktops open the globe as before.
+- **Accessibility:** the race time in the schedule's session list is readable against its red
+  row, the globe's circuit dots are announced as buttons, the standings' driver links keep their
+  visible text as their name, and the chart legends' entries are large enough to tap.
+
 ## 0.5.0 – 2026-11-14
 
 - **Animated navigation:** the red line under the page shown in the site header (and over it in

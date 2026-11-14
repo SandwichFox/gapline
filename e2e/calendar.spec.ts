@@ -79,6 +79,34 @@ test('the schedule: every weekend in the strip, the next one picked, a weekend d
   await expect(panel).toContainText('Saudi Arabian Grand Prix');
 });
 
+test('on a phone the schedule loads the globe only when asked', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.route('**/api/status', async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, json: { ...(await res.json()), mapboxToken: 'pk.test' } });
+  });
+  // Mapbox turns the token down: no requests leave the test.
+  await page.route(/mapbox\.com/, (route) =>
+    route.fulfill({ status: 401, json: { message: 'Not Authorized' } }),
+  );
+  const mapbox: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('mapbox-gl')) mapbox.push(r.url());
+  });
+  await page.goto('/schedule');
+
+  const load = page.getByTestId('schedule-load-globe');
+  await expect(load).toBeVisible();
+  await expect(page.getByTestId('schedule-stage')).toBeVisible();
+  await expect(page.getByTestId('schedule-map')).toHaveCount(0);
+  expect(mapbox).toEqual([]);
+
+  await load.click();
+  await expect(page.getByTestId('schedule-map')).toBeAttached();
+  await expect(load).toHaveCount(0);
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+});
+
 test('the replays: the latest weekend up front, every weekend to search and narrow down', async ({
   page,
 }) => {
