@@ -178,6 +178,8 @@ export default function ScheduleMap({
         const el = document.createElement('button');
         el.type = 'button';
         el.className = 'schedule-marker';
+        // A button, not the image role Mapbox gives markers without one.
+        el.setAttribute('role', 'button');
         el.addEventListener('click', (e) => {
           e.stopPropagation();
           select.current(r.round);

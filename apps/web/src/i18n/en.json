@@ -896,7 +896,8 @@
     "previousRound": "Previous round",
     "nextRound": "Next round",
     "podium": "Podium",
-    "showGlobe": "Show the globe"
+    "showGlobe": "Show the globe",
+    "loadGlobe": "Load the globe"
   },
   "standings": {
     "title": "Standings",

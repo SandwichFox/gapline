@@ -137,7 +137,11 @@ export function LineChart({
           {highlighted.map((s) => (
             <li key={s.id} className="flex items-center gap-1">
               <LineKey color={s.color} dashed={s.dashed} />
-              <button type="button" onClick={() => onSeriesClick?.(s.id)} className="hover:text-ink-1">
+              <button
+                type="button"
+                onClick={() => onSeriesClick?.(s.id)}
+                className="min-h-6 min-w-6 hover:text-ink-1"
+              >
                 {s.label}
               </button>
             </li>

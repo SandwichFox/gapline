@@ -5,7 +5,7 @@
 // the picked circuit's shape stands in for the map.
 
 import type { ScheduleRound, SeasonResponse } from '@gapline/core';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Globe } from 'lucide-react';
 import {
   lazy,
   Suspense,
@@ -50,6 +50,10 @@ export function Schedule() {
   const now = useWallNow(1000);
   const token = useServerStatus().data?.mapboxToken ?? undefined;
   const wide = useMedia('(min-width: 1024px)');
+  // Phones load the globe (mapbox-gl, terrain and buildings) only when asked: it is heavy work for
+  // them, and the circuit's shape stands in until then.
+  const [globeAsked, setGlobeAsked] = useState(false);
+  const showMap = Boolean(token) && (wide || globeAsked);
 
   const rounds = data?.rounds ?? NO_ROUNDS;
   const next = nextSession(rounds, now);
@@ -82,7 +86,7 @@ export function Schedule() {
         {picked ? (
           <section className="relative flex flex-col overflow-hidden rounded-panel border border-line bg-surface-1">
             <div className="relative h-64 overflow-hidden sm:h-80 lg:h-[46rem]">
-              {token ? (
+              {token && showMap ? (
                 <Suspense fallback={<TrackStage round={picked} />}>
                   <ScheduleMap
                     token={token}
@@ -98,7 +102,20 @@ export function Schedule() {
                   />
                 </Suspense>
               ) : (
-                <TrackStage round={picked} />
+                <>
+                  <TrackStage round={picked} />
+                  {token ? (
+                    <button
+                      type="button"
+                      onClick={() => setGlobeAsked(true)}
+                      className="absolute right-3 bottom-3 flex min-h-9 items-center gap-2 rounded-full border border-line bg-surface-1/90 px-3 text-sm font-semibold text-ink-1 backdrop-blur hover:bg-surface-2"
+                      data-testid="schedule-load-globe"
+                    >
+                      <Globe size={16} aria-hidden />
+                      {t('schedule.loadGlobe')}
+                    </button>
+                  ) : null}
+                </>
               )}
             </div>
 
@@ -451,7 +468,7 @@ function RoundPanel({
                       timeZone: zone,
                     })}
                   </span>
-                  <span className={`w-12 text-right tabular ${race ? 'text-accent' : ''}`}>
+                  <span className="w-12 text-right tabular">
                     {formatDate(s.start, { hour: '2-digit', minute: '2-digit', timeZone: zone })}
                   </span>
                 </div>
