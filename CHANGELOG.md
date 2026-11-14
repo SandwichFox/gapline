@@ -6,6 +6,8 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+## 0.5.0 – 2026-11-14
+
 - **Animated navigation:** the red line under the page shown in the site header (and over it in
   the tab bar on phones and tablets) now slides to the page chosen, the other pages draw a faint
   line on hover, and the chosen tab's icon gives a short hop. With reduced motion turned on in the
@@ -45,7 +47,6 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   as a broadcast, shows how many packets come from the game besides those sent to Gapline, and
   lists what to check in the game when nothing arrives, the wrong UDP format, or packets from
   another device without `-Lan`.
-
 - **Replays, reworked:** the timeline shows how much happened on each lap as a heat strip, marks
   the key moments as dots and the session's chapters (start, safety cars, pit window, final laps,
   the flag, or qualifying's parts) as stops to jump to. Scrubbing seeks while dragging, pauses
