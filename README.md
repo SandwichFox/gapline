@@ -177,7 +177,8 @@ opens, not per frame. The circuits' locations come from
 tracks before the server has fitted the real circuit, stay 2D. The same token puts the
 **schedule** on a 3D globe with a dot for every circuit (one more map load each time the schedule
 opens). On phones the globe loads only after tapping **Load the globe**, since it is heavy work for
-them; until then, and without a token, the schedule shows the picked circuit's shape instead.
+them; until then, and without a token, the schedule shows the picked circuit tilted, with a car
+lapping it. On the globe a car laps the circuit too, and **Drive a lap** rides along behind it.
 
 Recordings, downloaded replays, caches and stored credentials live in `DATA_DIR` (`./data`
 by default). Team logos, driver photos, cars and flags pass through the server, which keeps a copy

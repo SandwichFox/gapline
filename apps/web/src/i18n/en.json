@@ -897,7 +897,9 @@
     "nextRound": "Next round",
     "podium": "Podium",
     "showGlobe": "Show the globe",
-    "loadGlobe": "Load the globe"
+    "loadGlobe": "Load the globe",
+    "driveLap": "Drive a lap",
+    "stopLap": "Stop the lap"
   },
   "standings": {
     "title": "Standings",
