@@ -4,11 +4,14 @@
 import type { ProfileRound, HeadToHead, SeasonResult } from '@gapline/core';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { nationalityFlag, teamCar, teamLogo } from '../../lib/data/f1media';
+import { cachedImage, nationalityFlag, teamCar, teamLogo } from '../../lib/data/f1media';
 import type { TeamFacts } from '../../lib/data/teamfacts';
 
-/** formula1.com serves headshots in several sizes; the pages want a larger one than OpenF1 links. */
-export const largeHeadshot = (url: string) => url.replace('/1col/', '/3col/');
+/**
+ * formula1.com serves headshots in several sizes; the pages want a larger one than OpenF1 links,
+ * through the server's image cache.
+ */
+export const largeHeadshot = (url: string) => cachedImage(url.replace('/1col/', '/3col/'));
 
 /** The first of several pictures that loads (formula1.com's for the season, then OpenF1's). */
 export function Photo({

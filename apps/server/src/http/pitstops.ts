@@ -7,6 +7,7 @@
 
 import type { PitStanding, PitStopsResponse } from '@gapline/core';
 import type { FastifyInstance } from 'fastify';
+import { Memo } from '../cache/memo';
 import type { Logger } from '../log';
 import type { Dhl, DhlEvent } from '../sources/dhl';
 import type { Jolpica, JolpicaRace } from '../sources/jolpica';
@@ -101,10 +102,19 @@ export function registerPitStops(
   },
 ): void {
   const now = deps.now ?? Date.now;
+  // A season is put together from a few dozen cached answers; the result is kept for a quarter of
+  // an hour and then worked out again behind the one already sent.
+  const seasons = new Memo<PitStopsResponse>(15 * 60_000, 16, now);
   app.get<{ Params: { year: string } }>('/api/pitstops/:year', async (req, reply) => {
     const year = Number(req.params.year);
     if (!Number.isInteger(year) || year < 1950 || year > 2100)
       return reply.code(400).send({ error: 'invalid year' });
+    const out = await seasons.get(String(year), () => season(year));
+    reply.header('cache-control', 'public, max-age=900');
+    return out;
+  });
+
+  async function season(year: number): Promise<PitStopsResponse> {
     const out: PitStopsResponse = { year, rounds: [] };
     if (year < 2012) return out;
     const races = await deps.jolpica.seasonResults(year);
@@ -154,7 +164,6 @@ export function registerPitStops(
         return { round: Number(race.round), stops, ...(dhl.length ? { dhl } : {}) };
       }),
     );
-    reply.header('cache-control', 'public, max-age=900');
     return out;
-  });
+  }
 }

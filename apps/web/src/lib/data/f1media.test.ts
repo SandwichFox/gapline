@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cachedImage,
   countryCodeFlag,
   countryFlag,
   driverPhoto,
@@ -13,7 +14,7 @@ import {
 describe('team logos', () => {
   it('points at formula1.com’s logo for the season', () => {
     expect(teamLogo('red_bull', 2026, 'colour', 256, 2026)).toBe(
-      'https://media.formula1.com/image/upload/c_fit,h_256/q_auto/v1740000001/common/f1/2026/redbullracing/2026redbullracinglogo.webp',
+      '/api/media/media.formula1.com/image/upload/c_fit,h_256/q_auto/v1740000001/common/f1/2026/redbullracing/2026redbullracinglogo.webp',
     );
     expect(teamLogo('mercedes', 2025, 'white', 64, 2026)).toMatch(
       /h_64\/.*\/2025\/mercedes\/2025mercedeslogowhite\.webp$/,
@@ -63,7 +64,7 @@ describe('driver photos', () => {
 
   it('points at the season’s photo for the driver’s team, cut to head and shoulders', () => {
     expect(driverPhoto({ name: 'Arvid Lindblad', team: 'rb' }, 2026, 440, undefined, 2026)).toBe(
-      'https://media.formula1.com/image/upload/c_fill,g_north,w_440,h_440/q_auto/v1740000001/common/f1/2026/racingbulls/arvlin01/2026racingbullsarvlin01right.webp',
+      '/api/media/media.formula1.com/image/upload/c_fill,g_north,w_440,h_440/q_auto/v1740000001/common/f1/2026/racingbulls/arvlin01/2026racingbullsarvlin01right.webp',
     );
     expect(driverPhoto({ name: 'Nico Hülkenberg', team: 'haas' }, 2024, 200, undefined, 2026)).toMatch(
       /w_200,h_200\/.*\/2024\/haas\/nichul01\/2024haasnichul01right\.webp$/,
@@ -82,7 +83,7 @@ describe('driver photos', () => {
 describe('team cars', () => {
   it('points at formula1.com’s side view of the season’s car', () => {
     expect(teamCar('mclaren', 2026, 800, 2026)).toBe(
-      'https://media.formula1.com/image/upload/c_lfill,w_800/q_auto/v1740000001/common/f1/2026/mclaren/2026mclarencarright.webp',
+      '/api/media/media.formula1.com/image/upload/c_lfill,w_800/q_auto/v1740000001/common/f1/2026/mclaren/2026mclarencarright.webp',
     );
     expect(teamCar('haas', 2024, 800, 2026)).toMatch(/\/2024\/haas\/2024haascarright\.webp$/);
     expect(teamCar('rb', 2025, 800, 2026)).toMatch(/\/2025\/racingbulls\/2025racingbullscarright\.webp$/);
@@ -136,7 +137,7 @@ describe('team names from the live timing', () => {
 describe('nationality flags', () => {
   it('points at formula1.com’s flag for the country', () => {
     expect(nationalityFlag('Italian', 48)).toBe(
-      'https://media.formula1.com/image/upload/c_fit,w_48/q_auto/v1677245035/content/dam/fom-website/flags/Italy.jpg',
+      '/api/media/media.formula1.com/image/upload/c_fit,w_48/q_auto/v1677245035/content/dam/fom-website/flags/Italy.jpg',
     );
     expect(nationalityFlag('British')).toMatch(/\/flags\/United%20Kingdom\.jpg$/);
     expect(nationalityFlag('New Zealander')).toMatch(/\/flags\/New%20Zealand\.jpg$/);
@@ -163,13 +164,28 @@ describe('live timing country flags', () => {
 
 describe('race country flags', () => {
   it('points at the country’s flag, by the names Jolpica uses', () => {
-    expect(countryFlag('UAE')).toBe('https://flagcdn.com/w80/ae.png');
-    expect(countryFlag('UK', 40)).toBe('https://flagcdn.com/w40/gb.png');
+    expect(countryFlag('UAE')).toBe('/api/media/flagcdn.com/w80/ae.png');
+    expect(countryFlag('UK', 40)).toBe('/api/media/flagcdn.com/w40/gb.png');
     expect(countryFlag('USA')).toBe(countryFlag('United States'));
   });
 
   it('has none for countries it does not know', () => {
     expect(countryFlag('Atlantis')).toBeUndefined();
     expect(countryFlag(undefined)).toBeUndefined();
+  });
+});
+
+describe('cached images', () => {
+  it('sends formula1.com’s and flagcdn.com’s images through the server’s cache', () => {
+    expect(cachedImage('https://media.formula1.com/d_x.png/content/a/1col/image.png')).toBe(
+      '/api/media/media.formula1.com/d_x.png/content/a/1col/image.png',
+    );
+    expect(cachedImage('https://flagcdn.com/w40/gb.png')).toBe('/api/media/flagcdn.com/w40/gb.png');
+  });
+
+  it('leaves other addresses as they are', () => {
+    expect(cachedImage('https://example.com/a.png')).toBe('https://example.com/a.png');
+    expect(cachedImage('https://flagcdn.com/w40/gb.png?x=1')).toBe('https://flagcdn.com/w40/gb.png?x=1');
+    expect(cachedImage(undefined)).toBeUndefined();
   });
 });

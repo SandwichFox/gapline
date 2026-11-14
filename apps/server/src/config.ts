@@ -29,6 +29,8 @@ export interface Config {
   pushSubject: string;
   /** Reminders before sessions start, for devices that asked for them. */
   reminders: boolean;
+  /** Fetches the start page's season data ahead of visitors, on start and every 15 minutes. */
+  warmCache: boolean;
   /** Telemetry from the F1 25 game, sent to this UDP port. */
   game: {
     enabled: boolean;
@@ -89,6 +91,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     liveSource: env.LIVE_SOURCE ?? 'f1',
     pushSubject: env.PUSH_SUBJECT || 'https://github.com/sandwichfox/gapline',
     reminders: env.REMINDERS !== 'off',
+    warmCache: env.CACHE_WARM !== 'off',
     simulateSpeed: Number(env.SIMULATE_SPEED ?? 1),
     logLevel: env.LOG_LEVEL ?? 'info',
     trustProxy: parseTrustProxy(env.TRUST_PROXY),
