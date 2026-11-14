@@ -315,6 +315,54 @@ h1,
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 40%, transparent);
   z-index: 3;
 }
+/* The car lapping the circuit picked on the calendar's globe: white, ringed in red, glowing. */
+.schedule-car {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 9999px;
+  background: #fff;
+  border: 3px solid var(--accent);
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 0.35),
+    0 0 14px 4px color-mix(in srgb, var(--accent) 70%, transparent);
+  pointer-events: none;
+}
+/* Without the globe: the circuit picked laid out tilted, as if on the ground, a car going round it. */
+.track-stage {
+  perspective: 1100px;
+}
+.track-stage-ground {
+  transform: rotateX(54deg) rotateZ(-24deg);
+  transform-style: preserve-3d;
+}
+.track-stage-grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--ink-3) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink-3) 35%, transparent) 1px, transparent 1px);
+  background-size: 8% 8%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent);
+  mask-image: radial-gradient(closest-side, #000 30%, transparent);
+}
+.track-stage-car {
+  animation: track-stage-lap var(--lap, 14s) linear infinite;
+  animation-delay: var(--lag, 0s);
+}
+@keyframes track-stage-lap {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track-stage-car {
+    animation: none;
+  }
+  .track-stage-trail {
+    display: none;
+  }
+}
 /* The racing line: a red bar cut at a slant, between the sections of a page. */
 .racing-line {
   height: 0.5rem;

@@ -2,7 +2,7 @@
 // pick from (round, where it stands, flag, dates, the circuit's shape) and a panel on the weekend
 // picked, with its circuit, its sessions at your time or the track's, the forecast once it is out
 // and, once it is done, the podium. Then the next session with its countdown. Without a Mapbox token
-// the picked circuit's shape stands in for the map.
+// (and on phones until the globe is asked for) the picked circuit, tilted, stands in for the map.
 
 import type { ScheduleRound, SeasonResponse } from '@gapline/core';
 import { ChevronLeft, ChevronRight, Globe } from 'lucide-react';
@@ -234,17 +234,92 @@ function CircuitOutline({
   );
 }
 
-/** Without a map: the picked circuit's shape, big, over the speed lines. */
+/** The car's trail on the tilted circuit, as fractions of a lap, longest first: fainter further back. */
+const TRAIL = [
+  { length: 0.16, opacity: 0.22 },
+  { length: 0.09, opacity: 0.45 },
+  { length: 0.04, opacity: 0.9 },
+] as const;
+/** Seconds the car on the tilted circuit takes for a lap. */
+const STAGE_LAP = 14;
+
+/**
+ * Without a map: the picked circuit laid out tilted, as if on the ground in front of you, over a
+ * grid and its shadow, with a car lapping it. All CSS (dashes moving along the line), so phones
+ * keep it at no cost to speak of; with reduced motion the car waits on the start line.
+ */
 function TrackStage({ round }: { round: ScheduleRound }) {
+  const outline = round.outline;
+  const d = outline?.length ? `M${outline.map(([x, y]) => `${x} ${y}`).join('L')}Z` : undefined;
+  const head = TRAIL[0].length;
+  const stroke = (extra: Record<string, unknown>) => ({
+    d,
+    fill: 'none',
+    strokeLinejoin: 'round' as const,
+    strokeLinecap: 'round' as const,
+    ...extra,
+  });
   return (
     <div className="absolute inset-0" data-testid="schedule-stage">
       <div aria-hidden className="speed-lines pointer-events-none absolute inset-y-0 right-0 w-2/3" />
-      <div className="absolute inset-0 flex items-center justify-center p-8 lg:pt-12 lg:pr-12 lg:pb-12 lg:pl-[27rem]">
-        <CircuitOutline
-          outline={round.outline}
-          className="h-full max-h-[28rem] w-full text-ink-1"
-          strokeWidth={6}
-        />
+      <div className="track-stage absolute inset-0 flex items-center justify-center overflow-hidden p-4 lg:pl-[25rem]">
+        {d ? (
+          <div
+            aria-hidden
+            className="track-stage-ground relative aspect-square h-[135%] max-h-[40rem] max-w-[120%] shrink-0"
+            style={{ ['--lap' as string]: `${STAGE_LAP}s` }}
+          >
+            <div className="track-stage-grid absolute -inset-[12%]" />
+            <svg viewBox="-6 -6 112 112" className="absolute inset-0 h-full w-full text-ink-1">
+              <path {...stroke({ stroke: 'rgb(0 0 0 / 0.35)', strokeWidth: 5 })} />
+            </svg>
+            <svg
+              viewBox="-6 -6 112 112"
+              className="absolute inset-0 h-full w-full text-ink-1"
+              style={{ transform: 'translateZ(14px)' }}
+              data-testid="schedule-stage-track"
+            >
+              <path {...stroke({ stroke: 'var(--surface-1)', strokeWidth: 4.6 })} />
+              <path {...stroke({ stroke: 'currentColor', strokeWidth: 2 })} />
+              {TRAIL.map(({ length, opacity }) => (
+                <path
+                  key={length}
+                  {...stroke({
+                    stroke: 'var(--accent)',
+                    strokeWidth: 2.4,
+                    strokeOpacity: opacity,
+                    pathLength: 1,
+                    strokeDasharray: `${length} ${1 - length}`,
+                  })}
+                  className="track-stage-car track-stage-trail"
+                  style={{ ['--lag' as string]: `${-(head - length) * STAGE_LAP}s` }}
+                />
+              ))}
+              <path
+                {...stroke({
+                  stroke: 'var(--accent)',
+                  strokeOpacity: 0.35,
+                  strokeWidth: 7,
+                  pathLength: 1,
+                  strokeDasharray: '0.0001 0.9999',
+                })}
+                className="track-stage-car"
+                style={{ ['--lag' as string]: `${-head * STAGE_LAP}s` }}
+              />
+              <path
+                {...stroke({
+                  stroke: '#fff',
+                  strokeWidth: 3.6,
+                  pathLength: 1,
+                  strokeDasharray: '0.0001 0.9999',
+                })}
+                className="track-stage-car"
+                style={{ ['--lag' as string]: `${-head * STAGE_LAP}s` }}
+                data-testid="schedule-stage-car"
+              />
+            </svg>
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -6,6 +6,11 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Laps on the schedule:** on the globe a car now laps the picked circuit with a fading trail,
+  and **Drive a lap** puts the camera right behind it for a lap before flying back out (dragging
+  or zooming the map ends the ride). Without the globe the circuit lies tilted over a grid as if
+  on the ground, with a car lapping it there too. With reduced motion turned on in the system, the
+  car waits on the start line.
 - **Lighter schedule on phones:** on narrow screens the schedule shows the picked circuit's shape
   with a **Load the globe** button instead of opening the Mapbox globe right away, which kept slow
   phones busy for seconds. Desktops open the globe as before.
