@@ -1,9 +1,21 @@
 // Team logos and driver photos as formula1.com shows them on its team and driver pages, loaded from
-// its media server (nothing is bundled). formula1.com has them for 2024 on, each season's own (a
+// its media server through the dashboard's server, which keeps a copy of each (nothing is bundled). formula1.com has them for 2024 on, each season's own (a
 // rookie's picture as soon as the season's line-up is out); older seasons and teams it does not list
 // get none.
 
 /** formula1.com's name for a team (by Jolpica constructor id), by season. */
+/**
+ * An image of formula1.com's media server or flagcdn.com, through the server's image cache
+ * (/api/media/<host>/<path>): fetched there once, then answered from its disk for every browser.
+ * Other addresses stay as they are.
+ */
+export function cachedImage(url: string): string;
+export function cachedImage(url: string | undefined): string | undefined;
+export function cachedImage(url: string | undefined): string | undefined {
+  const m = url && /^https:\/\/(media\.formula1\.com|flagcdn\.com)\/([^?#]+)$/.exec(url);
+  return m ? `/api/media/${m[1]}/${m[2]}` : url;
+}
+
 const SLUGS: Record<string, (year: number) => string> = {
   alpine: () => 'alpine',
   aston_martin: () => 'astonmartin',
@@ -40,7 +52,7 @@ export function teamLogo(
   const y = Math.max(CUTOUT_LOGOS, Math.min(year, now));
   const white = variant === 'white' || DARK.has(id);
   const name = `${y}${slug(y)}${white ? 'logowhite' : 'logo'}`;
-  return `https://media.formula1.com/image/upload/c_fit,h_${height}/q_auto/v1740000001/common/f1/${y}/${slug(y)}/${name}.webp`;
+  return cachedImage(`https://media.formula1.com/image/upload/c_fit,h_${height}/q_auto/v1740000001/common/f1/${y}/${slug(y)}/${name}.webp`);
 }
 
 /**
@@ -78,7 +90,7 @@ export function driverPhoto(
   const ref = driverRef(driver.name, headshot, driver.reference);
   if (!slug || !ref || year < FIRST || year > now) return undefined;
   const team = slug(year);
-  return `https://media.formula1.com/image/upload/c_fill,g_north,w_${size},h_${size}/q_auto/v1740000001/common/f1/${year}/${team}/${ref}/${year}${team}${ref}right.webp`;
+  return cachedImage(`https://media.formula1.com/image/upload/c_fill,g_north,w_${size},h_${size}/q_auto/v1740000001/common/f1/${year}/${team}/${ref}/${year}${team}${ref}right.webp`);
 }
 
 /** A season's car from the side, nose to the right, `width` pixels wide (2024 on; no later than this year). */
@@ -92,7 +104,7 @@ export function teamCar(
   if (!slug || year < FIRST) return undefined;
   const y = Math.min(year, now);
   const team = slug(y);
-  return `https://media.formula1.com/image/upload/c_lfill,w_${width}/q_auto/v1740000001/common/f1/${y}/${team}/${y}${team}carright.webp`;
+  return cachedImage(`https://media.formula1.com/image/upload/c_lfill,w_${width}/q_auto/v1740000001/common/f1/${y}/${team}/${y}${team}carright.webp`);
 }
 
 /** The Jolpica id for a team as the live timing names it ("Red Bull Racing", "Kick Sauber"…). */
@@ -193,7 +205,7 @@ export function countryCodeName(code: string | undefined): string | undefined {
 }
 
 function f1Flag(country: string, width: number) {
-  return `https://media.formula1.com/image/upload/c_fit,w_${width}/q_auto/v1677245035/content/dam/fom-website/flags/${encodeURIComponent(country)}.jpg`;
+  return cachedImage(`https://media.formula1.com/image/upload/c_fit,w_${width}/q_auto/v1677245035/content/dam/fom-website/flags/${encodeURIComponent(country)}.jpg`);
 }
 
 /** Jolpica's race countries and their ISO 3166 codes. */
@@ -242,5 +254,5 @@ const COUNTRY_CODES: Record<string, string> = {
  */
 export function countryFlag(country: string | undefined, width: 40 | 80 | 160 = 80): string | undefined {
   const code = country ? COUNTRY_CODES[country] : undefined;
-  return code ? `https://flagcdn.com/w${width}/${code}.png` : undefined;
+  return code ? cachedImage(`https://flagcdn.com/w${width}/${code}.png`) : undefined;
 }

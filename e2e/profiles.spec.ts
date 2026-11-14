@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/standings?**', (route) => route.fulfill({ json: standingsFixture(YEAR) }));
   await page.route('**/api/headshots/*', (route) => route.fulfill({ json: {} }));
   // formula1.com's team logos and driver photos, stood in for by a pixel.
-  await page.route('https://media.formula1.com/**', (route) =>
+  await page.route('**/api/media/media.formula1.com/**', (route) =>
     route.fulfill({
       contentType: 'image/png',
       body: Buffer.from(

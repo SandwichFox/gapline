@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/season/*', (route) => route.fulfill({ json: seasonFixture(YEAR) }));
   await page.route('**/api/standings?**', (route) => route.fulfill({ json: standingsFixture(YEAR) }));
   await page.route('**/api/headshots/*', (route) => route.fulfill({ json: {} }));
-  await page.route('https://media.formula1.com/**', (route) => route.fulfill({ status: 404 }));
+  await page.route('**/api/media/media.formula1.com/**', (route) => route.fulfill({ status: 404 }));
 });
 
 test('the top two side by side, then any other pair', async ({ page }) => {
