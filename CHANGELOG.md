@@ -6,6 +6,12 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Turning globe:** seen whole, the schedule's globe now turns slowly on its own, pausing while
+  you hold it and staying still with reduced motion turned on.
+- **Fixed:** after **Drive a lap** the car's trail on the globe stopped following the car and
+  stayed stuck on the circuit.
+- **Fixed:** leaving the schedule after loading its globe (for example with the browser's back
+  button) crashed the next page.
 - **Laps on the schedule:** on the globe a car now laps the picked circuit with a fading trail,
   and **Drive a lap** puts the camera right behind it for a lap before flying back out (dragging
   or zooming the map ends the ride). Without the globe the circuit lies tilted over a grid as if

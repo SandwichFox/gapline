@@ -2,7 +2,7 @@
 // a dot where its circuit is, coloured by where it stands, and a flight around the globe down to the
 // circuit picked, tilted over its terrain and buildings, lit as the track map's setting says. Once
 // there, a car laps the circuit with a trail behind it, and on request the camera rides along for a
-// lap. Loaded only where a Mapbox token is set (mapbox-gl is large).
+// lap. Seen whole, the globe turns slowly. Loaded only where a Mapbox token is set (mapbox-gl is large).
 
 import type { ScheduleRound } from '@gapline/core';
 import mapboxgl from 'mapbox-gl';
@@ -45,6 +45,10 @@ const RIDE_ZOOM = 16.8;
 const RIDE_PITCH = 64;
 /** How long the camera takes to get behind the car before it sets off. */
 const RIDE_EASE = 1600;
+/** Seen whole, the globe turns slowly on its own: once round in two minutes. */
+const SPIN_DEGREES_PER_SECOND = 3;
+/** Out this far, the view counts as the globe seen whole. */
+const SPIN_ZOOM = 3;
 /** The car shows only this close in, where the circuit itself is in view. */
 const CAR_ZOOM = 11;
 
@@ -53,6 +57,12 @@ const NO_TRAIL: GeoJSON.Feature<GeoJSON.LineString> = {
   properties: {},
   geometry: { type: 'LineString', coordinates: [] },
 };
+
+/**
+ * Maps already removed. The map's own effect comes first, so on leaving the page its cleanup has
+ * removed the map before the later effects clean up, and a removed map throws on most calls.
+ */
+const removed = new WeakSet<mapboxgl.Map>();
 
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -211,6 +221,7 @@ export default function ScheduleMap({
     return () => {
       for (const { marker } of placed.values()) marker.remove();
       placed.clear();
+      removed.add(map);
       map.remove();
       setMap(undefined);
       setReady(false);
@@ -321,6 +332,7 @@ export default function ScheduleMap({
     let rideStart = 0;
     let bearing = 0;
     let frame = 0;
+    let ticks = 0;
     const tick = (now: number) => {
       const dt = Math.min(now - last, 100) / 1000;
       last = now;
@@ -363,8 +375,9 @@ export default function ScheduleMap({
       }
       if (!show) return;
       car.setLngLat(pos);
-      // The trail every other frame: plenty for the eye, half the work.
-      if (frame % 2 === 0) {
+      // The trail every other frame: plenty for the eye, half the work. Counted here, not by the
+      // frame's id, which Mapbox's own frames in between can keep odd for good.
+      if (++ticks % 2 === 0) {
         const back = rideFrom === undefined ? lap.length * 0.14 : 220;
         trail.setData({
           type: 'Feature',
@@ -388,9 +401,50 @@ export default function ScheduleMap({
       map.off('dragstart', takeOver);
       map.off('wheel', takeOver);
       map.off('touchstart', takeOver);
-      if (map.getSource('circuit-trail')) trail.setData(NO_TRAIL);
+      if (!removed.has(map) && map.getSource('circuit-trail')) trail.setData(NO_TRAIL);
     };
   }, [map, ready, path, reduced]);
+
+  // The globe seen whole turns slowly eastward, the way the Earth does, until someone takes hold of
+  // it or a flight sets off; it picks up again once the map is let go out there.
+  useEffect(() => {
+    if (!map || !ready || reduced) return;
+    let held = false;
+    let next = 0;
+    const spin = () => {
+      next = 0;
+      // A flight, or someone's hand, has the map: leave it be.
+      if (held || map.isMoving() || map.getZoom() > SPIN_ZOOM) return;
+      const center = map.getCenter();
+      center.lng -= SPIN_DEGREES_PER_SECOND;
+      map.easeTo({ center, duration: 1000, easing: (n) => n });
+    };
+    // Each step's end starts the next, a frame later, once a flight starting in between is moving.
+    const later = () => {
+      if (!next) next = requestAnimationFrame(spin);
+    };
+    const hold = () => {
+      held = true;
+    };
+    const release = () => {
+      held = false;
+      later();
+    };
+    map.on('moveend', later);
+    map.on('mousedown', hold);
+    map.on('touchstart', hold);
+    map.on('mouseup', release);
+    map.on('touchend', release);
+    later();
+    return () => {
+      cancelAnimationFrame(next);
+      map.off('moveend', later);
+      map.off('mousedown', hold);
+      map.off('touchstart', hold);
+      map.off('mouseup', release);
+      map.off('touchend', release);
+    };
+  }, [map, ready, reduced]);
 
   const canRide = Boolean(map && ready && !reduced && path && path.length > 1);
 
