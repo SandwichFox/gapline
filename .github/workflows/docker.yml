@@ -1,12 +1,11 @@
 name: Docker image
 
-# Builds the image for amd64 and arm64 on every pull request and publishes it to
-# ghcr.io/sandwichfox/gapline from main (latest) and from version tags.
+# Builds the image for amd64 and arm64 and publishes it to ghcr.io/sandwichfox/gapline from
+# main (latest) and from version tags. Pull requests skip it; the CI workflow checks them.
 on:
   push:
     branches: [main]
     tags: ['v*']
-  pull_request:
 
 concurrency:
   group: docker-${{ github.ref }}
@@ -26,7 +25,6 @@ jobs:
       - uses: docker/setup-qemu-action@v4
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
-        if: github.event_name != 'pull_request'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -44,12 +42,12 @@ jobs:
         with:
           context: .
           platforms: linux/amd64,linux/arm64
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            GAPLINE_BRANCH=${{ github.head_ref || github.ref_name }}
-            GAPLINE_COMMIT=${{ github.event.pull_request.head.sha || github.sha }}
+            GAPLINE_BRANCH=${{ github.ref_name }}
+            GAPLINE_COMMIT=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       # The speech packages are native code for each platform: load each image (from the cache of
@@ -61,8 +59,8 @@ jobs:
           load: true
           tags: gapline:smoke-amd64
           build-args: |
-            GAPLINE_BRANCH=${{ github.head_ref || github.ref_name }}
-            GAPLINE_COMMIT=${{ github.event.pull_request.head.sha || github.sha }}
+            GAPLINE_BRANCH=${{ github.ref_name }}
+            GAPLINE_COMMIT=${{ github.sha }}
           cache-from: type=gha
       - uses: docker/build-push-action@v7
         with:
@@ -71,8 +69,8 @@ jobs:
           load: true
           tags: gapline:smoke-arm64
           build-args: |
-            GAPLINE_BRANCH=${{ github.head_ref || github.ref_name }}
-            GAPLINE_COMMIT=${{ github.event.pull_request.head.sha || github.sha }}
+            GAPLINE_BRANCH=${{ github.ref_name }}
+            GAPLINE_COMMIT=${{ github.sha }}
           cache-from: type=gha
       - name: Smoke test
         run: |
