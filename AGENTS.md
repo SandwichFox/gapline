@@ -94,10 +94,13 @@ maintainer reviews and merges.
 2. Commit only the task's changes, run the checks above and push the branch. Do not add
    `Co-authored-by` trailers or any agent/tool attribution to commit messages.
 3. Open a pull request against `main` using `.github/pull_request_template.md`, and list
-   the checks you ran and their results without any generated-by or agent footers.
-4. Watch the `CI` and `Docker image` runs on the pull request and fix failures on the same
-   branch. If `main` has advanced, merge `origin/main` into the branch, resolve conflicts,
-   rerun the checks and push again. Never force-push a branch someone else is using.
+   the checks you ran and their results without any generated-by or agent footers. Start
+   the description with the template's first heading: no "Requested by" attribution line,
+   hidden attribution comment or session/thread link at the top.
+4. Watch the `CI` run on the pull request and fix failures on the same branch. The
+   `Docker image` workflow runs only on `main` and version tags, not on pull requests. If
+   `main` has advanced, merge `origin/main` into the branch, resolve conflicts, rerun the
+   checks and push again. Never force-push a branch someone else is using.
 5. Leave reviewing and merging to the maintainer. Do not report a change as delivered
    while required checks are failing or still pending.
 
