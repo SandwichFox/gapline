@@ -15,7 +15,7 @@ import { Bell, BellRing, CalendarDays, ChevronRight, Gamepad2, Play, Radio, Time
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { CircuitOutline } from '../components/map/CircuitOutline';
+import { TiltedTrack } from '../components/map/TiltedTrack';
 import { Countdown } from '../components/session/NextSession';
 import { MoreLink, PillLink } from '../components/ui/PageSection';
 import { Headshot, Photo, SplitName, TeamLogo } from '../components/profile/parts';
@@ -386,10 +386,9 @@ function CalendarTile({
       {round ? (
         <>
           {round.outline?.length ? (
-            <CircuitOutline
-              points={round.outline}
-              className="absolute top-1/2 right-5 size-28 -translate-y-1/3 text-ink-2 opacity-80"
-            />
+            <div className="track-stage pointer-events-none absolute inset-y-0 right-3 flex w-44 items-center justify-center">
+              <TiltedTrack outline={round.outline} className="mt-6 w-40 sm:w-44" testId="home-calendar" />
+            </div>
           ) : null}
           <div className="relative mt-3 flex min-w-0 items-center gap-2 pr-32">
             {flag ? (
