@@ -6,6 +6,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Lapping circuit on the start page:** the calendar tile now shows the next weekend's circuit
+  tilted over a grid with a car lapping it, as on the schedule without the globe. With reduced
+  motion turned on in the system, the car waits on the start line.
 - **Circling camera:** over the circuit picked, the schedule's map now circles it slowly on its
   own, pausing while you hold the map or ride along, and staying still with reduced motion turned
   on.

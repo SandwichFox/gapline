@@ -17,6 +17,12 @@ async function season(page: Page) {
     circuit: 'Circuit',
     locality: 'Town',
     country: 'Country',
+    outline: [
+      [0, 0],
+      [100, 0],
+      [100, 50],
+      [0, 50],
+    ] as [number, number][],
     sessions: [
       { name: 'Practice 1', kind: 'practice' as const, start: iso(at) },
       { name: 'Qualifying', kind: 'qualifying' as const, start: iso(at + DAY) },
@@ -131,6 +137,9 @@ test('the app opens on the start page when nothing is on', async ({ page }) => {
   ]);
   await expect(last.getByRole('link', { name: 'Watch replay' })).toHaveAttribute('href', '/replays/9005');
   await expect(page.getByTestId('home-calendar')).toContainText('Round 2 of 2');
+  // Its circuit lies tilted as on the schedule, a car lapping it.
+  await expect(page.getByTestId('home-calendar-track')).toBeVisible();
+  await expect(page.getByTestId('home-calendar-car')).toHaveCSS('animation-name', 'track-stage-lap');
   await expect(page.getByTestId('season-done')).toContainText('50 % of the season done');
   await expect(page.getByTestId('title-leader')).toContainText(
     /Verstappen.*66.*2 pts ahead of Charles Leclerc/s,
