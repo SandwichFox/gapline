@@ -23,7 +23,16 @@ import { WeatherIcon } from '../ui/WeatherIcon';
  * where there is room, and below them what `below` brings (the replay player). The Broadcast design
  * makes it a compact strip: the session and its numbers on the first line, the tools on a second.
  */
-export function SessionHeader({ right, below }: { right?: ReactNode; below?: ReactNode }) {
+export function SessionHeader({
+  right,
+  below,
+  aside,
+}: {
+  right?: ReactNode;
+  below?: ReactNode;
+  /** Ends the first line of the Broadcast strip (the data source); leads the tools otherwise. */
+  aside?: ReactNode;
+}) {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
   const mode = useSession((s) => s.mode);
@@ -137,6 +146,9 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
         ) : null}
       </div>
 
+      {strip && aside ? (
+        <div className="session-aside flex shrink-0 items-center lg:ml-auto">{aside}</div>
+      ) : null}
       {strip ? null : <BarDivider className="md:ml-auto" />}
       <div
         data-testid="session-tools"
@@ -146,6 +158,7 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
             : 'max-md:order-1 max-md:w-full max-md:border-t max-md:border-line max-md:pt-2.5'
         }`}
       >
+        {strip ? null : aside}
         {right}
       </div>
       <div className="order-2 w-full empty:hidden">{below}</div>

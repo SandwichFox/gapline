@@ -49,11 +49,14 @@ export function GlobalShortcuts() {
       }
     };
     const onSync = () => setSync(true);
+    const onPalette = () => setPalette(true);
     window.addEventListener('keydown', onKey);
     window.addEventListener('gapline:sync', onSync);
+    window.addEventListener('gapline:palette', onPalette);
     return () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('gapline:sync', onSync);
+      window.removeEventListener('gapline:palette', onPalette);
     };
   }, []);
 
@@ -75,3 +78,4 @@ export function GlobalShortcuts() {
 }
 
 export const openBroadcastSync = () => window.dispatchEvent(new Event('gapline:sync'));
+export const openPalette = () => window.dispatchEvent(new Event('gapline:palette'));

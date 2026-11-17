@@ -1,5 +1,5 @@
 import { ExternalLink, GripVertical, Minimize2, PictureInPicture2, X } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import ReactGridLayout, { useContainerWidth, type Layout } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
@@ -24,21 +24,53 @@ export function DashboardGrid() {
   const { width, containerRef, mounted } = useContainerWidth({ measureBeforeMount: true });
   const stacked = width < STACK_BELOW;
 
+  // The Broadcast design shows one panel at a time on narrow screens, picked from tabs.
+  const tabbed = useSettings((s) => s.design === 'broadcast');
+  const [tab, setTab] = useState<PanelId>();
+
   const panel = (id: PanelId) => (
     <GridPanel id={id} poppedOut={Boolean(windows[id])} editing={editing && !stacked} />
   );
+  const inOrder = [...placements].sort((a, b) => a.y - b.y || a.x - b.x);
+  const current = inOrder.find((p) => p.i === tab) ?? inOrder[0];
 
   return (
     <div ref={containerRef} data-testid="dashboard-grid">
-      {!mounted ? null : stacked ? (
+      {!mounted ? null : stacked && tabbed ? (
+        current ? (
+          <div data-testid="panel-tabs">
+            <div
+              role="tablist"
+              aria-label={t('layout.panels')}
+              className="panel-tabs scroll-thin mb-3 flex gap-5 overflow-x-auto border-b border-line"
+            >
+              {inOrder.map((p) => (
+                <button
+                  key={p.i}
+                  type="button"
+                  role="tab"
+                  aria-selected={p.i === current.i}
+                  onClick={() => setTab(p.i)}
+                  className={`relative shrink-0 py-2.5 text-sm font-semibold whitespace-nowrap ${
+                    p.i === current.i ? 'text-ink-1' : 'text-ink-3 hover:text-ink-1'
+                  }`}
+                >
+                  {t(PANELS[p.i].title)}
+                </button>
+              ))}
+            </div>
+            <div role="tabpanel" style={{ height: 'max(26rem, calc(100dvh - 9rem))' }}>
+              {panel(current.i)}
+            </div>
+          </div>
+        ) : null
+      ) : stacked ? (
         <div className="flex flex-col gap-2">
-          {[...placements]
-            .sort((a, b) => a.y - b.y || a.x - b.x)
-            .map((p) => (
-              <div key={p.i} style={{ height: Math.min(640, p.h * row + (p.h - 1) * gap) }}>
-                {panel(p.i)}
-              </div>
-            ))}
+          {inOrder.map((p) => (
+            <div key={p.i} style={{ height: Math.min(640, p.h * row + (p.h - 1) * gap) }}>
+              {panel(p.i)}
+            </div>
+          ))}
         </div>
       ) : (
         <ReactGridLayout

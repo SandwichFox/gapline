@@ -120,6 +120,23 @@ test('the Broadcast design: a compact session strip with the layouts as tabs', a
   await catchUp.locator('summary').click();
   // Smaller than the F1 design's bar with its line for What did I miss?
   expect((await bar.boundingBox())!.height).toBeLessThan(f1Height);
+  // The darker tools band reaches both edges of the session strip.
+  const barBox = (await bar.boundingBox())!;
+  const toolsBox = (await tools.boundingBox())!;
+  expect(Math.abs(toolsBox.x - barBox.x)).toBeLessThan(1);
+  expect(Math.abs(toolsBox.x + toolsBox.width - (barBox.x + barBox.width))).toBeLessThan(1);
+  // Sharing the view from the tools.
+  await expect(tools.getByTestId('share-link')).toBeVisible();
+
+  // The site header: Live marked while on air, search opening the command palette, and the
+  // settings as a round button rather than among the pages.
+  const header = page.getByTestId('site-header');
+  await expect(header.getByTestId('nav-live-dot')).toBeVisible();
+  await expect(header.getByRole('navigation').getByRole('link', { name: 'Settings' })).toHaveCount(0);
+  await header.getByRole('button', { name: /Search/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(header.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
 
   // Kept across reloads; back to F1 takes it off the page.
   await page.reload();
@@ -143,4 +160,15 @@ test('the Broadcast design floats the tab bar on phones', async ({ page }) => {
   // Clear of the screen's edges and its bottom.
   expect(box.x).toBeGreaterThan(8);
   expect(844 - (box.y + box.height)).toBeGreaterThan(8);
+
+  // On Live, one panel at a time, picked from tabs.
+  await page.goto('/');
+  // Its controls fit in two rows rather than pushing the dashboard further down with a third.
+  expect((await page.getByTestId('session-tools').boundingBox())!.height).toBeLessThan(90);
+  const panels = page.getByTestId('panel-tabs');
+  await expect(panels.getByRole('tab', { name: 'Timing' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('panel-timing')).toBeVisible();
+  await panels.getByRole('tab', { name: 'Race control' }).click();
+  await expect(page.getByTestId('panel-raceControl')).toBeVisible();
+  await expect(page.getByTestId('panel-timing')).toHaveCount(0);
 });

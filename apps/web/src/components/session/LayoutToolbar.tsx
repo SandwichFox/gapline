@@ -1,9 +1,10 @@
-import { Bookmark, Check, LayoutGrid, Maximize, Minimize, Pencil, Save, Trash2 } from 'lucide-react';
+import { Bookmark, Check, LayoutGrid, Link2, Maximize, Minimize, Pencil, Save, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFullscreen } from '../../lib/ui/fullscreen';
 import { MAX_USER_PRESETS, PANEL_IDS, PRESET_IDS, useLayout, type PresetId } from '../../lib/ui/layout';
 import { useSettings } from '../../lib/ui/settings';
+import { copyShareLink } from '../../lib/ui/share';
 import { PANELS } from '../../panels/registry';
 import { PillSelect } from '../ui/PillSelect';
 
@@ -50,7 +51,13 @@ export function LayoutToolbar() {
           </optgroup>
         ) : null}
       </PillSelect>
-      <LayoutGrid size={14} className={`hidden text-ink-3 ${tabs ? 'lg:block' : '2xl:block'}`} aria-hidden />
+      {tabs ? (
+        <span className="layout-label hidden text-[0.625rem] font-semibold tracking-widest text-ink-3 uppercase lg:inline">
+          {t('palette.layout')}
+        </span>
+      ) : (
+        <LayoutGrid size={14} className="hidden text-ink-3 2xl:block" aria-hidden />
+      )}
       <div
         className={`seg preset-tabs hidden rounded-md bg-surface-2 p-1 ${tabs ? 'lg:flex' : '2xl:flex'}`}
         role="group"
@@ -69,9 +76,22 @@ export function LayoutToolbar() {
           </button>
         ))}
       </div>
-      <UserPresetsMenu />
+      <UserPresetsMenu labelled={tabs} />
+      {tabs ? (
+        <button
+          type="button"
+          onClick={() => void copyShareLink()}
+          title={t('palette.copyLink')}
+          data-testid="share-link"
+          className="share-link inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs whitespace-nowrap text-ink-2 hover:bg-surface-2"
+        >
+          <Link2 size={13} aria-hidden />
+          <span className="max-lg:sr-only">{t('palette.share')}</span>
+        </button>
+      ) : null}
       <button
         type="button"
+        data-testid="customise"
         onClick={() => setEditing(!editing)}
         aria-pressed={editing}
         title={editing ? t('layout.done') : t('layout.customize')}
@@ -119,8 +139,11 @@ export function LayoutToolbar() {
   );
 }
 
-/** Layouts saved under a name: apply, save the current layout, rename, overwrite, delete. */
-function UserPresetsMenu() {
+/**
+ * Layouts saved under a name: apply, save the current layout, rename, overwrite, delete. Its name
+ * shows next to the bookmark while one is in use, or always (`labelled`) where there is room.
+ */
+function UserPresetsMenu({ labelled = false }: { labelled?: boolean }) {
   const { t } = useTranslation();
   const layout = useLayout();
   const [name, setName] = useState('');
@@ -139,8 +162,11 @@ function UserPresetsMenu() {
         }`}
       >
         <Bookmark size={13} fill={active ? 'currentColor' : 'none'} />
-        {/* Only the icon until a saved layout is in use, to keep the header on one line. */}
-        <span className={active ? '' : 'sr-only'}>{active?.name ?? t('layout.mine')}</span>
+        {/* Only the icon until a saved layout is in use, to keep the header on one line (named on
+            the Broadcast design's line of tools, where there is room). */}
+        <span className={active ? '' : labelled ? 'max-lg:sr-only' : 'sr-only'}>
+          {active?.name ?? t('layout.mine')}
+        </span>
       </summary>
       <div className="absolute top-full right-0 z-40 mt-1 w-72 rounded-menu border border-line bg-surface-2 p-1 text-sm shadow-xl">
         {layout.userPresets.length ? null : (

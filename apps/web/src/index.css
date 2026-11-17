@@ -811,6 +811,183 @@ h1,
 :root[data-design='broadcast'] .catch-up-menu > summary::-webkit-details-marker {
   display: none;
 }
+/* The site header's round buttons at its end; the settings' filled while they are open. */
+:root[data-design='broadcast'] .header-settings[aria-current='page'] {
+  background: var(--ink-1);
+  color: var(--page);
+}
+/* The tools' line: a darker band across the strip, the layouts first and the session's tools as
+   capsules after them; Customise outlined, full screen round. The toolbar's own box steps aside so
+   its parts can sit in that order. */
+:root[data-design='broadcast'] .session-tools {
+  width: calc(100% + 1.5rem);
+  margin: 0 -0.75rem -0.5rem;
+  padding: 0.375rem 0.75rem;
+  border-top-color: transparent;
+  background: rgb(0 0 0 / 0.22);
+}
+@media (min-width: 48rem) {
+  :root[data-design='broadcast'] .session-tools {
+    width: calc(100% + 2.5rem);
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+  }
+}
+@media (min-width: 64rem) {
+  :root[data-design='broadcast'] .session-tools > [data-testid='layout-toolbar'] {
+    display: contents;
+  }
+  :root[data-design='broadcast']
+    .session-tools
+    :is(.layout-label, .preset-tabs, [data-testid='user-presets']) {
+    order: -1;
+  }
+  :root[data-design='broadcast'] .session-tools [data-testid='user-presets'] {
+    margin-right: auto;
+  }
+  :root[data-design='broadcast'] .session-tools :is([data-testid='customise'], [data-testid='panel-picker']) {
+    order: 1;
+  }
+  :root[data-design='broadcast'] .session-tools [data-testid='fullscreen-toggle'] {
+    order: 2;
+  }
+}
+:root[data-design='broadcast'] .session-tools details {
+  position: relative;
+}
+:root[data-design='broadcast'] .session-tools [data-testid='user-presets'] > summary {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+:root[data-design='broadcast']
+  .session-tools
+  :is(
+    [data-testid='sync-button'],
+    [data-testid='share-link'],
+    [data-testid='replay-summary'],
+    [data-testid='customise'],
+    [data-testid='panel-picker'] > summary
+  ) {
+  padding: 0.3125rem 0.75rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-1);
+  font-weight: 600;
+}
+:root[data-design='broadcast'] .session-tools [data-testid='customise'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--ink-1);
+}
+:root[data-design='broadcast'] .session-tools [data-testid='customise'][aria-pressed='true'] {
+  background: var(--ink-1);
+  color: var(--page);
+}
+:root[data-design='broadcast']
+  .session-tools
+  :is([data-testid='fullscreen-toggle'], [data-testid='replay-download']) {
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-1);
+}
+:root[data-design='broadcast'] .session-aside .seg > * {
+  font-size: 0.8125rem;
+}
+/* Panels: the timing tower's top three in white boxes, its codes wider, its fastest sectors and
+   laps in fuller purple and green; race control's flags as a bar down each message and solid
+   labels; team radio as cards with a white play button; the radar's line as a capsule. */
+:root[data-design='broadcast'] {
+  --seg-tint: 55%;
+}
+:root[data-design='broadcast'] .pos-box:is([data-pos='1'], [data-pos='2'], [data-pos='3']) {
+  background: var(--ink-1);
+  color: var(--page);
+}
+:root[data-design='broadcast'] .tower-code {
+  font-stretch: 112.5%;
+}
+:root[data-design='broadcast'] .rc-message {
+  box-shadow: inset 3px 0 0 var(--rc-flag, transparent);
+}
+:root[data-design='broadcast'] .rc-flag {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+:root[data-design='broadcast'] .radio-clip {
+  margin: 0.375rem 0.5rem 0;
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  border-radius: max(calc(var(--panel-radius, 12px) - 4px), 0px);
+  background: var(--surface-2);
+}
+:root[data-design='broadcast'] .radio-play {
+  background: var(--ink-1);
+  color: var(--page);
+}
+:root[data-design='broadcast'] .radar-line {
+  width: auto;
+  margin: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+:root[data-design='broadcast'] [data-testid='telemetry'] svg text {
+  font-family: var(--font-display);
+}
+/* Race control's pop-ups as the broadcast's banners: the flag's colour down the edge, its title in
+   the wide face. */
+:root[data-design='broadcast'] [data-testid='rc-notification'] {
+  border-width: 0 0 0 6px;
+  border-radius: 0.75rem;
+  background: var(--page);
+}
+:root[data-design='broadcast'] [data-testid='rc-notification'] > div:first-child {
+  font-family: var(--font-wide);
+  font-stretch: 125%;
+  font-weight: 800;
+}
+/* Home: what is on as an on-air strip with a red block; the next session on carbon with a red glow,
+   its name in the wide face. */
+:root[data-design='broadcast'] :is([data-testid='home-live'], [data-testid='home-game']) {
+  overflow: hidden;
+  padding-block: 0;
+  padding-left: 0;
+  border: 0;
+}
+:root[data-design='broadcast'] :is([data-testid='home-live'], [data-testid='home-game']) > :first-child {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  padding: 0.875rem 1rem;
+  background: var(--accent);
+  color: #fff;
+}
+:root[data-design='broadcast'] [data-testid='next-session'] {
+  background:
+    radial-gradient(
+      120% 140% at 100% 0%,
+      color-mix(in srgb, var(--accent) 35%, transparent) 0%,
+      transparent 55%
+    ),
+    linear-gradient(180deg, #1c1c24, #15151b);
+}
+:root[data-design='broadcast'] [data-testid='next-session'] h2 {
+  font-stretch: 125%;
+  text-transform: uppercase;
+}
+/* Phones: one panel at a time, the panel shown underlined in red. */
+:root[data-design='broadcast'] .panel-tabs [aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--accent);
+}
 /* Phones and tablets: the pages in a floating capsule, the page shown as a dark pill in red. */
 @media (max-width: 63.999rem) {
   :root[data-design='broadcast'] .tab-bar {

@@ -36,9 +36,10 @@ export function PositionCell({ row }: { row: DriverRow }) {
   const pos = row.showPosition && row.position ? row.position : undefined;
   return (
     <span
-      className={`grid size-7 place-items-center rounded-md font-display text-sm font-black ${
+      className={`pos-box grid size-7 place-items-center rounded-md font-display text-sm font-black ${
         out || !pos ? 'text-ink-3' : pos === 1 ? 'bg-accent text-white' : 'bg-surface-3 text-ink-1'
       }`}
+      data-pos={out ? undefined : pos}
     >
       {pos ?? '–'}
     </span>
@@ -70,7 +71,7 @@ export function DriverCell({
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="flex items-baseline gap-1.5">
           <span
-            className="font-display text-[0.9375rem] font-extrabold tracking-wide"
+            className="tower-code font-display text-[0.9375rem] font-extrabold tracking-wide"
             title={`${row.name} · ${row.team}`}
           >
             {row.tla}
@@ -166,7 +167,7 @@ export function SectorsBar({ row, minis }: { row: DriverRow; minis: boolean }) {
                   background:
                     seg === 'none'
                       ? 'var(--surface-3)'
-                      : `color-mix(in srgb, ${SEGMENT_BG[seg]} 30%, var(--surface-2))`,
+                      : `color-mix(in srgb, ${SEGMENT_BG[seg]} var(--seg-tint, 30%), var(--surface-2))`,
                   boxShadow: seg === 'none' ? undefined : `inset 0 -3px 0 ${SEGMENT_BG[seg]}`,
                 }}
               />
@@ -195,7 +196,9 @@ export function LastLapCell({ row }: { row: DriverRow }) {
     <span
       className="mx-1 grid h-7 -skew-x-[20deg] place-items-center rounded-[3px] px-1"
       style={{
-        background: tint ? `color-mix(in srgb, ${tint} 30%, var(--surface-2))` : 'var(--surface-2)',
+        background: tint
+          ? `color-mix(in srgb, ${tint} var(--seg-tint, 30%), var(--surface-2))`
+          : 'var(--surface-2)',
         boxShadow: tint ? `inset 0 -3px 0 ${tint}` : undefined,
       }}
       data-testid="last-lap"
