@@ -7,6 +7,7 @@ import type { AlertKind, ScheduleSession } from '@gapline/core';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_APPEARANCE, type Appearance } from './appearance';
+import { DEFAULT_DESIGN, isDesign, type DesignId } from './designs';
 import type { ThemeId } from './themes';
 import type { Language } from '../../i18n/languages';
 
@@ -36,6 +37,8 @@ export type MomentFilter = 'all' | 'passes' | 'pits' | 'fastest' | 'control';
 export interface Settings extends Appearance {
   /** Dark, light, the system's choice, or a colour theme (themes.ts). */
   theme: ThemeId;
+  /** The F1 design or another (designs.ts); the colour theme applies to every design. */
+  design: DesignId;
   language: 'auto' | Language;
   timeZone: 'local' | 'track';
   speedUnit: 'kmh' | 'mph';
@@ -116,6 +119,7 @@ export const useSettings = create<Settings>()(
     (set, get) => ({
       ...DEFAULT_APPEARANCE,
       theme: 'dark',
+      design: DEFAULT_DESIGN,
       language: 'auto',
       timeZone: 'local',
       speedUnit: 'kmh',
@@ -176,7 +180,9 @@ export const useSettings = create<Settings>()(
       },
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<Settings>;
-        return { ...current, ...p, columns: { ...DEFAULT_COLUMNS, ...p.columns } };
+        // A design this version doesn't know (one removed, or from a newer version) is the F1 design.
+        const design = isDesign(p.design) ? p.design : DEFAULT_DESIGN;
+        return { ...current, ...p, design, columns: { ...DEFAULT_COLUMNS, ...p.columns } };
       },
     },
   ),

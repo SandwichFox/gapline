@@ -20,6 +20,8 @@ const EARLY_MS = 60 * 60_000;
 export function Live() {
   const { t } = useTranslation();
   const liveDelayMs = useSettings((s) => s.liveDelayMs);
+  // The Broadcast design has What did I miss? among the bar's tools rather than under them.
+  const catchUpInTools = useSettings((s) => s.design === 'broadcast');
   const status = useServerStatus();
   // The game is offered when the server listens for it; until the status is in, keep the choice.
   const gameAvailable = status.data ? Boolean(status.data.game) : true;
@@ -82,9 +84,10 @@ export function Live() {
 
   return (
     <Dashboard
-      player={broadcast ? <CatchUp /> : undefined}
+      player={broadcast && !catchUpInTools ? <CatchUp /> : undefined}
       headerRight={
         <>
+          {broadcast && catchUpInTools ? <CatchUp /> : null}
           {status.data?.game ? <SourceSwitch source={source} /> : null}
           {broadcast ? (
             <button

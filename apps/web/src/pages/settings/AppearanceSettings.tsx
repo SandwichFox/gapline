@@ -2,21 +2,25 @@ import { useTranslation } from 'react-i18next';
 import {
   ACCENTS,
   DEFAULT_APPEARANCE,
-  DEFAULT_RADIUS,
+  designRadius,
   PANEL_GAP,
   RADIUS,
   TEXT_SCALE,
 } from '../../lib/ui/appearance';
 import { useSettings } from '../../lib/ui/settings';
+import { DesignPicker } from '../../components/ui/DesignPicker';
 import { ThemePicker } from '../../components/ui/ThemePicker';
 import { Button, Choice, Row, Rows, Slider } from './controls';
 
-/** Theme, accent, density, sizes; all apply at once. */
+/** Design, theme, accent, density, sizes; all apply at once. */
 export function AppearanceSettings() {
   const { t } = useTranslation();
   const s = useSettings();
   return (
     <Rows>
+      <Row label={t('appearance.design')} hint={t('appearance.designHint')} wide>
+        <DesignPicker />
+      </Row>
       <Row label={t('settings.theme')} wide>
         <ThemePicker />
       </Row>
@@ -74,7 +78,7 @@ export function AppearanceSettings() {
       <Row label={t('appearance.corners')}>
         <Slider
           label={t('appearance.corners')}
-          value={s.radius ?? DEFAULT_RADIUS}
+          value={s.radius ?? designRadius(s.design)}
           min={RADIUS.min}
           max={RADIUS.max}
           step={1}

@@ -2,6 +2,7 @@
 // colour, density, text size, corners and spacing. It all ends up as CSS variables on <html>, so
 // pop-out windows can copy it.
 
+import { applyDesign, DEFAULT_DESIGN, DESIGN_RADIUS, isDesign, type DesignId } from './designs';
 import type { PaletteId } from './themes';
 
 export type Density = 'compact' | 'normal' | 'comfortable';
@@ -18,6 +19,8 @@ export interface Appearance {
   panelGap: number;
   /** The colour theme, if one is chosen (see themes.ts). */
   palette?: PaletteId;
+  /** The design (see designs.ts); it brings its own corners. */
+  design?: DesignId;
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
@@ -41,8 +44,12 @@ export const ACCENTS: { id: string; color: string }[] = [
 export const TEXT_SCALE = { min: 90, max: 125 };
 export const RADIUS = { min: 0, max: 28 };
 export const PANEL_GAP = { min: 4, max: 24 };
-/** Panel corner radius of the design, in px (formula1.com's cards). */
-export const DEFAULT_RADIUS = 8;
+/** Panel corner radius of the F1 design, in px (formula1.com's cards). */
+export const DEFAULT_RADIUS = DESIGN_RADIUS[DEFAULT_DESIGN];
+
+/** The corners while the setting is left alone: the design's own. */
+export const designRadius = (design: DesignId | undefined): number =>
+  isDesign(design) ? DESIGN_RADIUS[design] : DEFAULT_RADIUS;
 
 const SPACING: Record<Density, number> = { compact: 0.875, normal: 1, comfortable: 1.125 };
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -59,13 +66,14 @@ export function rowHeight(a: Appearance): number {
 export function appearanceVars(a: Appearance): Record<string, string> {
   return {
     '--accent': isHex(a.accent) ? a.accent : DEFAULT_APPEARANCE.accent,
-    '--panel-radius': `${clamp(a.radius ?? DEFAULT_RADIUS, RADIUS.min, RADIUS.max)}px`,
+    '--panel-radius': `${clamp(a.radius ?? designRadius(a.design), RADIUS.min, RADIUS.max)}px`,
     '--spacing': `${0.25 * SPACING[a.density]}rem`,
   };
 }
 
-/** Writes the appearance onto a document's root element. */
+/** Writes the appearance onto a document's root element: its variables and its design. */
 export function applyAppearance(root: HTMLElement, a: Appearance): void {
   for (const [k, v] of Object.entries(appearanceVars(a))) root.style.setProperty(k, v);
+  applyDesign(root, a.design);
   root.style.fontSize = `${clamp(a.textScale, TEXT_SCALE.min, TEXT_SCALE.max)}%`;
 }

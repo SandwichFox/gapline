@@ -934,7 +934,7 @@
     "liveTiming": "Live timing",
     "sections": "Settings sections",
     "timeZoneHint": "For session times and clocks.",
-    "resetHint": "Accent, density, text size, corners and spacing back to the F1 design's.",
+    "resetHint": "Accent, density, text size, corners and spacing back to their defaults. The design and theme stay.",
     "columnsHint": "What the timing tower shows.",
     "favoritesHint": "Highlighted in the timing tower. Add one by its three-letter code.",
     "presetsHint": "Which panels Live and the replays show.",
@@ -1358,6 +1358,16 @@
     "more": "More"
   },
   "appearance": {
+    "design": "Design",
+    "designHint": "The bars, the type and the panels. Your theme and the options below apply to every design.",
+    "designs": {
+      "f1": "F1",
+      "broadcast": "Broadcast"
+    },
+    "designHints": {
+      "f1": "After formula1.com: the pages along the top, the session and its tools on one line.",
+      "broadcast": "After TV graphics: wide headings, a compact session strip with the layouts as tabs, a floating tab bar on phones."
+    },
     "accent": "Accent colour",
     "custom": "Custom",
     "accents": {

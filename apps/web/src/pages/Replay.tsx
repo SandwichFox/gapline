@@ -15,11 +15,14 @@ import { useReplayGuide } from '../lib/session/replay-guide';
 import { TopBar } from '../components/ui/TopBar';
 import { prepareReplay, replayDownloadUrl, useReplayStatus } from '../lib/data/api';
 import { connection } from '../lib/session/connection';
+import { useSettings } from '../lib/ui/settings';
 import { useShareParams } from '../lib/ui/share';
 import { useSession } from '../lib/session/store';
 
 export function Replay() {
   const { t } = useTranslation();
+  // The Broadcast design has What did I miss? among the bar's tools rather than under the player.
+  const catchUpInTools = useSettings((s) => s.design === 'broadcast');
   const { id = '' } = useParams();
   const [params] = useSearchParams();
   const queryClient = useQueryClient();
@@ -148,6 +151,7 @@ export function Replay() {
     <Dashboard
       headerRight={
         <>
+          {catchUpInTools ? <CatchUp /> : null}
           <Link
             to={`/summary/${id}`}
             data-testid="replay-summary"
@@ -185,7 +189,7 @@ export function Replay() {
           <ReplayControls />
           <ReplayGuide />
           <KeyMoments />
-          <CatchUp />
+          {catchUpInTools ? null : <CatchUp />}
         </>
       }
       footer={

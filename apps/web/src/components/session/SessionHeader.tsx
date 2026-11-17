@@ -20,7 +20,8 @@ import { WeatherIcon } from '../ui/WeatherIcon';
 
 /**
  * The session in the bar at the top: what it is, its numbers and the dashboard's tools on one line
- * where there is room, and below them what `below` brings (the replay player).
+ * where there is room, and below them what `below` brings (the replay player). The Broadcast design
+ * makes it a compact strip: the session and its numbers on the first line, the tools on a second.
  */
 export function SessionHeader({ right, below }: { right?: ReactNode; below?: ReactNode }) {
   const { t } = useTranslation();
@@ -29,6 +30,7 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
   // A finished session on Live is no longer live, and its track status no longer says anything.
   const ended = useSession((s) => s.mode === 'live' && selectSessionEnded(s));
   const tempUnit = useSettings((s) => s.tempUnit);
+  const strip = useSettings((s) => s.design === 'broadcast');
   const timeZone = useSettings((s) => s.timeZone);
   const now = usePlaybackNow(500);
   const h = useMemo(() => selectHeader(state), [state]);
@@ -42,8 +44,8 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
   const condition = weather?.rainfall ? 'rain' : weatherCondition(sky?.code);
 
   return (
-    <TopBar testId="session-header" bar>
-      <div className="min-w-0 max-md:flex-1">
+    <TopBar testId="session-header" bar className={strip ? 'session-strip' : ''}>
+      <div className={`min-w-0 max-md:flex-1 ${strip ? 'lg:flex lg:items-baseline lg:gap-3' : ''}`}>
         <div className="flex items-center gap-2">
           {mode === 'live' && ended ? (
             <span
@@ -74,7 +76,7 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
           ) : null}
         </div>
         {/* Its line kept while the session is still unknown, so the bar doesn't grow when it comes. */}
-        <p className="min-h-4 truncate text-xs text-ink-2">
+        <p className={`min-h-4 truncate text-xs text-ink-2 ${strip ? 'lg:min-h-0' : ''}`}>
           {[h.session, h.circuit, h.country].filter(Boolean).join(' · ')}
         </p>
       </div>
@@ -85,7 +87,7 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
       <div className="bar-scroll scroll-thin flex items-center gap-x-5 overflow-x-auto max-lg:order-1 max-lg:w-full lg:min-w-0 lg:flex-1">
         {ended ? null : <TrackStatusPill code={h.trackStatus} />}
 
-        <Stat label={h.qualiPart ? t('header.part') : t('header.lap')}>
+        <Stat label={h.qualiPart ? t('header.part') : t('header.lap')} kind="lap">
           {h.qualiPart ? (
             `Q${h.qualiPart}`
           ) : h.lap !== undefined ? (
@@ -135,8 +137,15 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
         ) : null}
       </div>
 
-      <BarDivider className="md:ml-auto" />
-      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 max-md:order-1 max-md:w-full max-md:border-t max-md:border-line max-md:pt-2.5">
+      {strip ? null : <BarDivider className="md:ml-auto" />}
+      <div
+        data-testid="session-tools"
+        className={`flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 ${
+          strip
+            ? 'session-tools relative order-1 w-full border-t border-line pt-2'
+            : 'max-md:order-1 max-md:w-full max-md:border-t max-md:border-line max-md:pt-2.5'
+        }`}
+      >
         {right}
       </div>
       <div className="order-2 w-full empty:hidden">{below}</div>
@@ -144,9 +153,9 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
   );
 }
 
-function Stat({ label, children }: { label: string; children: ReactNode }) {
+function Stat({ label, children, kind }: { label: string; children: ReactNode; kind?: string }) {
   return (
-    <div className="shrink-0 leading-tight whitespace-nowrap">
+    <div className="stat shrink-0 leading-tight whitespace-nowrap" data-stat={kind}>
       <div className="text-[0.625rem] font-medium tracking-wide text-ink-3 uppercase">{label}</div>
       <div className="text-sm font-semibold tabular">{children}</div>
     </div>
