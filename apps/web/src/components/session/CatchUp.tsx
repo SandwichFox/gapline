@@ -1,4 +1,5 @@
 import { keyMoments, visibleMoments } from '@gapline/core';
+import { Rewind } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { connection } from '../../lib/session/connection';
@@ -8,8 +9,13 @@ import { useSession } from '../../lib/session/store';
 import { Battles } from '../panels/Battles';
 import { momentText } from './KeyMoments';
 
+/**
+ * What did I miss?: the known events of the last minutes. Under the session's bar in the F1 design;
+ * in the Broadcast design a button among the bar's tools that opens it as a menu.
+ */
 export function CatchUp() {
   const { t } = useTranslation();
+  const menu = useSettings((s) => s.design === 'broadcast');
   const [minutes, setMinutes] = useState(5);
   const [open, setOpen] = useState(false);
   const state = useSession((s) => s.state);
@@ -21,14 +27,29 @@ export function CatchUp() {
   const recent = visibleMoments(moments, now, minutes * 60_000).sort((a, b) => a.knownAt! - b.knownAt!);
   return (
     <details
-      className="mt-2 rounded-md border border-line p-2"
+      className={menu ? 'catch-up-menu relative' : 'mt-2 rounded-md border border-line p-2'}
       data-testid="catch-up"
       open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
-      <summary className="cursor-pointer text-sm font-semibold">{t('briefing.title')}</summary>
+      <summary
+        className={
+          menu
+            ? 'inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold whitespace-nowrap text-ink-1 hover:bg-surface-2'
+            : 'cursor-pointer text-sm font-semibold'
+        }
+      >
+        {menu ? <Rewind size={13} aria-hidden /> : null}
+        {t('briefing.title')}
+      </summary>
       {open ? (
-        <div className="mt-2">
+        <div
+          className={
+            menu
+              ? 'scroll-thin absolute top-full right-0 z-40 mt-1 max-h-[70vh] w-[min(36rem,calc(100vw-1.5rem))] overflow-auto rounded-menu border border-line bg-surface-2 p-3 shadow-xl'
+              : 'mt-2'
+          }
+        >
           <label className="flex items-center gap-2 text-xs">
             {t('briefing.window')}
             <select

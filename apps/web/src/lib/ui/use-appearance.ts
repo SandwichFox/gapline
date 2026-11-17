@@ -13,6 +13,7 @@ export function useAppearance(): Appearance {
       radius: s.radius,
       panelGap: s.panelGap,
       palette: s.theme in PALETTES ? (s.theme as PaletteId) : undefined,
+      design: s.design,
     })),
   );
 }

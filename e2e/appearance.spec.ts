@@ -87,3 +87,60 @@ test('a tooltip over a panel appears at the pointer', async ({ page }) => {
   expect(Math.abs(tip.x - (at.x + 12))).toBeLessThan(2);
   expect(Math.abs(tip.y - (at.y + 12))).toBeLessThan(2);
 });
+
+test('the Broadcast design: a compact session strip with the layouts as tabs', async ({ page }) => {
+  await page.goto('/');
+  const bar = page.getByTestId('session-header');
+  await expect(page.getByTestId('panel-timing')).toBeVisible();
+  const f1Height = (await bar.boundingBox())!.height;
+
+  await page.goto('/settings#appearance');
+  const root = page.locator('html');
+  const picker = page.getByTestId('design-picker');
+  await expect(picker.getByRole('radio', { name: 'F1' })).toHaveAttribute('aria-checked', 'true');
+  await expect(root).not.toHaveAttribute('data-design');
+  await picker.getByRole('radio', { name: 'Broadcast' }).click();
+  await expect(root).toHaveAttribute('data-design', 'broadcast');
+  // Its own corners while the setting is left alone; the colour theme stays as it was.
+  await expect(page.locator('#appearance')).toHaveCSS('border-radius', '12px');
+  expect(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--page').trim())).toBe('#15151e');
+
+  await page.goto('/');
+  await expect(page.getByTestId('panel-timing')).toBeVisible();
+  // The tools on a line of their own, the layouts as tabs there instead of a menu.
+  const tools = bar.getByTestId('session-tools');
+  await expect(tools.getByRole('group', { name: 'Layout presets' })).toBeVisible();
+  await expect(tools.getByTestId('preset-select')).toBeHidden();
+  await tools.getByRole('button', { name: 'Strategy' }).click();
+  await expect(page.getByTestId('panel-wheel')).toBeVisible();
+  // What did I miss? among the tools, opening as a menu rather than a line of the bar.
+  const catchUp = tools.getByTestId('catch-up');
+  await catchUp.locator('summary').click();
+  await expect(catchUp.getByText('Battles developing now')).toBeVisible();
+  await catchUp.locator('summary').click();
+  // Smaller than the F1 design's bar with its line for What did I miss?
+  expect((await bar.boundingBox())!.height).toBeLessThan(f1Height);
+
+  // Kept across reloads; back to F1 takes it off the page.
+  await page.reload();
+  await expect(root).toHaveAttribute('data-design', 'broadcast');
+  await page.goto('/settings#appearance');
+  await picker.getByRole('radio', { name: 'F1' }).click();
+  await expect(root).not.toHaveAttribute('data-design');
+  await expect(page.locator('#appearance')).toHaveCSS('border-radius', '8px');
+});
+
+test('the Broadcast design floats the tab bar on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    localStorage.setItem('gapline.settings', JSON.stringify({ state: { design: 'broadcast' }, version: 4 })),
+  );
+  await page.goto('/home');
+  const tabs = page.locator('.tab-bar');
+  await expect(tabs).toBeVisible();
+  await expect(tabs).toHaveCSS('border-radius', '999px');
+  const box = (await tabs.boundingBox())!;
+  // Clear of the screen's edges and its bottom.
+  expect(box.x).toBeGreaterThan(8);
+  expect(844 - (box.y + box.height)).toBeGreaterThan(8);
+});
