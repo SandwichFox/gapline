@@ -11,11 +11,12 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   and a compact session strip with the session's numbers on one line and the tools on a second,
   where the layouts show as tabs and **What did I miss?** opens as a menu, so the panels start
   higher. Its site header marks a live session and puts search, notifications and settings into
-  broadcast-style controls; the timing tower, race-control messages, team radio, weather radar and
-  start page use the same visual language. On phones the pages sit in a floating capsule like the
-  F1 app's and the dashboard shows one panel at a time behind panel tabs. Dark, light, the colour
-  themes and the other appearance options work with both designs. **Reset appearance** now leaves
-  the design and theme alone.
+  broadcast-style controls; the timing tower, race-control messages, team radio, weather radar,
+  enlarged map, qualifying cut-off, replay player, session summary and start page use the same
+  visual language. On phones the pages sit in a floating capsule like the F1 app's and the
+  dashboard shows one panel at a time behind five panel tabs, with the rest under **More**. Dark,
+  light, the colour themes and the other appearance options work with both designs. **Reset
+  appearance** now leaves the design and theme alone.
 - **Lapping circuit on the start page:** the calendar tile now shows the next weekend's circuit
   tilted over a grid with a car lapping it, as on the schedule without the globe. With reduced
   motion turned on in the system, the car waits on the start line.

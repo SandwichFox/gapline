@@ -766,6 +766,10 @@
       "practice": "Practice",
       "game": "F1 25"
     },
+    "mobile": {
+      "map": "Map",
+      "radio": "Radio"
+    },
     "done": "Done",
     "customize": "Customise",
     "custom": "Custom",

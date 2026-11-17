@@ -33,7 +33,7 @@ import {
   useStandings,
 } from '../lib/data/api';
 import { countryFlag, teamLogo } from '../lib/data/f1media';
-import { formatDate } from '../lib/ui/format';
+import { dateSpan, formatDate } from '../lib/ui/format';
 import { chooseLiveSource, useGameSessions } from '../lib/data/game';
 import { useWallNow } from '../lib/session/hooks';
 import { usePhotos } from '../lib/data/photos';
@@ -50,6 +50,7 @@ import { useSettings } from '../lib/ui/settings';
 export function Home() {
   const { t } = useTranslation();
   const spoilerFree = useSettings((s) => s.spoilerFree);
+  const broadcast = useSettings((s) => s.design === 'broadcast');
   const year = new Date().getFullYear();
   const now = useWallNow(1000);
   const status = useServerStatus().data;
@@ -67,110 +68,185 @@ export function Home() {
   // Photos, the places moved and the pit stops are reckoned from the season's results.
   const season = useSeason(year);
   const standings = useStandings(year);
+  const previous = lastRace(rounds, now);
 
-  return (
-    <div className="page flex flex-col gap-8" data-testid="home">
-      {status?.game?.receiving || live ? (
-        <div className="flex flex-col gap-3">
-          {status?.game?.receiving ? (
-            <OnNow
-              icon={<Gamepad2 size={18} />}
-              text={t('home.gameOn')}
-              action={t('home.watchGame')}
-              source="game"
-              testId="home-game"
-            />
-          ) : null}
-          {live ? (
-            <OnNow
-              icon={<Radio size={18} />}
-              text={`${t('schedule.now')}: ${live.meetingName} – ${t(`schedule.session.${live.sessionName}`, { defaultValue: live.sessionName })}`}
-              action={t('schedule.watchLive')}
-              source="f1"
-              testId="home-live"
-            />
-          ) : null}
-        </div>
-      ) : null}
-
-      {/* As formula1dashboard.com's home: a grid of tiles, what is on or next the first and widest. */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="home-tiles">
-        <div className="min-w-0 md:col-span-2">
-          {next ? (
-            <SessionTile
-              year={thisYear ? year : year + 1}
-              round={next.round}
-              session={next.session}
-              now={now}
-            />
-          ) : schedule.isPending || following.isFetching ? (
-            // Its room, kept while the calendar loads, so the page under it doesn't jump down.
-            <div
-              aria-hidden
-              className="placeholder h-full min-h-[23rem] rounded-panel sm:min-h-[17rem]"
-              data-testid="next-session-placeholder"
-            />
-          ) : schedule.data ? (
-            <section className="flex h-full flex-col justify-center rounded-panel border border-line bg-surface-1 p-5 md:p-6">
-              <h2 className="text-xl font-semibold">{t('home.seasonOver', { year })}</h2>
-              <p className="mt-1 text-sm text-ink-2">{t('home.seasonOverHint')}</p>
-            </section>
-          ) : null}
-        </div>
-        <CalendarTile year={year} rounds={rounds} now={now} loading={schedule.isPending} />
-        {spoilerFree ? (
-          <div className="md:col-span-2 xl:col-span-3">
-            <SpoilerNotice />
-          </div>
-        ) : (
-          <>
-            <LastRaceTile
-              year={year}
-              round={lastRace(rounds, now)}
-              season={season.data}
-              loading={schedule.isPending}
-            />
-            <LeaderTile
-              year={year}
-              standings={standings.data}
-              loading={standings.isPending}
-              season={season.data}
-            />
-            <PitStopTile year={year} season={season.data} seasonPending={season.isPending} />
-          </>
-        )}
-        {schedule.error ? (
-          <p className="text-s-critical md:col-span-2 xl:col-span-3">
-            {t('common.error', { message: schedule.error.message })}
-          </p>
+  const onNow =
+    status?.game?.receiving || live ? (
+      <div className="broadcast-on-now-list flex flex-col gap-3">
+        {status?.game?.receiving ? (
+          <OnNow
+            icon={<Gamepad2 size={18} />}
+            text={t('home.gameOn')}
+            action={t('home.watchGame')}
+            source="game"
+            testId="home-game"
+            broadcast={broadcast}
+          />
+        ) : null}
+        {live ? (
+          <OnNow
+            icon={<Radio size={18} />}
+            text={`${t('schedule.now')}: ${live.meetingName} – ${t(`schedule.session.${live.sessionName}`, { defaultValue: live.sessionName })}`}
+            action={t('schedule.watchLive')}
+            source="f1"
+            testId="home-live"
+            broadcast={broadcast}
+          />
         ) : null}
       </div>
+    ) : null;
 
-      {spoilerFree ? null : <SpoilerControl />}
-      <ContinueWatching />
+  const nextCard = next ? (
+    <SessionTile
+      year={thisYear ? year : year + 1}
+      round={next.round}
+      session={next.session}
+      now={now}
+      broadcast={broadcast}
+    />
+  ) : schedule.isPending || following.isFetching ? (
+    // Its room, kept while the calendar loads, so the page under it doesn't jump down.
+    <div
+      aria-hidden
+      className="placeholder h-full min-h-[23rem] rounded-panel sm:min-h-[17rem]"
+      data-testid="next-session-placeholder"
+    />
+  ) : schedule.data ? (
+    <section className="flex h-full flex-col justify-center rounded-panel border border-line bg-surface-1 p-5 md:p-6">
+      <h2 className="text-xl font-semibold">{t('home.seasonOver', { year })}</h2>
+      <p className="mt-1 text-sm text-ink-2">{t('home.seasonOverHint')}</p>
+    </section>
+  ) : null;
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        {spoilerFree ? null : (
-          <div
-            className="grid grid-cols-1 items-start gap-4 lg:col-span-2 lg:grid-cols-2"
-            data-testid="championship"
-          >
-            {(['driver', 'team'] as const).map((by) => (
-              <StandingsTile
-                key={by}
-                year={year}
-                by={by}
-                standings={standings.data}
-                loading={standings.isPending}
-                season={season.data}
-              />
-            ))}
+  return (
+    <div className={`page flex flex-col ${broadcast ? 'broadcast-home gap-4' : 'gap-8'}`} data-testid="home">
+      {onNow}
+
+      {broadcast ? (
+        <>
+          <div className="broadcast-home-grid" data-testid="home-tiles">
+            <div className="broadcast-home-next min-w-0">{nextCard}</div>
+            {spoilerFree ? null : (
+              <div className="broadcast-home-drivers min-w-0" data-testid="championship">
+                <StandingsTile
+                  year={year}
+                  by="driver"
+                  standings={standings.data}
+                  loading={standings.isPending}
+                  season={season.data}
+                />
+              </div>
+            )}
+            <div className="broadcast-home-side grid min-w-0 gap-4">
+              <CalendarTile year={year} rounds={rounds} now={now} loading={schedule.isPending} />
+              {spoilerFree ? <SpoilerNotice /> : null}
+              {spoilerFree ? null : (
+                <LastRaceTile
+                  year={year}
+                  round={previous}
+                  season={season.data}
+                  loading={schedule.isPending}
+                />
+              )}
+            </div>
+            {spoilerFree ? null : (
+              <>
+                <div className="broadcast-home-stats grid min-w-0 gap-4">
+                  <LeaderTile
+                    year={year}
+                    standings={standings.data}
+                    loading={standings.isPending}
+                    season={season.data}
+                  />
+                  <PitStopTile year={year} season={season.data} seasonPending={season.isPending} />
+                  <GameTile receiving={Boolean(status?.game?.receiving)} />
+                </div>
+                <div className="broadcast-home-teams min-w-0">
+                  <StandingsTile
+                    year={year}
+                    by="team"
+                    standings={standings.data}
+                    loading={standings.isPending}
+                    season={season.data}
+                  />
+                </div>
+              </>
+            )}
+            <div className="broadcast-home-sessions min-w-0">
+              <Sessions year={year} wide />
+            </div>
+            <div className="broadcast-home-spoiler min-w-0 rounded-panel border border-line bg-surface-1 p-5">
+              <SpoilerControl />
+              <p className="mt-2 text-xs text-ink-3">{t('spoiler.hint')}</p>
+            </div>
           </div>
-        )}
-        <div className={spoilerFree ? 'lg:col-span-2 xl:col-span-3' : 'lg:col-span-2 xl:col-span-1'}>
-          <Sessions year={year} wide={spoilerFree} />
-        </div>
-      </div>
+          <ContinueWatching />
+        </>
+      ) : (
+        <>
+          {/* As formula1dashboard.com's home: what is on or next is the first and widest tile. */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="home-tiles">
+            <div className="min-w-0 md:col-span-2">{nextCard}</div>
+            <CalendarTile year={year} rounds={rounds} now={now} loading={schedule.isPending} />
+            {spoilerFree ? (
+              <div className="md:col-span-2 xl:col-span-3">
+                <SpoilerNotice />
+              </div>
+            ) : (
+              <>
+                <LastRaceTile
+                  year={year}
+                  round={previous}
+                  season={season.data}
+                  loading={schedule.isPending}
+                />
+                <LeaderTile
+                  year={year}
+                  standings={standings.data}
+                  loading={standings.isPending}
+                  season={season.data}
+                />
+                <PitStopTile year={year} season={season.data} seasonPending={season.isPending} />
+              </>
+            )}
+            {schedule.error ? (
+              <p className="text-s-critical md:col-span-2 xl:col-span-3">
+                {t('common.error', { message: schedule.error.message })}
+              </p>
+            ) : null}
+          </div>
+
+          {spoilerFree ? null : <SpoilerControl />}
+          <ContinueWatching />
+
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
+            {spoilerFree ? null : (
+              <div
+                className="grid grid-cols-1 items-start gap-4 lg:col-span-2 lg:grid-cols-2"
+                data-testid="championship"
+              >
+                {(['driver', 'team'] as const).map((by) => (
+                  <StandingsTile
+                    key={by}
+                    year={year}
+                    by={by}
+                    standings={standings.data}
+                    loading={standings.isPending}
+                    season={season.data}
+                  />
+                ))}
+              </div>
+            )}
+            <div className={spoilerFree ? 'lg:col-span-2 xl:col-span-3' : 'lg:col-span-2 xl:col-span-1'}>
+              <Sessions year={year} wide={spoilerFree} />
+            </div>
+          </div>
+        </>
+      )}
+
+      {broadcast && schedule.error ? (
+        <p className="text-s-critical">{t('common.error', { message: schedule.error.message })}</p>
+      ) : null}
     </div>
   );
 }
@@ -182,13 +258,33 @@ function OnNow({
   action,
   source,
   testId,
+  broadcast,
 }: {
   icon: ReactNode;
   text: string;
   action: string;
   source: 'f1' | 'game';
   testId: string;
+  broadcast: boolean;
 }) {
+  const { t } = useTranslation();
+  if (broadcast)
+    return (
+      <section
+        className="broadcast-on-now flex min-w-0 items-center overflow-hidden rounded-panel bg-surface-1"
+        data-testid={testId}
+      >
+        <span className="broadcast-on-now-badge grid self-stretch place-items-center gap-1 bg-accent px-4 font-wide text-xs font-extrabold text-white uppercase">
+          {icon}
+          <span>{source === 'f1' ? t('home.live') : 'F1 25'}</span>
+        </span>
+        <span className="min-w-0 flex-1 px-4 py-3 font-semibold">{text}</span>
+        <PillLink to="/" primary onClick={() => chooseLiveSource(source)}>
+          <Play size={14} /> <span className="broadcast-on-now-action">{action}</span>
+          <ChevronRight size={14} className="broadcast-on-now-chevron" aria-hidden />
+        </PillLink>
+      </section>
+    );
   return (
     <section
       className="flex flex-wrap items-center gap-3 rounded-panel border border-accent bg-surface-1 px-4 py-3"
@@ -260,11 +356,13 @@ function SessionTile({
   round,
   session,
   now,
+  broadcast = false,
 }: {
   year: number;
   round: ScheduleRound;
   session: ScheduleSession;
   now: number;
+  broadcast?: boolean;
 }) {
   const { t } = useTranslation();
   const due = forecastDue(round, now);
@@ -275,6 +373,99 @@ function SessionTile({
   const running = start <= now;
   const name = (s: ScheduleSession) => t(`schedule.session.${s.name}`, { defaultValue: s.name });
   const flag = countryFlag(round.country, 40);
+  if (broadcast) {
+    return (
+      <section
+        className="broadcast-next-session relative flex h-full min-h-[23.75rem] flex-col overflow-hidden rounded-panel px-7 py-6 text-white"
+        data-testid="next-session"
+      >
+        {round.outline?.length ? (
+          <div className="broadcast-next-track track-stage pointer-events-none absolute top-5 right-4 flex h-64 w-[42%] items-center justify-center opacity-90">
+            <TiltedTrack outline={round.outline} className="w-64" testId="home-next" />
+          </div>
+        ) : null}
+        <div className="broadcast-next-copy relative flex min-w-0 flex-1 flex-col">
+          <div className="broadcast-next-eyebrow flex flex-wrap items-center gap-2 font-wide text-xs font-bold tracking-wide text-white/80 uppercase">
+            <span>R{round.round}</span>
+            <span aria-hidden className="text-white/35">
+              |
+            </span>
+            <span>{dateSpan(round.sessions.map((s) => s.start))}</span>
+            <span aria-hidden>·</span>
+            <span>{running ? t('schedule.now') : t('schedule.next')}</span>
+            {flag ? (
+              <img src={flag} alt="" className="h-3.5 w-5 rounded-[2px] object-cover ring-1 ring-black/20" />
+            ) : null}
+          </div>
+          <h2
+            aria-label={round.name}
+            className="broadcast-next-title mt-2 max-w-[62%] font-display text-5xl leading-none font-extrabold"
+          >
+            {round.locality || round.name.replace(/ Grand Prix$/, '')}
+          </h2>
+          <p className="broadcast-next-place mt-2 max-w-[62%] text-sm text-white/75">
+            {round.name} · {round.circuit}
+          </p>
+          {forecast ? (
+            <p
+              className="broadcast-next-weather mt-2 text-sm text-white/80 [&_*]:!text-white/80"
+              data-testid="next-forecast"
+            >
+              <ForecastLine hour={forecast} detail />
+            </p>
+          ) : due && weather.isPending ? (
+            <p className="broadcast-next-weather mt-2 h-6" aria-hidden />
+          ) : null}
+
+          <div className="broadcast-next-bottom mt-auto pt-5">
+            <div className="mb-2 font-wide text-[0.6875rem] font-bold tracking-wider text-white/70 uppercase">
+              {running
+                ? name(session)
+                : `${name(session)} · ${formatDate(start, { weekday: 'short', hour: '2-digit', minute: '2-digit' })}`}
+            </div>
+            <div className="broadcast-next-actions flex flex-wrap items-end gap-4">
+              {running ? null : <Countdown to={start} now={now} light />}
+              <div className="flex flex-wrap gap-2 pb-0.5">
+                {running ? (
+                  <PillLink to="/" light primary onClick={() => chooseLiveSource('f1')}>
+                    <Radio size={14} /> {t('schedule.watchLive')}
+                  </PillLink>
+                ) : (
+                  <PillLink to="/settings#notifications" light primary={!reminded}>
+                    {reminded ? <BellRing size={14} /> : <Bell size={14} />}
+                    {reminded ? t('home.reminderOn') : t('home.remind')}
+                  </PillLink>
+                )}
+                <PillLink to={`/schedule?year=${year}`} light>
+                  <CalendarDays size={14} /> {t('home.fullSchedule')}
+                </PillLink>
+              </div>
+            </div>
+            <ul className="broadcast-next-weekend mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
+              {round.sessions.map((s) => {
+                const over = Date.parse(s.start) + sessionLength(s) < now;
+                return (
+                  <li
+                    key={s.name}
+                    className={`rounded-lg border px-3 py-2 text-sm ${s === session ? 'border-white bg-white/20' : 'border-white/15 bg-black/20'} ${over ? 'opacity-70' : ''}`}
+                  >
+                    <div
+                      className={`text-xs ${s.kind === 'race' ? 'font-semibold text-white' : 'text-white/75'}`}
+                    >
+                      {name(s)}
+                    </div>
+                    <div className="tabular">
+                      {formatDate(s.start, { weekday: 'short', hour: '2-digit', minute: '2-digit' })}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section
       className="podium-card relative flex h-full flex-col overflow-hidden rounded-panel p-5 md:p-6"
@@ -650,6 +841,40 @@ function PitStopTile({
       ) : (
         <p className="mt-3 text-sm text-ink-3">{t('pitSeason.none', { year })}</p>
       )}
+    </Tile>
+  );
+}
+
+/** The game at a glance: whether it is sending, or the latest session kept on this server. */
+function GameTile({ receiving }: { receiving: boolean }) {
+  const { t } = useTranslation();
+  const sessions = useGameSessions();
+  const latest = [...(sessions.data ?? [])].sort((a, b) => (b.start ?? '').localeCompare(a.start ?? ''))[0];
+  return (
+    <Tile title="F1 25" icon={<Gamepad2 size={16} />} testId="home-game-progress" className="min-h-36">
+      <div className="mt-3 flex min-w-0 flex-1 flex-col">
+        <p className="font-semibold">{receiving ? t('home.gameOn') : t('game.setup.state.waiting')}</p>
+        {latest ? (
+          <p className="mt-1 text-xs text-ink-3">
+            <span className="font-semibold text-ink-2">{latest.meetingName.replace(/ \(F1 25\)$/, '')}</span>
+            {' · '}
+            {t(`schedule.session.${latest.sessionName}`, { defaultValue: latest.sessionName })}
+            {latest.start ? ` · ${formatDate(latest.start, { day: '2-digit', month: 'short' })}` : ''}
+          </p>
+        ) : sessions.isPending ? (
+          <span aria-hidden className="placeholder mt-2 h-4 w-4/5 rounded" />
+        ) : (
+          <p className="mt-1 text-xs text-ink-3">{t('gameProgress.empty')}</p>
+        )}
+        <div className="mt-auto flex flex-wrap gap-2 pt-3">
+          {receiving ? (
+            <PillLink to="/" primary onClick={() => chooseLiveSource('game')}>
+              <Play size={14} /> {t('home.watchGame')}
+            </PillLink>
+          ) : null}
+          <PillLink to="/f1-25">{t('gameProgress.title')}</PillLink>
+        </div>
+      </div>
     </Tile>
   );
 }

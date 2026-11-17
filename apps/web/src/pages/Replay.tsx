@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Download } from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
@@ -155,8 +155,9 @@ export function Replay() {
           <Link
             to={`/summary/${id}`}
             data-testid="replay-summary"
-            className="rounded-md px-2 py-1 text-xs text-ink-2 hover:bg-surface-2 hover:text-ink-1"
+            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-ink-2 hover:bg-surface-2 hover:text-ink-1"
           >
+            {catchUpInTools ? <FileText size={13} aria-hidden /> : null}
             {t('summary.link')}
           </Link>
           <a
@@ -172,8 +173,8 @@ export function Replay() {
         </>
       }
       player={
-        <>
-          <div className="flex flex-wrap items-center gap-4 pb-2">
+        <div className="replay-player">
+          <div className="replay-options flex flex-wrap items-center gap-4 pb-2">
             <SpoilerControl />
             <button
               type="button"
@@ -190,7 +191,7 @@ export function Replay() {
           <ReplayGuide />
           <KeyMoments />
           {catchUpInTools ? null : <CatchUp />}
-        </>
+        </div>
       }
       footer={
         status.data?.partial ? (

@@ -184,3 +184,40 @@ test('the radar says when it is dry around the circuit', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('weather-radar-summary')).toContainText('No rain within 150 km');
 });
+
+test('the full-screen radar keeps its close action when no frames are available', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('gapline.settings', JSON.stringify({ state: { design: 'broadcast' }, version: 4 })),
+  );
+  await page.route('**/api/weather/radar?**', (route) =>
+    route.fulfill({
+      json: {
+        generated: Date.now(),
+        host: 'https://tilecache.rainviewer.com',
+        place: {
+          id: 'br-1940',
+          name: 'Interlagos',
+          circuit: 'Interlagos',
+          lat: -23.7,
+          lon: -46.7,
+          path: [],
+        },
+        frames: [],
+      },
+    }),
+  );
+
+  await page.goto('/');
+  await page
+    .getByTestId('weather')
+    .getByRole('button', { name: /Weather radar/ })
+    .click();
+  const dialog = page.getByRole('dialog', { name: 'Weather radar' });
+  const radar = dialog.getByTestId('weather-radar');
+  await expect(dialog).toBeVisible();
+  await expect(radar).toHaveAttribute('data-variant', 'full');
+  await expect(radar).toHaveAttribute('data-state', 'empty');
+  await expect(radar).toContainText('No radar frames are available right now.');
+  await radar.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).not.toBeVisible();
+});

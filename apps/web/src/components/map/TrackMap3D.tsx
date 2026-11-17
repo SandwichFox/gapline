@@ -740,7 +740,7 @@ export default function TrackMap3D({
       <div
         role="group"
         aria-label={t('map.threeD.camera')}
-        className="absolute bottom-8 left-2 flex gap-0.5 rounded-full border border-white/12 bg-[rgb(14_14_20/0.8)] p-1 text-white shadow-xl backdrop-blur-md"
+        className="map-camera-controls absolute bottom-8 left-2 flex gap-0.5 rounded-full border border-white/12 bg-[rgb(14_14_20/0.8)] p-1 text-white shadow-xl backdrop-blur-md"
       >
         {MAP3D_VIEWS.map((v) => {
           const Icon = VIEW_ICON[v];
