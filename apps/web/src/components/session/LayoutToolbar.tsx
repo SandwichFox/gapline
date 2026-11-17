@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFullscreen } from '../../lib/ui/fullscreen';
 import { MAX_USER_PRESETS, PANEL_IDS, PRESET_IDS, useLayout, type PresetId } from '../../lib/ui/layout';
+import { useSettings } from '../../lib/ui/settings';
 import { PANELS } from '../../panels/registry';
 import { PillSelect } from '../ui/PillSelect';
 
@@ -11,12 +12,14 @@ export function LayoutToolbar() {
   const { preset, placements, userPresets, editing, applyPreset, applyUserPreset, setEditing, togglePanel } =
     useLayout();
   const fullscreen = useFullscreen();
+  // The Broadcast design gives the tools a line of their own, where the presets fit as tabs.
+  const tabs = useSettings((s) => s.design === 'broadcast');
   const shown = new Set(placements.map((p) => p.i));
   return (
     <div className="relative flex flex-wrap items-center gap-1" data-testid="layout-toolbar">
       {/* Five buttons only fit next to the session's numbers on wide screens: a menu elsewhere. */}
       <PillSelect
-        className="2xl:hidden"
+        className={tabs ? 'lg:hidden' : '2xl:hidden'}
         icon={<LayoutGrid size={14} aria-hidden />}
         value={preset}
         onChange={(e) => {
@@ -47,9 +50,9 @@ export function LayoutToolbar() {
           </optgroup>
         ) : null}
       </PillSelect>
-      <LayoutGrid size={14} className="hidden text-ink-3 2xl:block" aria-hidden />
+      <LayoutGrid size={14} className={`hidden text-ink-3 ${tabs ? 'lg:block' : '2xl:block'}`} aria-hidden />
       <div
-        className="seg hidden rounded-md bg-surface-2 p-1 2xl:flex"
+        className={`seg preset-tabs hidden rounded-md bg-surface-2 p-1 ${tabs ? 'lg:flex' : '2xl:flex'}`}
         role="group"
         aria-label={t('layout.presets')}
       >

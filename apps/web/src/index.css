@@ -708,6 +708,143 @@ h1,
   color: var(--page);
 }
 
+/*
+ * The Broadcast design (lib/ui/designs.ts), on the theme's own colours: TV graphics' type, with
+ * headings in Saira at its widest; the session as a compact strip, its numbers on one line and the
+ * tools on a second with the layouts as tabs; flat bars without stripes; and on phones the pages
+ * in a capsule floating over the page, like the F1 app's. Its rounder corners come from
+ * DESIGN_RADIUS.
+ */
+:root[data-design='broadcast'] :is(h1, .section-title) {
+  font-stretch: 112.5%;
+}
+@media (min-width: 48rem) {
+  :root[data-design='broadcast'] :is(h1, .section-title) {
+    font-stretch: 125%;
+  }
+}
+:root[data-design='broadcast'] .panel-title {
+  font-stretch: 125%;
+  font-size: 0.8125rem;
+}
+:root[data-design='broadcast'] .panel-head {
+  border-bottom-color: transparent;
+}
+:root[data-design='broadcast'] :is(.site-header, .session-bar)::before {
+  display: none;
+}
+:root[data-design='broadcast']:not([data-palette]) .site-header {
+  background: #0b0b0f;
+}
+:root[data-design='broadcast'] .site-header nav a {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+:root[data-design='broadcast'] .site-header nav a[aria-current='page'] {
+  font-weight: 700;
+}
+/* The strip: the session's name and numbers, then a line of tools. */
+:root[data-design='broadcast'] .session-strip > div {
+  padding-block: 0.5rem;
+  row-gap: 0.5rem;
+}
+:root[data-design='broadcast'] .session-strip h1 {
+  font-size: 1.125rem;
+}
+:root[data-design='broadcast'] .session-strip .track-pill {
+  height: 1.875rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.375rem;
+  font-family: var(--font-wide);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 0.6875rem;
+}
+:root[data-design='broadcast'] .session-strip .stat > :last-child {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+/* The lap as the broadcast's counter: its label in a white box, the count beside it. */
+:root[data-design='broadcast'] .session-strip .stat[data-stat='lap'] {
+  display: flex;
+  align-items: stretch;
+  height: 1.875rem;
+  border-radius: 0.375rem;
+  overflow: hidden;
+}
+:root[data-design='broadcast'] .session-strip .stat[data-stat='lap'] > :first-child {
+  display: grid;
+  place-items: center;
+  padding-inline: 0.5rem;
+  background: var(--ink-1);
+  color: var(--page);
+  font-family: var(--font-wide);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+:root[data-design='broadcast'] .session-strip .stat[data-stat='lap'] > :last-child {
+  display: flex;
+  align-items: center;
+  padding-inline: 0.625rem;
+  background: var(--surface-2);
+  font-size: 1rem;
+  font-weight: 800;
+}
+/* The layouts lead the line of tools; the session's own tools follow at its end. */
+:root[data-design='broadcast'] .session-tools > [data-testid='layout-toolbar'] {
+  order: -1;
+  margin-right: auto;
+}
+:root[data-design='broadcast'] .session-tools .preset-tabs > button {
+  padding-block: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+:root[data-design='broadcast'] .catch-up-menu > summary {
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding-inline: 0.75rem;
+}
+:root[data-design='broadcast'] .catch-up-menu > summary::-webkit-details-marker {
+  display: none;
+}
+/* Phones and tablets: the pages in a floating capsule, the page shown as a dark pill in red. */
+@media (max-width: 63.999rem) {
+  :root[data-design='broadcast'] .tab-bar {
+    inset-inline: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    padding-bottom: 0;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  }
+  :root[data-design='broadcast'] .tab-bar > div {
+    gap: 0.125rem;
+    padding: 0.3125rem;
+  }
+  :root[data-design='broadcast'] .tab-bar :is(a, button) {
+    padding-block: 0.5rem 0.4375rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 0.5625rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  :root[data-design='broadcast'] .tab-bar :is(a, button)[aria-current='page'] {
+    background: var(--page);
+    color: var(--accent);
+  }
+  :root[data-design='broadcast'] .tab-bar .nav-indicator {
+    display: none;
+  }
+}
+
 /* Stream overlays (OBS browser sources): a transparent page, the widgets drawn as TV graphics
    (near-black panels, the display type, flags and labels in colour), as F1 TV's of 2025 exactly
    (data-look='f1tv', below) or on the app's own panels (data-look='app'). Sizes are in rem, so

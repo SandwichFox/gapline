@@ -120,7 +120,7 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 - **Strategy:** Wheel of Doom, undercut/overcut estimates, pit windows, a sandbox for comparing stop plans and a live race prediction with each car's chance to win.
 - **Analysis:** lap and telemetry comparisons, practice long runs, qualifying projections and Q1/Q2/Q3 progression with cut-off margins and best sectors, session summaries, championship standings, driver and team pages with a head-to-head of any two drivers, a consistency table and season pit stop statistics, CSV export of laps and telemetry, and PNG cards for summaries, standings and driver comparisons.
 - **F1 25:** your game's timing, track position, fuel, battery, tyres and damage from UDP telemetry, and your progress track by track across recorded sessions.
-- **Overlays and personalisation:** OBS widgets that follow playback, custom layouts, dark/light themes, pop-outs, mobile installation and push notifications.
+- **Overlays and personalisation:** OBS widgets that follow playback, custom layouts, two designs (F1 and Broadcast) with dark/light and colour themes, pop-outs, mobile installation and push notifications.
 - **Webhooks:** the same alerts in a Discord, Slack or Telegram chat, an ntfy topic or as JSON for your own automations.
 
 See the [full feature guide and screenshots](docs/features.md) for details.

@@ -934,7 +934,7 @@
     "liveTiming": "Chronométrage en direct",
     "sections": "Sections des réglages",
     "timeZoneHint": "Pour les horaires des sessions et les horloges.",
-    "resetHint": "L’accent, la densité, la taille du texte, les coins et l’espacement reviennent à ceux du design F1.",
+    "resetHint": "L’accent, la densité, la taille du texte, les coins et l’espacement reviennent à leurs valeurs par défaut. Le design et le thème restent.",
     "columnsHint": "Ce qu’affiche la tour des temps.",
     "favoritesHint": "Mis en avant dans la tour des temps. Ajoutez-en un par son code à trois lettres.",
     "presetsHint": "Les panneaux qu’affichent En direct et les replays.",
@@ -1358,6 +1358,16 @@
     "more": "Plus"
   },
   "appearance": {
+    "design": "Design",
+    "designHint": "Les barres, la typographie et les panneaux. Le thème et les options ci-dessous valent pour chaque design.",
+    "designs": {
+      "f1": "F1",
+      "broadcast": "Retransmission"
+    },
+    "designHints": {
+      "f1": "Comme formula1.com : les pages en haut, la séance et ses outils sur une ligne.",
+      "broadcast": "Comme les graphismes TV : titres larges, une barre de séance compacte avec les dispositions en onglets et une barre d’onglets flottante sur mobile."
+    },
     "accent": "Couleur d’accent",
     "custom": "Personnalisée",
     "accents": {
