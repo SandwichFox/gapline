@@ -934,7 +934,7 @@
     "liveTiming": "Cronometraje en directo",
     "sections": "Secciones de ajustes",
     "timeZoneHint": "Para las horas de las sesiones y los relojes.",
-    "resetHint": "Acento, densidad, tamaño de texto, esquinas y espaciado vuelven a los del diseño F1.",
+    "resetHint": "Acento, densidad, tamaño de texto, esquinas y espaciado vuelven a sus valores por defecto. El estilo y el tema se mantienen.",
     "columnsHint": "Lo que muestra la torre de tiempos.",
     "favoritesHint": "Resaltados en la torre de tiempos. Añade uno con su código de tres letras.",
     "presetsHint": "Qué paneles muestran En directo y las repeticiones.",
@@ -1358,6 +1358,16 @@
     "more": "Más"
   },
   "appearance": {
+    "design": "Estilo",
+    "designHint": "Las barras, la tipografía y los paneles. El tema y las opciones de abajo se aplican a cualquier estilo.",
+    "designs": {
+      "f1": "F1",
+      "broadcast": "Retransmisión"
+    },
+    "designHints": {
+      "f1": "Como formula1.com: las páginas arriba y la sesión con sus herramientas en una línea.",
+      "broadcast": "Como los gráficos de TV: títulos anchos, una barra de sesión compacta con las plantillas como pestañas y una barra de pestañas flotante en el móvil."
+    },
     "accent": "Color de acento",
     "custom": "Personalizado",
     "accents": {

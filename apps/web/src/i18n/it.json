@@ -934,7 +934,7 @@
     "liveTiming": "Live timing",
     "sections": "Sezioni delle impostazioni",
     "timeZoneHint": "Per gli orari delle sessioni e gli orologi.",
-    "resetHint": "Accento, densità, dimensione del testo, angoli e spaziatura tornano a quelli del design F1.",
+    "resetHint": "Accento, densità, dimensione del testo, angoli e spaziatura tornano ai valori predefiniti. Il design e il tema restano.",
     "columnsHint": "Cosa mostra la torre dei tempi.",
     "favoritesHint": "Evidenziati nella torre dei tempi. Aggiungine uno con la sua sigla di tre lettere.",
     "presetsHint": "Quali pannelli mostrano Live e i replay.",
@@ -1358,6 +1358,16 @@
     "more": "Più"
   },
   "appearance": {
+    "design": "Design",
+    "designHint": "Le barre, i caratteri e i pannelli. Il tema e le opzioni qui sotto valgono per ogni design.",
+    "designs": {
+      "f1": "F1",
+      "broadcast": "Broadcast"
+    },
+    "designHints": {
+      "f1": "Come formula1.com: le pagine in alto, la sessione e i suoi strumenti su una riga.",
+      "broadcast": "Come la grafica TV: titoli larghi, una barra della sessione compatta con i layout come schede e una barra delle schede fluttuante sul telefono."
+    },
     "accent": "Colore d’accento",
     "custom": "Personalizzato",
     "accents": {
