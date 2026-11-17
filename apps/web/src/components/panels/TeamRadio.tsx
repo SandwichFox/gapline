@@ -112,14 +112,17 @@ export function TeamRadio({ driver }: { driver?: string }) {
             const fresh = c.t !== undefined && now - c.t < 60_000 && now >= c.t;
             const text = sessionPath ? transcripts[sessionPath + c.path] : undefined;
             return (
-              <li key={c.id} className={`border-b border-line/50 px-3 py-1.5 ${fresh ? 'flash-in' : ''}`}>
+              <li
+                key={c.id}
+                className={`radio-clip border-b border-line/50 px-3 py-1.5 ${fresh ? 'flash-in' : ''}`}
+              >
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     disabled={!url}
                     onClick={() => url && toggle(url)}
                     aria-label={isPlaying ? t('radio.pause') : t('radio.play')}
-                    className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-3 text-ink-1 hover:bg-ink-1 hover:text-page disabled:opacity-40"
+                    className="radio-play flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-3 text-ink-1 hover:bg-ink-1 hover:text-page disabled:opacity-40"
                   >
                     {isPlaying ? <Pause size={13} /> : <Play size={13} className="ml-0.5" />}
                   </button>

@@ -10,7 +10,10 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   (still the default) there is now **Broadcast**, after TV graphics: wide headings, rounder panels
   and a compact session strip with the session's numbers on one line and the tools on a second,
   where the layouts show as tabs and **What did I miss?** opens as a menu, so the panels start
-  higher. On phones the pages sit in a floating capsule like the F1 app's. Dark, light, the colour
+  higher. Its site header marks a live session and puts search, notifications and settings into
+  broadcast-style controls; the timing tower, race-control messages, team radio, weather radar and
+  start page use the same visual language. On phones the pages sit in a floating capsule like the
+  F1 app's and the dashboard shows one panel at a time behind panel tabs. Dark, light, the colour
   themes and the other appearance options work with both designs. **Reset appearance** now leaves
   the design and theme alone.
 - **Lapping circuit on the start page:** the calendar tile now shows the next weekend's circuit

@@ -306,7 +306,7 @@ export function WeatherRadarButton() {
     <>
       <button
         type="button"
-        className="flex w-full items-center gap-2 border-b border-line px-3 py-1.5 text-left text-xs hover:bg-surface-2"
+        className="radar-line flex w-full items-center gap-2 border-b border-line px-3 py-1.5 text-left text-xs hover:bg-surface-2"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >

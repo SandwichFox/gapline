@@ -85,10 +85,10 @@ export function Live() {
   return (
     <Dashboard
       player={broadcast && !catchUpInTools ? <CatchUp /> : undefined}
+      headerAside={status.data?.game ? <SourceSwitch source={source} /> : undefined}
       headerRight={
         <>
           {broadcast && catchUpInTools ? <CatchUp /> : null}
-          {status.data?.game ? <SourceSwitch source={source} /> : null}
           {broadcast ? (
             <button
               type="button"
