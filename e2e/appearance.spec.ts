@@ -141,6 +141,21 @@ test('the Broadcast design: a compact session strip with the layouts as tabs', a
   await page.keyboard.press('Escape');
   await expect(header.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
 
+  // Live panels use Broadcast headers, un-skewed sector/lap capsules, and P1 red / P2-P3 white position boxes.
+  await expect(page.getByTestId('sectors-bar').first()).toHaveCSS('transform', 'none');
+  await expect(page.getByTestId('last-lap').first()).toHaveCSS('transform', 'none');
+  await expect(page.locator('.pos-box[data-pos="1"]').first()).toHaveCSS(
+    'background-color',
+    'rgb(225, 6, 0)',
+  );
+
+  // Other pages use the Broadcast lower-third page header banner, carbon podium hero cards, and 1px filled pill selects.
+  await page.goto('/replays');
+  await expect(page.getByTestId('top-bar')).toHaveCSS('border-left-width', '4px');
+  await expect(page.locator('.podium-card').first()).toHaveCSS('border-radius', '12px');
+  await expect(page.locator('.pill-select').first()).toHaveCSS('border-top-width', '1px');
+  await expect(page.getByTestId('meetings').locator('article').first()).toHaveCSS('border-top-width', '3px');
+
   // Kept across reloads; back to F1 takes it off the page.
   await page.reload();
   await expect(root).toHaveAttribute('data-design', 'broadcast');

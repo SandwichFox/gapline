@@ -126,7 +126,10 @@ export function TimingTower() {
         {rows.map((r, i) => {
           const out = r.retired || r.stopped || r.knockedOut;
           const isSelected = selected === r.num;
-          const style: CSSProperties = { gridTemplateColumns: template };
+          const style: CSSProperties = {
+            gridTemplateColumns: template,
+            '--team': r.color,
+          } as CSSProperties;
           return (
             <div
               key={r.num}
