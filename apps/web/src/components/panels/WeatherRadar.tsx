@@ -87,11 +87,49 @@ export function WeatherRadar({
     return () => window.clearTimeout(timer);
   }, [playing, index, frames]);
 
-  if (game) return <Empty>{t('radar.game')}</Empty>;
-  if (!hasCircuit) return <Empty>{t('radar.unavailable')}</Empty>;
-  if (query.isPending) return <Empty>{t('common.loading')}</Empty>;
-  if (!query.data?.place) return <Empty>{t('radar.unavailable')}</Empty>;
-  if (!frame || !latest) return <Empty>{t('radar.noFrames')}</Empty>;
+  const empty = game
+    ? t('radar.game')
+    : !hasCircuit
+      ? t('radar.unavailable')
+      : query.isPending
+        ? t('common.loading')
+        : !query.data?.place
+          ? t('radar.unavailable')
+          : !frame || !latest
+            ? t('radar.noFrames')
+            : undefined;
+  if (empty || !query.data?.place || !frame || !latest) {
+    const message = empty ?? t('radar.noFrames');
+    if (variant === 'panel') return <Empty>{message}</Empty>;
+    return (
+      <div
+        className="weather-radar-shell flex h-full flex-col"
+        data-testid="weather-radar"
+        data-variant={variant}
+        data-state="empty"
+      >
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-2 text-xs">
+          <div className="flex min-w-0 items-center gap-2">
+            <Radar size={14} className="shrink-0 text-ink-3" aria-hidden />
+            <strong className="truncate text-sm">{query.data?.place?.name ?? t('panels.radar')}</strong>
+          </div>
+          <div className="ml-auto flex items-center gap-1">
+            <button
+              type="button"
+              className="chip inline-flex items-center gap-1 px-2.5 py-1"
+              onClick={onClose}
+            >
+              <X size={12} aria-hidden />
+              {t('radar.close')}
+            </button>
+          </div>
+        </header>
+        <div className="relative min-h-48 flex-1 overflow-hidden">
+          <Empty>{message}</Empty>
+        </div>
+      </div>
+    );
+  }
   const data = query.data;
   const place = data.place!;
 
@@ -113,8 +151,9 @@ export function WeatherRadar({
 
   return (
     <div
-      className={`flex h-full flex-col ${variant === 'panel' ? 'min-h-80' : ''}`}
+      className={`weather-radar-shell flex h-full flex-col ${variant === 'panel' ? 'min-h-80' : ''}`}
       data-testid="weather-radar"
+      data-variant={variant}
       onKeyDown={(e) => {
         if (e.target instanceof HTMLInputElement) return;
         if (e.key === 'ArrowLeft') step(-1);
@@ -256,7 +295,7 @@ function Legend() {
   const { t } = useTranslation();
   return (
     <ul
-      className="absolute bottom-6 left-2 z-[1000] flex items-center gap-2 rounded bg-surface-1/90 px-2 py-1 text-[0.625rem] shadow"
+      className="radar-legend absolute bottom-6 left-2 z-[1000] flex items-center gap-2 rounded bg-surface-1/90 px-2 py-1 text-[0.625rem] shadow"
       aria-label={t('radar.legend')}
     >
       {([1, 2, 3, 4] as const).map((l) => (
@@ -288,7 +327,7 @@ export function RadarDialog({ open, onClose }: { open: boolean; onClose: () => v
       ref={dialog}
       onClose={onClose}
       aria-label={t('panels.radar')}
-      className="m-auto h-[92vh] w-[96vw] max-w-none overflow-hidden rounded-panel border border-line bg-surface-1 p-0 text-ink-1 backdrop:bg-black/70"
+      className="radar-dialog m-auto h-[92vh] w-[96vw] max-w-none overflow-hidden rounded-panel border border-line bg-surface-1 p-0 text-ink-1 backdrop:bg-black/70"
     >
       {open ? <WeatherRadar variant="full" onClose={onClose} /> : null}
     </dialog>

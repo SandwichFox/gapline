@@ -115,9 +115,9 @@ export function TrackMap(props: TrackMapProps = {}) {
           aria-modal="true"
           aria-label={t('panels.map')}
           data-testid="map-expanded"
-          className="fixed inset-0 z-50 bg-page p-3"
+          className="map-expanded fixed inset-0 z-50 bg-page p-3"
         >
-          <div className="relative size-full overflow-hidden rounded-panel border border-line bg-surface-1">
+          <div className="map-expanded-surface relative size-full overflow-hidden rounded-panel border border-line bg-surface-1">
             <div className="absolute inset-0">
               <TrackMapView {...props} extra={toggle} />
             </div>
@@ -464,7 +464,7 @@ function MapControls({ on, can3d, extra }: { on: boolean; can3d: boolean; extra?
   const { t } = useTranslation();
   const set = useSettings((s) => s.set);
   return (
-    <div className={`absolute top-2 ${on ? 'right-12' : 'right-2'} z-10`}>
+    <div className={`map-controls absolute top-2 ${on ? 'right-12' : 'right-2'} z-10`}>
       <div
         role="group"
         aria-label={t('map.threeD.view')}

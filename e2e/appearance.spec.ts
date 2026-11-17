@@ -127,6 +127,9 @@ test('the Broadcast design: a compact session strip with the layouts as tabs', a
   expect(Math.abs(toolsBox.x + toolsBox.width - (barBox.x + barBox.width))).toBeLessThan(1);
   // Sharing the view from the tools.
   await expect(tools.getByTestId('share-link')).toBeVisible();
+  // Saving a layout is a first-class action and puts the cursor in the name field.
+  await tools.getByTestId('save-layout').click();
+  await expect(tools.getByRole('textbox', { name: 'Name for the current layout' })).toBeFocused();
 
   // The site header: Live marked while on air, search opening the command palette, and the
   // settings as a round button rather than among the pages.
@@ -163,12 +166,21 @@ test('the Broadcast design floats the tab bar on phones', async ({ page }) => {
 
   // On Live, one panel at a time, picked from tabs.
   await page.goto('/');
-  // Its controls fit in two rows rather than pushing the dashboard further down with a third.
-  expect((await page.getByTestId('session-tools').boundingBox())!.height).toBeLessThan(90);
+  // Its session block stays short and every action remains in one horizontally scrollable strip.
+  expect((await page.locator('.broadcast-mobile-session').boundingBox())!.height).toBeLessThan(100);
+  const tools = page.getByTestId('session-tools');
+  await expect(tools).toHaveCSS('flex-wrap', 'nowrap');
+  expect((await tools.boundingBox())!.height).toBeLessThan(50);
   const panels = page.getByTestId('panel-tabs');
   await expect(panels.getByRole('tab', { name: 'Timing' })).toHaveAttribute('aria-selected', 'true');
+  for (const name of ['Timing', 'Map', 'Strategy', 'Radio', 'More'])
+    await expect(panels.getByRole('tab', { name, exact: true })).toBeVisible();
   await expect(page.getByTestId('panel-timing')).toBeVisible();
-  await panels.getByRole('tab', { name: 'Race control' }).click();
+  await panels.getByRole('tab', { name: 'More', exact: true }).click();
+  const more = panels.getByRole('menu');
+  // The four primary panels are above; all nine others in the Race layout stay reachable here.
+  await expect(more.getByRole('menuitemradio')).toHaveCount(9);
+  await more.getByRole('menuitemradio', { name: 'Race control' }).click();
   await expect(page.getByTestId('panel-raceControl')).toBeVisible();
   await expect(page.getByTestId('panel-timing')).toHaveCount(0);
 });

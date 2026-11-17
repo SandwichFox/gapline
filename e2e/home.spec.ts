@@ -201,6 +201,79 @@ test('a session on now is one tap from the start page', async ({ page }) => {
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
 });
 
+test('the Broadcast start page follows its desktop and phone hierarchy', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('gapline.settings', JSON.stringify({ state: { design: 'broadcast' }, version: 4 })),
+  );
+  await season(page);
+  const base = standingsFixture(YEAR);
+  await page.route(`**/api/standings?year=${YEAR}`, (r) =>
+    r.fulfill({
+      json: {
+        ...base,
+        drivers: [
+          ...base.drivers,
+          {
+            id: 'norris',
+            position: 3,
+            positionText: '3',
+            points: 59,
+            wins: 0,
+            name: 'Lando Norris',
+            code: 'NOR',
+            teamId: 'mclaren',
+          },
+          {
+            id: 'hamilton',
+            position: 4,
+            positionText: '4',
+            points: 34,
+            wins: 0,
+            name: 'Lewis Hamilton',
+            code: 'HAM',
+            teamId: 'ferrari',
+          },
+          {
+            id: 'piastri',
+            position: 5,
+            positionText: '5',
+            points: 27,
+            wins: 0,
+            name: 'Oscar Piastri',
+            code: 'PIA',
+            teamId: 'mclaren',
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto('/home');
+
+  const next = page.getByTestId('next-session');
+  const calendar = page.getByTestId('home-calendar');
+  const drivers = page.getByTestId('home-driver-standings');
+  const teams = page.getByTestId('home-team-standings');
+  await expect(page.getByTestId('home-live')).toBeVisible();
+  await expect(page.getByTestId('home-game-progress')).toBeVisible();
+  await expect(next).toContainText('Nextweek Grand Prix');
+  await expect(drivers.locator('tbody tr:visible')).toHaveCount(5);
+
+  const nextBox = (await next.boundingBox())!;
+  const calendarBox = (await calendar.boundingBox())!;
+  const driversBox = (await drivers.boundingBox())!;
+  const teamsBox = (await teams.boundingBox())!;
+  expect(nextBox.x + nextBox.width).toBeLessThan(calendarBox.x);
+  expect(driversBox.y).toBeGreaterThan(nextBox.y + nextBox.height);
+  expect(driversBox.y).toBeCloseTo(teamsBox.y, 0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const phoneNext = (await next.boundingBox())!;
+  const phoneDrivers = (await drivers.boundingBox())!;
+  expect(phoneDrivers.y).toBeGreaterThan(phoneNext.y + phoneNext.height);
+  await expect(drivers.locator('tbody tr:visible')).toHaveCount(3);
+  await expect(page.getByTestId('home-live')).toBeInViewport();
+});
+
 test('watching stays on Live when the session ends', async ({ page }) => {
   // On when the app opens, over at the next status poll.
   let polls = 0;

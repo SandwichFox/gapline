@@ -106,6 +106,7 @@ export function TimingTower() {
             <div
               key={c.id}
               role="columnheader"
+              data-col={c.id}
               title={c.title}
               onClick={c.onHeaderClick}
               className={`min-w-0 truncate ${alignClass(c.align, c.pin)} ${c.pin ? PINNED : ''} ${c.onHeaderClick ? 'cursor-pointer select-none hover:text-ink-1' : ''}`}
@@ -151,6 +152,7 @@ export function TimingTower() {
                 <div
                   key={c.id}
                   role="cell"
+                  data-col={c.id}
                   className={`min-w-0 truncate ${alignClass(c.align, c.pin)} ${c.pin ? PINNED : ''}`}
                   style={c.pin}
                 >

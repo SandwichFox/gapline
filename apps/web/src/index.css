@@ -897,6 +897,121 @@ h1,
 :root[data-design='broadcast'] .session-aside .seg > * {
   font-size: 0.8125rem;
 }
+/* The phone version follows the app mockup: one compact session block, one short scrollable line
+   of actions, then five dashboard sections. Every action remains available without adding rows. */
+@media (max-width: 63.999rem) {
+  :root[data-design='broadcast'] .session-strip > div {
+    padding-block: 0.5rem;
+    row-gap: 0.5rem;
+  }
+  :root[data-design='broadcast'] .broadcast-mobile-session h1 {
+    font-size: clamp(1.25rem, 6vw, 1.65rem);
+    font-stretch: 125%;
+  }
+  :root[data-design='broadcast'] .broadcast-mobile-session .track-pill {
+    height: 1.625rem;
+    padding-inline: 0.625rem;
+    font-size: 0.625rem;
+  }
+  :root[data-design='broadcast'] .session-tools {
+    flex-wrap: nowrap;
+    gap: 0.375rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :root[data-design='broadcast'] .session-tools::-webkit-scrollbar {
+    display: none;
+  }
+  :root[data-design='broadcast'] .session-tools > [data-testid='layout-toolbar'] {
+    display: contents;
+  }
+  :root[data-design='broadcast'] .session-tools [data-testid='preset-select'] {
+    order: -3;
+    flex: none;
+  }
+  :root[data-design='broadcast'] .session-tools .catch-up-menu {
+    order: -2;
+    flex: none;
+  }
+  :root[data-design='broadcast'] .session-tools > [data-testid='sync-button'] {
+    order: -1;
+  }
+  :root[data-design='broadcast'] .session-tools .sync-label {
+    display: none;
+  }
+  :root[data-design='broadcast'] .session-tools > * {
+    flex: none;
+  }
+  :root[data-design='broadcast'] .broadcast-panel-stage {
+    height: max(30rem, calc(100dvh - 15rem));
+  }
+}
+@media (max-width: 47.999rem) {
+  :root[data-design='broadcast'] [data-testid='dashboard-grid'] {
+    margin-inline: -0.25rem;
+  }
+  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] > section {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] > section > .panel-head {
+    display: none;
+  }
+  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] .tower-head {
+    display: none;
+  }
+  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] [role='table'] {
+    min-width: 100%;
+  }
+  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] .tower-row {
+    min-width: 100%;
+    height: 3.125rem;
+    grid-template-columns: 2rem minmax(8rem, 1fr) minmax(4rem, auto) 2.75rem !important;
+    column-gap: 0.625rem;
+    padding-inline: 0.625rem;
+  }
+  :root[data-design='broadcast']
+    .broadcast-panel-stage[data-panel='timing']
+    .tower-row
+    > :not([data-col='pos'], [data-col='driver'], [data-col='gap'], [data-col='tyre']) {
+    display: none;
+  }
+  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] .tower-row > [data-col='pos'],
+  :root[data-design='broadcast']
+    .broadcast-panel-stage[data-panel='timing']
+    .tower-row
+    > [data-col='driver'] {
+    position: static;
+    box-shadow: none !important;
+  }
+  :root[data-design='broadcast']
+    .broadcast-panel-stage[data-panel='timing']
+    [data-col='driver']
+    .group
+    > :first-child {
+    display: none;
+  }
+  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] [data-col='driver'] .group {
+    gap: 0;
+  }
+  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] [data-col='driver'] .tower-code {
+    font-size: 0.9375rem;
+  }
+  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] [data-col='driver'] button {
+    display: none;
+  }
+  :root[data-design='broadcast']
+    .broadcast-panel-stage[data-panel='timing']
+    [data-col='tyre']
+    > span
+    > span:last-child {
+    display: none;
+  }
+  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] [data-col='gap'] {
+    font-size: 0.9375rem;
+  }
+}
 /* Panels: the timing tower's top three in white boxes, its codes wider, its fastest sectors and
    laps in fuller purple and green; race control's flags as a bar down each message and solid
    labels; team radio as cards with a white play button; the radar's line as a capsule. */
@@ -952,7 +1067,8 @@ h1,
   font-weight: 800;
 }
 /* Home: what is on as an on-air strip with a red block; the next session on carbon with a red glow,
-   its name in the wide face. */
+   its name in the wide face. The desktop composition follows the Broadcast mockup's 12-column
+   hierarchy instead of reusing the F1 tile order. */
 :root[data-design='broadcast'] :is([data-testid='home-live'], [data-testid='home-game']) {
   overflow: hidden;
   padding-block: 0;
@@ -967,6 +1083,61 @@ h1,
   background: var(--accent);
   color: #fff;
 }
+:root[data-design='broadcast'] .broadcast-on-now {
+  min-height: 3.125rem;
+}
+:root[data-design='broadcast'] .broadcast-on-now-badge {
+  min-width: 5.5rem;
+}
+:root[data-design='broadcast'] .broadcast-on-now > a {
+  margin-right: 0.5rem;
+}
+:root[data-design='broadcast'] .broadcast-on-now-chevron {
+  display: none;
+}
+:root[data-design='broadcast'] .broadcast-home-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-areas:
+    'next next next next next next next next side side side side'
+    'stats stats stats stats drivers drivers drivers drivers teams teams teams teams'
+    'sessions sessions sessions sessions sessions sessions sessions sessions sessions spoiler spoiler spoiler';
+  align-items: start;
+  gap: 0.875rem;
+}
+:root[data-design='broadcast'] .broadcast-home-next {
+  grid-area: next;
+  align-self: stretch;
+}
+:root[data-design='broadcast'] .broadcast-home-side {
+  grid-area: side;
+  align-self: stretch;
+  grid-template-rows: minmax(10rem, 0.8fr) minmax(13rem, 1.2fr);
+}
+:root[data-design='broadcast'] .broadcast-home-stats {
+  grid-area: stats;
+}
+:root[data-design='broadcast'] .broadcast-home-drivers {
+  grid-area: drivers;
+}
+:root[data-design='broadcast'] .broadcast-home-teams {
+  grid-area: teams;
+}
+:root[data-design='broadcast'] .broadcast-home-sessions {
+  grid-area: sessions;
+}
+:root[data-design='broadcast'] .broadcast-home-spoiler {
+  grid-area: spoiler;
+}
+:root[data-design='broadcast'] .broadcast-home-stats > * {
+  min-height: 0;
+}
+:root[data-design='broadcast'] .broadcast-home :is(.broadcast-home-drivers, .broadcast-home-teams) {
+  align-self: stretch;
+}
+:root[data-design='broadcast'] .broadcast-home :is(.broadcast-home-drivers, .broadcast-home-teams) > section {
+  height: 100%;
+}
 :root[data-design='broadcast'] [data-testid='next-session'] {
   background:
     radial-gradient(
@@ -979,6 +1150,392 @@ h1,
 :root[data-design='broadcast'] [data-testid='next-session'] h2 {
   font-stretch: 125%;
   text-transform: uppercase;
+}
+:root[data-design='broadcast'] .broadcast-next-session {
+  isolation: isolate;
+  background:
+    radial-gradient(80% 130% at 100% 0%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 62%),
+    linear-gradient(145deg, #202028, #111116 72%);
+}
+:root[data-design='broadcast'] .broadcast-next-session::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(120deg, transparent 0 5rem, rgb(255 255 255 / 0.025) 5rem 8rem);
+}
+:root[data-design='broadcast'] .broadcast-next-track {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22% 75%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22% 75%, transparent);
+}
+:root[data-design='broadcast'] .broadcast-next-track .track-stage-grid {
+  opacity: 0.5;
+}
+:root[data-design='broadcast'] .broadcast-next-title {
+  font-stretch: 125%;
+  letter-spacing: -0.035em;
+}
+:root[data-design='broadcast'] .broadcast-next-actions [data-testid='countdown'] > div {
+  width: 4rem;
+  min-width: 4rem;
+}
+:root[data-design='broadcast'] .broadcast-home .f1-table tbody td {
+  padding-block: 0.55rem;
+}
+:root[data-design='broadcast'] .broadcast-home .f1-table thead th {
+  padding-block: 0.625rem;
+}
+:root[data-design='broadcast'] .broadcast-home-spoiler label {
+  color: var(--ink-1);
+  font-family: var(--font-display);
+  font-stretch: 112.5%;
+  font-size: 1rem;
+  font-weight: 800;
+}
+@media (max-width: 79.999rem) {
+  :root[data-design='broadcast'] .broadcast-home-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-areas:
+      'next next next next next side side side'
+      'drivers drivers drivers drivers teams teams teams teams'
+      'stats stats stats sessions sessions sessions sessions sessions'
+      'spoiler spoiler spoiler sessions sessions sessions sessions sessions';
+  }
+  :root[data-design='broadcast'] .broadcast-next-title,
+  :root[data-design='broadcast'] .broadcast-next-place {
+    max-width: 68%;
+  }
+}
+@media (max-width: 63.999rem) {
+  :root[data-design='broadcast'] .broadcast-home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'next'
+      'drivers'
+      'side'
+      'stats'
+      'teams'
+      'sessions'
+      'spoiler';
+    gap: 0.75rem;
+  }
+  :root[data-design='broadcast'] .broadcast-home-side {
+    grid-template-rows: auto;
+  }
+}
+@media (max-width: 47.999rem) {
+  :root[data-design='broadcast'] .broadcast-home.page {
+    padding: 0.625rem 0.875rem 1rem;
+  }
+  :root[data-design='broadcast'] .broadcast-on-now-list {
+    gap: 0.5rem;
+  }
+  :root[data-design='broadcast'] .broadcast-on-now {
+    min-height: 2.75rem;
+    border-radius: 0.625rem;
+  }
+  :root[data-design='broadcast'] .broadcast-on-now-badge {
+    min-width: auto;
+    padding-inline: 0.75rem;
+  }
+  :root[data-design='broadcast'] .broadcast-on-now-badge > svg {
+    display: none;
+  }
+  :root[data-design='broadcast'] .broadcast-on-now > span:nth-child(2) {
+    overflow: hidden;
+    padding: 0 0.625rem;
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :root[data-design='broadcast'] .broadcast-on-now > a {
+    margin: 0 0.35rem 0 0;
+    padding: 0.35rem;
+    border: 0;
+    background: transparent;
+  }
+  :root[data-design='broadcast'] .broadcast-on-now > a > svg:first-child,
+  :root[data-design='broadcast'] .broadcast-on-now-action {
+    display: none;
+  }
+  :root[data-design='broadcast'] .broadcast-on-now-chevron {
+    display: block;
+  }
+  :root[data-design='broadcast'] .broadcast-next-session {
+    min-height: 0;
+    margin-inline: -0.875rem;
+    padding: 0.875rem;
+    border-radius: 0;
+    background: transparent;
+  }
+  :root[data-design='broadcast'] .broadcast-next-session::before,
+  :root[data-design='broadcast'] .broadcast-next-track,
+  :root[data-design='broadcast'] .broadcast-next-weather,
+  :root[data-design='broadcast'] .broadcast-next-weekend {
+    display: none;
+  }
+  :root[data-design='broadcast'] .broadcast-next-copy {
+    color: var(--ink-1);
+  }
+  :root[data-design='broadcast'] .broadcast-next-eyebrow {
+    color: var(--ink-2);
+  }
+  :root[data-design='broadcast'] .broadcast-next-title {
+    max-width: none;
+    margin-top: 0.35rem;
+    color: var(--ink-1);
+    font-size: 1.375rem;
+    letter-spacing: 0;
+  }
+  :root[data-design='broadcast'] .broadcast-next-place {
+    max-width: none;
+    margin-top: 0.25rem;
+    color: var(--ink-3);
+    font-size: 0.75rem;
+  }
+  :root[data-design='broadcast'] .broadcast-next-bottom {
+    margin-top: 0;
+    padding-top: 0.75rem;
+  }
+  :root[data-design='broadcast'] .broadcast-next-bottom > :first-child {
+    margin-bottom: 0.5rem;
+    color: var(--ink-2);
+  }
+  :root[data-design='broadcast'] .broadcast-next-actions {
+    display: block;
+  }
+  :root[data-design='broadcast'] .broadcast-next-actions [data-testid='countdown'] {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  :root[data-design='broadcast'] .broadcast-next-actions [data-testid='countdown'] > div {
+    width: auto;
+    min-width: 0;
+    padding-block: 0.25rem;
+    border-color: var(--border);
+    background: var(--surface-1);
+    color: var(--ink-1);
+  }
+  :root[data-design='broadcast'] .broadcast-next-actions [data-testid='countdown'] > div > div:first-child {
+    font-size: 1.625rem;
+  }
+  :root[data-design='broadcast'] .broadcast-next-actions [data-testid='countdown'] > div > div:last-child {
+    color: var(--ink-3);
+  }
+  :root[data-design='broadcast'] .broadcast-next-actions > div:last-child {
+    margin-top: 0.625rem;
+    padding-bottom: 0;
+  }
+  :root[data-design='broadcast'] .broadcast-next-actions a {
+    padding: 0.25rem 0.7rem;
+    border-width: 1px;
+    border-color: var(--ink-1);
+    background: transparent;
+    color: var(--ink-1);
+    font-size: 0.75rem;
+  }
+  :root[data-design='broadcast'] .broadcast-next-actions a:first-child {
+    background: var(--ink-1);
+    color: var(--page);
+  }
+  :root[data-design='broadcast'] .broadcast-home-drivers {
+    margin-inline: -0.875rem;
+  }
+  :root[data-design='broadcast'] .broadcast-home-drivers > section {
+    border-radius: 0;
+    background: transparent;
+  }
+  :root[data-design='broadcast'] .broadcast-home-drivers > section > div:first-child {
+    padding: 0.5rem 0.875rem;
+  }
+  :root[data-design='broadcast'] .broadcast-home-drivers .f1-table thead {
+    display: none;
+  }
+  :root[data-design='broadcast'] .broadcast-home-drivers .f1-table tbody tr:nth-child(n + 4) {
+    display: none;
+  }
+  :root[data-design='broadcast'] .broadcast-home-drivers .f1-table tbody td {
+    padding-block: 0.45rem;
+  }
+  :root[data-design='broadcast'] .broadcast-home-drivers .f1-table tbody td:first-child {
+    width: 2.5rem;
+    padding-left: 0.875rem;
+  }
+  :root[data-design='broadcast'] .broadcast-home-drivers .f1-table tbody td:last-child {
+    padding-right: 0.875rem;
+  }
+  :root[data-design='broadcast'] .broadcast-home-drivers > section > a {
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+  }
+}
+/* Replay: the player is a black broadcast deck between the compact strip and the panels. Its
+   controls are capsules, the active play control and scrubber use the page's red accent, and the
+   moments read as a horizontal graphics rail. */
+:root[data-design='broadcast'] .session-player:not(:empty) {
+  width: calc(100% + 1.5rem);
+  margin-inline: -0.75rem;
+  padding: 0.625rem 0.75rem 0.75rem;
+  background: #0d0d12;
+  box-shadow: inset 0 1px 0 var(--border);
+}
+:root[data-design='broadcast'] .replay-options {
+  justify-content: flex-end;
+  padding-bottom: 0.25rem;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+:root[data-design='broadcast'] [data-testid='replay-controls'] {
+  padding-top: 0.25rem;
+  border-top: 0;
+}
+:root[data-design='broadcast'] [data-testid='replay-controls'] button:not([data-testid='play-toggle']) {
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+:root[data-design='broadcast'] [data-testid='replay-controls'] [data-testid='play-toggle'] {
+  background: var(--ink-1);
+  color: var(--page);
+}
+:root[data-design='broadcast'] [data-testid='scrubber'] {
+  font-family: var(--font-display);
+}
+:root[data-design='broadcast'] [data-testid='replay-guide'],
+:root[data-design='broadcast'] [data-testid='key-moments'] {
+  border-top-color: color-mix(in srgb, var(--border) 65%, transparent);
+}
+:root[data-design='broadcast'] :is([data-testid='chapter'], [data-testid='moment']) {
+  border-radius: 999px;
+}
+@media (min-width: 48rem) {
+  :root[data-design='broadcast'] .session-player:not(:empty) {
+    width: calc(100% + 2.5rem);
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+  }
+}
+
+/* Full-screen radar: one edge-to-edge broadcast panel, with a compact title row and its playback
+   timeline collected into a dark capsule over the map. */
+:root[data-design='broadcast'] .radar-dialog {
+  width: calc(100vw - 1.5rem);
+  height: calc(100dvh - 1.5rem);
+  border: 0;
+  background: #101015;
+}
+:root[data-design='broadcast'] .weather-radar-shell[data-variant='full'] > header {
+  min-height: 3rem;
+  padding-inline: 1rem;
+  background: #101015;
+  border-bottom-color: rgb(255 255 255 / 0.08);
+}
+:root[data-design='broadcast'] .weather-radar-shell[data-variant='full'] {
+  position: relative;
+}
+:root[data-design='broadcast'] .weather-radar-shell[data-variant='full'] > header strong {
+  font-family: var(--font-wide);
+  font-stretch: 125%;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+:root[data-design='broadcast'] .weather-radar-shell[data-variant='full'] > footer {
+  position: absolute;
+  z-index: 1001;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 999px;
+  background: rgb(13 13 18 / 0.9);
+  color: #fff;
+  box-shadow: 0 12px 36px rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(12px);
+}
+:root[data-design='broadcast'] .weather-radar-shell[data-variant='full'] > footer > div:last-child {
+  display: none;
+}
+:root[data-design='broadcast'] .weather-radar-shell[data-variant='full'] .radar-legend {
+  bottom: 4.75rem;
+  border-radius: 999px;
+}
+
+/* Enlarged map: remove the page-like frame, float the switches as TV controls and keep the driver
+   tiles and camera selector on the same dark glass system. */
+:root[data-design='broadcast'] .map-expanded {
+  padding: 0;
+  background: #0b0b0f;
+}
+:root[data-design='broadcast'] .map-expanded-surface {
+  border: 0;
+  border-radius: 0;
+}
+:root[data-design='broadcast'] .map-expanded .map-controls > div,
+:root[data-design='broadcast'] .map-expanded .map-camera-controls {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 999px;
+  background: rgb(14 14 20 / 0.88);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
+  backdrop-filter: blur(12px);
+}
+:root[data-design='broadcast'] .map-expanded .map-controls button {
+  border-radius: 999px;
+  padding: 0.375rem 0.625rem;
+}
+:root[data-design='broadcast'] .map-expanded [data-testid='map-driver-card'],
+:root[data-design='broadcast'] .map-expanded [data-testid='map-driver-live'] {
+  border-radius: 0.75rem;
+}
+
+/* Qualifying's cut-off and danger rows become solid broadcast call-outs instead of plain table
+   decoration; the data and elimination line remain the same. */
+:root[data-design='broadcast'] [data-testid='quali-projection'] > div:first-child {
+  margin: 0.5rem;
+  padding: 0.45rem 0.625rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+:root[data-design='broadcast'] [data-testid='quali-row'][data-danger] {
+  background: color-mix(in srgb, var(--s-critical) 18%, var(--surface-1));
+  box-shadow: inset 3px 0 0 var(--s-critical);
+}
+:root[data-design='broadcast'] [data-testid='quali-line'] {
+  border-top-style: solid;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--s-critical) 55%, transparent);
+}
+
+/* Summary/share: a compact production header like the mockup's share surface, with its actions at
+   the end. The result and share-card behaviour below are unchanged. */
+:root[data-design='broadcast'] [data-testid='summary-hero'] {
+  padding: 1rem 1.375rem;
+  background: #0d0d12;
+  color: #fff;
+}
+@media (min-width: 64rem) {
+  :root[data-design='broadcast'] [data-testid='summary-hero'] > div > div:first-child {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  :root[data-design='broadcast'] [data-testid='summary-hero'] h1 {
+    flex: none;
+    font-size: 1.375rem;
+  }
+  :root[data-design='broadcast'] [data-testid='summary-hero'] h1 + div {
+    min-width: 0;
+    overflow: hidden;
+    color: rgb(255 255 255 / 0.65);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :root[data-design='broadcast'] [data-testid='summary-hero'] h1 + div + div {
+    flex: none;
+    margin-top: 0;
+    margin-left: auto;
+    flex-wrap: nowrap;
+  }
 }
 /* Phones: one panel at a time, the panel shown underlined in red. */
 :root[data-design='broadcast'] .panel-tabs [aria-selected='true']::after {

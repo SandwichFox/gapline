@@ -766,6 +766,10 @@
       "practice": "Treinos",
       "game": "F1 25"
     },
+    "mobile": {
+      "map": "Mapa",
+      "radio": "Rádio"
+    },
     "done": "Pronto",
     "customize": "Personalizar",
     "custom": "Personalizado",

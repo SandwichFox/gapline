@@ -60,17 +60,18 @@ export function SiteHeader({ links }: { links: PageLink[] }) {
             <button
               type="button"
               onClick={openPalette}
-              className="header-search hidden items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1.5 text-sm font-semibold text-ink-2 hover:text-ink-1 md:inline-flex"
+              aria-label={t('nav.search')}
+              className="header-search grid size-9 place-items-center rounded-full bg-surface-2 text-sm font-semibold text-ink-2 hover:text-ink-1 md:inline-flex md:w-auto md:gap-2 md:px-3.5 md:py-1.5"
             >
               <Search size={15} aria-hidden />
-              {t('nav.search')}
-              <kbd className="font-sans text-xs text-ink-3">⌘K</kbd>
+              <span className="max-md:sr-only">{t('nav.search')}</span>
+              <kbd className="hidden font-sans text-xs text-ink-3 md:inline">⌘K</kbd>
             </button>
             <Link
               to="/settings#notifications"
               title={t('push.title')}
               aria-label={t('push.title')}
-              className="grid size-9 place-items-center rounded-full bg-surface-2 text-ink-1 hover:bg-surface-3"
+              className="hidden size-9 place-items-center rounded-full bg-surface-2 text-ink-1 hover:bg-surface-3 md:grid"
             >
               <Bell size={16} />
             </Link>

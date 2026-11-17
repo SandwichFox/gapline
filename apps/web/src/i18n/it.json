@@ -766,6 +766,10 @@
       "practice": "Libere",
       "game": "F1 25"
     },
+    "mobile": {
+      "map": "Mappa",
+      "radio": "Radio"
+    },
     "done": "Fatto",
     "customize": "Personalizza",
     "custom": "Personalizzato",
