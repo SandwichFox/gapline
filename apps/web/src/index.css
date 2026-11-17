@@ -723,18 +723,66 @@ h1,
     font-stretch: 125%;
   }
 }
+:root[data-design='broadcast']:not([data-palette]):not([data-theme='light']) {
+  --surface-1: #16161f;
+  --surface-2: #20202b;
+  --surface-3: #2c2c3a;
+  --grid: #22222d;
+  --axis: #4a4a58;
+  --border: rgb(255 255 255 / 0.08);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-design='broadcast']:not([data-palette]):not([data-theme='dark']) {
+    --surface-1: #ffffff;
+    --surface-2: #f1f1f5;
+    --surface-3: #e2e2ea;
+    --grid: #ebebf0;
+    --axis: #c8c8d2;
+    --border: rgb(21 21 30 / 0.1);
+  }
+}
+:root[data-design='broadcast']:not([data-palette])[data-theme='light'] {
+  --surface-1: #ffffff;
+  --surface-2: #f1f1f5;
+  --surface-3: #e2e2ea;
+  --grid: #ebebf0;
+  --axis: #c8c8d2;
+  --border: rgb(21 21 30 / 0.1);
+}
+:root[data-design='broadcast'] .rounded-panel.border-line.bg-surface-1 {
+  border-color: var(--border);
+  box-shadow: 0 8px 24px -14px rgb(0 0 0 / 0.45);
+}
 :root[data-design='broadcast'] .panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-stretch: 125%;
   font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+}
+:root[data-design='broadcast'] .panel-title::before {
+  content: '';
+  flex-shrink: 0;
+  width: 0.25rem;
+  height: 0.875rem;
+  border-radius: 2px;
+  background: var(--accent);
 }
 :root[data-design='broadcast'] .panel-head {
-  border-bottom-color: transparent;
+  height: 2.5rem;
+  padding-inline: 0.875rem;
+  background: color-mix(in srgb, var(--page) 45%, var(--surface-1));
+  border-bottom-color: var(--border);
 }
 :root[data-design='broadcast'] :is(.site-header, .session-bar)::before {
   display: none;
 }
 :root[data-design='broadcast']:not([data-palette]) .site-header {
   background: #0b0b0f;
+}
+:root[data-design='broadcast']:not([data-palette]) .session-bar {
+  background: #12121a;
 }
 :root[data-design='broadcast'] .site-header nav a {
   font-family: var(--font-sans);
@@ -993,7 +1041,7 @@ h1,
     display: none;
   }
   :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] [data-col='driver'] .group {
-    gap: 0;
+    gap: 0.375rem;
   }
   :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] [data-col='driver'] .tower-code {
     font-size: 0.9375rem;
@@ -1013,17 +1061,179 @@ h1,
   }
 }
 /* Panels: the timing tower's top three in white boxes, its codes wider, its fastest sectors and
-   laps in fuller purple and green; race control's flags as a bar down each message and solid
-   labels; team radio as cards with a white play button; the radar's line as a capsule. */
+   laps in fuller purple and green; un-skewed broadcast sector capsules and lap tiles; a vertical
+   team-colour bar beside each driver; race control's flags as a bar down each message and solid
+   labels; team radio as cards with a white play button; weather as broadcast metric tiles; the
+   radar's line as a capsule. */
 :root[data-design='broadcast'] {
   --seg-tint: 55%;
 }
-:root[data-design='broadcast'] .pos-box:is([data-pos='1'], [data-pos='2'], [data-pos='3']) {
+:root[data-design='broadcast'] .tower-head {
+  background: color-mix(in srgb, var(--page) 45%, var(--surface-1));
+}
+:root[data-design='broadcast'] .tower-head > .tower-row {
+  --row-bg: color-mix(in srgb, var(--page) 55%, var(--surface-1));
+  height: 1.875rem;
+  border-bottom-color: var(--border);
+  font-family: var(--font-wide);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+:root[data-design='broadcast'] .tower-head [role='tablist'].seg {
+  gap: 0.25rem;
+  padding: 0.1875rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+:root[data-design='broadcast'] .tower-head [role='tablist'].seg > button {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-family: var(--font-wide);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: none;
+}
+:root[data-design='broadcast'] .tower-head [role='tablist'].seg > button[aria-selected='true'] {
+  background: var(--ink-1);
+  color: var(--page);
+  box-shadow: none;
+}
+:root[data-design='broadcast'] .pos-box {
+  border-radius: 0.375rem;
+  font-family: var(--font-wide);
+  font-stretch: 125%;
+}
+:root[data-design='broadcast'] .pos-box[data-pos='1'] {
+  background: var(--accent);
+  color: #fff;
+}
+:root[data-design='broadcast'] .pos-box:is([data-pos='2'], [data-pos='3']) {
   background: var(--ink-1);
   color: var(--page);
 }
+:root[data-design='broadcast'] [data-testid='tower-row'] {
+  transition: background-color 0.15s ease;
+}
+:root[data-design='broadcast'] [data-testid='tower-row'][aria-selected='true'] {
+  box-shadow: inset 3px 0 0 var(--team, var(--accent));
+}
+:root[data-design='broadcast'] [data-testid='tower-row'] [data-col='driver'] > .group::before {
+  content: '';
+  flex-shrink: 0;
+  width: 0.25rem;
+  height: 1.625rem;
+  border-radius: 999px;
+  background: var(--team, var(--ink-3));
+}
 :root[data-design='broadcast'] .tower-code {
-  font-stretch: 112.5%;
+  font-stretch: 125%;
+  letter-spacing: 0.03em;
+}
+:root[data-design='broadcast'] [data-testid='tower-row'] [data-col='gap'] {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+:root[data-design='broadcast'] [data-testid='sectors-bar'] {
+  transform: none;
+  margin-inline: 0.25rem;
+  padding: 0.1875rem;
+  gap: 0.25rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--page) 50%, var(--surface-2));
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+:root[data-design='broadcast'] [data-testid='sectors-bar'] > span {
+  overflow: hidden;
+  border-radius: 0.3125rem;
+}
+:root[data-design='broadcast'] [data-testid='sectors-bar'] [data-testid='sector-time'] {
+  transform: none;
+  padding-bottom: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+:root[data-design='broadcast'] [data-testid='last-lap'] {
+  transform: none;
+  margin-inline: 0.125rem;
+  border-radius: 0.4375rem;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+:root[data-design='broadcast'] [data-testid='last-lap'] > span {
+  transform: none;
+  padding-bottom: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+:root[data-design='broadcast'] [data-testid='weather'] {
+  gap: 0.375rem;
+  padding: 0.5rem;
+}
+:root[data-design='broadcast'] [data-testid='weather'] > .col-span-3:first-child .radar-line {
+  margin: 0;
+}
+:root[data-design='broadcast'] [data-testid='weather'] > div:not(.col-span-3) {
+  border: 1px solid var(--border);
+  border-radius: max(calc(var(--panel-radius, 12px) - 4px), 4px);
+  background: var(--surface-2);
+  padding: 0.5rem 0.625rem;
+}
+:root[data-design='broadcast'] [data-testid='weather'] > div:not(.col-span-3) > div:last-child {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+}
+:root[data-design='broadcast']
+  :is(
+    [data-testid='pit-stops'],
+    [data-testid='pit-teams'],
+    [data-testid='race-prediction'] table,
+    [data-testid='stop-board'] table,
+    [data-testid='long-runs'] table,
+    [data-testid='quali-projection'] table
+  )
+  thead {
+  background: color-mix(in srgb, var(--page) 45%, var(--surface-1));
+  font-family: var(--font-wide);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+:root[data-design='broadcast'] [data-testid='pit-avg'] {
+  background: color-mix(in srgb, var(--page) 45%, var(--surface-1));
+}
+:root[data-design='broadcast'] [data-testid='battles'] h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--font-wide);
+  font-stretch: 125%;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+:root[data-design='broadcast'] [data-testid='battles'] h3::before {
+  content: '';
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--accent);
+}
+:root[data-design='broadcast'] [data-testid='battles'] ul > li {
+  border: 1px solid var(--border);
+  border-radius: max(calc(var(--panel-radius, 12px) - 4px), 4px);
+  background: var(--surface-2);
+  padding: 0.4375rem 0.625rem;
+}
+:root[data-design='broadcast'] [data-testid='grid-slot'] {
+  border-top-width: 0;
+  border-left: 3px solid var(--accent);
+  border-radius: max(calc(var(--panel-radius, 12px) - 4px), 4px);
+}
+:root[data-design='broadcast'] [data-testid='wheel-rejoin'] {
+  background: color-mix(in srgb, var(--page) 40%, var(--surface-1));
 }
 :root[data-design='broadcast'] .rc-message {
   box-shadow: inset 3px 0 0 var(--rc-flag, transparent);
@@ -1036,7 +1246,7 @@ h1,
 :root[data-design='broadcast'] .radio-clip {
   margin: 0.375rem 0.5rem 0;
   padding: 0.5rem 0.625rem;
-  border: 0;
+  border: 1px solid var(--border);
   border-radius: max(calc(var(--panel-radius, 12px) - 4px), 0px);
   background: var(--surface-2);
 }
@@ -1047,12 +1257,18 @@ h1,
 :root[data-design='broadcast'] .radar-line {
   width: auto;
   margin: 0.375rem 0.5rem;
-  border: 0;
+  border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface-2);
 }
 :root[data-design='broadcast'] [data-testid='telemetry'] svg text {
   font-family: var(--font-display);
+}
+:root[data-design='broadcast'] [data-testid='telemetry-driver-chip'] {
+  border-radius: 999px;
+  padding-inline: 0.625rem;
+  font-family: var(--font-wide);
+  font-stretch: 125%;
 }
 /* Race control's pop-ups as the broadcast's banners: the flag's colour down the edge, its title in
    the wide face. */
@@ -1065,6 +1281,171 @@ h1,
   font-family: var(--font-wide);
   font-stretch: 125%;
   font-weight: 800;
+}
+/* Pages, heroes, tables and controls across the rest of the app in the Broadcast design:
+   lower-third page header banners, dark carbon podium/hero cards with a radial team glow and solid
+   team accent bar, capsule segmented tabs, filled pill menus, and broadcast data tables. */
+:root[data-design='broadcast'] [data-testid='top-bar']:not(.session-bar) {
+  align-items: center;
+  padding: 0.875rem 1.25rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--panel-radius, 12px);
+  background:
+    radial-gradient(
+      90% 160% at 0% 0%,
+      color-mix(in srgb, var(--accent) 16%, transparent) 0%,
+      transparent 55%
+    ),
+    var(--surface-1);
+  box-shadow: 0 10px 28px -16px rgb(0 0 0 / 0.5);
+}
+:root[data-design='broadcast'] [data-testid='top-bar']:not(.session-bar) h1 {
+  font-size: clamp(1.5rem, 2.5vw, 2.125rem);
+  letter-spacing: 0.02em;
+}
+:root[data-design='broadcast'] .section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1.375rem;
+  letter-spacing: 0.02em;
+}
+@media (min-width: 48rem) {
+  :root[data-design='broadcast'] .section-title {
+    font-size: 1.625rem;
+  }
+}
+:root[data-design='broadcast'] .section-title::before {
+  content: '';
+  flex-shrink: 0;
+  width: 0.3125rem;
+  height: 1.375rem;
+  border-radius: 2px;
+  background: var(--accent);
+}
+:root[data-design='broadcast'] #settings .section-title::before {
+  display: none;
+}
+:root[data-design='broadcast'] .racing-line {
+  height: 0.25rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    color-mix(in srgb, var(--accent) 25%, transparent) 100%
+  );
+  clip-path: none;
+}
+:root[data-design='broadcast'] .podium-card {
+  background:
+    radial-gradient(
+      115% 145% at 100% 0%,
+      color-mix(in srgb, var(--team, var(--accent)) 48%, transparent) 0%,
+      transparent 62%
+    ),
+    radial-gradient(
+      90% 120% at 0% 100%,
+      color-mix(in srgb, var(--team, var(--accent)) 22%, transparent) 0%,
+      transparent 55%
+    ),
+    linear-gradient(155deg, #1e1e28 0%, #111118 75%);
+  box-shadow:
+    inset 4px 0 0 var(--team, var(--accent)),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 12px 32px -16px rgb(0 0 0 / 0.6);
+  color: #fff;
+}
+:root[data-design='broadcast'] .pill-select {
+  border-width: 1px;
+  border-color: var(--border);
+  background-color: var(--surface-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+:root[data-design='broadcast'] .podium-card .pill-select {
+  border-color: rgb(255 255 255 / 0.25);
+  background-color: rgb(0 0 0 / 0.35);
+  color: #fff;
+}
+:root[data-design='broadcast'] .seg:not(.preset-tabs) {
+  gap: 0.25rem;
+  width: fit-content;
+  padding: 0.25rem;
+  border-bottom: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+:root[data-design='broadcast'] .seg:not(.preset-tabs) > * {
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  box-shadow: none;
+}
+:root[data-design='broadcast']
+  .seg:not(.preset-tabs)
+  > :is([aria-current='page'], [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
+  background: var(--ink-1);
+  color: var(--page);
+  box-shadow: none;
+}
+:root[data-design='broadcast'] .f1-table thead th {
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--page) 40%, var(--surface-1));
+  color: var(--ink-2);
+  font-family: var(--font-wide);
+  font-stretch: 125%;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+:root[data-design='broadcast'] .f1-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+:root[data-design='broadcast'] [data-testid='schedule-round'] {
+  background:
+    radial-gradient(
+      110% 130% at 100% 0%,
+      color-mix(in srgb, var(--accent) 12%, transparent) 0%,
+      transparent 60%
+    ),
+    var(--surface-1);
+}
+:root[data-design='broadcast'] [data-testid='schedule-round'][aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow:
+    inset 3px 0 0 var(--accent),
+    0 8px 22px -12px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+:root[data-design='broadcast'] [data-testid='schedule-panel'] {
+  border-left: 4px solid var(--accent);
+}
+:root[data-design='broadcast'] [data-testid='meetings'] > article {
+  border-top: 3px solid var(--accent);
+}
+:root[data-design='broadcast'] :is([data-testid='driver-drawer'], [data-testid='replay-preview']) {
+  border-left-color: var(--border);
+  background: var(--page);
+}
+:root[data-design='broadcast'] [data-testid='driver-drawer'] > div > dl {
+  gap: 0.375rem;
+  padding: 0.625rem;
+}
+:root[data-design='broadcast'] [data-testid='driver-drawer'] > div > dl > div {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface-1);
+  padding: 0.45rem 0.625rem;
+}
+:root[data-design='broadcast'] [cmdk-dialog] {
+  border-color: var(--border);
+  box-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.75);
 }
 /* Home: what is on as an on-air strip with a red block; the next session on carbon with a red glow,
    its name in the wide face. The desktop composition follows the Broadcast mockup's 12-column
