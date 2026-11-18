@@ -21,6 +21,7 @@ import { Chip } from '../components/ui/Panel';
 import { PillSelect } from '../components/ui/PillSelect';
 import { formatDate } from '../lib/ui/format';
 import { useGameProgress } from '../lib/data/game';
+import { isNewDesign } from '../lib/ui/designs';
 import { useSettings } from '../lib/ui/settings';
 
 const SHORT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
@@ -99,7 +100,7 @@ function TrackProgress({
 }) {
   const { t } = useTranslation();
   // The Broadcast design heads the page as the others, the track in a card under it.
-  const headed = useSettings((s) => s.design === 'broadcast');
+  const headed = useSettings((s) => isNewDesign(s.design));
   const kinds = [...new Set(track.sessions.map((s) => s.kind))];
   const shown = track.sessions.filter((s) => !kind || s.kind === kind);
   const timed = shown.filter(withTime);

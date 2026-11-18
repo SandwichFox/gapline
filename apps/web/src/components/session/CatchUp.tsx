@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { connection } from '../../lib/session/connection';
 import { usePlaybackNow } from '../../lib/session/hooks';
+import { isNewDesign } from '../../lib/ui/designs';
 import { useSettings } from '../../lib/ui/settings';
 import { playbackNow, useSession } from '../../lib/session/store';
 import { Battles } from '../panels/Battles';
@@ -15,7 +16,7 @@ import { momentText } from './KeyMoments';
  */
 export function CatchUp() {
   const { t } = useTranslation();
-  const menu = useSettings((s) => s.design === 'broadcast');
+  const menu = useSettings((s) => isNewDesign(s.design));
   const [minutes, setMinutes] = useState(5);
   const [open, setOpen] = useState(false);
   const state = useSession((s) => s.state);

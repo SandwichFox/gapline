@@ -238,3 +238,39 @@ test('the Broadcast design floats the tab bar on phones', async ({ page }) => {
   await expect(page.getByTestId('panel-raceControl')).toBeVisible();
   await expect(page.getByTestId('panel-timing')).toHaveCount(0);
 });
+
+test('the Studio design: a sidebar, light paper and the session with its progress', async ({ page }) => {
+  await page.goto('/settings#appearance');
+  const root = page.locator('html');
+  await page.getByTestId('design-picker').getByRole('radio', { name: 'Studio' }).click();
+  await expect(root).toHaveAttribute('data-design', 'studio');
+  await expect(page.locator('#appearance')).toHaveCSS('border-radius', '16px');
+
+  // The pages in a sidebar by what they are for, the site header gone on a wide screen.
+  const side = page.getByTestId('side-nav');
+  await expect(side).toBeVisible();
+  await expect(page.getByTestId('site-header')).toBeHidden();
+  await expect(side.getByText('Watch', { exact: true })).toBeVisible();
+  await expect(side.getByRole('link', { name: 'Standings' })).toBeVisible();
+  // Light and dark from its foot; light is warm paper.
+  await side.getByRole('button', { name: 'Light' }).click();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  expect(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--page').trim())).toBe('#f3f0eb');
+
+  // Live: the session with its progress, the layouts as tabs and the tower's views beside its title.
+  await side.getByRole('link', { name: 'Live' }).click();
+  await expect(page.getByTestId('panel-timing')).toBeVisible();
+  await expect(page.getByTestId('session-progress')).toContainText('Lap');
+  const tools = page.getByTestId('session-tools');
+  await expect(tools.getByRole('group', { name: 'Layout presets' })).toBeVisible();
+  await expect(
+    page.getByTestId('panel-timing').locator('.panel-head').getByRole('tab', { name: 'Sectors' }),
+  ).toBeVisible();
+  // Sentence case rather than capitals.
+  await expect(page.getByTestId('panel-timing').locator('.panel-title')).toHaveCSS('text-transform', 'none');
+
+  // Phones keep the tab bar and lose the sidebar.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(side).toBeHidden();
+  await expect(page.locator('.tab-bar')).toBeVisible();
+});

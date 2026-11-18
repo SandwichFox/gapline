@@ -19,7 +19,12 @@
     "game": "F1 25",
     "drivers": "Pilotes",
     "teams": "Écuries",
-    "search": "Rechercher"
+    "search": "Rechercher",
+    "groups": {
+      "watch": "Regarder",
+      "season": "Saison",
+      "analyse": "Analyser"
+    }
   },
   "home": {
     "title": "Accueil",
@@ -1368,11 +1373,13 @@
     "designHint": "Les barres, la typographie et les panneaux. Le thème et les options ci-dessous valent pour chaque design.",
     "designs": {
       "f1": "F1",
-      "broadcast": "Retransmission"
+      "broadcast": "Retransmission",
+      "studio": "Studio"
     },
     "designHints": {
       "f1": "Comme formula1.com : les pages en haut, la séance et ses outils sur une ligne.",
-      "broadcast": "Comme les graphismes TV : titres larges, une barre de séance compacte avec les dispositions en onglets et une barre d’onglets flottante sur mobile."
+      "broadcast": "Comme les graphismes TV : titres larges, une barre de séance compacte avec les dispositions en onglets et une barre d’onglets flottante sur mobile.",
+      "studio": "Calme et clair : papier chaud et cartes blanches, les pages dans une barre latérale, la session en en-tête avec sa progression."
     },
     "accent": "Couleur d’accent",
     "custom": "Personnalisée",

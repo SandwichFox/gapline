@@ -9,6 +9,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useElementSize } from '../../lib/session/hooks';
 import { useStrategy } from '../../lib/session/strategy';
+import { isNewDesign } from '../../lib/ui/designs';
 import { useSettings } from '../../lib/ui/settings';
 import { useUi } from '../../lib/ui/ui';
 import { Chip, Empty } from '../ui/Panel';
@@ -22,7 +23,7 @@ export function WheelOfDoom() {
   const ctx = useStrategy();
   const { rows, cars, driver, lapMs, pitLoss, penaltyMs } = ctx;
   const { pitLossMode, pitLossOverrideMs, setStrategy, select } = useUi();
-  const tv = useSettings((st) => st.design === 'broadcast');
+  const tv = useSettings((st) => isNewDesign(st.design));
   const [ref, { width, height }] = useElementSize<HTMLDivElement>();
   // With "at the finish", rivals' open time penalties count as if they were added to their race time.
   const [atFinish, setAtFinish] = useState(false);

@@ -2,6 +2,7 @@
 // chips in the panel. Panels show their own switches where these return nothing (the F1 design, a
 // driver's drawer, outside a panel).
 
+import { isNewDesign } from '../../lib/ui/designs';
 import { useSettings } from '../../lib/ui/settings';
 import { usePanelHead } from './Panel';
 
@@ -11,7 +12,7 @@ import { usePanelHead } from './Panel';
  */
 export function useHeadSlot(): HTMLElement | null {
   const head = usePanelHead();
-  return useSettings((s) => s.design === 'broadcast') ? head : null;
+  return useSettings((s) => isNewDesign(s.design)) ? head : null;
 }
 
 export function HeadTabs<T extends string>({
@@ -50,7 +51,7 @@ export function HeadTabs<T extends string>({
 
 /** The team's colour as a short bar before a driver, in the Broadcast design. */
 export function TeamBar({ color, className = 'h-4' }: { color?: string; className?: string }) {
-  const on = useSettings((s) => s.design === 'broadcast');
+  const on = useSettings((s) => isNewDesign(s.design));
   if (!on) return null;
   return (
     <span

@@ -19,7 +19,12 @@
     "game": "F1 25",
     "drivers": "Fahrer",
     "teams": "Teams",
-    "search": "Suche"
+    "search": "Suche",
+    "groups": {
+      "watch": "Schauen",
+      "season": "Saison",
+      "analyse": "Analysieren"
+    }
   },
   "home": {
     "title": "Start",
@@ -1368,11 +1373,13 @@
     "designHint": "Leisten, Schrift und Panels. Dein Farbschema und die Optionen darunter gelten für jedes Design.",
     "designs": {
       "f1": "F1",
-      "broadcast": "Broadcast"
+      "broadcast": "Broadcast",
+      "studio": "Studio"
     },
     "designHints": {
       "f1": "Nach formula1.com: die Seiten oben in der Leiste, die Session mit ihren Werkzeugen in einer Zeile.",
-      "broadcast": "Nach TV-Grafiken: breite Überschriften, eine kompakte Session-Leiste mit den Layouts als Tabs, auf dem Handy eine schwebende Tab-Leiste."
+      "broadcast": "Nach TV-Grafiken: breite Überschriften, eine kompakte Session-Leiste mit den Layouts als Tabs, auf dem Handy eine schwebende Tab-Leiste.",
+      "studio": "Ruhig und hell: warmes Papier und weiße Karten, die Seiten in einer Seitenleiste, die Session als Kopf mit ihrem Fortschritt."
     },
     "accent": "Akzentfarbe",
     "custom": "Eigene",

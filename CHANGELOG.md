@@ -6,6 +6,14 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Studio design:** a third choice under Settings → Appearance → Design, calm and light: warm paper
+  with white cards (warm charcoal in the dark theme), Geologica in sentence case, and ink black for
+  what is chosen with red kept for what is live. On wider screens the pages are in a sidebar,
+  grouped by watching, the season and analysis, with search and a light/dark switch; phones keep the
+  tab bar. The session is a header with the track's state and the temperatures, the lap and the time
+  left as a line of progress, and the layouts as tabs. Panels keep their switches beside their
+  titles, and the timing tower marks each team with a dot and shows times as coloured text. It
+  shares Broadcast's layout of the start page and the strategy panels.
 - **Broadcast design:** Settings → Appearance has a new **Design** choice. Next to the F1 design
   (still the default) there is now **Broadcast**, after TV graphics: a near-black page with flat,
   rounder panels and wide uppercase titles, and a compact session strip with the session's numbers
