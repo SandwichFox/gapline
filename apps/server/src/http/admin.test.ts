@@ -88,6 +88,7 @@ describe('the admin page API', () => {
     const config = {
       adminToken: 'admin',
       dataDir: dir,
+      designsDir: `${dir}/designs`,
       liveSource: 'f1',
       liveTransport: 'auto',
       host: '0.0.0.0',
@@ -125,6 +126,7 @@ describe('the admin page API', () => {
     const res = await app.inject({ url: '/api/admin/settings', headers: auth });
     const { settings } = res.json<{ settings: AdminSetting[] }>();
     expect(settings).toContainEqual({ key: 'DATA_DIR', value: dir });
+    expect(settings).toContainEqual({ key: 'DESIGNS_DIR', value: `${dir}/designs` });
     expect(settings).toContainEqual({ key: 'F1TV_TOKEN', secret: true, set: true });
     expect(settings).toContainEqual({ key: 'OPENF1_API_KEY', secret: true, set: false });
     expect(settings).toContainEqual({ key: 'MAPBOX_TOKEN', secret: true, set: false });

@@ -1394,7 +1394,44 @@
     "corners": "Ecken",
     "designDefault": "Standard",
     "panelGap": "Abstand der Panels",
-    "reset": "Darstellung zurücksetzen"
+    "reset": "Darstellung zurücksetzen",
+    "customDesigns": {
+      "title": "Eigene Designs",
+      "hint": "Stylesheets über dem F1- oder Broadcast-Design, von diesem Server oder in diesem Browser hochgeladen. Sie ändern nur, wie Gapline aussieht.",
+      "server": "Auf diesem Server",
+      "local": "In diesem Browser",
+      "none": "Noch keine. Wer den Server betreibt, kann .css-Dateien in den Design-Ordner des Servers legen, und du kannst hier eins hochladen.",
+      "upload": "Design hochladen (.css)",
+      "use": "Verwenden",
+      "inUse": "In Verwendung",
+      "remove": "{{name}} entfernen",
+      "turnOff": "Ausschalten",
+      "unofficial": "Inoffiziell",
+      "by": "von {{author}}",
+      "over": "über {{design}}",
+      "active": "Inoffizielles Design in Verwendung: {{name}}. Es stammt nicht von Gapline und wurde nicht geprüft.",
+      "safeMode": "Falls ein Design den Weg hierher verdeckt, öffne Gapline mit ?design=f1 am Ende der Adresse.",
+      "added": "{{name}} hinzugefügt.",
+      "refused": "Nicht verwendbar: {{reason}}",
+      "errors": {
+        "empty": "Die Datei ist leer.",
+        "tooLarge": "Die Datei ist größer als {{kb}} KB.",
+        "import": "Designs können keine anderen Stylesheets importieren (@import).",
+        "url": "Designs können nichts von anderswo laden: url() darf nur data:-Adressen enthalten.",
+        "imageSet": "Designs können image-set() nicht verwenden, das Bilder von anderswo lädt.",
+        "src": "Designs können src() nicht verwenden, das von anderswo lädt.",
+        "script": "Das Stylesheet versucht, Code auszuführen, was Designs nicht können.",
+        "full": "Dieser Browser hat schon {{n}} Designs; entferne zuerst eins.",
+        "read": "Die Datei konnte nicht gelesen werden.",
+        "notCss": "Wähle eine .css-Datei."
+      },
+      "consent": {
+        "title": "Inoffizielles Design verwenden?",
+        "body": "{{name}} stammt nicht von Gapline und wurde nicht geprüft. Es kann das Aussehen jeder Seite ändern und Teile der App verbergen oder nachahmen. Du verwendest es auf eigenes Risiko. Ausschalten kannst du es hier oder mit ?design=f1 am Ende der Adresse.",
+        "accept": "Design verwenden",
+        "cancel": "Abbrechen"
+      }
+    }
   },
   "game": {
     "you": "Du",

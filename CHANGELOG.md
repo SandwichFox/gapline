@@ -6,6 +6,13 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Custom designs:** Settings → Appearance now lists custom designs, stylesheets laid over the
+  F1 or Broadcast design: from the server's designs folder (`DATA_DIR/designs`, or `DESIGNS_DIR`)
+  for every browser, or uploaded in one browser. They change how Gapline looks and nothing else:
+  a design that loads anything from elsewhere (`@import`, a `url()` other than `data:`) is refused.
+  They are unofficial, not made or checked by Gapline: choosing one asks once to confirm that it
+  is used at your own risk, the one in use is marked, and `?design=f1` at the end of the address
+  turns it off when it hides the way back. See [custom designs](docs/custom-designs.md).
 - **Broadcast design:** Settings → Appearance has a new **Design** choice. Next to the F1 design
   (still the default) there is now **Broadcast**, after TV graphics: a near-black page with flat,
   rounder panels and wide uppercase titles, and a compact session strip with the session's numbers
