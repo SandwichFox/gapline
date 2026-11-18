@@ -163,8 +163,10 @@ test('the Broadcast design: a compact session strip with the layouts as tabs', a
   );
   await expect(timing.getByTestId('sectors-bar').first()).toHaveCSS('transform', 'none');
   await expect(timing.getByTestId('last-lap').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  // The map's controls beside its title.
-  await expect(page.getByTestId('panel-map').locator('.panel-head').getByTestId('map-options')).toBeVisible();
+  // The map's controls beside its title, its cars' codes on tags in the team's colour.
+  const map = page.getByTestId('panel-map');
+  await expect(map.locator('.panel-head').getByTestId('map-options')).toBeVisible();
+  await expect(map.locator('.map-tag')).not.toHaveCount(0);
 
   // Other pages: the heading over a line, podiums as rounded slabs, menus as capsules.
   await page.goto('/replays');
