@@ -18,6 +18,7 @@ import { SpoilerNotice } from './SpoilerControl';
 import { useReplayProgress } from '../../lib/session/replay-progress';
 import { applyLanguage } from '../../i18n';
 import { applyAppearance } from '../../lib/ui/appearance';
+import { applyCustomDesign, useCustomDesignCss } from '../../lib/ui/customDesigns';
 import { useFullscreen } from '../../lib/ui/fullscreen';
 import { useGameSessions } from '../../lib/data/game';
 import { usePushPrefsSync } from '../../lib/data/push';
@@ -52,6 +53,9 @@ export function AppShell() {
 
   const appearance = useAppearance();
   useEffect(() => applyAppearance(document.documentElement, appearance), [appearance]);
+  const customDesign = useSettings((s) => s.customDesign);
+  const customCss = useCustomDesignCss(customDesign);
+  useEffect(() => applyCustomDesign(document, customDesign, customCss), [customDesign, customCss]);
 
   useEffect(() => applyLanguage(language), [language]);
   usePushPrefsSync();

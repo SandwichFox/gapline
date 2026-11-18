@@ -34,6 +34,7 @@ export function serverSettings(config: Config): AdminSetting[] {
     { key: 'LIVE_SOURCE', value: config.liveSource },
     { key: 'LIVE_TRANSPORT', value: config.liveTransport },
     { key: 'DATA_DIR', value: config.dataDir },
+    { key: 'DESIGNS_DIR', value: config.designsDir },
     { key: 'HOST', value: config.host },
     { key: 'PORT', value: String(config.port) },
     { key: 'GAME_TELEMETRY', value: on(config.game.enabled) },
