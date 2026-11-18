@@ -1394,7 +1394,44 @@
     "corners": "Esquinas",
     "designDefault": "por defecto",
     "panelGap": "Espacio entre paneles",
-    "reset": "Restablecer apariencia"
+    "reset": "Restablecer apariencia",
+    "customDesigns": {
+      "title": "Diseños personalizados",
+      "hint": "Hojas de estilo sobre el diseño F1 o Broadcast, de este servidor o subidas en este navegador. Solo cambian el aspecto de Gapline.",
+      "server": "En este servidor",
+      "local": "En este navegador",
+      "none": "Todavía ninguno. Quien administra el servidor puede poner archivos .css en su carpeta de diseños, y tú puedes subir uno aquí.",
+      "upload": "Subir un diseño (.css)",
+      "use": "Usar",
+      "inUse": "En uso",
+      "remove": "Quitar {{name}}",
+      "turnOff": "Desactivar",
+      "unofficial": "No oficial",
+      "by": "de {{author}}",
+      "over": "sobre {{design}}",
+      "active": "Diseño no oficial en uso: {{name}}. No lo hace ni lo revisa Gapline.",
+      "safeMode": "Si un diseño oculta el camino de vuelta aquí, abre Gapline con ?design=f1 al final de su dirección.",
+      "added": "{{name}} añadido.",
+      "refused": "No se puede usar: {{reason}}",
+      "errors": {
+        "empty": "El archivo está vacío.",
+        "tooLarge": "El archivo ocupa más de {{kb}} KB.",
+        "import": "Los diseños no pueden importar otras hojas de estilo (@import).",
+        "url": "Los diseños no pueden cargar nada de otro sitio: url() solo admite direcciones data:.",
+        "imageSet": "Los diseños no pueden usar image-set(), que carga imágenes de otro sitio.",
+        "src": "Los diseños no pueden usar src(), que carga de otro sitio.",
+        "script": "La hoja de estilo intenta ejecutar código, algo que los diseños no pueden hacer.",
+        "full": "Este navegador ya guarda {{n}} diseños; quita uno primero.",
+        "read": "No se pudo leer el archivo.",
+        "notCss": "Elige un archivo .css."
+      },
+      "consent": {
+        "title": "¿Usar un diseño no oficial?",
+        "body": "{{name}} no lo hace ni lo revisa Gapline. Puede cambiar el aspecto de todas las páginas y ocultar o imitar partes de la app. Lo usas bajo tu propia responsabilidad. Desactívalo aquí o con ?design=f1 al final de la dirección.",
+        "accept": "Usar este diseño",
+        "cancel": "Cancelar"
+      }
+    }
   },
   "game": {
     "you": "Tú",

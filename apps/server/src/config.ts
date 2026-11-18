@@ -8,6 +8,8 @@ export interface Config {
   host: string;
   port: number;
   dataDir: string;
+  /** Custom designs the server offers its browsers: a folder of .css files (DATA_DIR/designs). */
+  designsDir: string;
   /** Built web app to serve; disabled when the directory does not exist. */
   webDist: string;
   f1tvToken?: string;
@@ -78,10 +80,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const gamePort = Number(env.GAME_UDP_PORT ?? 20777);
   if (!Number.isInteger(gamePort) || gamePort < 0 || gamePort > 65535)
     throw new Error(`GAME_UDP_PORT must be a port number (got ${env.GAME_UDP_PORT})`);
+  const dataDir = path.resolve(env.DATA_DIR ?? 'data');
   return {
     host: env.HOST ?? '0.0.0.0',
     port: Number(env.PORT ?? 3000),
-    dataDir: path.resolve(env.DATA_DIR ?? 'data'),
+    dataDir,
+    designsDir: path.resolve(env.DESIGNS_DIR || path.join(dataDir, 'designs')),
     webDist: path.resolve(env.WEB_DIST ?? path.join(import.meta.dirname, '../../web/dist')),
     f1tvToken: env.F1TV_TOKEN || undefined,
     openf1ApiKey: env.OPENF1_API_KEY || undefined,

@@ -2,6 +2,7 @@
 // They are rendered through React portals, so they share the main window's state and stay in sync.
 
 import { create } from 'zustand';
+import { syncCustomDesign } from './customDesigns';
 import type { PanelId } from './layout';
 
 interface DocumentPictureInPicture {
@@ -43,6 +44,7 @@ export function syncTheme(doc: Document): void {
   }
   to.style.cssText = from.style.cssText;
   to.lang = from.lang;
+  syncCustomDesign(doc);
 }
 
 export const usePopouts = create<PopoutState>()((set, get) => ({

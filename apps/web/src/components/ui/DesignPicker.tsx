@@ -62,10 +62,11 @@ function Preview({ design }: { design: DesignId }) {
   );
 }
 
-/** The designs as cards, each with a small picture and what it changes. */
+/** The designs as cards, each with a small picture and what it changes; choosing one ends a custom design. */
 export function DesignPicker() {
   const { t } = useTranslation();
-  const design = useSettings((s) => s.design);
+  // While a custom design is in use, none of these is the design chosen.
+  const design = useSettings((s) => (s.customDesign ? undefined : s.design));
   const set = useSettings((s) => s.set);
   return (
     <div className="flex max-w-full flex-wrap gap-2" role="radiogroup" data-testid="design-picker">
@@ -76,7 +77,7 @@ export function DesignPicker() {
           role="radio"
           aria-checked={design === id}
           aria-label={t(`appearance.designs.${id}`)}
-          onClick={() => set({ design: id })}
+          onClick={() => set({ design: id, customDesign: undefined })}
           className={`flex w-[15rem] max-w-full flex-col gap-1.5 rounded-lg border p-1.5 text-left ${
             design === id ? 'border-ink-1 bg-surface-3' : 'border-line bg-surface-2 hover:border-ink-3'
           }`}
