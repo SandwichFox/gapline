@@ -113,6 +113,12 @@ test('the Broadcast design: a compact session strip with the layouts as tabs', a
   await expect(tools.getByTestId('preset-select')).toBeHidden();
   await tools.getByRole('button', { name: 'Strategy' }).click();
   await expect(page.getByTestId('panel-wheel')).toBeVisible();
+  // The Wheel of Doom as the TV's graphic: the time lost in the pits as a wedge, the summary on top.
+  await expect(page.getByTestId('wheel-wedge')).toBeVisible();
+  const wheel = page.getByTestId('wheel-of-doom');
+  expect((await wheel.getByTestId('wheel-rejoin').boundingBox())!.y).toBeLessThan(
+    (await wheel.getByRole('img', { name: 'Wheel of Doom' }).boundingBox())!.y,
+  );
   // What did I miss? among the tools, opening as a menu rather than a line of the bar.
   const catchUp = tools.getByTestId('catch-up');
   await catchUp.locator('summary').click();

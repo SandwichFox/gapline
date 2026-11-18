@@ -668,6 +668,7 @@
     "override": "Pérdida en boxes manual, en segundos",
     "reset": "Restablecer pérdida en boxes",
     "rejoinsAt": "P{{pos}}",
+    "rejoins": "{{tla}} sale",
     "source": {
       "override": "manual",
       "observed": "medida",

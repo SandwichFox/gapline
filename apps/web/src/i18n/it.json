@@ -668,6 +668,7 @@
     "override": "Perdita ai box manuale, in secondi",
     "reset": "Ripristina la perdita ai box",
     "rejoinsAt": "P{{pos}}",
+    "rejoins": "{{tla}} rientra",
     "source": {
       "override": "manuale",
       "observed": "misurata",

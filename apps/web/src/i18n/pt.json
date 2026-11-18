@@ -668,6 +668,7 @@
     "override": "Perda no box manual, em segundos",
     "reset": "Redefinir a perda no box",
     "rejoinsAt": "P{{pos}}",
+    "rejoins": "{{tla}} volta",
     "source": {
       "override": "manual",
       "observed": "medida",

@@ -668,6 +668,7 @@
     "override": "Boxenverlust manuell in Sekunden",
     "reset": "Boxenverlust zurücksetzen",
     "rejoinsAt": "P{{pos}}",
+    "rejoins": "{{tla}} kommt zurück",
     "source": {
       "override": "manuell",
       "observed": "gemessen",
