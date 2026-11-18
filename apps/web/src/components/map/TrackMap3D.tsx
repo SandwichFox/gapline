@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import type { Circuit, Geometry } from '../../lib/data/circuit';
 import { bearingFor, geoProjector, lightAt, type CircuitGeo } from '../../lib/data/geo';
 import { usePlaybackNow } from '../../lib/session/hooks';
+import type { DesignId } from '../../lib/ui/designs';
 import { MAP3D_VIEWS, useSettings, type Map3dView } from '../../lib/ui/settings';
 import { carFrameClock, useSession } from '../../lib/session/store';
 import { CarLayer, type CarPose, type HeroPose } from './car-layer';
@@ -22,8 +23,56 @@ import { steerAngle, type Metres } from './steering';
 import { MiniMap } from './MiniMap';
 
 /** Mapbox paints with plain CSS colours, not the theme's tokens. */
-const TRACK = '#4a4d55';
-const CASING = '#e6e7e9';
+interface Look {
+  /** Mapbox Standard's theme for the basemap. */
+  theme: 'default' | 'faded' | 'monochrome';
+  track: string;
+  casing: string;
+  casingOpacity: number;
+  /** The road with its edges, in metres (the road itself is 15). */
+  casingWidth: number;
+  /** The start/finish line. */
+  line: string;
+  corner: string;
+  cornerHalo: string;
+}
+/**
+ * Each design's map, after its mockup: F1's grey road on the map as Mapbox draws it; Broadcast's
+ * dark road with light edges on a monochrome map; Studio's light road with grey edges on a faded,
+ * calmer one. The finish line is red in the newer designs, as on their 2D maps.
+ */
+const LOOKS: Record<DesignId, Look> = {
+  f1: {
+    theme: 'default',
+    track: '#4a4d55',
+    casing: '#e6e7e9',
+    casingOpacity: 0.6,
+    casingWidth: 19,
+    line: '#ffffff',
+    corner: '#ffffff',
+    cornerHalo: '#e6e7e9',
+  },
+  broadcast: {
+    theme: 'monochrome',
+    track: '#2b2b35',
+    casing: '#8a8a99',
+    casingOpacity: 0.85,
+    casingWidth: 19,
+    line: '#e10600',
+    corner: '#ffffff',
+    cornerHalo: '#2b2b35',
+  },
+  studio: {
+    theme: 'faded',
+    track: '#ffffff',
+    casing: '#6b665e',
+    casingOpacity: 1,
+    casingWidth: 25,
+    line: '#e10600',
+    corner: '#18171c',
+    cornerHalo: '#ffffff',
+  },
+};
 const STATUS: Record<string, string> = {
   sc: '#f59e0b',
   vsc: '#f59e0b',
@@ -158,6 +207,9 @@ export default function TrackMap3D({
   const light = lightChoice === 'realtime' ? lightAt(playbackNow, geo.origin) : lightChoice;
   const lightRef = useRef(light);
   lightRef.current = light;
+  const look = LOOKS[useSettings((s) => s.design)] ?? LOOKS.f1;
+  const lookRef = useRef(look);
+  lookRef.current = look;
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markers = useRef(new Map<string, { marker: mapboxgl.Marker; el: HTMLDivElement }>());
@@ -281,6 +333,7 @@ export default function TrackMap3D({
       map.setTerrain({ source: 'mapbox-dem', exaggeration: TERRAIN });
       try {
         map.setConfigProperty('basemap', 'lightPreset', lightRef.current);
+        map.setConfigProperty('basemap', 'theme', lookRef.current.theme);
       } catch {
         // a style without the setting
       }
@@ -330,9 +383,9 @@ export default function TrackMap3D({
         source: 'gl-track',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-color': CASING,
-          'line-width': roadWidth(19, geo.origin[1]),
-          'line-opacity': 0.6,
+          'line-color': look.casing,
+          'line-width': roadWidth(look.casingWidth, geo.origin[1]),
+          'line-opacity': look.casingOpacity,
         },
       });
       map.addLayer({
@@ -342,7 +395,7 @@ export default function TrackMap3D({
         source: 'gl-track',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-color': TRACK,
+          'line-color': look.track,
           'line-width': roadWidth(15, geo.origin[1]),
           'line-opacity': 1,
           'line-emissive-strength': 0.1,
@@ -352,7 +405,10 @@ export default function TrackMap3D({
       map.moveLayer('gl-track-casing', CARS);
       map.moveLayer('gl-track', CARS);
     }
-    map.setPaintProperty('gl-track', 'line-color', (status && STATUS[status]) || TRACK);
+    map.setPaintProperty('gl-track', 'line-color', (status && STATUS[status]) || look.track);
+    map.setPaintProperty('gl-track-casing', 'line-color', look.casing);
+    map.setPaintProperty('gl-track-casing', 'line-opacity', look.casingOpacity);
+    map.setPaintProperty('gl-track-casing', 'line-width', roadWidth(look.casingWidth, geo.origin[1]));
     const markSource = map.getSource('gl-marks') as mapboxgl.GeoJSONSource | undefined;
     if (markSource) markSource.setData(lines);
     else {
@@ -364,7 +420,7 @@ export default function TrackMap3D({
         source: 'gl-marks',
         layout: { 'line-cap': 'round' },
         paint: {
-          'line-color': ['match', ['get', 'kind'], 'yellow', YELLOW, '#ffffff'],
+          'line-color': ['match', ['get', 'kind'], 'yellow', YELLOW, look.line],
           'line-width': [
             'interpolate',
             ['linear'],
@@ -379,7 +435,8 @@ export default function TrackMap3D({
         },
       });
     }
-  }, [ready, track, lines, status, geo.origin]);
+    map.setPaintProperty('gl-marks', 'line-color', ['match', ['get', 'kind'], 'yellow', YELLOW, look.line]);
+  }, [ready, track, lines, status, geo.origin, look]);
 
   // The corner numbers, beside the track as on the 2D map.
   const corners = useMemo((): FeatureCollection<Point> => {
@@ -421,15 +478,28 @@ export default function TrackMap3D({
           'text-allow-overlap': true,
         },
         paint: {
-          'text-color': '#ffffff',
-          'text-halo-color': CASING,
+          'text-color': look.corner,
+          'text-halo-color': look.cornerHalo,
           'text-halo-width': 1.5,
           'text-emissive-strength': 1,
         },
       });
     }
     map.setLayoutProperty('gl-corners', 'visibility', showCorners ? 'visible' : 'none');
-  }, [ready, corners, showCorners]);
+    map.setPaintProperty('gl-corners', 'text-color', look.corner);
+    map.setPaintProperty('gl-corners', 'text-halo-color', look.cornerHalo);
+  }, [ready, corners, showCorners, look]);
+
+  // The basemap's theme, when the design changes.
+  useEffect(() => {
+    const map = ready?.map;
+    if (!map || map !== mapRef.current) return;
+    try {
+      map.setConfigProperty('basemap', 'theme', look.theme);
+    } catch {
+      // a style without the setting
+    }
+  }, [ready, look]);
 
   // The light preset, as the sun moves or as chosen.
   useEffect(() => {
