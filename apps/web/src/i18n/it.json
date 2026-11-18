@@ -19,7 +19,12 @@
     "game": "F1 25",
     "drivers": "Piloti",
     "teams": "Scuderie",
-    "search": "Cerca"
+    "search": "Cerca",
+    "groups": {
+      "watch": "Guarda",
+      "season": "Stagione",
+      "analyse": "Analizza"
+    }
   },
   "home": {
     "title": "Home",
@@ -1368,11 +1373,13 @@
     "designHint": "Le barre, i caratteri e i pannelli. Il tema e le opzioni qui sotto valgono per ogni design.",
     "designs": {
       "f1": "F1",
-      "broadcast": "Broadcast"
+      "broadcast": "Broadcast",
+      "studio": "Studio"
     },
     "designHints": {
       "f1": "Come formula1.com: le pagine in alto, la sessione e i suoi strumenti su una riga.",
-      "broadcast": "Come la grafica TV: titoli larghi, una barra della sessione compatta con i layout come schede e una barra delle schede fluttuante sul telefono."
+      "broadcast": "Come la grafica TV: titoli larghi, una barra della sessione compatta con i layout come schede e una barra delle schede fluttuante sul telefono.",
+      "studio": "Calmo e chiaro: carta calda e schede bianche, le pagine in una barra laterale, la sessione come intestazione con il suo avanzamento."
     },
     "accent": "Colore d’accento",
     "custom": "Personalizzato",
@@ -1397,7 +1404,7 @@
     "reset": "Ripristina l’aspetto",
     "customDesigns": {
       "title": "Design personalizzati",
-      "hint": "Fogli di stile sopra il design F1 o Broadcast, da questo server o caricati in questo browser. Cambiano solo l'aspetto di Gapline.",
+      "hint": "Fogli di stile sopra il design F1, Broadcast o Studio, da questo server o caricati in questo browser. Cambiano solo l'aspetto di Gapline.",
       "server": "Su questo server",
       "local": "In questo browser",
       "none": "Ancora nessuno. Chi gestisce il server può mettere file .css nella sua cartella dei design, e tu puoi caricarne uno qui.",

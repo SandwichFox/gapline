@@ -2,6 +2,7 @@ import { DRS_MS, detectBattles, selectDriverRows } from '@gapline/core';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '../../lib/session/store';
+import { isNewDesign } from '../../lib/ui/designs';
 import { useSettings } from '../../lib/ui/settings';
 import { useUi } from '../../lib/ui/ui';
 import { TeamBar } from '../ui/HeadTabs';
@@ -18,7 +19,7 @@ export function Battles() {
   const watch = pairs.filter((p) => p.intervalMs > DRS_MS && (p.closingMsPerLap ?? 0) > 0);
   // The Broadcast design lists them as the TV's graphic: the cars in a row, the gap large at the
   // end, and what the battle is under them.
-  const tv = useSettings((st) => st.design === 'broadcast');
+  const tv = useSettings((st) => isNewDesign(st.design));
 
   if (!battles.length && !watch.length) return <Empty>{t('battles.none')}</Empty>;
 

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useElementWidth } from '../../lib/session/hooks';
 import { useSession } from '../../lib/session/store';
+import { isNewDesign } from '../../lib/ui/designs';
 import { useSettings } from '../../lib/ui/settings';
 import { useUi } from '../../lib/ui/ui';
 import { useHeadSlot } from '../ui/HeadTabs';
@@ -29,7 +30,7 @@ export function TyreStrategy() {
   // clear of the panel's overflow.
   const [hover, setHover] = useState<Hover>();
   const [ref, measured] = useElementWidth<HTMLDivElement>();
-  const tv = useSettings((st) => st.design === 'broadcast');
+  const tv = useSettings((st) => isNewDesign(st.design));
   const head = useHeadSlot();
   const totalLaps = state.topics.LapCount?.TotalLaps;
   const currentLap = state.topics.LapCount?.CurrentLap;

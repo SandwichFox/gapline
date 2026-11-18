@@ -22,6 +22,7 @@ import {
   useSessionCircuit,
 } from '../../lib/data/circuit';
 import { useCircuitGeo } from '../../lib/data/geo';
+import { isNewDesign } from '../../lib/ui/designs';
 import { MAP3D_LIGHTS, useSettings } from '../../lib/ui/settings';
 import { useTrackZones } from '../../lib/data/zones';
 import { carFrameClock, useSession } from '../../lib/session/store';
@@ -161,10 +162,13 @@ function TrackMapView({
   const codesSetting = useSettings((s) => s.mapCodes);
   const showCorners = !allow3d || cornersSetting;
   const showCodes = labels && (!allow3d || codesSetting);
-  // The Broadcast design's map, after its mockup: a wider band with a dark line down it, the zones
-  // dashed along the line, tags in the team's colour that keep clear of each other. In the
+  // The newer designs' map, after their mockups: a wider band with a line down it, the zones dashed
+  // along the line; in Broadcast, tags in the team's colour that keep clear of each other. In the
   // dashboard only: the stream overlay keeps its own look.
-  const tv = useSettings((st) => st.design === 'broadcast') && allow3d;
+  const design = useSettings((st) => st.design);
+  const tv = isNewDesign(design) && allow3d;
+  // Broadcast puts the codes on tags in the team colour; Studio keeps them as text.
+  const codeTags = tv && design === 'broadcast';
   const zones = withZones && geometry ? zoneData : undefined;
   const yellow = useMemo(() => selectYellowSectors(state), [state]);
   const rows = useMemo(() => selectDriverRows(state), [state]);
@@ -232,7 +236,7 @@ function TrackMapView({
         el.style.display = at ? '' : 'none';
         if (at) el.setAttribute('transform', at);
       }
-      if (tv) {
+      if (codeTags) {
         let tagsNow = '';
         for (const [num, el] of tags.current)
           tagsNow += `${num}:${el.getAttribute('display')}:${el.dataset.h};`;
@@ -242,7 +246,7 @@ function TrackMapView({
     };
     raf = win.requestAnimationFrame(frame);
     return () => win.cancelAnimationFrame(raf);
-  }, [geometry, maxFps, show3d, tv]);
+  }, [geometry, maxFps, show3d, codeTags]);
 
   // Game sessions: the map appears once the cars have driven most of a lap.
   if (circuit.game && !geometry) return <Empty>{t('game.learningTrack')}</Empty>;
@@ -448,10 +452,12 @@ function TrackMapView({
                 <circle
                   r={radius}
                   fill={teamColor(r.color.slice(1))}
-                  stroke={tv ? (isSel ? 'var(--ink-1)' : '#0b0b0f') : 'var(--surface-1)'}
+                  stroke={
+                    tv ? (isSel ? 'var(--ink-1)' : 'var(--map-dot-outline, #0b0b0f)') : 'var(--surface-1)'
+                  }
                   strokeWidth={s * (tv && isSel ? 0.006 : 0.004)}
                 />
-                {tv ? (
+                {codeTags ? (
                   <g
                     ref={(el) => {
                       if (el) tags.current.set(r.num, el);

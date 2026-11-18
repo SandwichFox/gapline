@@ -15,6 +15,7 @@ import { useReplayGuide } from '../lib/session/replay-guide';
 import { TopBar } from '../components/ui/TopBar';
 import { prepareReplay, replayDownloadUrl, useReplayStatus } from '../lib/data/api';
 import { connection } from '../lib/session/connection';
+import { isNewDesign } from '../lib/ui/designs';
 import { useSettings } from '../lib/ui/settings';
 import { useShareParams } from '../lib/ui/share';
 import { useSession } from '../lib/session/store';
@@ -22,7 +23,7 @@ import { useSession } from '../lib/session/store';
 export function Replay() {
   const { t } = useTranslation();
   // The Broadcast design has What did I miss? among the bar's tools rather than under the player.
-  const catchUpInTools = useSettings((s) => s.design === 'broadcast');
+  const catchUpInTools = useSettings((s) => isNewDesign(s.design));
   const { id = '' } = useParams();
   const [params] = useSearchParams();
   const queryClient = useQueryClient();

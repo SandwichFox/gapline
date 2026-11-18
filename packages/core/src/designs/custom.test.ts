@@ -20,6 +20,7 @@ describe('custom designs', () => {
     // Without a header, or with a base it doesn't know, it is laid over the F1 design.
     expect(customDesignMeta('.panel { color: red }')).toEqual({ base: 'f1' });
     expect(customDesignMeta('/* @base glass */').base).toBe('f1');
+    expect(customDesignMeta('/* @base Studio */').base).toBe('studio');
   });
 
   it('accepts a stylesheet that only styles', () => {
