@@ -18,7 +18,7 @@ import { TyreBadge } from '../ui/TyreBadge';
  * same over a bright map and a dark one; the map stays usable around (and under) it.
  */
 const TILE =
-  'pointer-events-auto overflow-hidden rounded-panel border border-white/12 bg-[rgb(14_14_20/0.8)] text-white shadow-xl backdrop-blur-md';
+  'map-tile pointer-events-auto overflow-hidden rounded-panel border border-white/12 bg-[rgb(14_14_20/0.8)] text-white shadow-xl backdrop-blur-md';
 /** A label over a figure in the tiles. */
 const LABEL = 'text-[0.5625rem] font-semibold tracking-[0.08em] text-white/50 uppercase';
 /** Revs at which the shift lights are all lit. */

@@ -6,6 +6,11 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **3D map in each design:** the 3D track map follows the design. Broadcast lays a dark road with
+  light edges and a red finish line on Mapbox's monochrome map (dark with the Dusk or Night light),
+  with the cars' codes on tags in the team colour; Studio lays a white road with dark edges on the
+  faded map, with light labels, and its camera buttons, mini map and the enlarged view's tiles on
+  white. The F1 design's 3D map is unchanged.
 - **Studio design:** a third choice under Settings → Appearance → Design, calm and light: warm paper
   with white cards (warm charcoal in the dark theme), Geologica in sentence case, and ink black for
   what is chosen with red kept for what is live. On wider screens the pages are in a sidebar,

@@ -108,3 +108,27 @@ test('the track map’s options hide corner numbers and driver codes', async ({ 
   await page.keyboard.press('Escape');
   await expect(map.getByTestId('map-options-menu')).toHaveCount(0);
 });
+
+test('the 3D map in the newer designs: its switch beside the title, Studio’s controls on white', async ({
+  page,
+}) => {
+  await withMapbox(page);
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'gapline.settings',
+      JSON.stringify({ state: { design: 'studio', theme: 'light', map3d: true }, version: 4 }),
+    ),
+  );
+  await page.goto('/replays/demo-race?lap=6');
+  const map = page.getByTestId('panel-map');
+  await expect(map.getByTestId('track-map-3d')).toBeVisible();
+  // 2D and 3D in the panel's header, beside its title.
+  await expect(map.locator('.panel-head').getByTestId('map-3d-off')).toBeVisible();
+  // The camera's buttons in white with the chosen one in ink, as the design's other controls.
+  const cameras = map.locator('.map-camera-controls');
+  await expect(cameras).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.94)');
+  await expect(cameras.locator('button[aria-pressed="true"]')).toHaveCSS(
+    'background-color',
+    'rgb(24, 23, 28)',
+  );
+});
