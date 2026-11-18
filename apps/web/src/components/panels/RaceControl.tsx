@@ -122,7 +122,7 @@ export function RaceControl() {
               <li
                 key={m.id}
                 data-testid="rc-message"
-                className={`flex gap-2 border-b border-line/50 px-3 py-1.5 text-[0.8125rem] ${fresh ? 'flash-in' : ''} ${
+                className={`rc-message flex gap-2 border-b border-line/50 px-3 py-1.5 text-[0.8125rem] ${fresh ? 'flash-in' : ''} ${
                   kind === 'stewards' ? 'bg-s-warning/5' : ''
                 }`}
               >
@@ -136,7 +136,7 @@ export function RaceControl() {
                 <div className="min-w-0 flex-1">
                   {flag ? (
                     <span
-                      className="mr-1.5 inline-block rounded px-1 align-[1px] text-[0.5625rem] font-bold uppercase"
+                      className="rc-flag mr-1.5 inline-block rounded px-1 align-[1px] text-[0.5625rem] font-bold uppercase"
                       style={{ background: flag.bg, color: flag.fg }}
                     >
                       {m.Flag}

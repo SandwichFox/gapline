@@ -101,9 +101,9 @@ test('the Broadcast design: a compact session strip with the layouts as tabs', a
   await expect(root).not.toHaveAttribute('data-design');
   await picker.getByRole('radio', { name: 'Broadcast' }).click();
   await expect(root).toHaveAttribute('data-design', 'broadcast');
-  // Its own corners while the setting is left alone; the colour theme stays as it was.
+  // Its own corners while the setting is left alone, and on the default colours its near-black page.
   await expect(page.locator('#appearance')).toHaveCSS('border-radius', '12px');
-  expect(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--page').trim())).toBe('#15151e');
+  expect(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--page').trim())).toBe('#101015');
 
   await page.goto('/');
   await expect(page.getByTestId('panel-timing')).toBeVisible();
@@ -113,6 +113,12 @@ test('the Broadcast design: a compact session strip with the layouts as tabs', a
   await expect(tools.getByTestId('preset-select')).toBeHidden();
   await tools.getByRole('button', { name: 'Strategy' }).click();
   await expect(page.getByTestId('panel-wheel')).toBeVisible();
+  // The Wheel of Doom as the TV's graphic: the time lost in the pits as a wedge, the summary on top.
+  await expect(page.getByTestId('wheel-wedge')).toBeVisible();
+  const wheel = page.getByTestId('wheel-of-doom');
+  expect((await wheel.getByTestId('wheel-rejoin').boundingBox())!.y).toBeLessThan(
+    (await wheel.getByRole('img', { name: 'Wheel of Doom' }).boundingBox())!.y,
+  );
   // What did I miss? among the tools, opening as a menu rather than a line of the bar.
   const catchUp = tools.getByTestId('catch-up');
   await catchUp.locator('summary').click();
@@ -120,6 +126,71 @@ test('the Broadcast design: a compact session strip with the layouts as tabs', a
   await catchUp.locator('summary').click();
   // Smaller than the F1 design's bar with its line for What did I miss?
   expect((await bar.boundingBox())!.height).toBeLessThan(f1Height);
+  // The darker tools band reaches both edges of the session strip.
+  const barBox = (await bar.boundingBox())!;
+  const toolsBox = (await tools.boundingBox())!;
+  expect(Math.abs(toolsBox.x - barBox.x)).toBeLessThan(1);
+  expect(Math.abs(toolsBox.x + toolsBox.width - (barBox.x + barBox.width))).toBeLessThan(1);
+  // Sharing the view from the tools.
+  await expect(tools.getByTestId('share-link')).toBeVisible();
+  // Saving a layout is a first-class action and puts the cursor in the name field.
+  await tools.getByTestId('save-layout').click();
+  await expect(tools.getByRole('textbox', { name: 'Name for the current layout' })).toBeFocused();
+
+  // The site header: Live marked while on air, search opening the command palette, and the
+  // settings as a round button rather than among the pages.
+  const header = page.getByTestId('site-header');
+  await expect(header.getByTestId('nav-live-dot')).toBeVisible();
+  await expect(header.getByRole('navigation').getByRole('link', { name: 'Settings' })).toHaveCount(0);
+  await header.getByRole('button', { name: /Search/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(header.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
+
+  // The tower as the TV's: its views as tabs in the panel's header, compact rows, the top three's
+  // positions in white boxes, lap times as text rather than tiles.
+  await tools.getByRole('button', { name: 'Race' }).click();
+  const timing = page.getByTestId('panel-timing');
+  await expect(timing.locator('.panel-head').getByRole('tab', { name: 'Sectors' })).toBeVisible();
+  await expect(timing.getByTestId('tower-row').first()).toHaveCSS('height', '34px');
+  await expect(timing.locator('.pos-box[data-pos="1"]').first()).toHaveCSS(
+    'background-color',
+    'rgb(255, 255, 255)',
+  );
+  await expect(timing.locator('.pos-box[data-pos="4"]').first()).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
+  );
+  await expect(timing.getByTestId('sectors-bar').first()).toHaveCSS('transform', 'none');
+  // The drivers' photos stay, with the team's colour before them.
+  await expect(timing.locator('.tower-face').first()).toBeVisible();
+  // Other panels' views as tabs beside their titles too.
+  await expect(
+    page.getByTestId('panel-charts').locator('.panel-head').getByRole('tab', { name: 'Positions' }),
+  ).toBeVisible();
+  const radioTabs = page.getByTestId('panel-radio').locator('.panel-head');
+  await radioTabs.getByRole('tab', { name: 'Selected driver' }).click();
+  await expect(radioTabs.getByRole('tab', { name: 'Selected driver' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(timing.getByTestId('last-lap').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  // The map's controls beside its title, its cars' codes on tags in the team's colour.
+  const map = page.getByTestId('panel-map');
+  await expect(map.locator('.panel-head').getByTestId('map-options')).toBeVisible();
+  await expect(map.locator('.map-tag')).not.toHaveCount(0);
+
+  // Other pages: the heading over a line, podiums as rounded slabs, menus as capsules.
+  await page.goto('/replays');
+  await expect(page.getByTestId('top-bar')).toHaveCSS('border-bottom-width', '1px');
+  await expect(page.locator('.podium-card').first()).toHaveCSS('border-radius', '12px');
+  await expect(page.locator('.pill-select').first()).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+  // Pages headed by a card in the F1 design have the plain heading too, their badges as solid tags.
+  await page.goto('/settings');
+  const heading = page.locator('.page-top.hero-plain');
+  await expect(heading.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await expect(heading.locator('.hero-badge')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.accent-hero')).toHaveCount(0);
 
   // Kept across reloads; back to F1 takes it off the page.
   await page.reload();
@@ -143,4 +214,24 @@ test('the Broadcast design floats the tab bar on phones', async ({ page }) => {
   // Clear of the screen's edges and its bottom.
   expect(box.x).toBeGreaterThan(8);
   expect(844 - (box.y + box.height)).toBeGreaterThan(8);
+
+  // On Live, one panel at a time, picked from tabs.
+  await page.goto('/');
+  // Its session block stays short and every action remains in one horizontally scrollable strip.
+  expect((await page.locator('.broadcast-mobile-session').boundingBox())!.height).toBeLessThan(100);
+  const tools = page.getByTestId('session-tools');
+  await expect(tools).toHaveCSS('flex-wrap', 'nowrap');
+  expect((await tools.boundingBox())!.height).toBeLessThan(50);
+  const panels = page.getByTestId('panel-tabs');
+  await expect(panels.getByRole('tab', { name: 'Timing' })).toHaveAttribute('aria-selected', 'true');
+  for (const name of ['Timing', 'Map', 'Strategy', 'Radio', 'More'])
+    await expect(panels.getByRole('tab', { name, exact: true })).toBeVisible();
+  await expect(page.getByTestId('panel-timing')).toBeVisible();
+  await panels.getByRole('tab', { name: 'More', exact: true }).click();
+  const more = panels.getByRole('menu');
+  // The four primary panels are above; all nine others in the Race layout stay reachable here.
+  await expect(more.getByRole('menuitemradio')).toHaveCount(9);
+  await more.getByRole('menuitemradio', { name: 'Race control' }).click();
+  await expect(page.getByTestId('panel-raceControl')).toBeVisible();
+  await expect(page.getByTestId('panel-timing')).toHaveCount(0);
 });

@@ -18,7 +18,8 @@
     "more": "Plus",
     "game": "F1 25",
     "drivers": "Pilotes",
-    "teams": "Écuries"
+    "teams": "Écuries",
+    "search": "Rechercher"
   },
   "home": {
     "title": "Accueil",
@@ -667,6 +668,7 @@
     "override": "Perte au stand manuelle, en secondes",
     "reset": "Réinitialiser la perte au stand",
     "rejoinsAt": "P{{pos}}",
+    "rejoins": "{{tla}} ressort",
     "source": {
       "override": "manuelle",
       "observed": "mesurée",
@@ -764,6 +766,10 @@
       "minimal": "Minimal",
       "practice": "Essais",
       "game": "F1 25"
+    },
+    "mobile": {
+      "map": "Carte",
+      "radio": "Radio"
     },
     "done": "Terminé",
     "customize": "Personnaliser",

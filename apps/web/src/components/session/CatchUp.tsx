@@ -1,11 +1,11 @@
 import { keyMoments, visibleMoments } from '@gapline/core';
 import { Rewind } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { connection } from '../../lib/session/connection';
 import { usePlaybackNow } from '../../lib/session/hooks';
 import { useSettings } from '../../lib/ui/settings';
-import { useSession } from '../../lib/session/store';
+import { playbackNow, useSession } from '../../lib/session/store';
 import { Battles } from '../panels/Battles';
 import { momentText } from './KeyMoments';
 
@@ -25,6 +25,18 @@ export function CatchUp() {
   // Build from the viewer's reduced state, never from the final recording or wall clock.
   const moments = useMemo(() => (open ? keyMoments(state) : []), [state, open]);
   const recent = visibleMoments(moments, now, minutes * 60_000).sort((a, b) => a.knownAt! - b.knownAt!);
+  // As a menu, its button counts what it would show; worked out every few seconds, not per update.
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!menu) return;
+    const update = () =>
+      setCount(
+        visibleMoments(keyMoments(useSession.getState().state), playbackNow(), minutes * 60_000).length,
+      );
+    update();
+    const id = setInterval(update, 10_000);
+    return () => clearInterval(id);
+  }, [menu, minutes]);
   return (
     <details
       className={menu ? 'catch-up-menu relative' : 'mt-2 rounded-md border border-line p-2'}
@@ -41,6 +53,14 @@ export function CatchUp() {
       >
         {menu ? <Rewind size={13} aria-hidden /> : null}
         {t('briefing.title')}
+        {menu && count > 0 ? (
+          <span
+            data-testid="catch-up-count"
+            className="rounded-full bg-accent px-1.5 text-[0.625rem] leading-4 font-bold text-white tabular"
+          >
+            {count}
+          </span>
+        ) : null}
       </summary>
       {open ? (
         <div

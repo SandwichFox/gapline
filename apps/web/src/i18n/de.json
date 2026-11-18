@@ -18,7 +18,8 @@
     "more": "Mehr",
     "game": "F1 25",
     "drivers": "Fahrer",
-    "teams": "Teams"
+    "teams": "Teams",
+    "search": "Suche"
   },
   "home": {
     "title": "Start",
@@ -667,6 +668,7 @@
     "override": "Boxenverlust manuell in Sekunden",
     "reset": "Boxenverlust zurücksetzen",
     "rejoinsAt": "P{{pos}}",
+    "rejoins": "{{tla}} kommt zurück",
     "source": {
       "override": "manuell",
       "observed": "gemessen",
@@ -764,6 +766,10 @@
       "minimal": "Minimal",
       "practice": "Training",
       "game": "F1 25"
+    },
+    "mobile": {
+      "map": "Karte",
+      "radio": "Funk"
     },
     "done": "Fertig",
     "customize": "Anpassen",

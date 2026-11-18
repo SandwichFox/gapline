@@ -60,6 +60,11 @@ export interface ColumnContext {
   /** Latest car data sample of a driver at playback time. */
   car: (num: string) => CarSample | undefined;
   qualifying?: QualiProjection;
+  /**
+   * The Broadcast design: the driver's photo, code, number and status on one line (a wider column)
+   * and the last lap as plain text (a narrower one).
+   */
+  broadcast?: boolean;
 }
 
 // Position and driver stay in view when the tower scrolls sideways on a narrow screen. The rows
@@ -91,7 +96,7 @@ function leadColumns(c: ColumnContext): Column[] {
     {
       id: 'driver',
       header: c.t('tower.driver'),
-      width: '9.2rem',
+      width: c.broadcast ? '10.5rem' : '9.2rem',
       pin: PIN_DRIVER,
       cell: (r) => (
         <DriverCell
@@ -135,7 +140,7 @@ const qualiColumn = (p: number): Column => ({
 const lastLapColumn = (c: ColumnContext): Column => ({
   id: 'last',
   header: c.t('tower.last'),
-  width: '4.8rem',
+  width: c.broadcast ? '4.2rem' : '4.8rem',
   align: 'center',
   cell: (r) => <LastLapCell row={r} />,
 });

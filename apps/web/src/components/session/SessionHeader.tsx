@@ -6,6 +6,7 @@ import {
   selectWeather,
   weatherCondition,
 } from '@gapline/core';
+import { ChevronRight } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveWeather } from '../../lib/data/api';
@@ -23,7 +24,16 @@ import { WeatherIcon } from '../ui/WeatherIcon';
  * where there is room, and below them what `below` brings (the replay player). The Broadcast design
  * makes it a compact strip: the session and its numbers on the first line, the tools on a second.
  */
-export function SessionHeader({ right, below }: { right?: ReactNode; below?: ReactNode }) {
+export function SessionHeader({
+  right,
+  below,
+  aside,
+}: {
+  right?: ReactNode;
+  below?: ReactNode;
+  /** Ends the first line of the Broadcast strip (the data source); leads the tools otherwise. */
+  aside?: ReactNode;
+}) {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
   const mode = useSession((s) => s.mode);
@@ -42,28 +52,59 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
   const isGame = useIsGame();
   const sky = useLiveWeather(mode === 'live' && !isGame).data?.current;
   const condition = weather?.rainfall ? 'rain' : weatherCondition(sky?.code);
+  const badge =
+    mode === 'live' && ended ? (
+      <span
+        data-testid="ended-badge"
+        className="rounded bg-surface-3 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-ink-2 uppercase"
+      >
+        {t('header.ended')}
+      </span>
+    ) : mode === 'live' ? (
+      <span className="session-badge inline-flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-white uppercase">
+        <span className="live-dot size-1.5 animate-pulse rounded-full bg-white" />
+        {t('header.live')}
+      </span>
+    ) : mode === 'replay' ? (
+      <span className="session-badge rounded bg-surface-3 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-ink-2 uppercase">
+        {t('header.replay')}
+      </span>
+    ) : null;
 
   return (
     <TopBar testId="session-header" bar className={strip ? 'session-strip' : ''}>
-      <div className={`min-w-0 max-md:flex-1 ${strip ? 'lg:flex lg:items-baseline lg:gap-3' : ''}`}>
+      {strip ? (
+        <div className="broadcast-mobile-session flex w-full flex-col gap-1 lg:hidden">
+          <div className="flex min-w-0 items-center gap-2">
+            {badge}
+            <span className="truncate text-xs font-semibold text-ink-2">
+              {h.qualiPart
+                ? `${t('header.part')} Q${h.qualiPart}`
+                : `${t('header.lap')} ${h.lap ?? '–'}${h.totalLaps ? ` / ${h.totalLaps}` : ''}`}
+            </span>
+            {remaining !== undefined ? (
+              <span className="text-xs font-semibold text-ink-2 tabular">· {formatClock(remaining)}</span>
+            ) : null}
+            {aside ? <div className="ml-auto shrink-0">{aside}</div> : null}
+          </div>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <h1 className="truncate text-xl leading-none">{h.meeting ?? t('header.noSession')}</h1>
+            <ChevronRight size={17} className="shrink-0 text-ink-3" aria-hidden />
+          </div>
+          <div className="flex min-w-0 items-center gap-2">
+            <p className="min-w-0 flex-1 truncate text-xs text-ink-2">
+              {[h.session, h.circuit].filter(Boolean).join(' · ')}
+            </p>
+            {ended ? null : <TrackStatusPill code={h.trackStatus} />}
+          </div>
+        </div>
+      ) : null}
+
+      <div
+        className={`min-w-0 max-md:flex-1 ${strip ? 'max-lg:hidden lg:flex lg:items-baseline lg:gap-3' : ''}`}
+      >
         <div className="flex items-center gap-2">
-          {mode === 'live' && ended ? (
-            <span
-              data-testid="ended-badge"
-              className="rounded bg-surface-3 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-ink-2 uppercase"
-            >
-              {t('header.ended')}
-            </span>
-          ) : mode === 'live' ? (
-            <span className="inline-flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-white uppercase">
-              <span className="size-1.5 animate-pulse rounded-full bg-white" />
-              {t('header.live')}
-            </span>
-          ) : mode === 'replay' ? (
-            <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-ink-2 uppercase">
-              {t('header.replay')}
-            </span>
-          ) : null}
+          {badge}
           <h1 className="truncate leading-tight">{h.meeting ?? t('header.noSession')}</h1>
           {game ? (
             <span
@@ -84,7 +125,11 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
       {/* The numbers fill the rest of the line, scrolling sideways when they don't fit; on narrower
           screens they get a line of their own. */}
       <BarDivider from="lg" />
-      <div className="bar-scroll scroll-thin flex items-center gap-x-5 overflow-x-auto max-lg:order-1 max-lg:w-full lg:min-w-0 lg:flex-1">
+      <div
+        className={`bar-scroll scroll-thin flex items-center gap-x-5 overflow-x-auto max-lg:order-1 max-lg:w-full lg:min-w-0 lg:flex-1 ${
+          strip ? 'max-lg:hidden' : ''
+        }`}
+      >
         {ended ? null : <TrackStatusPill code={h.trackStatus} />}
 
         <Stat label={h.qualiPart ? t('header.part') : t('header.lap')} kind="lap">
@@ -122,7 +167,21 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
           </Stat>
         ) : null}
 
-        {weather ? (
+        {weather && strip ? (
+          // The strip has the room for the two temperatures as numbers of their own.
+          <>
+            <Stat label={t('weather.track')}>
+              <span className="inline-flex items-center gap-1.5 align-top">
+                {mode === 'live' && !game ? <WeatherIcon condition={condition} size={14} /> : null}
+                {formatTemp(weather.trackTemp, tempUnit)}
+              </span>
+            </Stat>
+            <Stat label={t('weather.air')}>
+              {formatTemp(weather.airTemp, tempUnit)}
+              {weather.rainfall ? <span className="ml-1.5 text-t-pit">{t('weather.rain')}</span> : null}
+            </Stat>
+          </>
+        ) : weather ? (
           <Stat label={t('header.trackAir')}>
             {/* On the line's top: on its baseline the icon would make the line taller. */}
             <span className="inline-flex items-center gap-1.5 align-top">
@@ -137,6 +196,9 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
         ) : null}
       </div>
 
+      {strip && aside ? (
+        <div className="session-aside hidden shrink-0 items-center lg:ml-auto lg:flex">{aside}</div>
+      ) : null}
       {strip ? null : <BarDivider className="md:ml-auto" />}
       <div
         data-testid="session-tools"
@@ -146,9 +208,10 @@ export function SessionHeader({ right, below }: { right?: ReactNode; below?: Rea
             : 'max-md:order-1 max-md:w-full max-md:border-t max-md:border-line max-md:pt-2.5'
         }`}
       >
+        {strip ? null : aside}
         {right}
       </div>
-      <div className="order-2 w-full empty:hidden">{below}</div>
+      <div className="session-player order-2 w-full empty:hidden">{below}</div>
     </TopBar>
   );
 }

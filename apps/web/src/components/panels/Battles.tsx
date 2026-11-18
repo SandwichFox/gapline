@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
+import { TeamBar } from '../ui/HeadTabs';
 import { Empty } from '../ui/Panel';
 import { LiveFace } from '../driver/LiveFace';
 
@@ -25,6 +26,7 @@ export function Battles() {
         onClick={() => select(num)}
         className="inline-flex items-center gap-1.5 font-bold hover:underline"
       >
+        <TeamBar color={r?.color} />
         <LiveFace row={r} />
         {r?.tla ?? num}
       </button>

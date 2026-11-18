@@ -28,7 +28,8 @@ import { carFrameClock, useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
 import { MapDriverOverlay } from './MapDriverOverlay';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
-import { Empty } from '../ui/Panel';
+import { useHeadSlot } from '../ui/HeadTabs';
+import { Empty, InPanelHead } from '../ui/Panel';
 
 // mapbox-gl is large: it loads only once someone switches the map to 3D.
 const TrackMap3D = lazy(() => import('./TrackMap3D'));
@@ -78,6 +79,8 @@ export function TrackMap(props: TrackMapProps = {}) {
   const rows = useMemo(() => selectDriverRows(state), [state]);
   const selected = useUi((s) => s.selected);
   const select = useUi((s) => s.select);
+  // The Broadcast design has the map's controls in the panel's header, beside its title.
+  const head = useHeadSlot();
 
   useEffect(() => {
     if (!expanded) return;
@@ -101,7 +104,7 @@ export function TrackMap(props: TrackMapProps = {}) {
       {expanded ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
     </button>
   );
-  if (!expanded) return <TrackMapView {...props} extra={toggle} />;
+  if (!expanded) return <TrackMapView {...props} extra={toggle} head={head} />;
   return (
     <>
       <Empty>
@@ -115,9 +118,9 @@ export function TrackMap(props: TrackMapProps = {}) {
           aria-modal="true"
           aria-label={t('panels.map')}
           data-testid="map-expanded"
-          className="fixed inset-0 z-50 bg-page p-3"
+          className="map-expanded fixed inset-0 z-50 bg-page p-3"
         >
-          <div className="relative size-full overflow-hidden rounded-panel border border-line bg-surface-1">
+          <div className="map-expanded-surface relative size-full overflow-hidden rounded-panel border border-line bg-surface-1">
             <div className="absolute inset-0">
               <TrackMapView {...props} extra={toggle} />
             </div>
@@ -137,9 +140,12 @@ function TrackMapView({
   zones: withZones = true,
   allow3d = false,
   extra,
+  head,
 }: TrackMapProps & {
   /** More map controls, beside the 2D/3D switch. */
   extra?: ReactNode;
+  /** The panel's header, to put the controls in rather than over the map. */
+  head?: HTMLElement | null;
 }) {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
@@ -155,6 +161,10 @@ function TrackMapView({
   const codesSetting = useSettings((s) => s.mapCodes);
   const showCorners = !allow3d || cornersSetting;
   const showCodes = labels && (!allow3d || codesSetting);
+  // The Broadcast design's map, after its mockup: a wider band with a dark line down it, the zones
+  // dashed along the line, tags in the team's colour that keep clear of each other. In the
+  // dashboard only: the stream overlay keeps its own look.
+  const tv = useSettings((st) => st.design === 'broadcast') && allow3d;
   const zones = withZones && geometry ? zoneData : undefined;
   const yellow = useMemo(() => selectYellowSectors(state), [state]);
   const rows = useMemo(() => selectDriverRows(state), [state]);
@@ -184,6 +194,8 @@ function TrackMapView({
     [geometry, segments.length, circuit.data],
   );
   const dots = useRef(new Map<string, SVGGElement>());
+  // Broadcast: each car's tag, moved above or below its dot to keep clear of the others.
+  const tags = useRef(new Map<string, SVGGElement>());
   const svgRef = useRef<SVGSVGElement>(null);
 
   // Move car dots on every animation frame, interpolating just behind the newest samples.
@@ -194,6 +206,9 @@ function TrackMapView({
     let raf = 0;
     let drawn = -Infinity;
     const placed = new WeakMap<SVGGElement, string>();
+    const tagAt = new Map<string, number>();
+    // What the tags are (shown or not, their size): placed again when it changes, even standing still.
+    let tagsWere = '';
     const renderTime = carFrameClock();
     const frame = (ts: number) => {
       raf = win.requestAnimationFrame(frame);
@@ -203,20 +218,31 @@ function TrackMapView({
       const renderT = renderTime(ts);
       if (renderT === undefined) return;
       const { telemetry } = useSession.getState();
+      const where = new Map<string, [number, number]>();
+      let moved = false;
       for (const [num, el] of dots.current) {
         const p = interpolatePosSmooth(telemetry.pos.get(num) ?? [], renderT);
         const [x, y] = p ? geometry.project(p.x, p.y) : [];
+        if (p) where.set(num, [x!, y!]);
         // Only what changed: a paused replay or a car standing still costs nothing.
         const at = p ? `translate(${x!.toFixed(1)} ${y!.toFixed(1)})` : '';
         if (at === placed.get(el)) continue;
+        moved = true;
         placed.set(el, at);
         el.style.display = at ? '' : 'none';
         if (at) el.setAttribute('transform', at);
       }
+      if (tv) {
+        let tagsNow = '';
+        for (const [num, el] of tags.current)
+          tagsNow += `${num}:${el.getAttribute('display')}:${el.dataset.h};`;
+        if (moved || tagsNow !== tagsWere) placeTags(tags.current, where, tagAt);
+        tagsWere = tagsNow;
+      }
     };
     raf = win.requestAnimationFrame(frame);
     return () => win.cancelAnimationFrame(raf);
-  }, [geometry, maxFps, show3d]);
+  }, [geometry, maxFps, show3d, tv]);
 
   // Game sessions: the map appears once the cars have driven most of a lap.
   if (circuit.game && !geometry) return <Empty>{t('game.learningTrack')}</Empty>;
@@ -224,7 +250,13 @@ function TrackMapView({
   if (circuit.isLoading) return <Empty>{t('common.loading')}</Empty>;
   if (!geometry) return <Empty>{t('map.unavailable')}</Empty>;
 
-  const toggle3d = allow3d ? <MapControls on={show3d} can3d={can3d} extra={extra} /> : null;
+  const toggle3d = !allow3d ? null : head ? (
+    <InPanelHead head={head}>
+      <MapControls on={show3d} can3d={can3d} extra={extra} inHead />
+    </InPanelHead>
+  ) : (
+    <MapControls on={show3d} can3d={can3d} extra={extra} />
+  );
   if (show3d && circuit.data)
     return (
       <div className="relative h-full min-h-[280px]">
@@ -257,7 +289,24 @@ function TrackMapView({
     );
 
   const s = geometry.size;
-  const trackColor = (status && STATUS_STROKE[status]) || 'var(--map-track, var(--ink-3))';
+  // A safety car, VSC or red flag colours the track; on Broadcast's wider band, its edges.
+  const statusColor = status ? STATUS_STROKE[status] : undefined;
+  const trackColor = (!tv && statusColor) || 'var(--map-track, var(--ink-3))';
+  const casingColor = (tv && statusColor) || 'var(--map-casing, var(--surface-3))';
+  const zoneBands = zones?.zones.map(([from, to], i) => (
+    <path
+      key={i}
+      data-testid="map-zone"
+      d={pathOf(lapSpan(geometry, from, to))}
+      fill="none"
+      stroke={ZONE}
+      strokeOpacity={tv ? 0.9 : 0.75}
+      strokeWidth={s * (tv ? 0.011 : 0.026)}
+      strokeDasharray={tv ? `${s * 0.014} ${s * 0.011}` : undefined}
+      strokeLinecap="butt"
+    />
+  ));
+  const yellowSectors = [...yellow.keys()].sort((a, b) => a - b);
 
   return (
     <div className="relative h-full min-h-[280px]" data-testid="track-map">
@@ -272,34 +321,22 @@ function TrackMapView({
           className="map-casing"
           d={pathOf(geometry.track, true)}
           fill="none"
-          stroke="var(--map-casing, var(--surface-3))"
-          strokeWidth={s * 0.022}
+          stroke={casingColor}
+          strokeWidth={s * (tv ? 0.034 : 0.022)}
           strokeLinejoin="round"
           strokeLinecap="round"
         />
-        {zones && showZones
-          ? zones.zones.map(([from, to], i) => (
-              <path
-                key={i}
-                data-testid="map-zone"
-                d={pathOf(lapSpan(geometry, from, to))}
-                fill="none"
-                stroke={ZONE}
-                strokeOpacity={0.75}
-                strokeWidth={s * 0.026}
-                strokeLinecap="butt"
-              />
-            ))
-          : null}
+        {zones && showZones && !tv ? zoneBands : null}
         <path
           className="map-track"
           d={pathOf(geometry.track, true)}
           fill="none"
           stroke={trackColor}
-          strokeWidth={s * 0.009}
+          strokeWidth={s * (tv ? 0.017 : 0.009)}
           strokeLinejoin="round"
           strokeLinecap="round"
         />
+        {zones && showZones && tv ? zoneBands : null}
         {sectors
           .filter((sec) => yellow.has(sec.number))
           .map((sec) => (
@@ -308,7 +345,8 @@ function TrackMapView({
               d={pathOf(sec.points)}
               fill="none"
               stroke="var(--s-warning)"
-              strokeWidth={s * (yellow.get(sec.number) === 'double' ? 0.016 : 0.012)}
+              strokeWidth={s * (yellow.get(sec.number) === 'double' ? 0.016 : 0.012) * (tv ? 3 : 1)}
+              strokeOpacity={tv ? 0.55 : 1}
               strokeLinecap="round"
             >
               <title>{t('map.yellowSector', { n: sec.number })}</title>
@@ -325,7 +363,7 @@ function TrackMapView({
               fill="none"
               stroke={SEGMENT_STROKE[color]}
               strokeOpacity={color === 'none' ? 0.6 : 1}
-              strokeWidth={s * 0.009}
+              strokeWidth={s * (tv ? 0.017 : 0.009)}
               strokeDasharray={color === 'none' ? `${s * 0.008} ${s * 0.01}` : undefined}
               strokeLinecap="butt"
             />
@@ -337,7 +375,7 @@ function TrackMapView({
           y1={geometry.startFinish[0][1]}
           x2={geometry.startFinish[1][0]}
           y2={geometry.startFinish[1][1]}
-          stroke="var(--ink-1)"
+          stroke={tv ? 'var(--accent)' : 'var(--ink-1)'}
           strokeWidth={s * 0.007}
         >
           <title>{t('map.startFinish')}</title>
@@ -347,7 +385,7 @@ function TrackMapView({
               ...zones.detection.map((f) => ({ f, kind: 'detection' as const })),
               ...zones.activation.map((f) => ({ f, kind: 'activation' as const })),
             ].map(({ f, kind }, i) => {
-              const [a, b] = crossMark(geometry, f, s * 0.022);
+              const [a, b] = crossMark(geometry, f, s * (tv ? 0.034 : 0.022));
               return (
                 <line
                   key={`${kind}${i}`}
@@ -390,7 +428,11 @@ function TrackMapView({
           .filter((r) => !r.retired)
           .map((r) => {
             const isSel = selected === r.num;
-            const radius = s * (isSel || highlight.includes(r.tla) ? 0.016 : 0.012);
+            const radius = s * (isSel || highlight.includes(r.tla) ? 0.016 : 0.012) * (tv ? 1.25 : 1);
+            // Cars in the pits stand in a crowd: their names would only pile up.
+            const coded = (showCodes && !r.inPit) || isSel;
+            const tagW = s * (isSel ? 0.088 : 0.076);
+            const tagH = s * (isSel ? 0.04 : 0.034);
             return (
               <g
                 key={r.num}
@@ -406,23 +448,56 @@ function TrackMapView({
                 <circle
                   r={radius}
                   fill={teamColor(r.color.slice(1))}
-                  stroke="var(--surface-1)"
-                  strokeWidth={s * 0.004}
+                  stroke={tv ? (isSel ? 'var(--ink-1)' : '#0b0b0f') : 'var(--surface-1)'}
+                  strokeWidth={s * (tv && isSel ? 0.006 : 0.004)}
                 />
-                <text
-                  // Cars in the pits stand in a crowd: their names would only pile up.
-                  display={(showCodes && !r.inPit) || isSel ? undefined : 'none'}
-                  x={radius * 1.4}
-                  y={-radius * 1.2}
-                  fontSize={s * (isSel ? 0.032 : 0.026)}
-                  fontWeight={700}
-                  fill="var(--ink-1)"
-                  stroke="var(--surface-1)"
-                  strokeWidth={s * 0.006}
-                  paintOrder="stroke"
-                >
-                  {r.tla}
-                </text>
+                {tv ? (
+                  <g
+                    ref={(el) => {
+                      if (el) tags.current.set(r.num, el);
+                      else tags.current.delete(r.num);
+                    }}
+                    className="map-tag"
+                    display={coded ? undefined : 'none'}
+                    data-w={tagW}
+                    data-h={tagH}
+                    data-r={radius}
+                    transform={`translate(0 ${-(radius + s * 0.008 + tagH / 2)})`}
+                  >
+                    <rect
+                      x={-tagW / 2}
+                      y={-tagH / 2}
+                      width={tagW}
+                      height={tagH}
+                      rx={s * 0.006}
+                      fill={teamColor(r.color.slice(1))}
+                    />
+                    <text
+                      y={s * 0.001}
+                      fontSize={s * (isSel ? 0.029 : 0.025)}
+                      fontWeight={800}
+                      fill="#0b0b0f"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                    >
+                      {r.tla}
+                    </text>
+                  </g>
+                ) : (
+                  <text
+                    display={coded ? undefined : 'none'}
+                    x={radius * 1.4}
+                    y={-radius * 1.2}
+                    fontSize={s * (isSel ? 0.032 : 0.026)}
+                    fontWeight={700}
+                    fill="var(--ink-1)"
+                    stroke="var(--surface-1)"
+                    strokeWidth={s * 0.006}
+                    paintOrder="stroke"
+                  >
+                    {r.tla}
+                  </text>
+                )}
               </g>
             );
           })}
@@ -446,8 +521,8 @@ function TrackMapView({
           )}
         </div>
       ) : null}
-      {zones && (zones.zones.length || zones.detection.length) ? (
-        <ZoneLegend zones={zones} shown={showZones} />
+      {(zones && (zones.zones.length || zones.detection.length)) || (tv && yellowSectors.length) ? (
+        <ZoneLegend zones={zones} shown={showZones} tv={tv} yellow={tv ? yellowSectors : []} />
       ) : null}
       {toggle3d}
       {capabilities && !capabilities.positions ? (
@@ -460,28 +535,48 @@ function TrackMapView({
 }
 
 /** Switches the track map between 2D and 3D, with the map's options and any `extra` controls beside. */
-function MapControls({ on, can3d, extra }: { on: boolean; can3d: boolean; extra?: ReactNode }) {
+function MapControls({
+  on,
+  can3d,
+  extra,
+  inHead = false,
+}: {
+  on: boolean;
+  can3d: boolean;
+  extra?: ReactNode;
+  inHead?: boolean;
+}) {
   const { t } = useTranslation();
   const set = useSettings((s) => s.set);
   return (
-    <div className={`absolute top-2 ${on ? 'right-12' : 'right-2'} z-10`}>
+    <div
+      className={
+        inHead
+          ? 'map-controls-head relative'
+          : `map-controls absolute top-2 ${on ? 'right-12' : 'right-2'} z-10`
+      }
+    >
       <div
         role="group"
         aria-label={t('map.threeD.view')}
         className="flex overflow-hidden rounded bg-surface-2/90 text-[0.6875rem] font-semibold"
       >
-        {(can3d ? ([false, true] as const) : []).map((three) => (
-          <button
-            key={String(three)}
-            type="button"
-            aria-pressed={on === three}
-            data-testid={three ? 'map-3d-on' : 'map-3d-off'}
-            onClick={() => set({ map3d: three })}
-            className={`px-2 py-0.5 ${on === three ? 'bg-ink-1 text-surface-1' : 'text-ink-1 hover:bg-surface-3'}`}
-          >
-            {three ? '3D' : '2D'}
-          </button>
-        ))}
+        {can3d ? (
+          <span className="map-3d-seg flex">
+            {([false, true] as const).map((three) => (
+              <button
+                key={String(three)}
+                type="button"
+                aria-pressed={on === three}
+                data-testid={three ? 'map-3d-on' : 'map-3d-off'}
+                onClick={() => set({ map3d: three })}
+                className={`px-2 py-0.5 ${on === three ? 'bg-ink-1 text-surface-1' : 'text-ink-1 hover:bg-surface-3'}`}
+              >
+                {three ? '3D' : '2D'}
+              </button>
+            ))}
+          </span>
+        ) : null}
         <MapOptions three={on} />
         {extra}
       </div>
@@ -574,20 +669,43 @@ function MapOptions({ three }: { three: boolean }) {
 }
 
 /** What the zone marks are, and a switch to hide them; published ones are marked approximate. */
-function ZoneLegend({ zones, shown }: { zones: TrackZones; shown: boolean }) {
+function ZoneLegend({
+  zones,
+  shown,
+  tv = false,
+  yellow = [],
+}: {
+  zones?: TrackZones;
+  shown: boolean;
+  /** The Broadcast design's: plain at the bottom left, the zones' swatch dashed as on the map. */
+  tv?: boolean;
+  /** Marshal sectors under a yellow flag. */
+  yellow?: number[];
+}) {
   const { t } = useTranslation();
   const set = useSettings((s) => s.set);
-  const zoneLabel = t(zones.kind === 'drs' ? 'map.zones.drs' : 'map.zones.straight');
+  const zoneLabel = t(zones && zones.kind !== 'drs' ? 'map.zones.straight' : 'map.zones.drs');
   return (
     <div
       data-testid="map-zone-legend"
-      className="map-zone-legend absolute right-2 bottom-2 flex max-w-[calc(100%-1rem)] flex-wrap items-center justify-end gap-x-2.5 gap-y-1 rounded bg-surface-2/90 px-2 py-1 text-[0.6875rem] text-ink-2"
+      className={
+        tv
+          ? 'map-zone-legend absolute bottom-2.5 left-4 flex max-w-[calc(100%-2rem)] flex-wrap items-center gap-x-3 gap-y-1 text-[0.71875rem] text-ink-3'
+          : 'map-zone-legend absolute right-2 bottom-2 flex max-w-[calc(100%-1rem)] flex-wrap items-center justify-end gap-x-2.5 gap-y-1 rounded bg-surface-2/90 px-2 py-1 text-[0.6875rem] text-ink-2'
+      }
     >
-      {shown ? (
+      {zones && shown ? (
         <>
           {zones.zones.length ? (
             <span className="inline-flex items-center gap-1">
-              <span className="h-1.5 w-3 rounded-sm" style={{ background: ZONE }} />
+              <span
+                className={tv ? 'h-[3px] w-3.5' : 'h-1.5 w-3 rounded-sm'}
+                style={{
+                  background: tv
+                    ? `repeating-linear-gradient(90deg, ${ZONE} 0 5px, transparent 5px 8px)`
+                    : ZONE,
+                }}
+              />
               {zoneLabel}
             </span>
           ) : null}
@@ -610,15 +728,69 @@ function ZoneLegend({ zones, shown }: { zones: TrackZones; shown: boolean }) {
           ) : null}
         </>
       ) : null}
-      <button
-        type="button"
-        aria-pressed={shown}
-        data-testid="map-zones-toggle"
-        onClick={() => set({ mapZones: !shown })}
-        className="rounded px-1 font-semibold text-ink-1 hover:bg-surface-3"
-      >
-        {shown ? t('map.zones.hide') : t('map.zones.show', { what: zoneLabel })}
-      </button>
+      {yellow.map((n) => (
+        <span key={n} className="inline-flex items-center gap-1" data-testid="map-yellow-legend">
+          <span className="h-[3px] w-3.5" style={{ background: 'var(--s-warning)' }} />
+          {t('map.yellowSector', { n })}
+        </span>
+      ))}
+      {zones && (zones.zones.length || zones.detection.length) ? (
+        <button
+          type="button"
+          aria-pressed={shown}
+          data-testid="map-zones-toggle"
+          onClick={() => set({ mapZones: !shown })}
+          className={
+            tv
+              ? 'rounded px-1 font-semibold text-ink-2 hover:text-ink-1'
+              : 'rounded px-1 font-semibold text-ink-1 hover:bg-surface-3'
+          }
+        >
+          {shown ? t('map.zones.hide') : t('map.zones.show', { what: zoneLabel })}
+        </button>
+      ) : null}
     </div>
   );
+}
+
+/**
+ * Puts each car's tag above its dot, or below it, or a step further out, wherever it clears the tags
+ * placed before it (the cars in race order); a tag that fits nowhere is hidden. A tag stays on its
+ * side while that is clear, so it doesn't flip back and forth as cars pass.
+ */
+function placeTags(
+  tags: Map<string, SVGGElement>,
+  where: Map<string, [number, number]>,
+  last: Map<string, number>,
+) {
+  const placed: { x: number; y: number; w: number; h: number }[] = [];
+  for (const [num, el] of tags) {
+    const at = where.get(num);
+    if (!at || el.getAttribute('display') === 'none') {
+      last.delete(num);
+      continue;
+    }
+    const w = Number(el.dataset.w);
+    const h = Number(el.dataset.h);
+    const r = Number(el.dataset.r);
+    const near = r + h * 0.25 + h / 2;
+    const options = [-near, near, -near - h * 1.1, near + h * 1.1];
+    const before = last.get(num);
+    if (before !== undefined) options.unshift(before);
+    const dy = options.find(
+      (d) =>
+        !placed.some(
+          (p) => Math.abs(p.x - at[0]) < (p.w + w) / 2 && Math.abs(p.y - (at[1] + d)) < (p.h + h) / 2,
+        ),
+    );
+    el.style.visibility = dy === undefined ? 'hidden' : '';
+    if (dy === undefined) {
+      last.delete(num);
+      continue;
+    }
+    placed.push({ x: at[0], y: at[1] + dy, w, h });
+    const transform = `translate(0 ${dy.toFixed(1)})`;
+    if (el.getAttribute('transform') !== transform) el.setAttribute('transform', transform);
+    last.set(num, dy);
+  }
 }
