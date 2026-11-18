@@ -39,6 +39,12 @@ export interface Settings extends Appearance {
   theme: ThemeId;
   /** The F1 design or another (designs.ts); the colour theme applies to every design. */
   design: DesignId;
+  /**
+   * A custom design laid over `design` (customDesigns.ts): `server:<id>` or `local:<id>`. Not
+   * made or checked by Gapline; `customDesignConsent` is the user's yes to that, asked once.
+   */
+  customDesign?: string;
+  customDesignConsent: boolean;
   language: 'auto' | Language;
   timeZone: 'local' | 'track';
   speedUnit: 'kmh' | 'mph';
@@ -114,12 +120,17 @@ export const DEFAULT_COLUMNS: Record<ColumnId, boolean> = {
   theoBest: false,
 };
 
+/** A custom design's key as customDesigns.ts writes it. */
+const isCustomKey = (value: unknown): value is string =>
+  typeof value === 'string' && /^(server|local):[a-z0-9][a-z0-9_-]{0,63}$/.test(value);
+
 export const useSettings = create<Settings>()(
   persist(
     (set, get) => ({
       ...DEFAULT_APPEARANCE,
       theme: 'dark',
       design: DEFAULT_DESIGN,
+      customDesignConsent: false,
       language: 'auto',
       timeZone: 'local',
       speedUnit: 'kmh',
@@ -182,7 +193,8 @@ export const useSettings = create<Settings>()(
         const p = (persisted ?? {}) as Partial<Settings>;
         // A design this version doesn't know (one removed, or from a newer version) is the F1 design.
         const design = isDesign(p.design) ? p.design : DEFAULT_DESIGN;
-        return { ...current, ...p, design, columns: { ...DEFAULT_COLUMNS, ...p.columns } };
+        const customDesign = isCustomKey(p.customDesign) ? p.customDesign : undefined;
+        return { ...current, ...p, design, customDesign, columns: { ...DEFAULT_COLUMNS, ...p.columns } };
       },
     },
   ),

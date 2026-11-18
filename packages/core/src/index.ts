@@ -31,3 +31,4 @@ export * from './analysis/gameprogress';
 export * from './season/profile';
 export * from './season/compare';
 export * from './season/seasonpits';
+export * from './designs/custom';
