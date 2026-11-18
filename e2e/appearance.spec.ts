@@ -162,6 +162,18 @@ test('the Broadcast design: a compact session strip with the layouts as tabs', a
     'rgba(0, 0, 0, 0)',
   );
   await expect(timing.getByTestId('sectors-bar').first()).toHaveCSS('transform', 'none');
+  // The drivers' photos stay, with the team's colour before them.
+  await expect(timing.locator('.tower-face').first()).toBeVisible();
+  // Other panels' views as tabs beside their titles too.
+  await expect(
+    page.getByTestId('panel-charts').locator('.panel-head').getByRole('tab', { name: 'Positions' }),
+  ).toBeVisible();
+  const radioTabs = page.getByTestId('panel-radio').locator('.panel-head');
+  await radioTabs.getByRole('tab', { name: 'Selected driver' }).click();
+  await expect(radioTabs.getByRole('tab', { name: 'Selected driver' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   await expect(timing.getByTestId('last-lap').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   // The map's controls beside its title, its cars' codes on tags in the team's colour.
   const map = page.getByTestId('panel-map');
