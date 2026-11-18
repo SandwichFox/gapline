@@ -81,25 +81,32 @@ export function RaceControl() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-1 border-b border-line px-2 py-1.5">
-        {filters.map((f) => (
-          <Chip key={f} active={filter === f} onClick={() => setFilter(f)}>
-            {t(`rc.filter.${f}`)}
-          </Chip>
-        ))}
-        <Chip active={!rcHideBlue} onClick={() => set({ rcHideBlue: !rcHideBlue })} title={t('rc.blueTitle')}>
-          {t('rc.blue')}
-        </Chip>
-        {german ? (
+      <div className="rc-filters flex flex-wrap items-center gap-1 border-b border-line px-2 py-1.5">
+        {/* The filters wrap among themselves in the Broadcast design, the search staying beside them. */}
+        <div className="rc-chips contents">
+          {filters.map((f) => (
+            <Chip key={f} active={filter === f} onClick={() => setFilter(f)}>
+              {t(`rc.filter.${f}`)}
+            </Chip>
+          ))}
           <Chip
-            active={rcTranslate}
-            onClick={() => set({ rcTranslate: !rcTranslate })}
-            title={t('rc.translateTitle')}
+            active={!rcHideBlue}
+            onClick={() => set({ rcHideBlue: !rcHideBlue })}
+            title={t('rc.blueTitle')}
           >
-            DE
+            {t('rc.blue')}
           </Chip>
-        ) : null}
-        <label className="ml-auto flex items-center gap-1 rounded bg-surface-2 px-1.5">
+          {german ? (
+            <Chip
+              active={rcTranslate}
+              onClick={() => set({ rcTranslate: !rcTranslate })}
+              title={t('rc.translateTitle')}
+            >
+              DE
+            </Chip>
+          ) : null}
+        </div>
+        <label className="rc-search ml-auto flex items-center gap-1 rounded bg-surface-2 px-1.5">
           <Search size={12} className="text-ink-3" />
           <input
             value={query}
@@ -144,7 +151,7 @@ export function RaceControl() {
                     </span>
                   ) : null}
                   <span
-                    className={kind === 'stewards' || kind === 'sc' ? 'font-medium' : 'text-ink-2'}
+                    className={`rc-text ${kind === 'stewards' || kind === 'sc' ? 'font-medium' : 'text-ink-2'}`}
                     title={m.text !== m.Message ? m.Message : undefined}
                   >
                     {m.text}

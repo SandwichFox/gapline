@@ -168,6 +168,9 @@ test('the Broadcast design: a compact session strip with the layouts as tabs', a
   await expect(
     page.getByTestId('panel-charts').locator('.panel-head').getByRole('tab', { name: 'Positions' }),
   ).toBeVisible();
+  // The tyre strategy's lanes over the race distance, with the lap now marked.
+  await expect(page.getByTestId('tyre-lane').first()).toBeVisible();
+  await expect(page.getByTestId('tyre-now')).toHaveCount(1);
   const radioTabs = page.getByTestId('panel-radio').locator('.panel-head');
   await radioTabs.getByRole('tab', { name: 'Selected driver' }).click();
   await expect(radioTabs.getByRole('tab', { name: 'Selected driver' })).toHaveAttribute(
