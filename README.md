@@ -120,7 +120,7 @@ The demo session is entirely made up: fictional drivers and teams. It's the same
 - **Strategy:** Wheel of Doom, undercut/overcut estimates, pit windows, a sandbox for comparing stop plans and a live race prediction with each car's chance to win.
 - **Analysis:** lap and telemetry comparisons, practice long runs, qualifying projections and Q1/Q2/Q3 progression with cut-off margins and best sectors, session summaries, championship standings, driver and team pages with a head-to-head of any two drivers, a consistency table and season pit stop statistics, CSV export of laps and telemetry, and PNG cards for summaries, standings and driver comparisons.
 - **F1 25:** your game's timing, track position, fuel, battery, tyres and damage from UDP telemetry, and your progress track by track across recorded sessions.
-- **Overlays and personalisation:** OBS widgets that follow playback, custom layouts, three designs (F1, Broadcast and Studio) with dark/light and colour themes, pop-outs, mobile installation and push notifications.
+- **Overlays and personalisation:** OBS widgets that follow playback, custom layouts, three designs (F1, Broadcast and Studio) with dark/light and colour themes, unofficial custom designs (CSS from the server's designs folder or uploaded in a browser), pop-outs, mobile installation and push notifications.
 - **Webhooks:** the same alerts in a Discord, Slack or Telegram chat, an ntfy topic or as JSON for your own automations.
 
 See the [full feature guide and screenshots](docs/features.md) for details.
@@ -149,6 +149,8 @@ See the [full feature guide and screenshots](docs/features.md) for details.
 - <a id="team-radio-as-text"></a> [Team radio transcription and translation](docs/team-radio.md)
 
 - <a id="how-the-wheel-of-doom-works"></a> [Strategy tools and the Wheel of Doom model](docs/strategy.md)
+
+- <a id="custom-designs"></a> [Custom designs: writing, installing and turning them off](docs/custom-designs.md)
 
 - <a id="keyboard-shortcuts"></a> [Keyboard shortcuts](docs/features.md#keyboard-shortcuts)
 - [Troubleshooting](docs/troubleshooting.md)
@@ -187,6 +189,12 @@ keep them for a year. Shortly after it starts, and every 15 minutes, the server 
 start page's season data (schedule, standings, headshots and the season's pit stops from Jolpica
 and DHL) ahead of visitors; set `CACHE_WARM=off` to leave that to the first visitor. In Docker, Compose fixes the container's bind address, port and data path;
 change host ports and storage mounts in [docker-compose.yml](docker-compose.yml).
+
+Custom designs that every browser can pick go into `DATA_DIR/designs` (or `DESIGNS_DIR`) as
+`.css` files. They are unofficial: not made or checked by Gapline, and used at the user's own risk,
+which Settings asks the user to confirm once. The server refuses any that would load from
+elsewhere; see the [custom designs guide](docs/custom-designs.md), also for `?design=f1`, the way
+back from a design that hides the settings.
 
 <a id="behind-a-proxy"></a>
 

@@ -8,6 +8,7 @@ import {
   TEXT_SCALE,
 } from '../../lib/ui/appearance';
 import { useSettings } from '../../lib/ui/settings';
+import { CustomDesigns } from '../../components/ui/CustomDesigns';
 import { DesignPicker } from '../../components/ui/DesignPicker';
 import { ThemePicker } from '../../components/ui/ThemePicker';
 import { Button, Choice, Row, Rows, Slider } from './controls';
@@ -20,6 +21,14 @@ export function AppearanceSettings() {
     <Rows>
       <Row label={t('appearance.design')} hint={t('appearance.designHint')} wide>
         <DesignPicker />
+      </Row>
+      <Row
+        label={t('appearance.customDesigns.title')}
+        hint={t('appearance.customDesigns.hint')}
+        wide
+        testId="custom-designs-row"
+      >
+        <CustomDesigns />
       </Row>
       <Row label={t('settings.theme')} wide>
         <ThemePicker />

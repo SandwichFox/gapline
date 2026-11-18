@@ -10,6 +10,7 @@ import { TokenStore } from './auth/f1tv-token';
 import { DiskCache } from './cache/disk-cache';
 import type { Config } from './config';
 import { registerApi } from './http/api';
+import { registerDesigns } from './http/designs';
 import { registerPush } from './http/push';
 import { registerWebhooks } from './http/webhooks';
 import { GameSource, realCircuit } from './game/game-source';
@@ -181,6 +182,7 @@ export async function buildApp(
   });
 
   registerPush(server, { publicKey: vapid.publicKey, store: pushStore, service: push });
+  registerDesigns(server, { dir: config.designsDir, log });
   registerWebhooks(server, { store: webhookStore, service: webhooks, adminToken: config.adminToken });
 
   if (fs.existsSync(path.join(config.webDist, 'index.html'))) {

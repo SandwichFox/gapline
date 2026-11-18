@@ -1401,7 +1401,44 @@
     "corners": "Corners",
     "designDefault": "default",
     "panelGap": "Panel spacing",
-    "reset": "Reset appearance"
+    "reset": "Reset appearance",
+    "customDesigns": {
+      "title": "Custom designs",
+      "hint": "Stylesheets laid over the F1, Broadcast or Studio design, from this server or uploaded in this browser. They change how Gapline looks and nothing else.",
+      "server": "On this server",
+      "local": "In this browser",
+      "none": "None yet. A server admin can put .css files in the server's designs folder, and you can upload one here.",
+      "upload": "Upload a design (.css)",
+      "use": "Use",
+      "inUse": "In use",
+      "remove": "Remove {{name}}",
+      "turnOff": "Turn off",
+      "unofficial": "Unofficial",
+      "by": "by {{author}}",
+      "over": "over {{design}}",
+      "active": "Unofficial design in use: {{name}}. It is not made or checked by Gapline.",
+      "safeMode": "If a design hides the way back here, open Gapline with ?design=f1 at the end of its address.",
+      "added": "Added {{name}}.",
+      "refused": "Can't be used: {{reason}}",
+      "errors": {
+        "empty": "The file is empty.",
+        "tooLarge": "The file is larger than {{kb}} KB.",
+        "import": "Designs can't import other stylesheets (@import).",
+        "url": "Designs can't load anything from elsewhere: url() may only hold data: addresses.",
+        "imageSet": "Designs can't use image-set(), which loads pictures from elsewhere.",
+        "src": "Designs can't use src(), which loads from elsewhere.",
+        "script": "The stylesheet tries to run code, which designs can't.",
+        "full": "This browser already keeps {{n}} designs; remove one first.",
+        "read": "The file couldn't be read.",
+        "notCss": "Choose a .css file."
+      },
+      "consent": {
+        "title": "Use an unofficial design?",
+        "body": "{{name}} is not made or checked by Gapline. It can change how every page looks, and hide or imitate parts of the app. You use it at your own risk. Turn it off here, or with ?design=f1 at the end of the address.",
+        "accept": "Use this design",
+        "cancel": "Cancel"
+      }
+    }
   },
   "game": {
     "you": "You",

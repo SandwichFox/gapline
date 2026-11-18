@@ -1401,7 +1401,44 @@
     "corners": "Coins",
     "designDefault": "par défaut",
     "panelGap": "Espacement des panneaux",
-    "reset": "Réinitialiser l’apparence"
+    "reset": "Réinitialiser l’apparence",
+    "customDesigns": {
+      "title": "Designs personnalisés",
+      "hint": "Des feuilles de style posées sur le design F1, Broadcast ou Studio, de ce serveur ou importées dans ce navigateur. Elles ne changent que l'apparence de Gapline.",
+      "server": "Sur ce serveur",
+      "local": "Dans ce navigateur",
+      "none": "Aucun pour l'instant. L'administrateur du serveur peut mettre des fichiers .css dans son dossier de designs, et vous pouvez en importer un ici.",
+      "upload": "Importer un design (.css)",
+      "use": "Utiliser",
+      "inUse": "Utilisé",
+      "remove": "Retirer {{name}}",
+      "turnOff": "Désactiver",
+      "unofficial": "Non officiel",
+      "by": "par {{author}}",
+      "over": "sur {{design}}",
+      "active": "Design non officiel utilisé : {{name}}. Il n'est ni fait ni vérifié par Gapline.",
+      "safeMode": "Si un design cache le chemin pour revenir ici, ouvrez Gapline avec ?design=f1 à la fin de son adresse.",
+      "added": "{{name}} ajouté.",
+      "refused": "Inutilisable : {{reason}}",
+      "errors": {
+        "empty": "Le fichier est vide.",
+        "tooLarge": "Le fichier dépasse {{kb}} Ko.",
+        "import": "Un design ne peut pas importer d'autres feuilles de style (@import).",
+        "url": "Un design ne peut rien charger d'ailleurs : url() n'accepte que des adresses data:.",
+        "imageSet": "Un design ne peut pas utiliser image-set(), qui charge des images d'ailleurs.",
+        "src": "Un design ne peut pas utiliser src(), qui charge depuis ailleurs.",
+        "script": "La feuille de style tente d'exécuter du code, ce qu'un design ne peut pas faire.",
+        "full": "Ce navigateur garde déjà {{n}} designs ; retirez-en un d'abord.",
+        "read": "Le fichier n'a pas pu être lu.",
+        "notCss": "Choisissez un fichier .css."
+      },
+      "consent": {
+        "title": "Utiliser un design non officiel ?",
+        "body": "{{name}} n'est ni fait ni vérifié par Gapline. Il peut changer l'apparence de chaque page, et cacher ou imiter des parties de l'app. Vous l'utilisez à vos risques. Désactivez-le ici, ou avec ?design=f1 à la fin de l'adresse.",
+        "accept": "Utiliser ce design",
+        "cancel": "Annuler"
+      }
+    }
   },
   "game": {
     "you": "Vous",
