@@ -404,7 +404,7 @@ function RoundPanel({
       className="relative overflow-hidden rounded-panel border border-line bg-surface-1/95 shadow-lg backdrop-blur"
       data-testid="schedule-panel"
     >
-      {hot ? <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-accent" /> : null}
+      {hot ? <span aria-hidden className="hot-line absolute inset-x-0 top-0 h-1 bg-accent" /> : null}
       <div className="px-4 pt-4 pb-3">
         <div className="flex items-center gap-2 font-wide text-[0.6875rem] font-semibold tracking-wide text-ink-3 uppercase">
           <span>{t('replays.round', { round: r.round })}</span>

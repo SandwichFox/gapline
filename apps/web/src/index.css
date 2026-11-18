@@ -1490,12 +1490,12 @@ h1,
 /* The rest of the app in the Broadcast design: a page's heading over a line, as the mockup's
    summary page has it; section titles in the wide face; podiums as slabs in the team's colour;
    capsule switches and filled menus; tables with small spaced labels. */
-:root[data-design='broadcast'] [data-testid='top-bar']:not(.session-bar) {
+:root[data-design='broadcast'] :is([data-testid='top-bar']:not(.session-bar), .page-top) {
   align-items: center;
   padding-bottom: 0.875rem;
   border-bottom: 1px solid var(--border);
 }
-:root[data-design='broadcast'] [data-testid='top-bar']:not(.session-bar) h1 {
+:root[data-design='broadcast'] :is([data-testid='top-bar']:not(.session-bar), .page-top) h1 {
   font-size: clamp(1.5rem, 2.5vw, 2.125rem);
   letter-spacing: 0.02em;
 }
@@ -1533,8 +1533,67 @@ h1,
     ),
     linear-gradient(180deg, #1c1c24, #15151b);
 }
-:root[data-design='broadcast'] .speed-lines {
+:root[data-design='broadcast'] .speed-lines,
+:root[data-design='broadcast'] .hot-line {
   display: none;
+}
+/* On phones the glow keeps to the corner, as it does on wider cards. */
+@media (max-width: 47.999rem) {
+  :root[data-design='broadcast'] .podium-card.accent-hero {
+    background:
+      radial-gradient(
+        26rem 14rem at 100% 0%,
+        color-mix(in srgb, var(--accent) 30%, transparent) 0%,
+        transparent 70%
+      ),
+      linear-gradient(180deg, #1c1c24, #15151b);
+  }
+}
+/* Badges as the broadcast's tags: solid, white on the cards, in the page's ink on a plain heading. */
+:root[data-design='broadcast'] .hero-badge {
+  border-color: transparent;
+  border-radius: 3px;
+  background: #fff;
+  color: #111;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+/* The summary's heading is a session's full name: smaller, so it keeps to a line beside its actions. */
+:root[data-design='broadcast'] .page-top[data-testid='summary-hero'] h1 {
+  font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+}
+:root[data-design='broadcast'] .hero-plain .hero-badge {
+  background: var(--ink-1);
+  color: var(--page);
+}
+/* A plain page heading's actions, made for a red card (white outlines, a white primary): the page's
+   grey capsules and its white primary, as in the mockup's summary. */
+:root[data-design='broadcast'] .hero-plain :is(a, button).border-white {
+  border-color: transparent;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+:root[data-design='broadcast'] .hero-plain :is(a, button).border-white:hover {
+  background: var(--surface-3);
+  color: var(--ink-1);
+}
+:root[data-design='broadcast'] .hero-plain :is(a, button).border-white.bg-white {
+  border-color: var(--ink-1);
+  background: var(--ink-1);
+  color: var(--page);
+}
+/* Settings: the section shown as a white pill, as the mockup's menus mark theirs; section icons in
+   the page's grey rather than red. */
+@media (min-width: 1024px) {
+  :root[data-design='broadcast'] .settings-side-nav > button[aria-current='page'] {
+    background: var(--ink-1);
+    color: var(--page);
+    box-shadow: none;
+  }
+}
+:root[data-design='broadcast'] .settings-section-icon {
+  background: var(--surface-2);
+  color: var(--ink-1);
 }
 :root[data-design='broadcast'] .podium-card .pill-select {
   background-color: rgb(0 0 0 / 0.3);
@@ -2101,35 +2160,6 @@ h1,
 
 /* Summary/share: a compact production header like the mockup's share surface, with its actions at
    the end. The result and share-card behaviour below are unchanged. */
-:root[data-design='broadcast'] [data-testid='summary-hero'] {
-  padding: 1rem 1.375rem;
-  background: #0d0d12;
-  color: #fff;
-}
-@media (min-width: 64rem) {
-  :root[data-design='broadcast'] [data-testid='summary-hero'] > div > div:first-child {
-    flex-direction: row;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  :root[data-design='broadcast'] [data-testid='summary-hero'] h1 {
-    flex: none;
-    font-size: 1.375rem;
-  }
-  :root[data-design='broadcast'] [data-testid='summary-hero'] h1 + div {
-    min-width: 0;
-    overflow: hidden;
-    color: rgb(255 255 255 / 0.65);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  :root[data-design='broadcast'] [data-testid='summary-hero'] h1 + div + div {
-    flex: none;
-    margin-top: 0;
-    margin-left: auto;
-    flex-wrap: nowrap;
-  }
-}
 /* Phones: one panel at a time, the panel shown underlined in red. */
 :root[data-design='broadcast'] .panel-tabs [aria-selected='true']::after {
   content: '';

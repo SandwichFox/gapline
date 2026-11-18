@@ -136,6 +136,7 @@ export function Stream() {
   return (
     <div className="page flex flex-col gap-4" data-testid="stream">
       <Hero
+        page
         eyebrow={<HeroBadge>OBS</HeroBadge>}
         title={t('stream.title')}
         subtitle={t('stream.subtitle')}
