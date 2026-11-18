@@ -668,6 +668,7 @@
     "override": "Pit loss override in seconds",
     "reset": "Reset pit loss",
     "rejoinsAt": "P{{pos}}",
+    "rejoins": "{{tla}} rejoins",
     "source": {
       "override": "manual",
       "observed": "measured",

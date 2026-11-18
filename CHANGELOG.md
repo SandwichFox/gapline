@@ -15,9 +15,10 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   the team's colour before each code, lap times as coloured text and each sector over its
   mini-sectors with the fastest ones filled. The track map has its controls in its header and the
   cars' codes on tags in the team colour; the replay player puts the timeline across the whole
-  strip under its buttons; the start page ranks the standings with the team's colour and puts what
-  is live in an on-air strip; the other pages put their heading over a line, with podiums as slabs
-  in the team's colour. On phones the pages sit in a floating capsule like the F1 app's and the
+  strip under its buttons; the Wheel of Doom shows the time lost in the pits as a red wedge with
+  the rejoin position large in its middle and the summary above it; the start page ranks the
+  standings with the team's colour and puts what is live in an on-air strip; the other pages put
+  their heading over a line, with podiums as slabs in the team's colour. On phones the pages sit in a floating capsule like the F1 app's and the
   dashboard shows one panel at a time behind five panel tabs, with the rest under **More**. Dark,
   light, the colour themes and the other appearance options work with both designs. **Reset
   appearance** now leaves the design and theme alone.
