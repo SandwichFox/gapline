@@ -820,17 +820,10 @@ h1,
   left: 0;
   right: auto;
 }
-/* The cars' codes as tags in the team's colour. */
-:root:not([data-design='broadcast']) .map-code-tag {
-  display: none;
-}
-:root[data-design='broadcast'] .map-code {
-  fill: #111;
-  stroke: none;
-}
 :root[data-design='broadcast'] {
   --map-casing: #3a3a46;
   --map-track: var(--surface-1);
+  --map-zone: #22c55e;
 }
 :root[data-design='broadcast'][data-theme='light'] {
   --map-casing: #c8c8d2;
