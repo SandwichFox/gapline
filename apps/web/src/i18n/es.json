@@ -18,7 +18,8 @@
     "more": "Más",
     "game": "F1 25",
     "drivers": "Pilotos",
-    "teams": "Equipos"
+    "teams": "Equipos",
+    "search": "Buscar"
   },
   "home": {
     "title": "Inicio",
@@ -667,6 +668,7 @@
     "override": "Pérdida en boxes manual, en segundos",
     "reset": "Restablecer pérdida en boxes",
     "rejoinsAt": "P{{pos}}",
+    "rejoins": "{{tla}} sale",
     "source": {
       "override": "manual",
       "observed": "medida",
@@ -764,6 +766,10 @@
       "minimal": "Mínimo",
       "practice": "Libres",
       "game": "F1 25"
+    },
+    "mobile": {
+      "map": "Mapa",
+      "radio": "Radio"
     },
     "done": "Hecho",
     "customize": "Personalizar",

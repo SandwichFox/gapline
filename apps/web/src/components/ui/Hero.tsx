@@ -1,8 +1,10 @@
 // The top of a page in the new design, as on the start, results and replays pages: a card in
 // racing red with wide stripes, a line of badges over the big title, a line under it, its actions
-// as white pills, and room on the right for a figure or a circuit's outline.
+// as white pills, and room on the right for a figure or a circuit's outline. A page's own heading
+// (`page`) is plain in the Broadcast design: the title over a line, as the other pages have it.
 
 import type { CSSProperties, ReactNode } from 'react';
+import { useSettings } from '../../lib/ui/settings';
 import { CircuitOutline } from '../map/CircuitOutline';
 
 export function Hero({
@@ -15,6 +17,7 @@ export function Hero({
   children,
   as: Heading = 'h1',
   testId,
+  page = false,
 }: {
   /** Over the title: a round badge, a flag, a date… */
   eyebrow?: ReactNode;
@@ -30,10 +33,35 @@ export function Hero({
   children?: ReactNode;
   as?: 'h1' | 'h2';
   testId?: string;
+  /** The page's own heading rather than a card on it (plain in the Broadcast design). */
+  page?: boolean;
 }) {
+  const plain = useSettings((s) => s.design === 'broadcast') && page;
+  if (plain)
+    return (
+      <>
+        <header
+          data-testid={testId}
+          className="page-top hero-plain flex flex-wrap items-end gap-x-6 gap-y-3 pb-2"
+        >
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            {eyebrow ? (
+              <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-2">
+                {eyebrow}
+              </div>
+            ) : null}
+            <Heading className="text-3xl leading-none md:text-[2.5rem]">{title}</Heading>
+            {subtitle ? <div className="text-sm text-ink-2">{subtitle}</div> : null}
+          </div>
+          {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+          {aside ? <div className="min-w-0 shrink-0">{aside}</div> : null}
+        </header>
+        {children}
+      </>
+    );
   return (
     <section
-      className="podium-card relative overflow-hidden rounded-panel p-5 md:p-6"
+      className="podium-card accent-hero relative overflow-hidden rounded-panel p-5 md:p-6"
       style={{ '--team': 'var(--accent)' } as CSSProperties}
       data-testid={testId}
     >
@@ -61,10 +89,10 @@ export function Hero({
   );
 }
 
-/** A badge in the eyebrow: white outline, the display type. */
+/** A badge in the eyebrow: white outline, the display type (a solid tag in the Broadcast design). */
 export function HeroBadge({ children }: { children: ReactNode }) {
   return (
-    <span className="rounded border border-white/60 px-1.5 font-display text-xs leading-5 text-white">
+    <span className="hero-badge rounded border border-white/60 px-1.5 font-display text-xs leading-5 text-white">
       {children}
     </span>
   );

@@ -548,7 +548,7 @@ function Scrubber({
       ))}
       {/* playhead */}
       <span
-        className="absolute top-4 size-4 -translate-x-1/2 rounded-full border-2 border-page bg-ink-1 shadow transition-transform group-data-[dragging]:scale-125"
+        className="scrub-knob absolute top-4 size-4 -translate-x-1/2 rounded-full border-2 border-page bg-ink-1 shadow transition-transform group-data-[dragging]:scale-125"
         style={{ left: pct(shown) }}
       />
       {tip !== undefined ? (

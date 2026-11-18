@@ -18,7 +18,8 @@
     "more": "More",
     "game": "F1 25",
     "drivers": "Drivers",
-    "teams": "Teams"
+    "teams": "Teams",
+    "search": "Search"
   },
   "home": {
     "title": "Home",
@@ -667,6 +668,7 @@
     "override": "Pit loss override in seconds",
     "reset": "Reset pit loss",
     "rejoinsAt": "P{{pos}}",
+    "rejoins": "{{tla}} rejoins",
     "source": {
       "override": "manual",
       "observed": "measured",
@@ -764,6 +766,10 @@
       "minimal": "Minimal",
       "practice": "Practice",
       "game": "F1 25"
+    },
+    "mobile": {
+      "map": "Map",
+      "radio": "Radio"
     },
     "done": "Done",
     "customize": "Customise",

@@ -38,6 +38,7 @@ export function Settings() {
   return (
     <div className="page flex flex-col gap-6" style={{ maxWidth: '80rem' }} data-testid="settings">
       <Hero
+        page
         eyebrow={
           <>
             <HeroBadge>Gapline</HeroBadge>
@@ -67,7 +68,7 @@ export function Settings() {
           className="scroll-mt-4 rounded-panel border border-line bg-surface-1 px-5 pb-2 md:px-8"
         >
           <h2 className="section-title flex items-center gap-3 pt-6 pb-2 !text-2xl">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-white">
+            <span className="settings-section-icon grid size-9 shrink-0 place-items-center rounded-full bg-accent text-white">
               <active.icon size={18} />
             </span>
             {t(active.title)}

@@ -21,6 +21,7 @@ import { Chip } from '../components/ui/Panel';
 import { PillSelect } from '../components/ui/PillSelect';
 import { formatDate } from '../lib/ui/format';
 import { useGameProgress } from '../lib/data/game';
+import { useSettings } from '../lib/ui/settings';
 
 const SHORT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
 
@@ -57,6 +58,7 @@ export function GameProgress() {
         <p className="text-s-critical">{t('common.error', { message: progress.error.message })}</p>
       ) : !track ? (
         <Hero
+          page
           eyebrow={<HeroBadge>F1 25</HeroBadge>}
           title={t('gameProgress.title')}
           subtitle={
@@ -96,6 +98,8 @@ function TrackProgress({
   onKind: (kind: SessionKind | undefined) => void;
 }) {
   const { t } = useTranslation();
+  // The Broadcast design heads the page as the others, the track in a card under it.
+  const headed = useSettings((s) => s.design === 'broadcast');
   const kinds = [...new Set(track.sessions.map((s) => s.kind))];
   const shown = track.sessions.filter((s) => !kind || s.kind === kind);
   const timed = shown.filter(withTime);
@@ -135,12 +139,15 @@ function TrackProgress({
 
   return (
     <>
+      {headed ? <Hero page eyebrow={<HeroBadge>F1 25</HeroBadge>} title={t('gameProgress.title')} /> : null}
       <Hero
         eyebrow={
-          <>
-            <HeroBadge>F1 25</HeroBadge>
-            <span>{t('gameProgress.title')}</span>
-          </>
+          headed ? undefined : (
+            <>
+              <HeroBadge>F1 25</HeroBadge>
+              <span>{t('gameProgress.title')}</span>
+            </>
+          )
         }
         title={track.name}
         subtitle={track.circuit}

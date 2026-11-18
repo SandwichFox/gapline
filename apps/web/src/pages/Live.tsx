@@ -85,10 +85,10 @@ export function Live() {
   return (
     <Dashboard
       player={broadcast && !catchUpInTools ? <CatchUp /> : undefined}
+      headerAside={status.data?.game ? <SourceSwitch source={source} /> : undefined}
       headerRight={
         <>
           {broadcast && catchUpInTools ? <CatchUp /> : null}
-          {status.data?.game ? <SourceSwitch source={source} /> : null}
           {broadcast ? (
             <button
               type="button"
@@ -98,7 +98,9 @@ export function Live() {
               className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs whitespace-nowrap text-ink-2 hover:bg-surface-2"
             >
               <Timer size={13} />
-              {liveDelayMs ? t('header.delay', { s: (liveDelayMs / 1000).toFixed(1) }) : t('sync.button')}
+              <span className="sync-label">
+                {liveDelayMs ? t('header.delay', { s: (liveDelayMs / 1000).toFixed(1) }) : t('sync.button')}
+              </span>
             </button>
           ) : null}
         </>

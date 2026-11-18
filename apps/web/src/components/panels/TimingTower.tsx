@@ -14,7 +14,8 @@ import { usePlaybackNow } from '../../lib/session/hooks';
 import { useSettings, type ColumnId } from '../../lib/ui/settings';
 import { useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
-import { Empty } from '../ui/Panel';
+import { useHeadSlot } from '../ui/HeadTabs';
+import { Empty, InPanelHead } from '../ui/Panel';
 import { availableViews, towerColumns, type Column } from '../tower/columns';
 import { ViewTabs } from '../tower/ViewTabs';
 
@@ -35,6 +36,10 @@ export function TimingTower() {
   const selected = useUi((s) => s.selected);
   const select = useUi((s) => s.select);
   const openDrawer = useUi((s) => s.openDrawer);
+  // The Broadcast design has the views as tabs in the panel's header, beside its title, and the
+  // driver's photo, code, number and status on one line.
+  const tabsHead = useHeadSlot();
+  const broadcast = useSettings((s) => s.design === 'broadcast');
 
   const race = isRaceLike(kind);
   const quali = isQualiLike(kind);
@@ -81,6 +86,7 @@ export function TimingTower() {
     tyres,
     car: (num) => latestCarAt(telemetry.car.get(num), now),
     qualifying,
+    broadcast,
   });
   const template = columns.map((c) => c.width).join(' ');
   // Elimination line in qualifying: cars below the next part's entry count drop out.
@@ -93,9 +99,13 @@ export function TimingTower() {
   return (
     <div className="min-w-max text-[0.8125rem] tabular" role="table" aria-label={t('panels.timing')}>
       <div className="tower-head sticky top-0 z-10 bg-surface-1">
-        {views.length > 1 ? (
+        {views.length < 2 ? null : tabsHead ? (
+          <InPanelHead head={tabsHead}>
+            <ViewTabs views={views} view={view} onChange={(v) => set({ towerView: v })} inHead />
+          </InPanelHead>
+        ) : (
           <ViewTabs views={views} view={view} onChange={(v) => set({ towerView: v })} />
-        ) : null}
+        )}
         <div
           role="row"
           className="tower-row grid h-8 grid-rows-[100%] items-center gap-x-2 border-b border-line bg-(--row-bg) px-2 text-[0.625rem] font-semibold tracking-wider text-ink-3 uppercase [--row-bg:var(--row-base)]"
@@ -106,6 +116,7 @@ export function TimingTower() {
             <div
               key={c.id}
               role="columnheader"
+              data-col={c.id}
               title={c.title}
               onClick={c.onHeaderClick}
               className={`min-w-0 truncate ${alignClass(c.align, c.pin)} ${c.pin ? PINNED : ''} ${c.onHeaderClick ? 'cursor-pointer select-none hover:text-ink-1' : ''}`}
@@ -125,7 +136,10 @@ export function TimingTower() {
         {rows.map((r, i) => {
           const out = r.retired || r.stopped || r.knockedOut;
           const isSelected = selected === r.num;
-          const style: CSSProperties = { gridTemplateColumns: template };
+          const style: CSSProperties = {
+            gridTemplateColumns: template,
+            '--team': r.color,
+          } as CSSProperties;
           return (
             <div
               key={r.num}
@@ -151,6 +165,7 @@ export function TimingTower() {
                 <div
                   key={c.id}
                   role="cell"
+                  data-col={c.id}
                   className={`min-w-0 truncate ${alignClass(c.align, c.pin)} ${c.pin ? PINNED : ''}`}
                   style={c.pin}
                 >

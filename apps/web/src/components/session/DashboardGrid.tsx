@@ -1,5 +1,5 @@
 import { ExternalLink, GripVertical, Minimize2, PictureInPicture2, X } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import ReactGridLayout, { useContainerWidth, type Layout } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
@@ -24,21 +24,124 @@ export function DashboardGrid() {
   const { width, containerRef, mounted } = useContainerWidth({ measureBeforeMount: true });
   const stacked = width < STACK_BELOW;
 
+  // The Broadcast design shows one panel at a time on narrow screens, picked from tabs.
+  const tabbed = useSettings((s) => s.design === 'broadcast');
+  const [tab, setTab] = useState<PanelId>();
+  const [moreOpen, setMoreOpen] = useState(false);
+
   const panel = (id: PanelId) => (
     <GridPanel id={id} poppedOut={Boolean(windows[id])} editing={editing && !stacked} />
   );
+  const inOrder = [...placements].sort((a, b) => a.y - b.y || a.x - b.x);
+  const current = inOrder.find((p) => p.i === tab) ?? inOrder[0];
+  // The F1 app's five mobile sections, while every panel in a custom layout remains reachable
+  // under More. Strategy picks the most representative strategy panel the layout contains.
+  const strategy = (['tyres', 'undercut', 'wheel', 'sandbox', 'stopBoard', 'pits'] as PanelId[])
+    .map((id) => inOrder.find((p) => p.i === id))
+    .find(Boolean);
+  const primary = [
+    inOrder.find((p) => p.i === 'timing'),
+    inOrder.find((p) => p.i === 'map'),
+    strategy,
+    inOrder.find((p) => p.i === 'radio'),
+  ].filter((p): p is PanelPlacement => Boolean(p));
+  const primaryIds = new Set(primary.map((p) => p.i));
+  const more = inOrder.filter((p) => !primaryIds.has(p.i));
+  const currentIsMore = current ? !primaryIds.has(current.i) : false;
+  const mobileLabel = (p: PanelPlacement) => {
+    if (p.i === strategy?.i) return t('layout.preset.strategy');
+    if (p.i === 'map') return t('layout.mobile.map');
+    if (p.i === 'radio') return t('layout.mobile.radio');
+    return t(PANELS[p.i].title);
+  };
 
   return (
     <div ref={containerRef} data-testid="dashboard-grid">
-      {!mounted ? null : stacked ? (
+      {!mounted ? null : stacked && tabbed ? (
+        current ? (
+          <div data-testid="panel-tabs">
+            <div
+              role="tablist"
+              aria-label={t('layout.panels')}
+              className="panel-tabs relative mb-3 flex border-b border-line"
+            >
+              {primary.map((p) => (
+                <button
+                  key={p.i}
+                  type="button"
+                  role="tab"
+                  aria-selected={p.i === current.i}
+                  aria-controls={`mobile-panel-${p.i}`}
+                  onClick={() => {
+                    setMoreOpen(false);
+                    setTab(p.i);
+                  }}
+                  className={`relative min-w-0 flex-1 px-1 py-2.5 text-sm font-semibold whitespace-nowrap ${
+                    p.i === current.i ? 'text-ink-1' : 'text-ink-3 hover:text-ink-1'
+                  }`}
+                >
+                  {mobileLabel(p)}
+                </button>
+              ))}
+              {more.length ? (
+                <div className="relative min-w-0 flex-1">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={currentIsMore}
+                    aria-expanded={moreOpen}
+                    aria-haspopup="menu"
+                    onClick={() => setMoreOpen((open) => !open)}
+                    className={`relative size-full px-1 py-2.5 text-sm font-semibold whitespace-nowrap ${
+                      currentIsMore ? 'text-ink-1' : 'text-ink-3 hover:text-ink-1'
+                    }`}
+                  >
+                    {t('nav.more')}
+                  </button>
+                  {moreOpen ? (
+                    <div
+                      role="menu"
+                      className="absolute top-full right-0 z-30 mt-1 max-h-[60vh] w-56 overflow-auto rounded-menu border border-line bg-surface-2 p-1 shadow-xl"
+                    >
+                      {more.map((p) => (
+                        <button
+                          key={p.i}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={p.i === current.i}
+                          onClick={() => {
+                            setTab(p.i);
+                            setMoreOpen(false);
+                          }}
+                          className={`block w-full rounded px-2.5 py-2 text-left text-sm hover:bg-surface-3 ${
+                            p.i === current.i ? 'font-semibold text-ink-1' : 'text-ink-2'
+                          }`}
+                        >
+                          {t(PANELS[p.i].title)}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+            <div
+              id={`mobile-panel-${current.i}`}
+              role="tabpanel"
+              className="broadcast-panel-stage"
+              data-panel={current.i}
+            >
+              {panel(current.i)}
+            </div>
+          </div>
+        ) : null
+      ) : stacked ? (
         <div className="flex flex-col gap-2">
-          {[...placements]
-            .sort((a, b) => a.y - b.y || a.x - b.x)
-            .map((p) => (
-              <div key={p.i} style={{ height: Math.min(640, p.h * row + (p.h - 1) * gap) }}>
-                {panel(p.i)}
-              </div>
-            ))}
+          {inOrder.map((p) => (
+            <div key={p.i} style={{ height: Math.min(640, p.h * row + (p.h - 1) * gap) }}>
+              {panel(p.i)}
+            </div>
+          ))}
         </div>
       ) : (
         <ReactGridLayout

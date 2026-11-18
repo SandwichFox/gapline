@@ -64,6 +64,7 @@ export function Admin() {
   return (
     <div className="page flex flex-col gap-6" style={{ maxWidth: '64rem' }} data-testid="admin">
       <Hero
+        page
         eyebrow={
           <>
             <HeroBadge>{t('admin.badge')}</HeroBadge>

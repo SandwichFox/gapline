@@ -4,29 +4,48 @@ import { useTranslation } from 'react-i18next';
 import { dashedSet, useFocusDrivers } from '../../lib/session/focus';
 import { useUi } from '../../lib/ui/ui';
 import { LineChart, type Series } from './LineChart';
-import { Chip, Empty } from '../ui/Panel';
+import { HeadTabs, useHeadSlot } from '../ui/HeadTabs';
+import { Chip, Empty, InPanelHead } from '../ui/Panel';
 
 type Tab = 'laps' | 'positions' | 'gaps';
+const TABS: Tab[] = ['laps', 'positions', 'gaps'];
 
 export function Charts() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>('laps');
   const [slow, setSlow] = useState(false);
+  const head = useHeadSlot();
+  const includeSlow =
+    tab === 'laps' ? (
+      <label className={`flex items-center gap-1 text-[0.6875rem] text-ink-2 ${head ? '' : 'ml-auto'}`}>
+        <input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} />
+        {t('charts.includeSlow')}
+      </label>
+    ) : null;
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-1 border-b border-line px-2 py-1.5">
-        {(['laps', 'positions', 'gaps'] as Tab[]).map((x) => (
-          <Chip key={x} active={tab === x} onClick={() => setTab(x)}>
-            {t(`charts.${x}`)}
-          </Chip>
-        ))}
-        {tab === 'laps' ? (
-          <label className="ml-auto flex items-center gap-1 text-[0.6875rem] text-ink-2">
-            <input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} />
-            {t('charts.includeSlow')}
-          </label>
-        ) : null}
-      </div>
+      {head ? (
+        <>
+          <InPanelHead head={head}>
+            <HeadTabs
+              label={t('panels.charts')}
+              items={TABS.map((x) => [x, t(`charts.${x}`)] as const)}
+              value={tab}
+              onChange={setTab}
+            />
+          </InPanelHead>
+          {includeSlow ? <div className="flex px-4 pb-1">{includeSlow}</div> : null}
+        </>
+      ) : (
+        <div className="flex flex-wrap items-center gap-1 border-b border-line px-2 py-1.5">
+          {TABS.map((x) => (
+            <Chip key={x} active={tab === x} onClick={() => setTab(x)}>
+              {t(`charts.${x}`)}
+            </Chip>
+          ))}
+          {includeSlow}
+        </div>
+      )}
       <div className="min-h-0 flex-1 overflow-auto p-2">
         {tab === 'laps' ? <LapTimes includeSlow={slow} /> : tab === 'positions' ? <Positions /> : <Gaps />}
       </div>

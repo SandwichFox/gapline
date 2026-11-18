@@ -30,7 +30,7 @@ export function Summary() {
   if (q.error)
     return (
       <div className="page flex flex-col gap-4" data-testid="summary">
-        <Hero eyebrow={<HeroBadge>{t('summary.link')}</HeroBadge>} title={t('summary.title')} />
+        <Hero page eyebrow={<HeroBadge>{t('summary.link')}</HeroBadge>} title={t('summary.title')} />
         <Empty>
           {q.error instanceof ApiError && q.error.status === 404 ? (
             <>
@@ -66,6 +66,7 @@ export function Summary() {
   return (
     <div className="page flex flex-col gap-4" data-testid="summary">
       <Hero
+        page
         testId="summary-hero"
         eyebrow={
           <>

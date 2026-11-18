@@ -8,11 +8,14 @@ import { SessionHeader } from './SessionHeader';
 
 /** The panels shared by live and replay views, in a configurable grid, under the session's bar. */
 export function Dashboard({
+  headerAside,
   headerRight,
   player,
   footer,
   body,
 }: {
+  /** The data source: at the end of the strip's first line in the Broadcast design. */
+  headerAside?: ReactNode;
   headerRight?: ReactNode;
   /** The replay player, as the bar's second line. */
   player?: ReactNode;
@@ -26,6 +29,7 @@ export function Dashboard({
     <>
       <RaceControlNotifications />
       <SessionHeader
+        aside={headerAside}
         below={player}
         right={
           <>
