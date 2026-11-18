@@ -28,7 +28,7 @@ import { carFrameClock, useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
 import { MapDriverOverlay } from './MapDriverOverlay';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
-import { Empty } from '../ui/Panel';
+import { Empty, InPanelHead, usePanelHead } from '../ui/Panel';
 
 // mapbox-gl is large: it loads only once someone switches the map to 3D.
 const TrackMap3D = lazy(() => import('./TrackMap3D'));
@@ -78,6 +78,9 @@ export function TrackMap(props: TrackMapProps = {}) {
   const rows = useMemo(() => selectDriverRows(state), [state]);
   const selected = useUi((s) => s.selected);
   const select = useUi((s) => s.select);
+  // The Broadcast design has the map's controls in the panel's header, beside its title.
+  const panelHead = usePanelHead();
+  const head = useSettings((s) => s.design === 'broadcast') ? panelHead : null;
 
   useEffect(() => {
     if (!expanded) return;
@@ -101,7 +104,7 @@ export function TrackMap(props: TrackMapProps = {}) {
       {expanded ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
     </button>
   );
-  if (!expanded) return <TrackMapView {...props} extra={toggle} />;
+  if (!expanded) return <TrackMapView {...props} extra={toggle} head={head} />;
   return (
     <>
       <Empty>
@@ -137,9 +140,12 @@ function TrackMapView({
   zones: withZones = true,
   allow3d = false,
   extra,
+  head,
 }: TrackMapProps & {
   /** More map controls, beside the 2D/3D switch. */
   extra?: ReactNode;
+  /** The panel's header, to put the controls in rather than over the map. */
+  head?: HTMLElement | null;
 }) {
   const { t } = useTranslation();
   const state = useSession((s) => s.state);
@@ -224,7 +230,13 @@ function TrackMapView({
   if (circuit.isLoading) return <Empty>{t('common.loading')}</Empty>;
   if (!geometry) return <Empty>{t('map.unavailable')}</Empty>;
 
-  const toggle3d = allow3d ? <MapControls on={show3d} can3d={can3d} extra={extra} /> : null;
+  const toggle3d = !allow3d ? null : head ? (
+    <InPanelHead head={head}>
+      <MapControls on={show3d} can3d={can3d} extra={extra} inHead />
+    </InPanelHead>
+  ) : (
+    <MapControls on={show3d} can3d={can3d} extra={extra} />
+  );
   if (show3d && circuit.data)
     return (
       <div className="relative h-full min-h-[280px]">
@@ -409,7 +421,19 @@ function TrackMapView({
                   stroke="var(--surface-1)"
                   strokeWidth={s * 0.004}
                 />
+                {/* A tag in the team's colour behind the code, in the Broadcast design. */}
+                <rect
+                  className="map-code-tag"
+                  display={(showCodes && !r.inPit) || isSel ? undefined : 'none'}
+                  x={radius * 1.4 - s * 0.006}
+                  y={-radius * 1.2 - s * (isSel ? 0.03 : 0.025)}
+                  width={s * (isSel ? 0.072 : 0.06)}
+                  height={s * (isSel ? 0.038 : 0.032)}
+                  rx={s * 0.004}
+                  fill={teamColor(r.color.slice(1))}
+                />
                 <text
+                  className="map-code"
                   // Cars in the pits stand in a crowd: their names would only pile up.
                   display={(showCodes && !r.inPit) || isSel ? undefined : 'none'}
                   x={radius * 1.4}
@@ -460,28 +484,48 @@ function TrackMapView({
 }
 
 /** Switches the track map between 2D and 3D, with the map's options and any `extra` controls beside. */
-function MapControls({ on, can3d, extra }: { on: boolean; can3d: boolean; extra?: ReactNode }) {
+function MapControls({
+  on,
+  can3d,
+  extra,
+  inHead = false,
+}: {
+  on: boolean;
+  can3d: boolean;
+  extra?: ReactNode;
+  inHead?: boolean;
+}) {
   const { t } = useTranslation();
   const set = useSettings((s) => s.set);
   return (
-    <div className={`map-controls absolute top-2 ${on ? 'right-12' : 'right-2'} z-10`}>
+    <div
+      className={
+        inHead
+          ? 'map-controls-head relative'
+          : `map-controls absolute top-2 ${on ? 'right-12' : 'right-2'} z-10`
+      }
+    >
       <div
         role="group"
         aria-label={t('map.threeD.view')}
         className="flex overflow-hidden rounded bg-surface-2/90 text-[0.6875rem] font-semibold"
       >
-        {(can3d ? ([false, true] as const) : []).map((three) => (
-          <button
-            key={String(three)}
-            type="button"
-            aria-pressed={on === three}
-            data-testid={three ? 'map-3d-on' : 'map-3d-off'}
-            onClick={() => set({ map3d: three })}
-            className={`px-2 py-0.5 ${on === three ? 'bg-ink-1 text-surface-1' : 'text-ink-1 hover:bg-surface-3'}`}
-          >
-            {three ? '3D' : '2D'}
-          </button>
-        ))}
+        {can3d ? (
+          <span className="map-3d-seg flex">
+            {([false, true] as const).map((three) => (
+              <button
+                key={String(three)}
+                type="button"
+                aria-pressed={on === three}
+                data-testid={three ? 'map-3d-on' : 'map-3d-off'}
+                onClick={() => set({ map3d: three })}
+                className={`px-2 py-0.5 ${on === three ? 'bg-ink-1 text-surface-1' : 'text-ink-1 hover:bg-surface-3'}`}
+              >
+                {three ? '3D' : '2D'}
+              </button>
+            ))}
+          </span>
+        ) : null}
         <MapOptions three={on} />
         {extra}
       </div>

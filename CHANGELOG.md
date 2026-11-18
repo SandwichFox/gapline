@@ -7,20 +7,20 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 ## Unreleased
 
 - **Broadcast design:** Settings → Appearance has a new **Design** choice. Next to the F1 design
-  (still the default) there is now **Broadcast**, after TV graphics: wide headings, rounder panels
-  with broadcast header bands and red title accents, and a compact session strip with the session's
-  numbers on one line and the tools on a second, where the layouts show as tabs and **What did I
-  miss?** opens as a menu, so the panels start higher. Its site header marks a live session and
-  puts search, notifications and settings into broadcast-style controls; the timing tower (with
-  un-skewed sector and lap capsules, red P1 / white P2–P3 position boxes, and vertical team bars),
-  race-control messages, team radio, weather metric tiles and radar, battles, pit-stop and strategy
-  tables, enlarged map, qualifying cut-off, replay player, session summary, start page, and all
-  season/browse pages (lower-third page header banners, dark carbon podium/driver/team hero cards
-  with team-colour glows, capsule tabs, and broadcast data tables) use the same visual language. On
-  phones the pages sit in a floating capsule like the F1 app's and the dashboard shows one panel at
-  a time behind five panel tabs, with the rest under **More**. Dark, light, the colour themes and
-  the other appearance options work with both designs. **Reset appearance** now leaves the design
-  and theme alone.
+  (still the default) there is now **Broadcast**, after TV graphics: a near-black page with flat,
+  rounder panels and wide uppercase titles, and a compact session strip with the session's numbers
+  on one line and the tools on a second, where the layouts show as underlined tabs and **What did
+  I miss?** opens as a menu, so the panels start higher. The timing tower follows the TV's: its
+  views as tabs beside the panel's title, compact rows, the top three's positions in white boxes,
+  the team's colour before each code, lap times as coloured text and each sector over its
+  mini-sectors with the fastest ones filled. The track map has its controls in its header and the
+  cars' codes on tags in the team colour; the replay player puts the timeline across the whole
+  strip under its buttons; the start page ranks the standings with the team's colour and puts what
+  is live in an on-air strip; the other pages put their heading over a line, with podiums as slabs
+  in the team's colour. On phones the pages sit in a floating capsule like the F1 app's and the
+  dashboard shows one panel at a time behind five panel tabs, with the rest under **More**. Dark,
+  light, the colour themes and the other appearance options work with both designs. **Reset
+  appearance** now leaves the design and theme alone.
 - **Lapping circuit on the start page:** the calendar tile now shows the next weekend's circuit
   tilted over a grid with a car lapping it, as on the schedule without the globe. With reduced
   motion turned on in the system, the car waits on the start line.

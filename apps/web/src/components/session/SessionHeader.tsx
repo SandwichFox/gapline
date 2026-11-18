@@ -61,12 +61,12 @@ export function SessionHeader({
         {t('header.ended')}
       </span>
     ) : mode === 'live' ? (
-      <span className="inline-flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-white uppercase">
-        <span className="size-1.5 animate-pulse rounded-full bg-white" />
+      <span className="session-badge inline-flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-white uppercase">
+        <span className="live-dot size-1.5 animate-pulse rounded-full bg-white" />
         {t('header.live')}
       </span>
     ) : mode === 'replay' ? (
-      <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-ink-2 uppercase">
+      <span className="session-badge rounded bg-surface-3 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wider text-ink-2 uppercase">
         {t('header.replay')}
       </span>
     ) : null;
@@ -167,7 +167,21 @@ export function SessionHeader({
           </Stat>
         ) : null}
 
-        {weather ? (
+        {weather && strip ? (
+          // The strip has the room for the two temperatures as numbers of their own.
+          <>
+            <Stat label={t('weather.track')}>
+              <span className="inline-flex items-center gap-1.5 align-top">
+                {mode === 'live' && !game ? <WeatherIcon condition={condition} size={14} /> : null}
+                {formatTemp(weather.trackTemp, tempUnit)}
+              </span>
+            </Stat>
+            <Stat label={t('weather.air')}>
+              {formatTemp(weather.airTemp, tempUnit)}
+              {weather.rainfall ? <span className="ml-1.5 text-t-pit">{t('weather.rain')}</span> : null}
+            </Stat>
+          </>
+        ) : weather ? (
           <Stat label={t('header.trackAir')}>
             {/* On the line's top: on its baseline the icon would make the line taller. */}
             <span className="inline-flex items-center gap-1.5 align-top">

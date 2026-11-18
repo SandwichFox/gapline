@@ -101,9 +101,9 @@ test('the Broadcast design: a compact session strip with the layouts as tabs', a
   await expect(root).not.toHaveAttribute('data-design');
   await picker.getByRole('radio', { name: 'Broadcast' }).click();
   await expect(root).toHaveAttribute('data-design', 'broadcast');
-  // Its own corners while the setting is left alone; the colour theme stays as it was.
+  // Its own corners while the setting is left alone, and on the default colours its near-black page.
   await expect(page.locator('#appearance')).toHaveCSS('border-radius', '12px');
-  expect(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--page').trim())).toBe('#15151e');
+  expect(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--page').trim())).toBe('#101015');
 
   await page.goto('/');
   await expect(page.getByTestId('panel-timing')).toBeVisible();
@@ -141,20 +141,30 @@ test('the Broadcast design: a compact session strip with the layouts as tabs', a
   await page.keyboard.press('Escape');
   await expect(header.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
 
-  // Live panels use Broadcast headers, un-skewed sector/lap capsules, and P1 red / P2-P3 white position boxes.
-  await expect(page.getByTestId('sectors-bar').first()).toHaveCSS('transform', 'none');
-  await expect(page.getByTestId('last-lap').first()).toHaveCSS('transform', 'none');
-  await expect(page.locator('.pos-box[data-pos="1"]').first()).toHaveCSS(
+  // The tower as the TV's: its views as tabs in the panel's header, compact rows, the top three's
+  // positions in white boxes, lap times as text rather than tiles.
+  await tools.getByRole('button', { name: 'Race' }).click();
+  const timing = page.getByTestId('panel-timing');
+  await expect(timing.locator('.panel-head').getByRole('tab', { name: 'Sectors' })).toBeVisible();
+  await expect(timing.getByTestId('tower-row').first()).toHaveCSS('height', '34px');
+  await expect(timing.locator('.pos-box[data-pos="1"]').first()).toHaveCSS(
     'background-color',
-    'rgb(225, 6, 0)',
+    'rgb(255, 255, 255)',
   );
+  await expect(timing.locator('.pos-box[data-pos="4"]').first()).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
+  );
+  await expect(timing.getByTestId('sectors-bar').first()).toHaveCSS('transform', 'none');
+  await expect(timing.getByTestId('last-lap').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  // The map's controls beside its title.
+  await expect(page.getByTestId('panel-map').locator('.panel-head').getByTestId('map-options')).toBeVisible();
 
-  // Other pages use the Broadcast lower-third page header banner, carbon podium hero cards, and 1px filled pill selects.
+  // Other pages: the heading over a line, podiums as rounded slabs, menus as capsules.
   await page.goto('/replays');
-  await expect(page.getByTestId('top-bar')).toHaveCSS('border-left-width', '4px');
+  await expect(page.getByTestId('top-bar')).toHaveCSS('border-bottom-width', '1px');
   await expect(page.locator('.podium-card').first()).toHaveCSS('border-radius', '12px');
-  await expect(page.locator('.pill-select').first()).toHaveCSS('border-top-width', '1px');
-  await expect(page.getByTestId('meetings').locator('article').first()).toHaveCSS('border-top-width', '3px');
+  await expect(page.locator('.pill-select').first()).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
 
   // Kept across reloads; back to F1 takes it off the page.
   await page.reload();
