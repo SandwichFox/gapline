@@ -14,7 +14,8 @@ import { usePlaybackNow } from '../../lib/session/hooks';
 import { useSettings, type ColumnId } from '../../lib/ui/settings';
 import { useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
-import { Empty, InPanelHead, usePanelHead } from '../ui/Panel';
+import { useHeadSlot } from '../ui/HeadTabs';
+import { Empty, InPanelHead } from '../ui/Panel';
 import { availableViews, towerColumns, type Column } from '../tower/columns';
 import { ViewTabs } from '../tower/ViewTabs';
 
@@ -35,9 +36,10 @@ export function TimingTower() {
   const selected = useUi((s) => s.selected);
   const select = useUi((s) => s.select);
   const openDrawer = useUi((s) => s.openDrawer);
-  // The Broadcast design has the views as tabs in the panel's header, beside its title.
-  const panelHead = usePanelHead();
-  const tabsHead = useSettings((s) => s.design === 'broadcast') ? panelHead : null;
+  // The Broadcast design has the views as tabs in the panel's header, beside its title, and the
+  // driver's photo, code, number and status on one line.
+  const tabsHead = useHeadSlot();
+  const broadcast = useSettings((s) => s.design === 'broadcast');
 
   const race = isRaceLike(kind);
   const quali = isQualiLike(kind);
@@ -84,6 +86,7 @@ export function TimingTower() {
     tyres,
     car: (num) => latestCarAt(telemetry.car.get(num), now),
     qualifying,
+    broadcast,
   });
   const template = columns.map((c) => c.width).join(' ');
   // Elimination line in qualifying: cars below the next part's entry count drop out.

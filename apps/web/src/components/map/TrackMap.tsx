@@ -28,7 +28,8 @@ import { carFrameClock, useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
 import { MapDriverOverlay } from './MapDriverOverlay';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
-import { Empty, InPanelHead, usePanelHead } from '../ui/Panel';
+import { useHeadSlot } from '../ui/HeadTabs';
+import { Empty, InPanelHead } from '../ui/Panel';
 
 // mapbox-gl is large: it loads only once someone switches the map to 3D.
 const TrackMap3D = lazy(() => import('./TrackMap3D'));
@@ -79,8 +80,7 @@ export function TrackMap(props: TrackMapProps = {}) {
   const selected = useUi((s) => s.selected);
   const select = useUi((s) => s.select);
   // The Broadcast design has the map's controls in the panel's header, beside its title.
-  const panelHead = usePanelHead();
-  const head = useSettings((s) => s.design === 'broadcast') ? panelHead : null;
+  const head = useHeadSlot();
 
   useEffect(() => {
     if (!expanded) return;

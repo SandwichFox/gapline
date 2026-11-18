@@ -5,7 +5,8 @@ import { formatTimeOfDay } from '../../lib/ui/format';
 import { useSettings } from '../../lib/ui/settings';
 import { useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
-import { Chip, Empty } from '../ui/Panel';
+import { HeadTabs, TeamBar, useHeadSlot } from '../ui/HeadTabs';
+import { Chip, Empty, InPanelHead } from '../ui/Panel';
 import { TyreBadge } from '../ui/TyreBadge';
 import { LiveFace } from '../driver/LiveFace';
 
@@ -32,10 +33,27 @@ export function PitStops({ driver }: { driver?: string }) {
     .sort((a, b) => b.inT - a.inT);
   const fastest = Math.min(...stops.map((s) => s.laneMs ?? Infinity));
   const fastestStop = Math.min(...stops.map((s) => s.stopMs ?? Infinity));
+  // The Broadcast design switches between the stops and the teams with tabs in the header.
+  const head = useHeadSlot();
+  const tabs = head && stats;
 
   if (!stops.length) return <Empty>{t('pits.empty')}</Empty>;
   return (
     <div className="flex min-h-full flex-col">
+      {tabs ? (
+        <InPanelHead head={head}>
+          <HeadTabs
+            label={t('panels.pits')}
+            items={[
+              ['stops', t('pits.stops')],
+              ['teams', t('pits.byTeam')],
+            ]}
+            value={teams ? 'teams' : 'stops'}
+            onChange={(v) => setTeams(v === 'teams')}
+            testId={(v) => `pit-tab-${v}`}
+          />
+        </InPanelHead>
+      ) : null}
       {teams && stats ? (
         <TeamTable stats={stats.byTeam} rows={rows} />
       ) : (
@@ -61,6 +79,7 @@ export function PitStops({ driver }: { driver?: string }) {
                 >
                   <td className="px-3 py-1">
                     <span className="inline-flex items-center gap-1.5 font-semibold">
+                      <TeamBar color={r?.color} />
                       <LiveFace row={r} />
                       {r?.tla ?? s.num}
                     </span>
@@ -115,11 +134,13 @@ export function PitStops({ driver }: { driver?: string }) {
               {seconds(stats.overall.stopAvgMs, 2)}
             </span>
           </span>
-          <span className="ml-auto">
-            <Chip active={teams} onClick={() => setTeams(!teams)}>
-              {t('pits.byTeam')}
-            </Chip>
-          </span>
+          {tabs ? null : (
+            <span className="ml-auto">
+              <Chip active={teams} onClick={() => setTeams(!teams)}>
+                {t('pits.byTeam')}
+              </Chip>
+            </span>
+          )}
         </div>
       ) : null}
     </div>

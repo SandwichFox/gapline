@@ -12,7 +12,8 @@ import { useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
 import { LiveFace } from '../driver/LiveFace';
 import { TeamLogo } from '../profile/parts';
-import { Chip, Empty } from '../ui/Panel';
+import { HeadTabs, TeamBar, useHeadSlot } from '../ui/HeadTabs';
+import { Chip, Empty, InPanelHead } from '../ui/Panel';
 
 export function radioUrl(sessionPath: string | undefined, clipPath: string): string | undefined {
   if (!sessionPath) return undefined;
@@ -44,6 +45,7 @@ export function TeamRadio({ driver }: { driver?: string }) {
   const year = useSessionYear();
   const transcripts = useRadioTranscripts(paths, names).data?.items ?? {};
   const anyText = Object.values(transcripts).some((x) => x.state === 'done' && x.en);
+  const head = useHeadSlot();
 
   const audio = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState<string>();
@@ -77,9 +79,37 @@ export function TeamRadio({ driver }: { driver?: string }) {
     );
   };
 
+  const translate =
+    german && anyText ? (
+      <span className="ml-auto">
+        <Chip
+          active={radioTranslate}
+          onClick={() => setSettings({ radioTranslate: !radioTranslate })}
+          title={t('radio.translateTitle')}
+        >
+          DE
+        </Chip>
+      </span>
+    ) : null;
+
   return (
     <div className="flex h-full flex-col">
-      {!driver ? (
+      {driver ? null : head ? (
+        <>
+          <InPanelHead head={head}>
+            <HeadTabs
+              label={t('panels.radio')}
+              items={[
+                ['all', t('radio.all')],
+                ['selected', t('radio.selected')],
+              ]}
+              value={onlySelected ? 'selected' : 'all'}
+              onChange={(v) => setOnlySelected(v === 'selected')}
+            />
+          </InPanelHead>
+          {translate ? <div className="flex px-3 pb-1.5">{translate}</div> : null}
+        </>
+      ) : (
         <div className="flex items-center gap-1 border-b border-line px-2 py-1.5">
           <Chip active={!onlySelected} onClick={() => setOnlySelected(false)}>
             {t('radio.all')}
@@ -87,19 +117,9 @@ export function TeamRadio({ driver }: { driver?: string }) {
           <Chip active={onlySelected} onClick={() => setOnlySelected(true)}>
             {t('radio.selected')}
           </Chip>
-          {german && anyText ? (
-            <span className="ml-auto">
-              <Chip
-                active={radioTranslate}
-                onClick={() => setSettings({ radioTranslate: !radioTranslate })}
-                title={t('radio.translateTitle')}
-              >
-                DE
-              </Chip>
-            </span>
-          ) : null}
+          {translate}
         </div>
-      ) : null}
+      )}
       {visible.length === 0 ? (
         <Empty>{t('radio.empty')}</Empty>
       ) : (
@@ -126,6 +146,7 @@ export function TeamRadio({ driver }: { driver?: string }) {
                   >
                     {isPlaying ? <Pause size={13} /> : <Play size={13} className="ml-0.5" />}
                   </button>
+                  <TeamBar color={d ? teamColor(d.TeamColour) : undefined} />
                   <LiveFace
                     row={
                       d && {
