@@ -14,7 +14,7 @@ import { usePlaybackNow } from '../../lib/session/hooks';
 import { useSettings, type ColumnId } from '../../lib/ui/settings';
 import { useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
-import { Empty } from '../ui/Panel';
+import { Empty, InPanelHead, usePanelHead } from '../ui/Panel';
 import { availableViews, towerColumns, type Column } from '../tower/columns';
 import { ViewTabs } from '../tower/ViewTabs';
 
@@ -35,6 +35,9 @@ export function TimingTower() {
   const selected = useUi((s) => s.selected);
   const select = useUi((s) => s.select);
   const openDrawer = useUi((s) => s.openDrawer);
+  // The Broadcast design has the views as tabs in the panel's header, beside its title.
+  const panelHead = usePanelHead();
+  const tabsHead = useSettings((s) => s.design === 'broadcast') ? panelHead : null;
 
   const race = isRaceLike(kind);
   const quali = isQualiLike(kind);
@@ -93,9 +96,13 @@ export function TimingTower() {
   return (
     <div className="min-w-max text-[0.8125rem] tabular" role="table" aria-label={t('panels.timing')}>
       <div className="tower-head sticky top-0 z-10 bg-surface-1">
-        {views.length > 1 ? (
+        {views.length < 2 ? null : tabsHead ? (
+          <InPanelHead head={tabsHead}>
+            <ViewTabs views={views} view={view} onChange={(v) => set({ towerView: v })} inHead />
+          </InPanelHead>
+        ) : (
           <ViewTabs views={views} view={view} onChange={(v) => set({ towerView: v })} />
-        ) : null}
+        )}
         <div
           role="row"
           className="tower-row grid h-8 grid-rows-[100%] items-center gap-x-2 border-b border-line bg-(--row-bg) px-2 text-[0.625rem] font-semibold tracking-wider text-ink-3 uppercase [--row-bg:var(--row-base)]"

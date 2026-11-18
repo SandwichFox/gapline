@@ -1,6 +1,6 @@
 import { selectRaceControl, translateRc, type RcMessage } from '@gapline/core';
 import { AlertTriangle, Car, Flag, Gauge, Info, Search, ShieldAlert } from 'lucide-react';
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatTimeOfDay } from '../../lib/ui/format';
 import { usePlaybackNow } from '../../lib/session/hooks';
@@ -125,8 +125,6 @@ export function RaceControl() {
                 className={`rc-message flex gap-2 border-b border-line/50 px-3 py-1.5 text-[0.8125rem] ${fresh ? 'flash-in' : ''} ${
                   kind === 'stewards' ? 'bg-s-warning/5' : ''
                 }`}
-                // The flag's colour, for the Broadcast design's bar down the message's edge.
-                style={flag ? ({ '--rc-flag': flag.bg } as CSSProperties) : undefined}
               >
                 <div className="w-14 shrink-0 pt-0.5 text-[0.6875rem] leading-tight text-ink-3 tabular">
                   {formatTimeOfDay(m.t, timeZone, gmtOffset)}

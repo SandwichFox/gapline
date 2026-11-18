@@ -1,4 +1,15 @@
-import { Bookmark, Check, LayoutGrid, Link2, Maximize, Minimize, Pencil, Save, Trash2 } from 'lucide-react';
+import {
+  Bookmark,
+  Check,
+  ChevronDown,
+  LayoutGrid,
+  Link2,
+  Maximize,
+  Minimize,
+  Pencil,
+  Save,
+  Trash2,
+} from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFullscreen } from '../../lib/ui/fullscreen';
@@ -164,12 +175,13 @@ function UserPresetsMenu({ labelled = false }: { labelled?: boolean }) {
             active ? 'text-ink-1' : 'text-ink-2'
           }`}
         >
-          <Bookmark size={13} fill={active ? 'currentColor' : 'none'} />
+          <Bookmark size={13} fill={active ? 'currentColor' : 'none'} className="presets-icon" />
           {/* Only the icon until a saved layout is in use, to keep the header on one line (named on
-            the Broadcast design's line of tools, where there is room). */}
+            the Broadcast design's line of tools, where there is room, as a menu among the tabs). */}
           <span className={active ? '' : labelled ? 'max-lg:sr-only' : 'sr-only'}>
             {active?.name ?? t('layout.mine')}
           </span>
+          {labelled ? <ChevronDown size={12} aria-hidden className="presets-chevron max-lg:hidden" /> : null}
         </summary>
         <div className="absolute top-full right-0 z-40 mt-1 w-72 rounded-menu border border-line bg-surface-2 p-1 text-sm shadow-xl">
           {layout.userPresets.length ? null : (

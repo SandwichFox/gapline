@@ -320,7 +320,7 @@ function Tile({
   const body = (
     <>
       <div className="relative flex items-start justify-between gap-3">
-        <h2 className="text-sm font-semibold">{title}</h2>
+        <h2 className="tile-title text-sm font-semibold">{title}</h2>
         {icon ? (
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-2 text-ink-2">
             {icon}
@@ -447,6 +447,7 @@ function SessionTile({
                 return (
                   <li
                     key={s.name}
+                    data-current={s === session || undefined}
                     className={`rounded-lg border px-3 py-2 text-sm ${s === session ? 'border-white bg-white/20' : 'border-white/15 bg-black/20'} ${over ? 'opacity-70' : ''}`}
                   >
                     <div
@@ -660,7 +661,7 @@ function LastRaceTile({
       ) : null}
       <div className="relative flex min-w-0 flex-1 flex-col">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="truncate text-sm font-semibold text-white/85">
+          <h2 className="tile-eyebrow truncate text-sm font-semibold text-white/85">
             {t('home.lastRace')} · {round.name}
           </h2>
         </div>
@@ -894,25 +895,74 @@ function StandingsTile({
   season?: SeasonResponse;
 }) {
   const { t } = useTranslation();
+  // The Broadcast design ranks them as the TV's graphics: the team's colour, the driver's team under
+  // the name, then the gap, the move and the points.
+  const ranked = useSettings((s) => s.design === 'broadcast');
   const moves = useStandingMoves(season, by, standings?.round);
   const rows: StandingRow[] = (by === 'driver' ? standings?.drivers : standings?.constructors) ?? [];
   const leader = rows[0]?.points ?? 0;
   const title = t(by === 'driver' ? 'home.driverStandings' : 'home.teamStandings', { year });
   const link = (id: string) =>
     by === 'driver' ? `/drivers/${id}?year=${year}` : `/teams/${id}?year=${year}`;
+  const full = `/standings?year=${year}${by === 'team' ? '&view=teams' : ''}`;
   return (
     <section
-      className="min-w-0 overflow-hidden rounded-panel border border-line bg-surface-1"
+      className="standings-tile min-w-0 overflow-hidden rounded-panel border border-line bg-surface-1"
       data-testid={by === 'driver' ? 'home-driver-standings' : 'home-team-standings'}
     >
-      <div className="flex flex-wrap items-baseline gap-x-3 px-5 pt-5 pb-3">
+      <div className="standings-tile-head flex flex-wrap items-baseline gap-x-3 px-5 pt-5 pb-3">
         <h2 className="font-display text-xl font-bold">{title}</h2>
         {standings?.round ? (
           <span className="text-xs text-ink-3">{t('standings.afterRound', { round: standings.round })}</span>
         ) : null}
+        {ranked && rows.length ? (
+          <Link to={full} className="ml-auto text-xs text-ink-2 hover:text-ink-1">
+            {t('home.fullStandings')}
+          </Link>
+        ) : null}
       </div>
       {loading ? (
         <div aria-hidden className="placeholder mx-5 mb-5 h-[26rem] rounded-lg" />
+      ) : rows.length && ranked ? (
+        <ol className="ranked-standings text-sm tabular">
+          {rows.slice(0, 10).map((r) => {
+            const gap = leader - r.points;
+            const name = (
+              <span className="flex min-w-0 items-center gap-2.5">
+                <span
+                  className="h-6 w-1 shrink-0 rounded-sm"
+                  style={{ background: r.color ?? 'var(--ink-3)' }}
+                />
+                <span className="min-w-0 leading-tight">
+                  <span className="block truncate font-bold group-hover:underline">{r.name}</span>
+                  {by === 'driver' && r.team ? (
+                    <span className="block truncate text-xs text-ink-3">{r.team}</span>
+                  ) : null}
+                </span>
+              </span>
+            );
+            return (
+              <li
+                key={`${r.name}-${r.positionText}`}
+                className="grid grid-cols-[2rem_minmax(0,1fr)_3rem_2.25rem_3.5rem] items-center gap-x-2 border-t border-line px-4 py-1.5 hover:bg-surface-2/60"
+              >
+                <span className="font-display font-extrabold">{r.positionText}</span>
+                {r.id ? (
+                  <Link to={link(r.id)} className="group block min-w-0">
+                    {name}
+                  </Link>
+                ) : (
+                  name
+                )}
+                <span className="text-right text-xs text-ink-3">{gap ? `−${gap}` : ''}</span>
+                <span className="text-center">
+                  <Move value={r.id ? moves.get(r.id) : undefined} />
+                </span>
+                <span className="text-right font-display text-[0.9375rem] font-extrabold">{r.points}</span>
+              </li>
+            );
+          })}
+        </ol>
       ) : rows.length ? (
         <>
           <table className="f1-table w-full table-fixed text-sm tabular">
@@ -970,7 +1020,7 @@ function StandingsTile({
             </tbody>
           </table>
           <Link
-            to={`/standings?year=${year}${by === 'team' ? '&view=teams' : ''}`}
+            to={full}
             className="flex items-center justify-center gap-1 border-t border-line px-5 py-3 text-sm font-bold hover:bg-surface-2"
           >
             {t('home.fullStandings')} <ChevronRight size={14} />

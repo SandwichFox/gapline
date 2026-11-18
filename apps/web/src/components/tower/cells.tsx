@@ -67,8 +67,8 @@ export function DriverCell({
           : undefined;
   return (
     <div className="group flex items-center gap-2">
-      <LiveFace row={row} className="size-8 text-[0.5625rem]" />
-      <span className="flex min-w-0 flex-col leading-tight">
+      <LiveFace row={row} className="tower-face size-8 text-[0.5625rem]" />
+      <span className="tower-name flex min-w-0 flex-col leading-tight">
         <span className="flex items-baseline gap-1.5">
           <span
             className="tower-code font-display text-[0.9375rem] font-extrabold tracking-wide"
@@ -81,14 +81,15 @@ export function DriverCell({
         </span>
         {status ? (
           <span
-            className={`w-fit rounded px-1 text-[0.5625rem] leading-[1.4] font-bold uppercase ${
+            data-kind={row.inPit ? 'pit' : undefined}
+            className={`tower-status w-fit rounded px-1 text-[0.5625rem] leading-[1.4] font-bold uppercase ${
               row.inPit || row.pitOut ? 'bg-t-pit/20 text-t-pit' : 'bg-surface-3 text-ink-2'
             }`}
           >
             {status}
           </span>
         ) : (
-          <span className="truncate text-[0.625rem] text-ink-3">{row.team}</span>
+          <span className="tower-team truncate text-[0.625rem] text-ink-3">{row.team}</span>
         )}
       </span>
       <button
@@ -121,7 +122,7 @@ export function GapCell({
   if (race) {
     if (index === 0 || row.position === 1)
       return (
-        <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wide text-ink-2 uppercase">
+        <span className="tower-leader rounded bg-surface-3 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wide text-ink-2 uppercase">
           {t('tower.leader')}
         </span>
       );
@@ -217,12 +218,16 @@ export function LastLapCell({ row }: { row: DriverRow }) {
 
 /** The best lap and the lap it came on; purple when it is the fastest of all. */
 export function BestLapCell({ row }: { row: DriverRow }) {
+  const { t } = useTranslation();
   const { value, lap, overallBest } = row.bestLap;
   if (!value) return <span className="text-ink-3">–</span>;
   return (
-    <span className="flex flex-col items-end leading-tight">
+    <span
+      className="flex flex-col items-end leading-tight"
+      title={lap ? t('replay.lap', { lap }) : undefined}
+    >
       <span className={`font-semibold ${overallBest ? 'text-t-purple' : ''}`}>{value}</span>
-      {lap ? <span className="text-[0.625rem] text-ink-3">L{lap}</span> : null}
+      {lap ? <span className="best-lap-no text-[0.625rem] text-ink-3">L{lap}</span> : null}
     </span>
   );
 }
@@ -250,9 +255,9 @@ export function TyreCell({ row, info }: { row: DriverRow; info?: TyreInfo }) {
       <span className="flex flex-col leading-tight">
         <span className="text-xs font-bold">
           {row.tyre.age ?? '–'}
-          <span className="ml-0.5 text-[0.625rem] font-normal text-ink-3">L</span>
+          <span className="tyre-l ml-0.5 text-[0.625rem] font-normal text-ink-3">L</span>
         </span>
-        <span className="text-[0.5625rem] tracking-wide text-ink-3 uppercase">
+        <span className="tyre-new text-[0.5625rem] tracking-wide text-ink-3 uppercase">
           {row.tyre.isNew === false ? t('tower.usedShort') : t('tower.newShort')}
         </span>
       </span>

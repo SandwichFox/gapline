@@ -286,7 +286,7 @@ function Latest({ meeting: m, round }: { meeting: CatalogMeeting; round?: Schedu
   const flag = countryFlag(round?.country ?? m.country, 80);
   return (
     <section
-      className="podium-card relative overflow-hidden rounded-panel p-5 md:p-6"
+      className="podium-card accent-hero relative overflow-hidden rounded-panel p-5 md:p-6"
       style={{ '--team': 'var(--accent)' } as CSSProperties}
       data-testid="replay-latest"
     >

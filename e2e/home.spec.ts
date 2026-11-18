@@ -256,7 +256,7 @@ test('the Broadcast start page follows its desktop and phone hierarchy', async (
   await expect(page.getByTestId('home-live')).toBeVisible();
   await expect(page.getByTestId('home-game-progress')).toBeVisible();
   await expect(next).toContainText('Nextweek Grand Prix');
-  await expect(drivers.locator('tbody tr:visible')).toHaveCount(5);
+  await expect(drivers.locator('li:visible')).toHaveCount(5);
 
   const nextBox = (await next.boundingBox())!;
   const calendarBox = (await calendar.boundingBox())!;
@@ -270,7 +270,7 @@ test('the Broadcast start page follows its desktop and phone hierarchy', async (
   const phoneNext = (await next.boundingBox())!;
   const phoneDrivers = (await drivers.boundingBox())!;
   expect(phoneDrivers.y).toBeGreaterThan(phoneNext.y + phoneNext.height);
-  await expect(drivers.locator('tbody tr:visible')).toHaveCount(3);
+  await expect(drivers.locator('li:visible')).toHaveCount(3);
   await expect(page.getByTestId('home-live')).toBeInViewport();
 });
 
