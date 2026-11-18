@@ -298,7 +298,7 @@ function Latest({ meeting: m, round }: { meeting: CatalogMeeting; round?: Schedu
       ) : null}
       <div className="relative">
         <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-          <span className="rounded border border-white/60 px-1.5 font-display text-xs leading-5">
+          <span className="hero-badge rounded border border-white/60 px-1.5 font-display text-xs leading-5">
             R{m.round}
           </span>
           {flag ? (

@@ -185,6 +185,12 @@ test('the Broadcast design: a compact session strip with the layouts as tabs', a
   await expect(page.getByTestId('top-bar')).toHaveCSS('border-bottom-width', '1px');
   await expect(page.locator('.podium-card').first()).toHaveCSS('border-radius', '12px');
   await expect(page.locator('.pill-select').first()).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+  // Pages headed by a card in the F1 design have the plain heading too, their badges as solid tags.
+  await page.goto('/settings');
+  const heading = page.locator('.page-top.hero-plain');
+  await expect(heading.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await expect(heading.locator('.hero-badge')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.accent-hero')).toHaveCount(0);
 
   // Kept across reloads; back to F1 takes it off the page.
   await page.reload();

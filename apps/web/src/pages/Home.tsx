@@ -476,7 +476,7 @@ function SessionTile({
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-            <span className="rounded border border-white/60 px-1.5 font-display text-xs leading-5">
+            <span className="hero-badge rounded border border-white/60 px-1.5 font-display text-xs leading-5">
               R{round.round}
             </span>
             {flag ? (

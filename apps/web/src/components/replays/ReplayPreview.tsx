@@ -96,7 +96,7 @@ export function ReplayPreview({ target, onClose }: { target: PreviewTarget; onCl
           <div className="relative">
             <div className="flex items-center gap-2 text-sm font-semibold">
               {m.round ? (
-                <span className="rounded border border-white/60 px-1.5 font-display text-xs leading-5">
+                <span className="hero-badge rounded border border-white/60 px-1.5 font-display text-xs leading-5">
                   R{m.round}
                 </span>
               ) : null}
