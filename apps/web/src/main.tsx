@@ -4,6 +4,8 @@ import '@fontsource/titillium-web/400.css';
 import '@fontsource/titillium-web/600.css';
 import '@fontsource/titillium-web/700.css';
 import '@fontsource-variable/saira/wdth.css';
+// The Studio design's type; its files load only once a page uses it.
+import '@fontsource-variable/geologica';
 import { i18nReady } from './i18n';
 import './index.css';
 import { App, loadOpeningPage } from './App';

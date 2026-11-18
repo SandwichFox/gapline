@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { rowHeight } from '../../lib/ui/appearance';
 import { PANEL_IDS, useLayout, type PanelId, type PanelPlacement } from '../../lib/ui/layout';
 import { pipSupported, syncTheme, usePopouts } from '../../lib/ui/popout';
+import { isNewDesign } from '../../lib/ui/designs';
 import { useSettings } from '../../lib/ui/settings';
 import { useAppearance } from '../../lib/ui/use-appearance';
 import { PANELS } from '../../panels/registry';
@@ -25,7 +26,7 @@ export function DashboardGrid() {
   const stacked = width < STACK_BELOW;
 
   // The Broadcast design shows one panel at a time on narrow screens, picked from tabs.
-  const tabbed = useSettings((s) => s.design === 'broadcast');
+  const tabbed = useSettings((s) => isNewDesign(s.design));
   const [tab, setTab] = useState<PanelId>();
   const [moreOpen, setMoreOpen] = useState(false);
 

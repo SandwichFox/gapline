@@ -5,9 +5,11 @@ import { useSettings } from '../../lib/ui/settings';
 /**
  * A small picture of the dashboard in a design: the site header, the session's bar and two panels.
  * F1 has the session on one line under a striped header; Broadcast a two-line strip, its layouts as
- * tabs, and rounder panels. Drawn in the F1 carbon whatever the theme, like the theme cards.
+ * tabs, and rounder panels; Studio a light sidebar and white cards. Drawn in each design's own
+ * colours whatever the theme, like the theme cards.
  */
 function Preview({ design }: { design: DesignId }) {
+  if (design === 'studio') return <StudioPreview />;
   const broadcast = design === 'broadcast';
   const line = 'block h-0.5 rounded-full bg-[#cdcdcd]';
   return (
@@ -58,6 +60,38 @@ function Preview({ design }: { design: DesignId }) {
       <span
         className={`absolute top-10 right-1.5 bottom-1.5 w-[34%] bg-[#1f1f27] ${broadcast ? 'rounded' : 'rounded-sm'}`}
       />
+    </span>
+  );
+}
+
+/** Studio: warm paper, a white sidebar with the page shown in black, the session over a line of progress. */
+function StudioPreview() {
+  const line = 'block h-0.5 rounded-full bg-[#d6d0c6]';
+  return (
+    <span className="relative block h-20 overflow-hidden rounded-md bg-[#f3f0eb]">
+      <span className="absolute inset-y-0 left-0 flex w-[22%] flex-col gap-1 border-r border-[#e7e2d9] bg-white px-1 pt-1.5">
+        <span className="h-1 w-3 rounded-[1px] bg-accent" />
+        <span className="mt-1 h-1.5 rounded-sm bg-[#18171c]" />
+        {[0, 1, 2].map((i) => (
+          <span key={i} className={line} style={{ width: `${80 - i * 15}%` }} />
+        ))}
+      </span>
+      <span className="absolute top-0 right-0 left-[22%] flex h-7 flex-col justify-center gap-1 border-b border-[#e7e2d9] bg-white px-1.5">
+        <span className="flex items-center gap-1">
+          <span className="h-1.5 w-2 rounded-full bg-accent" />
+          <span className="h-1 w-6 rounded-[1px] bg-[#18171c]" />
+          <span className="ml-auto h-1.5 w-3 rounded-full bg-[#dcfce7]" />
+        </span>
+        <span className="block h-0.5 rounded-full bg-[#ece8e1]">
+          <span className="block h-full w-3/5 rounded-full bg-[#18171c]" />
+        </span>
+      </span>
+      <span className="absolute top-9 bottom-1.5 left-[25%] flex w-[42%] flex-col gap-1 rounded-md bg-white p-1">
+        {[0.9, 0.7, 0.8].map((w, i) => (
+          <span key={i} className={line} style={{ width: `${w * 100}%` }} />
+        ))}
+      </span>
+      <span className="absolute top-9 right-1.5 bottom-1.5 w-[28%] rounded-md bg-white" />
     </span>
   );
 }

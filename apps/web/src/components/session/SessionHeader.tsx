@@ -13,6 +13,7 @@ import { useLiveWeather } from '../../lib/data/api';
 import { formatTemp, formatTimeOfDay } from '../../lib/ui/format';
 import { useIsGame } from '../../lib/data/game';
 import { usePlaybackNow } from '../../lib/session/hooks';
+import { isNewDesign } from '../../lib/ui/designs';
 import { useSettings } from '../../lib/ui/settings';
 import { selectSessionEnded, useSession } from '../../lib/session/store';
 import { BarDivider, TopBar } from '../ui/TopBar';
@@ -40,7 +41,9 @@ export function SessionHeader({
   // A finished session on Live is no longer live, and its track status no longer says anything.
   const ended = useSession((s) => s.mode === 'live' && selectSessionEnded(s));
   const tempUnit = useSettings((s) => s.tempUnit);
-  const strip = useSettings((s) => s.design === 'broadcast');
+  const strip = useSettings((s) => isNewDesign(s.design));
+  // Studio: the lap and the time left as a line of progress under the session's name.
+  const studio = useSettings((s) => s.design === 'studio');
   const timeZone = useSettings((s) => s.timeZone);
   const now = usePlaybackNow(500);
   const h = useMemo(() => selectHeader(state), [state]);
@@ -77,13 +80,15 @@ export function SessionHeader({
         <div className="broadcast-mobile-session flex w-full flex-col gap-1 lg:hidden">
           <div className="flex min-w-0 items-center gap-2">
             {badge}
-            <span className="truncate text-xs font-semibold text-ink-2">
+            <span className="mobile-lap truncate text-xs font-semibold text-ink-2">
               {h.qualiPart
                 ? `${t('header.part')} Q${h.qualiPart}`
                 : `${t('header.lap')} ${h.lap ?? '–'}${h.totalLaps ? ` / ${h.totalLaps}` : ''}`}
             </span>
             {remaining !== undefined ? (
-              <span className="text-xs font-semibold text-ink-2 tabular">· {formatClock(remaining)}</span>
+              <span className="mobile-lap text-xs font-semibold text-ink-2 tabular">
+                · {formatClock(remaining)}
+              </span>
             ) : null}
             {aside ? <div className="ml-auto shrink-0">{aside}</div> : null}
           </div>
@@ -145,12 +150,12 @@ export function SessionHeader({
           )}
         </Stat>
 
-        <Stat label={t('header.remaining')}>
+        <Stat label={t('header.remaining')} kind="remaining">
           <span data-testid="session-clock">{remaining !== undefined ? formatClock(remaining) : '–'}</span>
         </Stat>
 
         {end ? (
-          <Stat label={t('header.endsAt')}>
+          <Stat label={t('header.endsAt')} kind="ends">
             {/* Estimates (timetable, race distance) are marked with a tilde. */}
             <span data-testid="session-end" title={t(`header.endsAtTitle.${end.kind}`)}>
               {end.kind === 'clock' ? '' : '~'}
@@ -167,7 +172,16 @@ export function SessionHeader({
           </Stat>
         ) : null}
 
-        {weather && strip ? (
+        {weather && studio ? (
+          // Studio has the temperatures in one capsule beside the track's status.
+          <span className="temps-pill inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-xs font-semibold whitespace-nowrap tabular">
+            {mode === 'live' && !game ? <WeatherIcon condition={condition} size={13} /> : null}
+            {t('weather.track')} {formatTemp(weather.trackTemp, tempUnit)}
+            <span className="text-ink-3">·</span>
+            {t('weather.air')} {formatTemp(weather.airTemp, tempUnit)}
+            {weather.rainfall ? <span className="text-t-pit">{t('weather.rain')}</span> : null}
+          </span>
+        ) : weather && strip ? (
           // The strip has the room for the two temperatures as numbers of their own.
           <>
             <Stat label={t('weather.track')}>
@@ -196,6 +210,48 @@ export function SessionHeader({
         ) : null}
       </div>
 
+      {studio ? (
+        <div
+          className="session-progress order-1 flex w-full items-center gap-3 text-sm whitespace-nowrap tabular"
+          data-testid="session-progress"
+        >
+          <span className="shrink-0 font-semibold">
+            {h.qualiPart ? (
+              `${t('header.part')} Q${h.qualiPart}`
+            ) : (
+              <>
+                {t('header.lap')} {h.lap ?? '–'}
+                {h.totalLaps ? <span className="font-normal text-ink-3"> / {h.totalLaps}</span> : null}
+              </>
+            )}
+          </span>
+          {h.lap !== undefined && h.totalLaps ? (
+            <span
+              className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-3"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={h.totalLaps}
+              aria-valuenow={Math.min(h.lap, h.totalLaps)}
+              aria-label={t('header.lap')}
+            >
+              <span
+                className="block h-full rounded-full bg-ink-1"
+                style={{ width: `${(Math.min(h.lap, h.totalLaps) / h.totalLaps) * 100}%` }}
+              />
+            </span>
+          ) : (
+            <span className="flex-1" />
+          )}
+          <span className="shrink-0 text-ink-2">
+            {remaining !== undefined ? `${t('header.remaining')} ${formatClock(remaining)}` : ''}
+            {end ? (
+              <span className="session-progress-ends">
+                {` · ${t('header.endsAt')} ${end.kind === 'clock' ? '' : '~'}${formatTimeOfDay(end.t, timeZone, h.gmtOffset, false)}`}
+              </span>
+            ) : null}
+          </span>
+        </div>
+      ) : null}
       {strip && aside ? (
         <div className="session-aside hidden shrink-0 items-center lg:ml-auto lg:flex">{aside}</div>
       ) : null}

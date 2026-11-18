@@ -764,17 +764,17 @@ h1,
   letter-spacing: 0.01em;
   text-transform: uppercase;
 }
-:root[data-design='broadcast'] .panel-head {
+:root:is([data-design='broadcast'], [data-design='studio']) .panel-head {
   height: 2.75rem;
   gap: 1rem;
   padding: 0 0.375rem 0 1rem;
   border-bottom-color: transparent;
 }
-:root[data-design='broadcast'] .panel-head-tools {
+:root:is([data-design='broadcast'], [data-design='studio']) .panel-head-tools {
   align-self: stretch;
 }
 /* Tabs beside a panel's title (the tower's views): underlined in red, as the layouts are. */
-:root[data-design='broadcast'] .head-tabs > button {
+:root:is([data-design='broadcast'], [data-design='studio']) .head-tabs > button {
   display: flex;
   align-items: center;
 }
@@ -787,35 +787,44 @@ h1,
   background: var(--accent);
 }
 /* The map's controls there: 2D and 3D as a capsule switch, then its options and enlarging. */
-:root[data-design='broadcast'] .map-controls-head > [role='group'] {
+:root:is([data-design='broadcast'], [data-design='studio']) .map-controls-head > [role='group'] {
   align-items: center;
   gap: 0.75rem;
   overflow: visible;
   background: transparent;
   color: var(--ink-3);
 }
-:root[data-design='broadcast'] .map-controls-head .map-3d-seg {
+:root:is([data-design='broadcast'], [data-design='studio']) .map-controls-head .map-3d-seg {
   padding: 3px;
   border-radius: 999px;
   background: var(--surface-2);
 }
-:root[data-design='broadcast'] .map-controls-head .map-3d-seg > button {
+:root:is([data-design='broadcast'], [data-design='studio']) .map-controls-head .map-3d-seg > button {
   padding: 0.125rem 0.6875rem;
   border-radius: 999px;
   background: transparent;
   color: var(--ink-3);
   font-size: 0.78125rem;
 }
-:root[data-design='broadcast'] .map-controls-head .map-3d-seg > button[aria-pressed='true'] {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  .map-controls-head
+  .map-3d-seg
+  > button[aria-pressed='true'] {
   background: var(--ink-1);
   color: var(--page);
 }
-:root[data-design='broadcast'] .map-controls-head > [role='group'] > :not(.map-3d-seg) button,
-:root[data-design='broadcast'] .map-controls-head > [role='group'] > button {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  .map-controls-head
+  > [role='group']
+  > :not(.map-3d-seg)
+  button,
+:root:is([data-design='broadcast'], [data-design='studio']) .map-controls-head > [role='group'] > button {
   color: var(--ink-3);
   background: transparent;
 }
-:root[data-design='broadcast'] .map-controls-head [data-testid='map-options-menu'] {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  .map-controls-head
+  [data-testid='map-options-menu'] {
   z-index: 40;
   left: 0;
   right: auto;
@@ -931,38 +940,38 @@ h1,
   font-weight: 800;
 }
 /* The layouts lead the line of tools; the session's own tools follow at its end. */
-:root[data-design='broadcast'] .session-tools > [data-testid='layout-toolbar'] {
+:root:is([data-design='broadcast'], [data-design='studio']) .session-tools > [data-testid='layout-toolbar'] {
   order: -1;
   margin-right: auto;
 }
-:root[data-design='broadcast'] .session-tools .preset-tabs > button {
+:root:is([data-design='broadcast'], [data-design='studio']) .session-tools .preset-tabs > button {
   padding-block: 0.375rem;
   font-size: 0.8125rem;
   font-weight: 600;
 }
-:root[data-design='broadcast'] .session-tools .layout-label {
+:root:is([data-design='broadcast'], [data-design='studio']) .session-tools .layout-label {
   font-family: var(--font-display);
   font-size: 0.65625rem;
   letter-spacing: 0.1em;
 }
-:root[data-design='broadcast'] .catch-up-menu > summary {
+:root:is([data-design='broadcast'], [data-design='studio']) .catch-up-menu > summary {
   background: var(--surface-2);
   border-radius: 999px;
   padding-inline: 0.6875rem;
   color: var(--ink-2);
 }
-:root[data-design='broadcast'] .catch-up-menu > summary::-webkit-details-marker {
+:root:is([data-design='broadcast'], [data-design='studio']) .catch-up-menu > summary::-webkit-details-marker {
   display: none;
 }
 /* The site header's round buttons at its end; the settings' filled while they are open. */
-:root[data-design='broadcast'] .header-settings[aria-current='page'] {
+:root:is([data-design='broadcast'], [data-design='studio']) .header-settings[aria-current='page'] {
   background: var(--ink-1);
   color: var(--page);
 }
 /* The tools' line: a darker band across the strip, the layouts first and the session's tools as
    capsules after them; Customise outlined, full screen round. The toolbar's own box steps aside so
    its parts can sit in that order. */
-:root[data-design='broadcast'] .session-tools {
+:root:is([data-design='broadcast'], [data-design='studio']) .session-tools {
   width: calc(100% + 1.5rem);
   margin: 0 -0.75rem -0.5rem;
   padding: 0.375rem 0.75rem;
@@ -970,31 +979,33 @@ h1,
   background: rgb(0 0 0 / 0.18);
 }
 @media (min-width: 48rem) {
-  :root[data-design='broadcast'] .session-tools {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-tools {
     width: calc(100% + 2.5rem);
     margin-inline: -1.25rem;
     padding-inline: 1.25rem;
   }
 }
 @media (min-width: 64rem) {
-  :root[data-design='broadcast'] .session-tools > [data-testid='layout-toolbar'] {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .session-tools
+    > [data-testid='layout-toolbar'] {
     display: contents;
   }
-  :root[data-design='broadcast']
+  :root:is([data-design='broadcast'], [data-design='studio'])
     .session-tools
     :is(.layout-label, .preset-tabs, [data-testid='user-presets']) {
     order: -1;
   }
-  :root[data-design='broadcast'] .session-tools [data-testid='user-presets'] {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-tools [data-testid='user-presets'] {
     margin-right: auto;
   }
   /* The line as tall as the mockup's, its layout tabs underlined at its foot. */
-  :root[data-design='broadcast'] .session-tools {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-tools {
     min-height: 2.625rem;
     padding-block: 0;
     column-gap: 0.5rem;
   }
-  :root[data-design='broadcast'] .session-tools .preset-tabs {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-tools .preset-tabs {
     align-self: stretch;
     gap: 1.25rem;
     margin-left: 0.25rem;
@@ -1002,7 +1013,7 @@ h1,
     border-radius: 0;
     background: transparent;
   }
-  :root[data-design='broadcast'] .session-tools .preset-tabs > button {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-tools .preset-tabs > button {
     display: flex;
     align-items: center;
     padding: 0;
@@ -1011,34 +1022,50 @@ h1,
     color: var(--ink-3);
     font-size: 0.84375rem;
   }
-  :root[data-design='broadcast'] .session-tools .preset-tabs > button[aria-pressed='true'] {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .session-tools
+    .preset-tabs
+    > button[aria-pressed='true'] {
     color: var(--ink-1);
     box-shadow: inset 0 -3px 0 var(--accent);
   }
-  :root[data-design='broadcast'] .session-tools [data-testid='user-presets'] > summary {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .session-tools
+    [data-testid='user-presets']
+    > summary {
     margin-left: 0.75rem;
     padding: 0;
     color: var(--ink-3);
     font-size: 0.84375rem;
   }
-  :root[data-design='broadcast'] .session-tools [data-testid='user-presets'] .presets-icon {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .session-tools
+    [data-testid='user-presets']
+    .presets-icon {
     display: none;
   }
-  :root[data-design='broadcast'] .session-tools :is([data-testid='customise'], [data-testid='panel-picker']) {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .session-tools
+    :is([data-testid='customise'], [data-testid='panel-picker']) {
     order: 1;
   }
-  :root[data-design='broadcast'] .session-tools [data-testid='fullscreen-toggle'] {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .session-tools
+    [data-testid='fullscreen-toggle'] {
     order: 2;
   }
 }
-:root[data-design='broadcast'] .session-tools details {
+:root:is([data-design='broadcast'], [data-design='studio']) .session-tools details {
   position: relative;
 }
-:root[data-design='broadcast'] .session-tools [data-testid='user-presets'] > summary {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  .session-tools
+  [data-testid='user-presets']
+  > summary {
   font-size: 0.8125rem;
   font-weight: 600;
 }
-:root[data-design='broadcast']
+:root:is([data-design='broadcast'], [data-design='studio'])
   .session-tools
   :is(
     [data-testid='sync-button'],
@@ -1055,16 +1082,18 @@ h1,
   color: var(--ink-2);
   font-weight: 600;
 }
-:root[data-design='broadcast'] .session-tools [data-testid='customise'] {
+:root:is([data-design='broadcast'], [data-design='studio']) .session-tools [data-testid='customise'] {
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--ink-1);
   color: var(--ink-1);
 }
-:root[data-design='broadcast'] .session-tools [data-testid='customise'][aria-pressed='true'] {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  .session-tools
+  [data-testid='customise'][aria-pressed='true'] {
   background: var(--ink-1);
   color: var(--page);
 }
-:root[data-design='broadcast']
+:root:is([data-design='broadcast'], [data-design='studio'])
   .session-tools
   :is([data-testid='fullscreen-toggle'], [data-testid='replay-download']) {
   display: grid;
@@ -1076,140 +1105,178 @@ h1,
   background: var(--surface-2);
   color: var(--ink-1);
 }
-:root[data-design='broadcast'] .session-aside .seg > * {
+:root:is([data-design='broadcast'], [data-design='studio']) .session-aside .seg > * {
   font-size: 0.8125rem;
 }
 /* The phone version follows the app mockup: one compact session block, one short scrollable line
    of actions, then five dashboard sections. Every action remains available without adding rows. */
 @media (max-width: 63.999rem) {
-  :root[data-design='broadcast'] .session-strip > div {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-strip > div {
     padding-block: 0.5rem;
     row-gap: 0.5rem;
   }
-  :root[data-design='broadcast'] .broadcast-mobile-session h1 {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-mobile-session h1 {
     font-size: clamp(1.25rem, 6vw, 1.65rem);
     font-stretch: 125%;
   }
-  :root[data-design='broadcast'] .broadcast-mobile-session .track-pill {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-mobile-session .track-pill {
     height: 1.625rem;
     padding-inline: 0.625rem;
     font-size: 0.625rem;
   }
-  :root[data-design='broadcast'] .session-tools {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-tools {
     flex-wrap: nowrap;
     gap: 0.375rem;
     overflow-x: auto;
     scrollbar-width: none;
   }
-  :root[data-design='broadcast'] .session-tools::-webkit-scrollbar {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-tools::-webkit-scrollbar {
     display: none;
   }
-  :root[data-design='broadcast'] .session-tools > [data-testid='layout-toolbar'] {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .session-tools
+    > [data-testid='layout-toolbar'] {
     display: contents;
   }
-  :root[data-design='broadcast'] .session-tools [data-testid='preset-select'] {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-tools [data-testid='preset-select'] {
     order: -3;
     flex: none;
   }
-  :root[data-design='broadcast'] .session-tools .catch-up-menu {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-tools .catch-up-menu {
     order: -2;
     flex: none;
   }
-  :root[data-design='broadcast'] .session-tools > [data-testid='sync-button'] {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-tools > [data-testid='sync-button'] {
     order: -1;
   }
-  :root[data-design='broadcast'] .session-tools .sync-label {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-tools .sync-label {
     display: none;
   }
-  :root[data-design='broadcast'] .session-tools > * {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-tools > * {
     flex: none;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-panel-stage {
     height: max(30rem, calc(100dvh - 15rem));
   }
 }
 @media (max-width: 47.999rem) {
-  :root[data-design='broadcast'] [data-testid='dashboard-grid'] {
+  :root:is([data-design='broadcast'], [data-design='studio']) [data-testid='dashboard-grid'] {
     margin-inline: -0.25rem;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] > section {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    > section {
     border: 0;
     border-radius: 0;
     background: transparent;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] > section > .panel-head {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    > section
+    > .panel-head {
     display: none;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] .tower-head {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    .tower-head {
     display: none;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] [role='table'] {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    [role='table'] {
     min-width: 100%;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] .tower-row {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    .tower-row {
     min-width: 100%;
     height: 3.125rem;
     grid-template-columns: 2rem minmax(8rem, 1fr) minmax(4rem, auto) 2.75rem !important;
     column-gap: 0.625rem;
     padding-inline: 0.625rem;
   }
-  :root[data-design='broadcast']
+  :root:is([data-design='broadcast'], [data-design='studio'])
     .broadcast-panel-stage[data-panel='timing']
     .tower-row
     > :not([data-col='pos'], [data-col='driver'], [data-col='gap'], [data-col='tyre']) {
     display: none;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] .tower-row > [data-col='pos'],
-  :root[data-design='broadcast']
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    .tower-row
+    > [data-col='pos'],
+  :root:is([data-design='broadcast'], [data-design='studio'])
     .broadcast-panel-stage[data-panel='timing']
     .tower-row
     > [data-col='driver'] {
     position: static;
     box-shadow: none !important;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] [data-col='driver'] .group {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    [data-col='driver']
+    .group {
     gap: 0.5rem;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] .tower-face {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    .tower-face {
     width: 2rem;
     height: 2rem;
     font-size: 0.5625rem;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] [data-col='driver'] .tower-code {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    [data-col='driver']
+    .tower-code {
     font-size: 0.9375rem;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] [data-col='driver'] button {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    [data-col='driver']
+    button {
     display: none;
   }
-  :root[data-design='broadcast']
+  :root:is([data-design='broadcast'], [data-design='studio'])
     .broadcast-panel-stage[data-panel='timing']
     [data-col='tyre']
     > span
     > span:last-child {
     display: none;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] [data-col='gap'] {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    [data-col='gap'] {
     font-size: 0.9375rem;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] [data-col='gap'] > span {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    [data-col='gap']
+    > span {
     font-weight: 700;
   }
   /* The phone's rows: the position as a plain number, the team under the code. */
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] .pos-box {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    .pos-box {
     background: transparent;
     color: var(--ink-1);
     font-size: 1rem;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] .tower-name {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    .tower-name {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.0625rem;
   }
-  :root[data-design='broadcast'] .broadcast-panel-stage[data-panel='timing'] .tower-team {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-panel-stage[data-panel='timing']
+    .tower-team {
     display: block;
     font-size: 0.71875rem;
   }
-  :root[data-design='broadcast'] .session-tools [data-testid='preset-select'] {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-tools [data-testid='preset-select'] {
     border: 2px solid var(--ink-1);
     background-color: transparent;
     color: var(--ink-1);
@@ -1227,10 +1294,10 @@ h1,
    as a bar before the code, lap times as coloured text, each sector's time over its mini-sectors
    with the fastest ones filled. Secondary details (the photo, team, new or used set, the best lap's
    lap) are in the tooltips; the phone's rows bring the team back. */
-:root[data-design='broadcast'] .tower-head {
+:root:is([data-design='broadcast'], [data-design='studio']) .tower-head {
   background: var(--surface-1);
 }
-:root[data-design='broadcast'] .tower-head > .tower-row {
+:root:is([data-design='broadcast'], [data-design='studio']) .tower-head > .tower-row {
   --row-bg: var(--surface-1);
   height: 1.5rem;
   border-bottom-color: transparent;
@@ -1240,7 +1307,7 @@ h1,
   letter-spacing: 0.1em;
   color: var(--ink-3);
 }
-:root[data-design='broadcast'] .pos-box {
+:root:is([data-design='broadcast'], [data-design='studio']) .pos-box {
   width: 1.5rem;
   height: 1.375rem;
   border-radius: 2px;
@@ -1250,26 +1317,33 @@ h1,
   font-size: 0.9375rem;
   font-weight: 800;
 }
-:root[data-design='broadcast'] .pos-box:is([data-pos='1'], [data-pos='2'], [data-pos='3']) {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  .pos-box:is([data-pos='1'], [data-pos='2'], [data-pos='3']) {
   background: var(--ink-1);
   color: var(--page);
 }
-:root[data-design='broadcast'] [data-testid='tower-row'] {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='tower-row'] {
   height: 2.125rem;
   transition: background-color 0.15s ease;
 }
-:root[data-design='broadcast'] [data-testid='tower-row'][aria-selected='true'] {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='tower-row'][aria-selected='true'] {
   --row-bg: color-mix(in srgb, var(--surface-2) 70%, var(--surface-1));
 }
-:root[data-design='broadcast'] [data-testid='tower-row'] [data-col='driver'] > .group {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='tower-row']
+  [data-col='driver']
+  > .group {
   gap: 0.3125rem;
 }
-:root[data-design='broadcast'] .tower-face {
+:root:is([data-design='broadcast'], [data-design='studio']) .tower-face {
   width: 1.5rem;
   height: 1.5rem;
   font-size: 0.5rem;
 }
-:root[data-design='broadcast'] [data-testid='tower-row'] [data-col='driver'] > .group::before {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='tower-row']
+  [data-col='driver']
+  > .group::before {
   content: '';
   flex-shrink: 0;
   width: 0.25rem;
@@ -1277,27 +1351,27 @@ h1,
   border-radius: 2px;
   background: var(--team, var(--ink-3));
 }
-:root[data-design='broadcast'] .tower-team,
-:root[data-design='broadcast'] .best-lap-no,
-:root[data-design='broadcast'] [data-col='tyre'] :is(.tyre-l, .tyre-new) {
+:root:is([data-design='broadcast'], [data-design='studio']) .tower-team,
+:root:is([data-design='broadcast'], [data-design='studio']) .best-lap-no,
+:root:is([data-design='broadcast'], [data-design='studio']) [data-col='tyre'] :is(.tyre-l, .tyre-new) {
   display: none;
 }
-:root[data-design='broadcast'] .tower-name {
+:root:is([data-design='broadcast'], [data-design='studio']) .tower-name {
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;
 }
-:root[data-design='broadcast'] .tower-code {
+:root:is([data-design='broadcast'], [data-design='studio']) .tower-code {
   font-stretch: 112.5%;
   font-size: 0.90625rem;
   letter-spacing: 0.02em;
 }
-:root[data-design='broadcast'] .tower-code + span {
+:root:is([data-design='broadcast'], [data-design='studio']) .tower-code + span {
   font-family: var(--font-sans);
   font-size: 0.71875rem;
   font-weight: 400;
 }
-:root[data-design='broadcast'] .tower-status {
+:root:is([data-design='broadcast'], [data-design='studio']) .tower-status {
   padding: 0.0625rem 0.375rem;
   border-radius: 3px;
   background: var(--ink-2);
@@ -1308,10 +1382,10 @@ h1,
   letter-spacing: 0.06em;
   line-height: 1.4;
 }
-:root[data-design='broadcast'] .tower-status[data-kind='pit'] {
+:root:is([data-design='broadcast'], [data-design='studio']) .tower-status[data-kind='pit'] {
   background: #93c5fd;
 }
-:root[data-design='broadcast'] .tower-leader {
+:root:is([data-design='broadcast'], [data-design='studio']) .tower-leader {
   padding: 0;
   background: transparent;
   color: var(--ink-3);
@@ -1320,16 +1394,22 @@ h1,
   letter-spacing: 0;
   text-transform: none;
 }
-:root[data-design='broadcast'] [data-testid='tower-row'] [data-col='gap'] > span,
-:root[data-design='broadcast'] [data-testid='tower-row'] [data-col='best'] span,
-:root[data-design='broadcast'] [data-testid='tower-row'] [data-col='tyre'] .text-xs {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='tower-row'] [data-col='gap'] > span,
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='tower-row'] [data-col='best'] span,
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='tower-row']
+  [data-col='tyre']
+  .text-xs {
   font-weight: 400;
 }
-:root[data-design='broadcast'] [data-testid='tower-row'] [data-col='tyre'] .text-xs {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='tower-row']
+  [data-col='tyre']
+  .text-xs {
   font-size: 0.84375rem;
 }
 /* The last lap: its time in yellow, green for the driver's best, purple for the fastest. */
-:root[data-design='broadcast'] [data-testid='last-lap'] {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='last-lap'] {
   display: inline;
   height: auto;
   margin: 0;
@@ -1338,7 +1418,7 @@ h1,
   background: none !important;
   box-shadow: none !important;
 }
-:root[data-design='broadcast'] [data-testid='last-lap'] > span {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='last-lap'] > span {
   padding: 0;
   transform: none;
   color: var(--t-yellow);
@@ -1346,17 +1426,23 @@ h1,
   font-weight: 400;
   text-shadow: none;
 }
-:root[data-design='broadcast'] [data-testid='last-lap'][data-color='green'] > span {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='last-lap'][data-color='green']
+  > span {
   color: var(--t-green);
 }
-:root[data-design='broadcast'] [data-testid='last-lap'][data-color='purple'] > span {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='last-lap'][data-color='purple']
+  > span {
   color: var(--t-purple);
 }
-:root[data-design='broadcast'] [data-testid='last-lap']:not([data-color]) > span {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='last-lap']:not([data-color])
+  > span {
   color: var(--ink-3);
 }
 /* Each sector: its time over a thin line of its mini-sectors. */
-:root[data-design='broadcast'] [data-testid='sectors-bar'] {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='sectors-bar'] {
   margin: 0;
   padding: 0;
   gap: 0.5rem;
@@ -1364,14 +1450,19 @@ h1,
   border-radius: 0;
   background: none;
 }
-:root[data-design='broadcast'] [data-testid='sectors-bar'] > span {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='sectors-bar'] > span {
   align-items: flex-end;
 }
-:root[data-design='broadcast'] [data-testid='sectors-bar'] > span > span:not([data-testid='sector-time']) {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='sectors-bar']
+  > span
+  > span:not([data-testid='sector-time']) {
   height: 3px;
   border-radius: 1px;
 }
-:root[data-design='broadcast'] [data-testid='sectors-bar'] [data-testid='sector-time'] {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='sectors-bar']
+  [data-testid='sector-time'] {
   inset: 0.0625rem auto auto 50%;
   display: block;
   min-width: 3.25rem;
@@ -1385,15 +1476,21 @@ h1,
   text-align: center;
   text-shadow: none;
 }
-:root[data-design='broadcast'] [data-testid='sectors-bar'] [data-testid='sector-time'][data-color='green'] {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='sectors-bar']
+  [data-testid='sector-time'][data-color='green'] {
   background: #15803d;
   color: #fff;
 }
-:root[data-design='broadcast'] [data-testid='sectors-bar'] [data-testid='sector-time'][data-color='purple'] {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='sectors-bar']
+  [data-testid='sector-time'][data-color='purple'] {
   background: var(--t-purple);
   color: #fff;
 }
-:root[data-design='broadcast'] [data-testid='sectors-bar'] [data-testid='sector-time']:not([data-color]) {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='sectors-bar']
+  [data-testid='sector-time']:not([data-color]) {
   color: var(--ink-3);
 }
 :root[data-design='broadcast'] [data-testid='weather'] > div:not(.col-span-3) {
@@ -1427,36 +1524,38 @@ h1,
   letter-spacing: 0.1em;
   color: var(--ink-3);
 }
-:root[data-design='broadcast'] [data-testid='pit-stops'] td {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='pit-stops'] td {
   white-space: nowrap;
 }
 /* The undercut's pit window as a line of text, as in the mockup. */
-:root[data-design='broadcast'] [data-testid='undercut'] [data-testid='pit-window'] {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='undercut']
+  [data-testid='pit-window'] {
   padding: 0;
   border: 0;
 }
 /* Race control: the filters wrapping beside the search, as in the mockup; the messages in white. */
-:root[data-design='broadcast'] .rc-filters {
+:root:is([data-design='broadcast'], [data-design='studio']) .rc-filters {
   flex-wrap: nowrap;
   align-items: flex-start;
   gap: 0.5rem;
   padding: 0 1rem 0.625rem;
   border-bottom-color: transparent;
 }
-:root[data-design='broadcast'] .rc-chips {
+:root:is([data-design='broadcast'], [data-design='studio']) .rc-chips {
   display: flex;
   flex: 1;
   flex-wrap: wrap;
   gap: 0.25rem;
   min-width: 0;
 }
-:root[data-design='broadcast'] .rc-search {
+:root:is([data-design='broadcast'], [data-design='studio']) .rc-search {
   flex-shrink: 0;
   height: 1.625rem;
   padding-inline: 0.625rem;
   border-radius: 999px;
 }
-:root[data-design='broadcast'] .rc-text {
+:root:is([data-design='broadcast'], [data-design='studio']) .rc-text {
   color: var(--ink-1);
 }
 :root[data-design='broadcast'] .rc-flag {
@@ -1515,21 +1614,24 @@ h1,
 /* The rest of the app in the Broadcast design: a page's heading over a line, as the mockup's
    summary page has it; section titles in the wide face; podiums as slabs in the team's colour;
    capsule switches and filled menus; tables with small spaced labels. */
-:root[data-design='broadcast'] :is([data-testid='top-bar']:not(.session-bar), .page-top) {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  :is([data-testid='top-bar']:not(.session-bar), .page-top) {
   align-items: center;
   padding-bottom: 0.875rem;
   border-bottom: 1px solid var(--border);
 }
-:root[data-design='broadcast'] :is([data-testid='top-bar']:not(.session-bar), .page-top) h1 {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  :is([data-testid='top-bar']:not(.session-bar), .page-top)
+  h1 {
   font-size: clamp(1.5rem, 2.5vw, 2.125rem);
   letter-spacing: 0.02em;
 }
-:root[data-design='broadcast'] .section-title {
+:root:is([data-design='broadcast'], [data-design='studio']) .section-title {
   font-size: 1.375rem;
   letter-spacing: 0.02em;
 }
 @media (min-width: 48rem) {
-  :root[data-design='broadcast'] .section-title {
+  :root:is([data-design='broadcast'], [data-design='studio']) .section-title {
     font-size: 1.625rem;
   }
 }
@@ -1575,7 +1677,7 @@ h1,
   }
 }
 /* Badges as the broadcast's tags: solid, white on the cards, in the page's ink on a plain heading. */
-:root[data-design='broadcast'] .hero-badge {
+:root:is([data-design='broadcast'], [data-design='studio']) .hero-badge {
   border-color: transparent;
   border-radius: 3px;
   background: #fff;
@@ -1584,25 +1686,25 @@ h1,
   letter-spacing: 0.04em;
 }
 /* The summary's heading is a session's full name: smaller, so it keeps to a line beside its actions. */
-:root[data-design='broadcast'] .page-top[data-testid='summary-hero'] h1 {
+:root:is([data-design='broadcast'], [data-design='studio']) .page-top[data-testid='summary-hero'] h1 {
   font-size: clamp(1.25rem, 1.8vw, 1.625rem);
 }
-:root[data-design='broadcast'] .hero-plain .hero-badge {
+:root:is([data-design='broadcast'], [data-design='studio']) .hero-plain .hero-badge {
   background: var(--ink-1);
   color: var(--page);
 }
 /* A plain page heading's actions, made for a red card (white outlines, a white primary): the page's
    grey capsules and its white primary, as in the mockup's summary. */
-:root[data-design='broadcast'] .hero-plain :is(a, button).border-white {
+:root:is([data-design='broadcast'], [data-design='studio']) .hero-plain :is(a, button).border-white {
   border-color: transparent;
   background: var(--surface-2);
   color: var(--ink-2);
 }
-:root[data-design='broadcast'] .hero-plain :is(a, button).border-white:hover {
+:root:is([data-design='broadcast'], [data-design='studio']) .hero-plain :is(a, button).border-white:hover {
   background: var(--surface-3);
   color: var(--ink-1);
 }
-:root[data-design='broadcast'] .hero-plain :is(a, button).border-white.bg-white {
+:root:is([data-design='broadcast'], [data-design='studio']) .hero-plain :is(a, button).border-white.bg-white {
   border-color: var(--ink-1);
   background: var(--ink-1);
   color: var(--page);
@@ -1610,13 +1712,15 @@ h1,
 /* Settings: the section shown as a white pill, as the mockup's menus mark theirs; section icons in
    the page's grey rather than red. */
 @media (min-width: 1024px) {
-  :root[data-design='broadcast'] .settings-side-nav > button[aria-current='page'] {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .settings-side-nav
+    > button[aria-current='page'] {
     background: var(--ink-1);
     color: var(--page);
     box-shadow: none;
   }
 }
-:root[data-design='broadcast'] .settings-section-icon {
+:root:is([data-design='broadcast'], [data-design='studio']) .settings-section-icon {
   background: var(--surface-2);
   color: var(--ink-1);
 }
@@ -1624,7 +1728,7 @@ h1,
   background-color: rgb(0 0 0 / 0.3);
   color: #fff;
 }
-:root[data-design='broadcast'] .seg:not(.preset-tabs) {
+:root:is([data-design='broadcast'], [data-design='studio']) .seg:not(.preset-tabs) {
   gap: 0;
   width: fit-content;
   padding: 3px;
@@ -1632,7 +1736,7 @@ h1,
   border-radius: 999px;
   background: var(--surface-2);
 }
-:root[data-design='broadcast'] .seg:not(.preset-tabs) > * {
+:root:is([data-design='broadcast'], [data-design='studio']) .seg:not(.preset-tabs) > * {
   padding: 0.1875rem 0.6875rem;
   border-radius: 999px;
   color: var(--ink-3);
@@ -1640,7 +1744,7 @@ h1,
   font-weight: 600;
   box-shadow: none;
 }
-:root[data-design='broadcast']
+:root:is([data-design='broadcast'], [data-design='studio'])
   .seg:not(.preset-tabs)
   > :is([aria-current='page'], [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
   background: var(--ink-1);
@@ -1737,7 +1841,7 @@ h1,
 :root[data-design='broadcast'] .broadcast-on-now-chevron {
   display: none;
 }
-:root[data-design='broadcast'] .broadcast-home-grid {
+:root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-areas:
@@ -1747,37 +1851,42 @@ h1,
   align-items: start;
   gap: 0.875rem;
 }
-:root[data-design='broadcast'] .broadcast-home-next {
+:root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-next {
   grid-area: next;
   align-self: stretch;
 }
-:root[data-design='broadcast'] .broadcast-home-side {
+:root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-side {
   grid-area: side;
   align-self: stretch;
   grid-template-rows: minmax(10rem, 0.8fr) minmax(13rem, 1.2fr);
 }
-:root[data-design='broadcast'] .broadcast-home-stats {
+:root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-stats {
   grid-area: stats;
 }
-:root[data-design='broadcast'] .broadcast-home-drivers {
+:root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-drivers {
   grid-area: drivers;
 }
-:root[data-design='broadcast'] .broadcast-home-teams {
+:root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-teams {
   grid-area: teams;
 }
-:root[data-design='broadcast'] .broadcast-home-sessions {
+:root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-sessions {
   grid-area: sessions;
 }
-:root[data-design='broadcast'] .broadcast-home-spoiler {
+:root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-spoiler {
   grid-area: spoiler;
 }
-:root[data-design='broadcast'] .broadcast-home-stats > * {
+:root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-stats > * {
   min-height: 0;
 }
-:root[data-design='broadcast'] .broadcast-home :is(.broadcast-home-drivers, .broadcast-home-teams) {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  .broadcast-home
+  :is(.broadcast-home-drivers, .broadcast-home-teams) {
   align-self: stretch;
 }
-:root[data-design='broadcast'] .broadcast-home :is(.broadcast-home-drivers, .broadcast-home-teams) > section {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  .broadcast-home
+  :is(.broadcast-home-drivers, .broadcast-home-teams)
+  > section {
   height: 100%;
 }
 :root[data-design='broadcast'] [data-testid='next-session'] {
@@ -1830,7 +1939,7 @@ h1,
   width: 4rem;
   min-width: 4rem;
 }
-:root[data-design='broadcast'] .broadcast-home .f1-table tbody td {
+:root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home .f1-table tbody td {
   padding-block: 0.55rem;
 }
 :root[data-design='broadcast'] .broadcast-home-spoiler label {
@@ -1841,7 +1950,7 @@ h1,
   font-weight: 800;
 }
 @media (max-width: 79.999rem) {
-  :root[data-design='broadcast'] .broadcast-home-grid {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-grid {
     grid-template-columns: repeat(8, minmax(0, 1fr));
     grid-template-areas:
       'next next next next next side side side'
@@ -1849,13 +1958,13 @@ h1,
       'stats stats stats sessions sessions sessions sessions sessions'
       'spoiler spoiler spoiler sessions sessions sessions sessions sessions';
   }
-  :root[data-design='broadcast'] .broadcast-next-title,
-  :root[data-design='broadcast'] .broadcast-next-place {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-next-title,
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-next-place {
     max-width: 68%;
   }
 }
 @media (max-width: 63.999rem) {
-  :root[data-design='broadcast'] .broadcast-home-grid {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'next'
@@ -1867,46 +1976,46 @@ h1,
       'spoiler';
     gap: 0.75rem;
   }
-  :root[data-design='broadcast'] .broadcast-home-side {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-side {
     grid-template-rows: auto;
   }
 }
 @media (max-width: 47.999rem) {
-  :root[data-design='broadcast'] .broadcast-home.page {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home.page {
     padding: 0.625rem 0.875rem 1rem;
   }
-  :root[data-design='broadcast'] .broadcast-on-now-list {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-on-now-list {
     gap: 0.5rem;
   }
-  :root[data-design='broadcast'] .broadcast-on-now {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-on-now {
     min-height: 2.75rem;
     border-radius: 0.625rem;
   }
-  :root[data-design='broadcast'] .broadcast-on-now-badge {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-on-now-badge {
     min-width: auto;
     padding-inline: 0.75rem;
   }
-  :root[data-design='broadcast'] .broadcast-on-now-badge > svg {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-on-now-badge > svg {
     display: none;
   }
-  :root[data-design='broadcast'] .broadcast-on-now > span:nth-child(2) {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-on-now > span:nth-child(2) {
     overflow: hidden;
     padding: 0 0.625rem;
     font-size: 0.8125rem;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  :root[data-design='broadcast'] .broadcast-on-now > a {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-on-now > a {
     margin: 0 0.35rem 0 0;
     padding: 0.35rem;
     border: 0;
     background: transparent;
   }
-  :root[data-design='broadcast'] .broadcast-on-now > a > svg:first-child,
-  :root[data-design='broadcast'] .broadcast-on-now-action {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-on-now > a > svg:first-child,
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-on-now-action {
     display: none;
   }
-  :root[data-design='broadcast'] .broadcast-on-now-chevron {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-on-now-chevron {
     display: block;
   }
   :root[data-design='broadcast'] .broadcast-next-session {
@@ -1986,107 +2095,130 @@ h1,
     background: var(--ink-1);
     color: var(--page);
   }
-  :root[data-design='broadcast'] .broadcast-home-drivers {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-drivers {
     margin-inline: -0.875rem;
   }
-  :root[data-design='broadcast'] .broadcast-home-drivers > section {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-drivers > section {
     border-radius: 0;
     background: transparent;
   }
-  :root[data-design='broadcast'] .broadcast-home-drivers > section > div:first-child {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-home-drivers
+    > section
+    > div:first-child {
     padding: 0.5rem 0.875rem;
   }
-  :root[data-design='broadcast'] .broadcast-home-drivers .ranked-standings > li:nth-child(n + 4) {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-home-drivers
+    .ranked-standings
+    > li:nth-child(n + 4) {
     display: none;
   }
-  :root[data-design='broadcast'] .broadcast-home-drivers .ranked-standings > li {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-drivers .ranked-standings > li {
     padding: 0.5rem 0.875rem;
   }
-  :root[data-design='broadcast'] .broadcast-home-drivers .standings-tile-head {
+  :root:is([data-design='broadcast'], [data-design='studio']) .broadcast-home-drivers .standings-tile-head {
     padding: 0.5rem 0.875rem;
   }
-  :root[data-design='broadcast'] .broadcast-home-drivers .standings-tile-head h2 {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    .broadcast-home-drivers
+    .standings-tile-head
+    h2 {
     font-size: 1.0625rem;
   }
 }
 /* Replay: the player is a black broadcast deck between the compact strip and the panels. Its
    controls are capsules, the active play control and scrubber use the page's red accent, and the
    moments read as a horizontal graphics rail. */
-:root[data-design='broadcast'] .session-player:not(:empty) {
+:root:is([data-design='broadcast'], [data-design='studio']) .session-player:not(:empty) {
   width: calc(100% + 1.5rem);
   margin-inline: -0.75rem;
   padding: 0.625rem 0.75rem 0.75rem;
   background: #0d0d12;
   box-shadow: inset 0 1px 0 var(--border);
 }
-:root[data-design='broadcast'] .replay-options {
+:root:is([data-design='broadcast'], [data-design='studio']) .replay-options {
   justify-content: flex-end;
   padding-bottom: 0.25rem;
   color: var(--ink-3);
   font-size: 0.75rem;
 }
-:root[data-design='broadcast'] [data-testid='replay-controls'] {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='replay-controls'] {
   padding-top: 0.25rem;
   border-top: 0;
 }
 @media (min-width: 64rem) {
-  :root[data-design='broadcast'] [data-testid='replay-controls'] {
+  :root:is([data-design='broadcast'], [data-design='studio']) [data-testid='replay-controls'] {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: 1.25rem;
   }
-  :root[data-design='broadcast'] [data-testid='replay-controls'] > :nth-child(2) {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    [data-testid='replay-controls']
+    > :nth-child(2) {
     order: 1;
     justify-content: flex-start;
     font-family: var(--font-display);
     font-weight: 700;
   }
-  :root[data-design='broadcast'] [data-testid='replay-controls'] > :nth-child(3) {
+  :root:is([data-design='broadcast'], [data-design='studio'])
+    [data-testid='replay-controls']
+    > :nth-child(3) {
     order: 2;
     grid-column: 1 / -1;
   }
 }
-:root[data-design='broadcast'] [data-testid='replay-controls'] button:not([data-testid='play-toggle']) {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='replay-controls']
+  button:not([data-testid='play-toggle']) {
   border-radius: 999px;
   background: var(--surface-2);
 }
-:root[data-design='broadcast'] [data-testid='replay-controls'] .seg button {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='replay-controls'] .seg button {
   background: transparent;
 }
-:root[data-design='broadcast'] [data-testid='replay-controls'] .seg button[aria-pressed='true'] {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='replay-controls']
+  .seg
+  button[aria-pressed='true'] {
   background: var(--ink-1);
 }
-:root[data-design='broadcast'] [data-testid='scrubber'] .scrub-knob {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='scrubber'] .scrub-knob {
   border-color: var(--accent);
   background: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 27%, transparent);
 }
-:root[data-design='broadcast'] [data-testid='replay-controls'] [data-testid='play-toggle'] {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='replay-controls']
+  [data-testid='play-toggle'] {
   background: var(--ink-1);
   color: var(--page);
 }
-:root[data-design='broadcast'] [data-testid='scrubber'] {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='scrubber'] {
   font-family: var(--font-display);
 }
-:root[data-design='broadcast'] [data-testid='replay-guide'],
-:root[data-design='broadcast'] [data-testid='key-moments'] {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='replay-guide'],
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='key-moments'] {
   border-top-color: color-mix(in srgb, var(--border) 65%, transparent);
 }
-:root[data-design='broadcast'] :is([data-testid='chapter'], [data-testid='moment']) {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  :is([data-testid='chapter'], [data-testid='moment']) {
   border-color: transparent;
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--ink-2);
 }
-:root[data-design='broadcast'] [data-testid='moment'][aria-current='true'] {
+:root:is([data-design='broadcast'], [data-design='studio']) [data-testid='moment'][aria-current='true'] {
   background: var(--ink-1);
   color: var(--page);
 }
-:root[data-design='broadcast'] [data-testid='moment'][aria-current='true'] .text-ink-3 {
+:root:is([data-design='broadcast'], [data-design='studio'])
+  [data-testid='moment'][aria-current='true']
+  .text-ink-3 {
   color: var(--page);
 }
 @media (min-width: 48rem) {
-  :root[data-design='broadcast'] .session-player:not(:empty) {
+  :root:is([data-design='broadcast'], [data-design='studio']) .session-player:not(:empty) {
     width: calc(100% + 2.5rem);
     margin-inline: -1.25rem;
     padding-inline: 1.25rem;
@@ -2186,7 +2318,7 @@ h1,
 /* Summary/share: a compact production header like the mockup's share surface, with its actions at
    the end. The result and share-card behaviour below are unchanged. */
 /* Phones: one panel at a time, the panel shown underlined in red. */
-:root[data-design='broadcast'] .panel-tabs [aria-selected='true']::after {
+:root:is([data-design='broadcast'], [data-design='studio']) .panel-tabs [aria-selected='true']::after {
   content: '';
   position: absolute;
   inset: auto 0 -1px;
@@ -3810,4 +3942,406 @@ h1,
   font-size: 0.625rem;
   text-align: center;
   text-shadow: 0 0 3px var(--page);
+}
+
+/*
+ * The Studio design (lib/ui/designs.ts), after its mockup: calm and light. Warm paper with white
+ * cards, ink black for what is chosen and red kept for what is live, Geologica throughout in
+ * sentence case, the pages in a sidebar (SideNav) and the session as a header with its progress.
+ * It shares the newer designs' layout with Broadcast (the rules for both above); these are its
+ * looks. Its rounder corners come from DESIGN_RADIUS.
+ */
+:root[data-design='studio'] {
+  --font-sans: 'Geologica Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Geologica Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-wide: 'Geologica Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --map-zone: #16a34a;
+  --map-casing: #3a3940;
+  --map-track: var(--surface-1);
+  --map-dot-outline: var(--surface-1);
+}
+/* Light: warm paper and white cards, on the default colours, the bars too (light rather than the
+   F1 design's carbon). */
+:root[data-design='studio']:not([data-palette])[data-theme='light'],
+:root[data-design='studio']:not([data-palette])[data-theme='light']
+  :is(.site-header, .session-bar, .tab-bar, .tab-sheet) {
+  color-scheme: light;
+  --page: #f3f0eb;
+  --surface-1: #ffffff;
+  --surface-2: #f6f3ee;
+  --surface-3: #ece8e1;
+  --ink-1: #18171c;
+  --ink-2: #57545c;
+  --ink-3: #807c86;
+  --border: #e7e2d9;
+  --grid: #efebe4;
+  --axis: #d6d0c6;
+  --map-casing: #e7e2d9;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-design='studio']:not([data-palette]):not([data-theme='dark']),
+  :root[data-design='studio']:not([data-palette]):not([data-theme='dark'])
+    :is(.site-header, .session-bar, .tab-bar, .tab-sheet) {
+    color-scheme: light;
+    --page: #f3f0eb;
+    --surface-1: #ffffff;
+    --surface-2: #f6f3ee;
+    --surface-3: #ece8e1;
+    --ink-1: #18171c;
+    --ink-2: #57545c;
+    --ink-3: #807c86;
+    --border: #e7e2d9;
+    --grid: #efebe4;
+    --axis: #d6d0c6;
+    --map-casing: #e7e2d9;
+  }
+}
+/* Dark: the same structure on warm charcoal. */
+:root[data-design='studio']:not([data-palette]):not([data-theme='light']) {
+  --page: #141316;
+  --surface-1: #1c1b1f;
+  --surface-2: #252429;
+  --surface-3: #302f35;
+  --border: #2c2b31;
+  --grid: #26252a;
+}
+
+/* Type: sentence case throughout rather than capitals, but for the badges that are capitals on the
+   broadcast too (live, replay, flags, a car in the pits). */
+:root[data-design='studio'] :is(h1, .panel-title, .section-title) {
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+:root[data-design='studio']
+  .uppercase:not(
+    .session-badge,
+    .broadcast-on-now-badge,
+    .rc-flag,
+    .tower-status,
+    [data-testid='side-nav-live'],
+    [data-testid='catch-up-count']
+  ) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-design='studio'] .font-wide {
+  font-stretch: 100%;
+}
+:root[data-design='studio'] .broadcast-next-eyebrow {
+  width: fit-content;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+:root[data-design='studio'] .panel-title {
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+/* The pages in the sidebar from laptops up; phones keep the site header and the tab bar. */
+:root[data-design='studio'] :is(.site-header, .session-bar)::before {
+  display: none;
+}
+:root[data-design='studio']:not([data-palette]) :is(.site-header, .session-bar) {
+  background: var(--surface-1);
+  color: var(--ink-1);
+}
+@media (min-width: 64rem) {
+  :root[data-design='studio'] .site-header {
+    display: none;
+  }
+}
+
+/* The session: its name with the badge and meta, the track's state and the temperatures at the
+   end; the progress under it; then the layouts as tabs and the tools as capsules. */
+:root[data-design='studio'] .session-bar {
+  border-bottom: 1px solid var(--border);
+}
+:root[data-design='studio'] .session-strip > div {
+  padding-block: 0.875rem 0;
+  row-gap: 0.625rem;
+}
+:root[data-design='studio'] .session-strip h1 {
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+:root[data-design='studio'] .session-badge {
+  border-radius: 999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+}
+:root[data-design='studio'] .session-badge.bg-surface-3 {
+  background: var(--ink-1);
+  color: var(--page);
+}
+:root[data-design='studio'] .session-strip .bar-divider,
+:root[data-design='studio']
+  .session-strip
+  .stat:is([data-stat='lap'], [data-stat='remaining'], [data-stat='ends']) {
+  display: none;
+}
+@media (min-width: 64rem) {
+  :root[data-design='studio'] .session-strip .bar-scroll {
+    flex: none;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+  :root[data-design='studio'] .session-aside {
+    margin-left: 0.25rem;
+  }
+}
+:root[data-design='studio'] .track-pill {
+  border-radius: 999px;
+  padding-inline: 0.75rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+:root[data-design='studio'] .session-tools {
+  border-top-color: transparent;
+  background: transparent;
+}
+:root[data-design='studio'] .session-tools .layout-label {
+  display: none;
+}
+:root[data-design='studio'] .session-tools .preset-tabs > button {
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+:root[data-design='studio'] .session-tools .preset-tabs > button[aria-pressed='true'] {
+  color: var(--ink-1);
+  font-weight: 650;
+  box-shadow: inset 0 -2px 0 var(--ink-1);
+}
+:root[data-design='studio']
+  .session-tools
+  :is(
+    [data-testid='sync-button'],
+    [data-testid='share-link'],
+    [data-testid='replay-summary'],
+    [data-testid='save-layout'],
+    [data-testid='panel-picker'] > summary,
+    [data-testid='fullscreen-toggle'],
+    [data-testid='replay-download']
+  ),
+:root[data-design='studio'] .catch-up-menu > summary {
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--ink-1);
+}
+:root[data-design='studio'] .session-tools [data-testid='customise'] {
+  background: var(--ink-1);
+  box-shadow: none;
+  color: var(--page);
+}
+
+/* Panels: white cards with a hairline, their switches as a capsule beside the title. */
+:root[data-design='studio'] .head-tabs {
+  align-self: center;
+  gap: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+:root[data-design='studio'] .head-tabs > button {
+  padding: 0.1875rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.78125rem;
+}
+:root[data-design='studio'] .head-tabs > button[aria-selected='true'] {
+  background: var(--surface-1);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+}
+
+/* The tower: plain positions, the team's colour as a dot, times as coloured text. */
+:root[data-design='studio'] .tower-head > .tower-row {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-design='studio'] .pos-box,
+:root[data-design='studio'] .pos-box:is([data-pos='1'], [data-pos='2'], [data-pos='3']) {
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+:root[data-design='studio'] [data-testid='tower-row'] [data-col='driver'] > .group::before {
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 999px;
+}
+:root[data-design='studio'] .tower-code {
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+:root[data-design='studio'] .tower-status {
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+}
+:root[data-design='studio'] .tower-status[data-kind='pit'] {
+  background: color-mix(in srgb, #3b82f6 18%, var(--surface-1));
+  color: #2563eb;
+}
+:root[data-design='studio']
+  [data-testid='sectors-bar']
+  [data-testid='sector-time']:is([data-color='green'], [data-color='purple']) {
+  background: none;
+  font-weight: 600;
+}
+:root[data-design='studio'] [data-testid='sectors-bar'] [data-testid='sector-time'][data-color='green'] {
+  color: var(--t-green);
+}
+:root[data-design='studio'] [data-testid='sectors-bar'] [data-testid='sector-time'][data-color='purple'] {
+  color: var(--t-purple);
+}
+:root[data-design='studio'] .team-bar {
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 999px;
+}
+
+/* The replay player in the session's header, on its white. */
+:root[data-design='studio'] .session-player:not(:empty) {
+  background: transparent;
+  box-shadow: inset 0 1px 0 var(--border);
+}
+:root[data-design='studio'] [data-testid='scrubber'] .scrub-knob {
+  border-color: var(--surface-1);
+  background: var(--ink-1);
+  box-shadow: 0 0 0 1px var(--ink-1);
+}
+
+/* Phones: the panel shown underlined in ink. */
+:root[data-design='studio'] .panel-tabs [aria-selected='true']::after {
+  background: var(--ink-1);
+}
+
+/* The start page: what is live in a soft red strip, the next session and the hero cards white. */
+:root[data-design='studio'] .broadcast-on-now {
+  min-height: 3.25rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--surface-1));
+  border-radius: var(--panel-radius, 16px);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface-1));
+}
+:root[data-design='studio'] :is([data-testid='home-live'], [data-testid='home-game']) {
+  padding: 0;
+}
+:root[data-design='studio'] .broadcast-on-now-badge {
+  align-self: center;
+  margin-left: 1rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.6875rem;
+}
+:root[data-design='studio'] .broadcast-on-now-badge > svg {
+  display: none;
+}
+:root[data-design='studio'] .broadcast-on-now > span:nth-child(2) {
+  font-weight: 650;
+}
+:root[data-design='studio'] .broadcast-on-now > a {
+  margin-right: 0.5rem;
+  border-color: var(--ink-1);
+  background: var(--ink-1);
+  color: var(--page);
+}
+:root[data-design='studio'] :is(.broadcast-next-session, .podium-card.accent-hero) {
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--ink-1);
+}
+:root[data-design='studio']
+  :is(.broadcast-next-session, .podium-card.accent-hero)
+  :is(.text-white, [class*='text-white/']) {
+  color: var(--ink-2);
+}
+:root[data-design='studio'] :is(.broadcast-next-session, .podium-card.accent-hero) :is(h1, h2) {
+  color: var(--ink-1);
+}
+:root[data-design='studio'] .broadcast-next-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+:root[data-design='studio'] .broadcast-next-track {
+  color: var(--ink-1);
+}
+:root[data-design='studio'] .broadcast-next-track .track-stage-grid {
+  display: none;
+}
+:root[data-design='studio']
+  :is(.broadcast-next-session, .podium-card.accent-hero)
+  :is(a, button).border-white {
+  border-color: var(--border);
+  background: var(--surface-1);
+  color: var(--ink-1);
+}
+:root[data-design='studio']
+  :is(.broadcast-next-session, .podium-card.accent-hero)
+  :is(a, button).border-white.bg-white {
+  border-color: var(--ink-1);
+  background: var(--ink-1);
+  color: var(--page);
+}
+:root[data-design='studio']
+  :is(.broadcast-next-session, .podium-card.accent-hero)
+  [data-testid='countdown']
+  > div,
+:root[data-design='studio'] .broadcast-next-weekend > li,
+:root[data-design='studio'] .podium-card.accent-hero [class*='border-white/'] {
+  border-color: var(--border);
+  background: var(--surface-1);
+  color: var(--ink-1);
+}
+:root[data-design='studio'] .broadcast-next-weekend > li[data-current] {
+  border-color: var(--ink-1);
+  background: var(--ink-1);
+  color: var(--page);
+}
+:root[data-design='studio'] .broadcast-next-weekend > li[data-current] * {
+  color: var(--page);
+}
+:root[data-design='studio'] .hero-badge {
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--ink-1);
+}
+
+/* Phones: the lap and the time left once, in the progress line; the start page's next session
+   without its drawing and its weekend, the live strip's button as a chevron. */
+@media (max-width: 63.999rem) {
+  :root[data-design='studio'] .broadcast-mobile-session .mobile-lap,
+  :root[data-design='studio'] .session-progress-ends {
+    display: none;
+  }
+}
+@media (max-width: 47.999rem) {
+  :root[data-design='studio'] .broadcast-on-now > a {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ink-1);
+  }
+  :root[data-design='studio'] :is(.broadcast-next-track, .broadcast-next-weekend) {
+    display: none;
+  }
+  :root[data-design='studio'] .broadcast-next-session {
+    min-height: 0;
+    padding: 1rem;
+  }
+  :root[data-design='studio'] .broadcast-next-title {
+    max-width: none;
+    font-size: 2rem;
+  }
 }

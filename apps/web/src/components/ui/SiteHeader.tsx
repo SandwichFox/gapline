@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation } from 'react-router';
 import { useServerStatus } from '../../lib/data/api';
 import { useSession } from '../../lib/session/store';
+import { isNewDesign } from '../../lib/ui/designs';
 import { useSettings } from '../../lib/ui/settings';
 import { openPalette } from './GlobalShortcuts';
 import { Mark } from './Mark';
@@ -90,17 +91,25 @@ export function SiteHeader({ links }: { links: PageLink[] }) {
   );
 }
 
-/** The mark, leading home, with the connection state as a dot (and the name in the Broadcast design). */
-function Brand() {
+/** The mark, leading home, with the connection state as a dot (and the name in the newer designs). */
+export function Brand() {
   const { t } = useTranslation();
   const connection = useSession((s) => s.connection);
-  const named = useSettings((s) => s.design === 'broadcast');
+  const design = useSettings((s) => s.design);
+  const named = isNewDesign(design);
   const label = `Gapline · ${t(`connection.${connection}`)}`;
   return (
     <Link to="/home" title={label} aria-label={label} className="flex shrink-0 items-center gap-2.5">
       <Mark className="h-6 w-auto shrink-0 text-accent" />
       {named ? (
-        <span aria-hidden className="font-wide text-base leading-none font-extrabold text-ink-1 uppercase">
+        <span
+          aria-hidden
+          className={
+            design === 'studio'
+              ? 'text-lg leading-none font-bold text-ink-1'
+              : 'font-wide text-base leading-none font-extrabold text-ink-1 uppercase'
+          }
+        >
           Gapline
         </span>
       ) : null}

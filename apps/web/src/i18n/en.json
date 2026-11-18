@@ -19,7 +19,12 @@
     "game": "F1 25",
     "drivers": "Drivers",
     "teams": "Teams",
-    "search": "Search"
+    "search": "Search",
+    "groups": {
+      "watch": "Watch",
+      "season": "Season",
+      "analyse": "Analyse"
+    }
   },
   "home": {
     "title": "Home",
@@ -1368,11 +1373,13 @@
     "designHint": "The bars, the type and the panels. Your theme and the options below apply to every design.",
     "designs": {
       "f1": "F1",
-      "broadcast": "Broadcast"
+      "broadcast": "Broadcast",
+      "studio": "Studio"
     },
     "designHints": {
       "f1": "After formula1.com: the pages along the top, the session and its tools on one line.",
-      "broadcast": "After TV graphics: wide headings, a compact session strip with the layouts as tabs, a floating tab bar on phones."
+      "broadcast": "After TV graphics: wide headings, a compact session strip with the layouts as tabs, a floating tab bar on phones.",
+      "studio": "Calm and light: warm paper and white cards, the pages in a sidebar, the session as a header with its progress."
     },
     "accent": "Accent colour",
     "custom": "Custom",
@@ -1397,7 +1404,7 @@
     "reset": "Reset appearance",
     "customDesigns": {
       "title": "Custom designs",
-      "hint": "Stylesheets laid over the F1 or Broadcast design, from this server or uploaded in this browser. They change how Gapline looks and nothing else.",
+      "hint": "Stylesheets laid over the F1, Broadcast or Studio design, from this server or uploaded in this browser. They change how Gapline looks and nothing else.",
       "server": "On this server",
       "local": "In this browser",
       "none": "None yet. A server admin can put .css files in the server's designs folder, and you can upload one here.",

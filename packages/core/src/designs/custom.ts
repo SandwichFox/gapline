@@ -4,7 +4,7 @@
 // a stylesheet can't call out to another server or report what is on the page.
 
 /** The built-in designs a custom one can build on. */
-export const CUSTOM_DESIGN_BASES = ['f1', 'broadcast'] as const;
+export const CUSTOM_DESIGN_BASES = ['f1', 'broadcast', 'studio'] as const;
 export type CustomDesignBase = (typeof CUSTOM_DESIGN_BASES)[number];
 
 /** Largest stylesheet accepted, in bytes (as UTF-8). */

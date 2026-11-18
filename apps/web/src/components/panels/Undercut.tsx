@@ -22,6 +22,7 @@ import { prepareReplay, useMeetingLongRuns } from '../../lib/data/api';
 import { ChevronDown } from 'lucide-react';
 import { useStrategy } from '../../lib/session/strategy';
 import { useSession } from '../../lib/session/store';
+import { isNewDesign } from '../../lib/ui/designs';
 import { useSettings } from '../../lib/ui/settings';
 import { Empty } from '../ui/Panel';
 import { TyreBadge } from '../ui/TyreBadge';
@@ -46,7 +47,7 @@ export function Undercut() {
   const session = useSession((s) => s.session);
   const [loadingPractice, setLoadingPractice] = useState(false);
   const [sensitivity, setSensitivity] = useState(1);
-  const tvDesign = useSettings((st) => st.design === 'broadcast');
+  const tvDesign = useSettings((st) => isNewDesign(st.design));
   const practice = useMeetingLongRuns(
     session?.kind === 'race' || session?.kind === 'sprint' ? session.meetingKey : undefined,
     session?.year,

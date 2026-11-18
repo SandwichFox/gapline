@@ -1,6 +1,6 @@
 # Custom designs
 
-A custom design is a stylesheet laid over one of Gapline's built-in designs (F1 or Broadcast). It
+A custom design is a stylesheet laid over one of Gapline's built-in designs (F1, Broadcast or Studio). It
 changes how the dashboard looks, and nothing else: it can't load anything from elsewhere or run
 code. Pick one in **Settings → Appearance → Custom designs**, from the server's designs folder or
 uploaded in your browser.
@@ -12,7 +12,7 @@ uploaded in your browser.
 
 ## Turning a design off
 
-- **Settings → Appearance:** **Turn off** next to the design in use, or pick F1 or Broadcast.
+- **Settings → Appearance:** **Turn off** next to the design in use, or pick F1, Broadcast or Studio.
 - **When a design hides the way back:** open Gapline with `?design=f1` at the end of its address
   (for example `https://dash.example.com/?design=f1`). That switches to the F1 design without a
   custom one; `?design=broadcast` switches to Broadcast.
@@ -52,14 +52,14 @@ A design is plain CSS, up to 256 KB. Its first comment can describe it:
 }
 ```
 
-- `@base` is the built-in design it is laid over: `f1` (the default) or `broadcast`.
+- `@base` is the built-in design it is laid over: `f1` (the default), `broadcast` or `studio`.
 - `@name`, `@author` and `@description` show in Settings.
 - The design's stylesheet comes after the app's, so a rule as specific as the app's wins. Begin
   selectors with `:root[data-custom-design]` to be sure.
 - The colour themes, the accent colour and the other appearance options still apply. The accent
   and the corner radius are set on the page itself; override them with `!important`
   (`--accent: #2dd4bf !important`).
-- Useful hooks: `data-theme` (`dark`, `light`) and `data-design` (`broadcast`, absent for F1) on
+- Useful hooks: `data-theme` (`dark`, `light`) and `data-design` (`broadcast` or `studio`, absent for F1) on
   `<html>`; the colour variables (`--page`, `--surface-1` to `--surface-3`, `--ink-1` to `--ink-3`,
   `--border`, `--accent`); `.panel-head` and `.panel-title` on every dashboard panel;
   `data-testid` attributes on most parts. Class names and structure can change between versions,

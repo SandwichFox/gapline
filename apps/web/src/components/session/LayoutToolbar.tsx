@@ -14,6 +14,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFullscreen } from '../../lib/ui/fullscreen';
 import { MAX_USER_PRESETS, PANEL_IDS, PRESET_IDS, useLayout, type PresetId } from '../../lib/ui/layout';
+import { isNewDesign } from '../../lib/ui/designs';
 import { useSettings } from '../../lib/ui/settings';
 import { copyShareLink } from '../../lib/ui/share';
 import { PANELS } from '../../panels/registry';
@@ -25,7 +26,7 @@ export function LayoutToolbar() {
     useLayout();
   const fullscreen = useFullscreen();
   // The Broadcast design gives the tools a line of their own, where the presets fit as tabs.
-  const tabs = useSettings((s) => s.design === 'broadcast');
+  const tabs = useSettings((s) => isNewDesign(s.design));
   const shown = new Set(placements.map((p) => p.i));
   return (
     <div className="relative flex flex-wrap items-center gap-1" data-testid="layout-toolbar">

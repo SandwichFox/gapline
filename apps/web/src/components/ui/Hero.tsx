@@ -4,6 +4,7 @@
 // (`page`) is plain in the Broadcast design: the title over a line, as the other pages have it.
 
 import type { CSSProperties, ReactNode } from 'react';
+import { isNewDesign } from '../../lib/ui/designs';
 import { useSettings } from '../../lib/ui/settings';
 import { CircuitOutline } from '../map/CircuitOutline';
 
@@ -36,7 +37,7 @@ export function Hero({
   /** The page's own heading rather than a card on it (plain in the Broadcast design). */
   page?: boolean;
 }) {
-  const plain = useSettings((s) => s.design === 'broadcast') && page;
+  const plain = useSettings((s) => isNewDesign(s.design)) && page;
   if (plain)
     return (
       <>

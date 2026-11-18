@@ -11,6 +11,7 @@ import {
 import { useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlaybackNow } from '../../lib/session/hooks';
+import { isNewDesign } from '../../lib/ui/designs';
 import { useSettings, type ColumnId } from '../../lib/ui/settings';
 import { useSession } from '../../lib/session/store';
 import { useUi } from '../../lib/ui/ui';
@@ -39,7 +40,7 @@ export function TimingTower() {
   // The Broadcast design has the views as tabs in the panel's header, beside its title, and the
   // driver's photo, code, number and status on one line.
   const tabsHead = useHeadSlot();
-  const broadcast = useSettings((s) => s.design === 'broadcast');
+  const broadcast = useSettings((s) => isNewDesign(s.design));
 
   const race = isRaceLike(kind);
   const quali = isQualiLike(kind);
