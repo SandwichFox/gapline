@@ -45,12 +45,13 @@ import {
   roundStatus,
   sessionLength,
 } from '../lib/data/schedule';
+import { isNewDesign } from '../lib/ui/designs';
 import { useSettings } from '../lib/ui/settings';
 
 export function Home() {
   const { t } = useTranslation();
   const spoilerFree = useSettings((s) => s.spoilerFree);
-  const broadcast = useSettings((s) => s.design === 'broadcast');
+  const broadcast = useSettings((s) => isNewDesign(s.design));
   const year = new Date().getFullYear();
   const now = useWallNow(1000);
   const status = useServerStatus().data;
@@ -897,7 +898,7 @@ function StandingsTile({
   const { t } = useTranslation();
   // The Broadcast design ranks them as the TV's graphics: the team's colour, the driver's team under
   // the name, then the gap, the move and the points.
-  const ranked = useSettings((s) => s.design === 'broadcast');
+  const ranked = useSettings((s) => isNewDesign(s.design));
   const moves = useStandingMoves(season, by, standings?.round);
   const rows: StandingRow[] = (by === 'driver' ? standings?.drivers : standings?.constructors) ?? [];
   const leader = rows[0]?.points ?? 0;

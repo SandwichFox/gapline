@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { appearanceVars, DEFAULT_APPEARANCE } from './appearance';
-import { applyDesign, DEFAULT_DESIGN, isDesign } from './designs';
+import { applyDesign, DEFAULT_DESIGN, isDesign, isNewDesign } from './designs';
 
 describe('designs', () => {
   it('know their own ids and nothing else', () => {
     expect(DEFAULT_DESIGN).toBe('f1');
     expect(isDesign('broadcast')).toBe(true);
+    expect(isDesign('studio')).toBe(true);
     expect(isDesign('glass')).toBe(false);
     expect(isDesign(undefined)).toBe(false);
   });
@@ -22,9 +23,16 @@ describe('designs', () => {
     expect('design' in dataset).toBe(false);
   });
 
+  it('share the newer layout in Broadcast and Studio', () => {
+    expect(isNewDesign('f1')).toBe(false);
+    expect(isNewDesign('broadcast')).toBe(true);
+    expect(isNewDesign('studio')).toBe(true);
+  });
+
   it('bring their own corners until the setting is changed', () => {
     expect(appearanceVars({ ...DEFAULT_APPEARANCE, design: 'f1' })['--panel-radius']).toBe('8px');
     expect(appearanceVars({ ...DEFAULT_APPEARANCE, design: 'broadcast' })['--panel-radius']).toBe('12px');
+    expect(appearanceVars({ ...DEFAULT_APPEARANCE, design: 'studio' })['--panel-radius']).toBe('16px');
     expect(appearanceVars({ ...DEFAULT_APPEARANCE, design: 'broadcast', radius: 4 })['--panel-radius']).toBe(
       '4px',
     );

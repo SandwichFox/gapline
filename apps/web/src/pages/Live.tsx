@@ -10,6 +10,7 @@ import { useServerStatus } from '../lib/data/api';
 import { formatDate } from '../lib/ui/format';
 import { connection } from '../lib/session/connection';
 import { chooseLiveSource, useGameStatus } from '../lib/data/game';
+import { isNewDesign } from '../lib/ui/designs';
 import { useSettings } from '../lib/ui/settings';
 import { useShareParams } from '../lib/ui/share';
 import { selectSessionEnded, useSession } from '../lib/session/store';
@@ -21,7 +22,7 @@ export function Live() {
   const { t } = useTranslation();
   const liveDelayMs = useSettings((s) => s.liveDelayMs);
   // The Broadcast design has What did I miss? among the bar's tools rather than under them.
-  const catchUpInTools = useSettings((s) => s.design === 'broadcast');
+  const catchUpInTools = useSettings((s) => isNewDesign(s.design));
   const status = useServerStatus();
   // The game is offered when the server listens for it; until the status is in, keep the choice.
   const gameAvailable = status.data ? Boolean(status.data.game) : true;

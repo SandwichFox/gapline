@@ -27,6 +27,7 @@ import { useToast } from '../../lib/ui/toast';
 import { GlobalShortcuts } from './GlobalShortcuts';
 import { SiteHeader, type PageLink } from './SiteHeader';
 import { TabBar } from './TabBar';
+import { SideNav } from './SideNav';
 import { TokenBanner } from './TokenBanner';
 import { applyTheme } from '../../lib/ui/themes';
 
@@ -41,6 +42,7 @@ export function AppShell() {
     (/^\/(standings|season|drivers|teams|results|analysis)(\/|$)/.test(pathname) ||
       (pathname.startsWith('/summary/') && !finished));
   const theme = useSettings((s) => s.theme);
+  const studio = useSettings((s) => s.design === 'studio');
   const language = useSettings((s) => s.language);
   const toast = useToast((s) => s.message);
   // Fullscreen is for watching: the dashboard gets the whole screen.
@@ -69,25 +71,30 @@ export function AppShell() {
     { to: '/settings', label: t('nav.settings'), icon: <SettingsIcon size={20} /> },
   ];
 
+  // The Studio design has the pages in a sidebar on wider screens (the site header stays for phones).
+  const sidebar = studio && !fullscreen;
   return (
-    <div className="flex min-h-full flex-col">
-      {fullscreen ? null : <SiteHeader links={links} />}
-      {fullscreen ? null : <TokenBanner />}
-      {/* Room below the last panel, so it can scroll clear of the tab bar. */}
-      <main
-        className={`min-h-0 flex-1 ${fullscreen ? '' : 'pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8'}`}
-      >
-        {/* The pages load as chunks of their own (see App). */}
-        <Suspense fallback={null}>
-          {hidden ? (
-            <div className="page">
-              <SpoilerNotice />
-            </div>
-          ) : (
-            <Outlet />
-          )}
-        </Suspense>
-      </main>
+    <div className="flex min-h-full">
+      {sidebar ? <SideNav links={links} /> : null}
+      <div className="flex min-h-full min-w-0 flex-1 flex-col">
+        {fullscreen ? null : <SiteHeader links={links} />}
+        {fullscreen ? null : <TokenBanner />}
+        {/* Room below the last panel, so it can scroll clear of the tab bar. */}
+        <main
+          className={`min-h-0 flex-1 ${fullscreen ? '' : 'pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8'}`}
+        >
+          {/* The pages load as chunks of their own (see App). */}
+          <Suspense fallback={null}>
+            {hidden ? (
+              <div className="page">
+                <SpoilerNotice />
+              </div>
+            ) : (
+              <Outlet />
+            )}
+          </Suspense>
+        </main>
+      </div>
       {/* On narrower screens the pages are in a tab bar docked at the bottom, like the F1 app's. */}
       <TabBar links={links} hidden={fullscreen} />
       <GlobalShortcuts />
