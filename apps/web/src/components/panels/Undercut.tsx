@@ -16,11 +16,13 @@ import {
   type Exchange,
   type PitWindow,
 } from '@gapline/core';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { prepareReplay, useMeetingLongRuns } from '../../lib/data/api';
+import { ChevronDown } from 'lucide-react';
 import { useStrategy } from '../../lib/session/strategy';
 import { useSession } from '../../lib/session/store';
+import { useSettings } from '../../lib/ui/settings';
 import { Empty } from '../ui/Panel';
 import { TyreBadge } from '../ui/TyreBadge';
 
@@ -44,6 +46,7 @@ export function Undercut() {
   const session = useSession((s) => s.session);
   const [loadingPractice, setLoadingPractice] = useState(false);
   const [sensitivity, setSensitivity] = useState(1);
+  const tvDesign = useSettings((st) => st.design === 'broadcast');
   const practice = useMeetingLongRuns(
     session?.kind === 'race' || session?.kind === 'sprint' ? session.meetingKey : undefined,
     session?.year,
@@ -197,176 +200,239 @@ export function Undercut() {
   const pitWindow =
     lapsLeft !== undefined ? optimalStop({ car: me, lapsLeft, pitLossMs: pitLoss.ms }) : undefined;
   const lapOf = (after: number) => driver.laps + 1 + after;
+  // The Broadcast design: the pickers as capsules (the rival's team colour, the compound's tyre),
+  // the threat first, and the note on the ranges at the foot.
+  const tv = tvDesign;
+  const pick = tv
+    ? 'h-7 cursor-pointer appearance-none bg-transparent pr-6 font-display font-extrabold text-ink-1 outline-none [field-sizing:content]'
+    : 'rounded border border-line bg-surface-2 px-1.5 py-0.5';
+  const capsule = (lead: ReactNode, select: ReactNode) =>
+    tv ? (
+      <span className="relative inline-flex items-center gap-2 rounded-full bg-surface-2 pl-3">
+        {lead}
+        {select}
+        <ChevronDown size={12} aria-hidden className="pointer-events-none absolute right-2.5" />
+      </span>
+    ) : (
+      select
+    );
 
-  return (
-    <div className="flex flex-col gap-2 p-2 text-[0.8125rem]" data-testid="undercut">
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="font-semibold">{driver.tla}</span>
-        <span className="text-ink-3">{t('undercut.vs')}</span>
+  const rivalSelect = (
+    <select
+      aria-label={t('undercut.rival')}
+      value={rival.num}
+      onChange={(e) => setRivalNum(e.target.value)}
+      className={pick}
+    >
+      {live
+        .filter((r) => r.num !== driver.num)
+        .map((r) => (
+          <option key={r.num} value={r.num}>
+            {r.position ? `P${r.position} ` : ''}
+            {r.tla}
+          </option>
+        ))}
+    </select>
+  );
+  const compoundSelect = (
+    <select
+      aria-label={t('undercut.compound')}
+      value={next}
+      onChange={(e) => setCompound(e.target.value)}
+      className={pick}
+    >
+      {['SOFT', 'MEDIUM', 'HARD', 'INTERMEDIATE', 'WET'].map((c) => (
+        <option key={c} value={c}>
+          {t(`tyre.${c.toLowerCase()}`)}
+        </option>
+      ))}
+    </select>
+  );
+
+  const controls = (
+    <div className="flex flex-wrap items-center gap-2 text-xs">
+      <span className={tv ? 'font-display text-[0.9375rem] font-extrabold' : 'font-semibold'}>
+        {driver.tla}
+      </span>
+      <span className="text-ink-3">{t('undercut.vs')}</span>
+      {capsule(
+        <span aria-hidden className="h-4 w-1 shrink-0 rounded-sm" style={{ background: rival.color }} />,
+        rivalSelect,
+      )}
+      <span className="text-ink-3">{t('undercut.onto')}</span>
+      {capsule(<TyreBadge compound={next} size={14} />, compoundSelect)}
+      {tv ? null : <TyreBadge compound={next} size={16} />}
+      <span className="ml-auto text-ink-3 tabular">
+        {gap !== undefined
+          ? t(rivalAhead ? 'undercut.gapBehind' : 'undercut.gapAhead', {
+              s: (Math.abs(gap) / 1000).toFixed(1),
+            })
+          : '–'}
+      </span>
+    </div>
+  );
+
+  const table = (
+    <table className="w-full tabular">
+      <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
+        <tr>
+          <th className="text-left font-semibold">{t('undercut.rivalStops')}</th>
+          <th className="text-right font-semibold">
+            {rivalAhead ? t('undercut.iPitFirst') : t('undercut.rivalPitsFirst', { tla: rival.tla })}
+          </th>
+          <th className="text-right font-semibold">
+            {rivalAhead ? t('undercut.rivalPitsFirst', { tla: rival.tla }) : t('undercut.iPitFirst')}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {[0, 1, 2].map((i) => (
+          <tr key={i} className="border-t border-line/50">
+            <td className="py-1 text-ink-2">{t('undercut.lapsLater', { count: i + 1 })}</td>
+            <td className="text-right">
+              <Verdict ex={undercut[i]} invert={!rivalAhead} />
+            </td>
+            <td className="text-right">
+              <Verdict ex={overcut[i]} invert={!rivalAhead} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+
+  const uncertainty = (
+    <div
+      className={tv ? 'text-[0.6875rem] text-ink-3' : 'rounded-md border border-line p-2 text-xs'}
+      data-testid="strategy-uncertainty"
+    >
+      <p>{t('uncertainty.explanation')}</p>
+      <p className="mt-1 text-ink-3">
+        {t('uncertainty.pit', {
+          source: t(`wheel.source.${pitLoss.source}`),
+          s: (pitSpreadMs / 1000).toFixed(1),
+        })}
+      </p>
+      <label className="mt-2 flex items-center gap-2">
+        {t('uncertainty.scale')}
         <select
-          aria-label={t('undercut.rival')}
-          value={rival.num}
-          onChange={(e) => setRivalNum(e.target.value)}
-          className="rounded border border-line bg-surface-2 px-1.5 py-0.5"
+          value={sensitivity}
+          onChange={(e) => setSensitivity(Number(e.target.value))}
+          className="rounded bg-surface-2 p-1"
         >
-          {live
-            .filter((r) => r.num !== driver.num)
-            .map((r) => (
-              <option key={r.num} value={r.num}>
-                {r.position ? `P${r.position} ` : ''}
-                {r.tla}
-              </option>
-            ))}
-        </select>
-        <span className="text-ink-3">{t('undercut.onto')}</span>
-        <select
-          aria-label={t('undercut.compound')}
-          value={next}
-          onChange={(e) => setCompound(e.target.value)}
-          className="rounded border border-line bg-surface-2 px-1.5 py-0.5"
-        >
-          {['SOFT', 'MEDIUM', 'HARD', 'INTERMEDIATE', 'WET'].map((c) => (
-            <option key={c} value={c}>
-              {t(`tyre.${c.toLowerCase()}`)}
+          {[0.5, 1, 2].map((n) => (
+            <option key={n} value={n}>
+              {n}×
             </option>
           ))}
         </select>
-        <TyreBadge compound={next} size={16} />
-        <span className="ml-auto text-ink-3 tabular">
-          {gap !== undefined
-            ? t(rivalAhead ? 'undercut.gapBehind' : 'undercut.gapAhead', {
-                s: (Math.abs(gap) / 1000).toFixed(1),
-              })
-            : '–'}
-        </span>
-      </div>
+      </label>
+      <p className="mt-1 text-ink-3">{t('uncertainty.sources')}</p>
+    </div>
+  );
 
-      <table className="w-full tabular">
-        <thead className="text-[0.625rem] tracking-wide text-ink-3 uppercase">
-          <tr>
-            <th className="text-left font-semibold">{t('undercut.rivalStops')}</th>
-            <th className="text-right font-semibold">
-              {rivalAhead ? t('undercut.iPitFirst') : t('undercut.rivalPitsFirst', { tla: rival.tla })}
-            </th>
-            <th className="text-right font-semibold">
-              {rivalAhead ? t('undercut.rivalPitsFirst', { tla: rival.tla }) : t('undercut.iPitFirst')}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {[0, 1, 2].map((i) => (
-            <tr key={i} className="border-t border-line/50">
-              <td className="py-1 text-ink-2">{t('undercut.lapsLater', { count: i + 1 })}</td>
-              <td className="text-right">
-                <Verdict ex={undercut[i]} invert={!rivalAhead} />
-              </td>
-              <td className="text-right">
-                <Verdict ex={overcut[i]} invert={!rivalAhead} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+  const threatLine =
+    threat && behind ? (
+      <p className={tv ? 'text-[0.8125rem]' : 'text-xs'}>
+        <span className="text-ink-3">{t('undercut.threat', { tla: behind.tla })}</span>{' '}
+        <Verdict
+          ex={threat}
+          label={
+            threat.verdict === 'yes'
+              ? t('undercut.threatHigh')
+              : threat.verdict === 'close'
+                ? t('undercut.threatClose')
+                : t('undercut.threatLow')
+          }
+        />
+      </p>
+    ) : null;
 
-      <div className="rounded-md border border-line p-2 text-xs" data-testid="strategy-uncertainty">
-        <p>{t('uncertainty.explanation')}</p>
-        <p className="mt-1 text-ink-3">
-          {t('uncertainty.pit', {
-            source: t(`wheel.source.${pitLoss.source}`),
-            s: (pitSpreadMs / 1000).toFixed(1),
-          })}
-        </p>
-        <label className="mt-2 flex items-center gap-2">
-          {t('uncertainty.scale')}
-          <select
-            value={sensitivity}
-            onChange={(e) => setSensitivity(Number(e.target.value))}
-            className="rounded bg-surface-2 p-1"
-          >
-            {[0.5, 1, 2].map((n) => (
-              <option key={n} value={n}>
-                {n}×
-              </option>
-            ))}
-          </select>
-        </label>
-        <p className="mt-1 text-ink-3">{t('uncertainty.sources')}</p>
+  const windowLine = pitWindow ? (
+    <PitWindowLine window={pitWindow} lapOf={lapOf} compound={next} stopped={driver.tyre.stints >= 2} />
+  ) : null;
+
+  const inputs = (
+    <details className="rounded-md bg-surface-2 px-2 py-1">
+      <summary className="cursor-pointer text-xs text-ink-2">{t('undercut.inputs')}</summary>
+      <div className="mt-1 grid grid-cols-[1fr_auto_auto] items-center gap-x-2 gap-y-1 text-xs">
+        {fields.map(({ f, label, unit, scale }) => (
+          <label key={f} className="contents">
+            <span className="text-ink-2">{label}</span>
+            <input
+              type="number"
+              step={unit === 's/lap' ? 0.01 : 0.1}
+              value={overrides[f] !== undefined ? overrides[f]! / scale : ''}
+              placeholder={(model.value(f) / scale).toFixed(unit === 's/lap' ? 2 : 3)}
+              onChange={(e) =>
+                setOverrides((o) => ({
+                  ...o,
+                  [f]: e.target.value === '' ? undefined : Number(e.target.value) * scale,
+                }))
+              }
+              className="w-20 rounded border border-line bg-surface-1 px-1 text-right tabular"
+            />
+            <span className="w-16 text-[0.625rem] text-ink-3">
+              {unit} · {t(`undercut.source.${model.source(f)}`)}
+            </span>
+          </label>
+        ))}
       </div>
-      {threat && behind ? (
-        <p className="text-xs">
-          <span className="text-ink-3">{t('undercut.threat', { tla: behind.tla })}</span>{' '}
-          <Verdict
-            ex={threat}
-            label={
-              threat.verdict === 'yes'
-                ? t('undercut.threatHigh')
-                : threat.verdict === 'close'
-                  ? t('undercut.threatClose')
-                  : t('undercut.threatLow')
-            }
-          />
+      <p className="mt-1 text-[0.6875rem] text-ink-3">
+        {t('undercut.model', { loss: (pitLoss.ms / 1000).toFixed(1) })}
+      </p>
+      {practice.data ? (
+        <p className="mt-1 text-[0.6875rem] text-ink-3" data-testid="practice-source">
+          {practice.data.sessions.length
+            ? t('undercut.practiceFrom', { sessions: practice.data.sessions.map((s) => s.name).join(', ') })
+            : t('undercut.practiceNone')}
+          {practice.data.missing.length ? (
+            <button
+              type="button"
+              disabled={loadingPractice}
+              onClick={() => {
+                setLoadingPractice(true);
+                // The download runs on the server; the long runs are polled until it is done.
+                for (const s of practice.data!.missing) void prepareReplay(s.id).catch(() => {});
+                setTimeout(() => setLoadingPractice(false), 120_000);
+              }}
+              className="ml-1 underline underline-offset-2 disabled:no-underline disabled:opacity-60"
+            >
+              {loadingPractice
+                ? t('undercut.practiceLoading')
+                : t('undercut.practiceLoad', {
+                    sessions: practice.data.missing.map((s) => s.name).join(', '),
+                  })}
+            </button>
+          ) : null}
         </p>
       ) : null}
+    </details>
+  );
 
-      {pitWindow ? (
-        <PitWindowLine window={pitWindow} lapOf={lapOf} compound={next} stopped={driver.tyre.stints >= 2} />
-      ) : null}
-
-      <details className="rounded-md bg-surface-2 px-2 py-1">
-        <summary className="cursor-pointer text-xs text-ink-2">{t('undercut.inputs')}</summary>
-        <div className="mt-1 grid grid-cols-[1fr_auto_auto] items-center gap-x-2 gap-y-1 text-xs">
-          {fields.map(({ f, label, unit, scale }) => (
-            <label key={f} className="contents">
-              <span className="text-ink-2">{label}</span>
-              <input
-                type="number"
-                step={unit === 's/lap' ? 0.01 : 0.1}
-                value={overrides[f] !== undefined ? overrides[f]! / scale : ''}
-                placeholder={(model.value(f) / scale).toFixed(unit === 's/lap' ? 2 : 3)}
-                onChange={(e) =>
-                  setOverrides((o) => ({
-                    ...o,
-                    [f]: e.target.value === '' ? undefined : Number(e.target.value) * scale,
-                  }))
-                }
-                className="w-20 rounded border border-line bg-surface-1 px-1 text-right tabular"
-              />
-              <span className="w-16 text-[0.625rem] text-ink-3">
-                {unit} · {t(`undercut.source.${model.source(f)}`)}
-              </span>
-            </label>
-          ))}
-        </div>
-        <p className="mt-1 text-[0.6875rem] text-ink-3">
-          {t('undercut.model', { loss: (pitLoss.ms / 1000).toFixed(1) })}
-        </p>
-        {practice.data ? (
-          <p className="mt-1 text-[0.6875rem] text-ink-3" data-testid="practice-source">
-            {practice.data.sessions.length
-              ? t('undercut.practiceFrom', { sessions: practice.data.sessions.map((s) => s.name).join(', ') })
-              : t('undercut.practiceNone')}
-            {practice.data.missing.length ? (
-              <button
-                type="button"
-                disabled={loadingPractice}
-                onClick={() => {
-                  setLoadingPractice(true);
-                  // The download runs on the server; the long runs are polled until it is done.
-                  for (const s of practice.data!.missing) void prepareReplay(s.id).catch(() => {});
-                  setTimeout(() => setLoadingPractice(false), 120_000);
-                }}
-                className="ml-1 underline underline-offset-2 disabled:no-underline disabled:opacity-60"
-              >
-                {loadingPractice
-                  ? t('undercut.practiceLoading')
-                  : t('undercut.practiceLoad', {
-                      sessions: practice.data.missing.map((s) => s.name).join(', '),
-                    })}
-              </button>
-            ) : null}
-          </p>
-        ) : null}
-      </details>
+  return (
+    <div
+      className={`flex flex-col text-[0.8125rem] ${tv ? 'gap-2.5 px-4 pb-3' : 'gap-2 p-2'}`}
+      data-testid="undercut"
+    >
+      {controls}
+      {tv ? (
+        <>
+          {threatLine}
+          {table}
+          {windowLine}
+          {inputs}
+          {uncertainty}
+        </>
+      ) : (
+        <>
+          {table}
+          {uncertainty}
+          {threatLine}
+          {windowLine}
+          {inputs}
+        </>
+      )}
     </div>
   );
 }

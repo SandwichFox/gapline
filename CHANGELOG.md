@@ -15,17 +15,21 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
   team's colour and the driver's photo before each code, lap times as coloured text and each sector
   over its mini-sectors with the fastest ones filled. Charts, team radio and pit stops switch their
   views with tabs beside their titles too, and team radio, battles and pit stops show the team's
-  colour before each driver. The track map has its controls in its header, the track as a band with
-  a dark line down it and the DRS zones dashed along it, a red finish line, and the cars' codes on
-  tags in the team colour that keep clear of each other; the replay player puts the timeline across
-  the whole strip under its buttons; the Wheel of Doom shows the time lost in the pits as a red
-  wedge with the rejoin position large in its middle and the summary above it; the start page ranks
-  the standings with the team's colour and puts what is live in an on-air strip; the other pages,
-  settings, the stream overlay, F1 25 progress and session summaries included, put their heading
-  over a line, with solid tags and podiums as slabs in the team's colour. On phones the pages sit in
-  a floating capsule like the F1 app's and the dashboard shows one panel at a time behind five panel
-  tabs, with the rest under **More**. Dark, light, the colour themes and the other appearance
-  options work with both designs. **Reset appearance** now leaves the design and theme alone.
+  colour before each driver. The tyre strategy draws each driver's lane over the race distance with
+  the laps to come hatched, the lap now marked and the stops at the end; battles are rows with the
+  gap large at their end; the undercut's pickers are capsules with its threat first; race control
+  keeps its search beside the filters. The track map has its controls in its header, the track as a
+  band with a dark line down it and the DRS zones dashed along it, a red finish line, and the cars'
+  codes on tags in the team colour that keep clear of each other; the replay player puts the
+  timeline across the whole strip under its buttons; the Wheel of Doom shows the time lost in the
+  pits as a red wedge with the rejoin position large in its middle and the summary above it; the
+  start page ranks the standings with the team's colour and puts what is live in an on-air strip;
+  the other pages, settings, the stream overlay, F1 25 progress and session summaries included, put
+  their heading over a line, with solid tags and podiums as slabs in the team's colour. On phones
+  the pages sit in a floating capsule like the F1 app's and the dashboard shows one panel at a time
+  behind five panel tabs, with the rest under **More**. Dark, light, the colour themes and the other
+  appearance options work with both designs. **Reset appearance** now leaves the design and theme
+  alone.
 - **Lapping circuit on the start page:** the calendar tile now shows the next weekend's circuit
   tilted over a grid with a car lapping it, as on the schedule without the globe. With reduced
   motion turned on in the system, the car waits on the start line.
