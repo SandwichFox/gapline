@@ -78,3 +78,18 @@ test('scrubbing seeks as it goes and snaps to a moment', async ({ page }) => {
   await page.mouse.move(t.x + t.width / 2 + 3, y);
   await expect(page.getByTestId('scrubber-tip')).toContainText('passes');
 });
+
+test('scrubbing to the end while playing stays at the end', async ({ page }) => {
+  await page.goto('/replays/demo-race?lap=2');
+  const toggle = page.getByTestId('play-toggle');
+  await expect(toggle).toHaveAttribute('aria-label', /^Pause/);
+  const bar = page.getByTestId('scrubber');
+  const box = (await bar.boundingBox())!;
+  const y = box.y + 22;
+  await page.mouse.move(box.x + box.width * 0.5, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width + 40, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(toggle).toHaveAttribute('aria-label', /^Play/);
+  await expect(page.getByTestId('replay-lap')).toContainText('Lap 20');
+});

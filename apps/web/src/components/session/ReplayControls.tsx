@@ -277,6 +277,8 @@ const SNAP_PX = 8;
 const FINE_PX = [40, 100] as const;
 /** A drag seeks as it goes, at most this often (ms), so the dashboard follows the finger. */
 const LIVE_SEEK_MS = 120;
+/** A drag let go this close to the end (ms) does not play on. */
+const END_MS = 1000;
 
 interface Snap {
   t: number;
@@ -452,7 +454,8 @@ function Scrubber({
         if (!d) return;
         window.clearTimeout(d.timer);
         send(d.t);
-        if (d.resume) connection.send({ type: 'play' });
+        // Let go at the end, it stays there: playing on from the end would start the replay over.
+        if (d.resume && d.t < end - END_MS) connection.send({ type: 'play' });
         dragRef.current = undefined;
         setDrag(undefined);
       }}

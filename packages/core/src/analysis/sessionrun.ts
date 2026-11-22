@@ -25,39 +25,50 @@ const statusOf = (ev: FeedEvent) =>
 /**
  * The span of the session proper, or undefined when all of it is. It starts at F1's last reset of
  * the timing (an empty or fresh timing table sent as a keyframe, after timing data had already
- * come) before the session goes live, and ends a little after F1 says the session ends. Without
- * the scheduled start there is no telling which run is the session's: all of it is kept.
+ * come) before the session goes live, but never more than RUN_LEAD_MS before it goes live: F1 moves
+ * its live timing to the next session as soon as one ends, so a recording can open a day before
+ * its session (the race's, after qualifying), with no reset that tells where race day begins. It
+ * ends a little after F1 says the session ends. Without the scheduled start there is no telling
+ * which run is the session's: all of it is kept. `reset` is F1's reset, where there is one.
  */
 export function sessionRun(
   events: readonly FeedEvent[],
   scheduledStart: number | undefined,
-): { from?: number; to?: number } | undefined {
+): { from?: number; reset?: number; to?: number } | undefined {
   if (scheduledStart === undefined) return undefined;
   const live = events.find((e) => e.t >= scheduledStart - RUN_LEAD_MS && statusOf(e) === 'Started')?.t;
 
-  let from: number | undefined;
+  let reset: number | undefined;
   const until = live ?? scheduledStart;
   let timing = false;
   for (const e of events) {
     if (e.t > until) break;
     if (e.topic !== 'TimingData') continue;
-    if (timing && !e.full && isKeyframe(e.data)) from = e.t;
+    if (timing && !e.full && isKeyframe(e.data)) reset = e.t;
     timing = true;
   }
+  const floor = until - RUN_LEAD_MS;
+  const first = events[0]?.t;
+  const from =
+    reset !== undefined || (first !== undefined && first < floor)
+      ? Math.max(reset ?? -Infinity, floor)
+      : undefined;
 
-  const after = live ?? from ?? scheduledStart - RUN_LEAD_MS;
+  const after = live ?? from ?? floor;
   const ends = events.find((e) => e.t >= after && statusOf(e) === 'Ends')?.t;
   const to = ends === undefined ? undefined : ends + RUN_TAIL_MS;
   const last = events[events.length - 1]?.t;
   const cutsEnd = to !== undefined && last !== undefined && last > to;
   if (from === undefined && !cutsEnd) return undefined;
-  return { from, to: cutsEnd ? to : undefined };
+  return { from, reset, to: cutsEnd ? to : undefined };
 }
 
 /**
  * The session's own events (see sessionRun). What describes the session rather than a run of it
  * (its info, the drivers, the weather) is carried over a reset as it stood, as a snapshot at the
- * start; laps, pit stops, messages and telemetry from before it are dropped.
+ * start; laps, pit stops, messages and telemetry from before it are dropped. What came after the
+ * reset (or without one) but long before the session goes live is all carried as it stood, apart
+ * from the telemetry.
  */
 export function trimToRun(events: readonly FeedEvent[], scheduledStart: number | undefined): FeedEvent[] {
   const run = sessionRun(events, scheduledStart);
@@ -67,9 +78,12 @@ export function trimToRun(events: readonly FeedEvent[], scheduledStart: number |
 
   const carried = new Map<string, FeedEvent>();
   const out: FeedEvent[] = [];
+  const reset = run.reset ?? -Infinity;
   for (const e of events) {
     if (e.t < from) {
-      if (CARRIED.has(e.topic)) carried.set(e.topic, foldInto(carried.get(e.topic), e));
+      if (e.topic === 'TelemetryCar' || e.topic === 'TelemetryPos') continue;
+      // Since F1's reset, all of it is this session's, as it stood when the run starts.
+      if (e.t >= reset || CARRIED.has(e.topic)) carried.set(e.topic, foldInto(carried.get(e.topic), e));
       continue;
     }
     if (e.t > to) break;
