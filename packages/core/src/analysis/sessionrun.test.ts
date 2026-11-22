@@ -100,6 +100,7 @@ describe('the session’s own run', () => {
   it('runs from F1’s last timing reset before the start to a little after the end', () => {
     expect(sessionRun(feed, START)).toEqual({
       from: START - 51 * MIN,
+      reset: START - 51 * MIN,
       to: START + 2 * HOUR + 35 * MIN + RUN_TAIL_MS,
     });
   });
@@ -146,6 +147,38 @@ describe('the session’s own run', () => {
     ];
     expect(sessionRun(quali, START)).toBeUndefined();
     expect(trimToRun(quali, START)).toBe(quali);
+  });
+
+  it('starts an hour before the session goes live when the recording opened a day before', () => {
+    // F1 moves its live timing to the race as soon as qualifying ends; a server that stays on
+    // records the race's session from then on, and reconnects on race day bring only full states.
+    const race = [
+      ev(SAT, 'SessionInfo', info, true),
+      ev(SAT, 'DriverList', drivers, true),
+      ev(SAT, 'TimingData', { Lines: { '1': { Position: '1', Line: 1 } }, _kf: true }, true),
+      ev(SAT, 'TrackStatus', { Status: '1', Message: 'AllClear', _kf: true }, true),
+      status(SAT + 1000, 'Inactive'),
+      ev(SAT + 2 * HOUR, 'TelemetryPos', { '1': [[SAT + 2 * HOUR, 1, 2, 3]] }),
+      ev(SAT + 5 * HOUR, 'Heartbeat', { Utc: utc(SAT + 5 * HOUR), _kf: true }),
+      ev(START - 2 * HOUR, 'TimingData', { Lines: { '1': { Position: '1', Line: 1 } }, _kf: true }, true),
+      ev(START - 50 * MIN, 'RaceControlMessages', { Messages: [pitExit], _kf: true }),
+      status(START, 'Started'),
+      ev(START + MIN, 'TimingData', { Lines: { '1': { NumberOfLaps: 1 } } }),
+      status(START + 2 * HOUR, 'Ends'),
+    ];
+    expect(sessionRun(race, START)).toEqual({ from: START - HOUR, reset: undefined, to: undefined });
+
+    const run = trimToRun(race, START);
+    expect(run[0]!.t).toBe(START - HOUR);
+    expect(run.filter((e) => e.t === START - HOUR).every((e) => e.full)).toBe(true);
+    expect(run.some((e) => e.topic === 'TelemetryPos')).toBe(false);
+    // All of it as it stood an hour before: the timing table, the track and the messages too.
+    const s = stateOf(run);
+    expect(s.topics.TimingData?.Lines?.['1']).toMatchObject({ Position: '1', NumberOfLaps: 1 });
+    expect(s.topics.TrackStatus?.Status).toBe('1');
+    expect(s.topics.SessionInfo?.Key).toBe(11404);
+    expect(s.derived.sessionStatusLog.map((x) => x.status)).toEqual(['Inactive', 'Started', 'Ends']);
+    expect(selectRaceControl(s).map((m) => m.Message)).toEqual(['GREEN LIGHT - PIT EXIT OPEN']);
   });
 
   it('keeps a session whose start time is unknown whole', () => {
