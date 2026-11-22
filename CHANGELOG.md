@@ -6,6 +6,11 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Replays of recorded sessions start where the session does:** a recording that opened the day
+  before (F1 moves its live timing to the race as soon as qualifying ends) no longer puts a day of
+  waiting on the replay's timeline, with the race squeezed in at its end. A replay now starts at
+  most an hour before the session goes live. Letting go of the timeline at its end while playing
+  no longer starts the replay over.
 - **3D map in each design:** the 3D track map follows the design. Broadcast lays a dark road with
   light edges and a red finish line on Mapbox's monochrome map (dark with the Dusk or Night light),
   with the cars' codes on tags in the team colour; Studio lays a white road with dark edges on the
