@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fit, imageTags, IMAGE, parseArgs, plan, stripAnsi } from './actions.mjs';
+import {
+  compare,
+  fit,
+  imageTags,
+  IMAGE,
+  parseArgs,
+  plan,
+  progress,
+  retryChoice,
+  stripAnsi,
+} from './actions.mjs';
 
 const git = { branch: 'main', sha: '216cd27abcdef0123456789', tag: undefined, dirty: false };
 const names = (tags) => tags.map((t) => t.slice(IMAGE.length + 1));
@@ -32,7 +42,7 @@ test('plans the CI jobs after one install, with the build after the format check
   assert.deepEqual(jobs.find((j) => j.id === 'e2e').after, ['setup', 'static']);
   assert.deepEqual(
     jobs.find((j) => j.id === 'e2e').steps.map((s) => s.name),
-    ['pnpm build', 'pnpm e2e'],
+    ['pnpm build', 'Port 3100 is free', 'pnpm e2e'],
   );
 });
 
@@ -65,4 +75,37 @@ test('fits lines to the screen', () => {
   assert.equal(fit('abcdef', 4), 'abc…');
   assert.equal(fit('abc', 4), 'abc');
   assert.equal(stripAnsi('\x1b[31mred\x1b[0m'), 'red');
+});
+
+test('compares a time with the last run, ignoring small differences', () => {
+  assert.equal(compare(10_000, undefined), undefined);
+  assert.equal(compare(10_400, 10_000), undefined);
+  assert.deepEqual(compare(7_000, 10_000), { text: '−3.0s', faster: true });
+  assert.deepEqual(compare(75_000, 60_000), { text: '+15.0s', faster: false });
+});
+
+test('fills the progress bar by the last run’s time', () => {
+  assert.deepEqual(progress(5_000, 10_000), { full: 5, empty: 5, over: false });
+  assert.deepEqual(progress(15_000, 10_000), { full: 10, empty: 0, over: true });
+});
+
+test('runs again what failed or was skipped, keeping the push', () => {
+  const choice = { static: true, typecheck: true, e2e: true, push: true, platforms: ['arm64'] };
+  const jobs = [
+    { id: 'setup', status: 'ok' },
+    { id: 'static', status: 'fail' },
+    { id: 'typecheck', status: 'ok' },
+    { id: 'e2e', status: 'skip' },
+    { id: 'docker', status: 'skip' },
+  ];
+  assert.deepEqual(retryChoice(choice, jobs), {
+    platforms: ['arm64'],
+    static: true,
+    typecheck: false,
+    test: false,
+    e2e: true,
+    docker: true,
+    push: true,
+  });
+  assert.equal(retryChoice({ docker: true }, [{ id: 'docker', status: 'ok' }]).docker, false);
 });
