@@ -4,6 +4,9 @@ The extension is written by hand in TypeScript (`apps/extension/src`, plus
 `packages/core/src/protocol/token.ts`) and bundled with esbuild into one script for the background
 and one for the popup and settings pages. Nothing is minified, and no third-party code is bundled:
 esbuild is the only build tool, and `@types/chrome` only provides types.
+The pages' typeface, Geologica (latin and latin-ext, variable), is in `static/fonts` as the
+unchanged `.woff2` files of `@fontsource-variable/geologica` 5.3.0, under the SIL Open Font
+License (`static/fonts/OFL.txt`).
 
 ## Requirements
 
@@ -50,4 +53,4 @@ only into those pages.
 - `apps/extension/src/content.ts` is the content script on formula1.com's pages that runs it
 - `apps/extension/src/page.ts` is the popup and the settings page
 - `packages/core/src/protocol/token.ts` reads the token (a JWT) out of the cookie
-- `apps/extension/static` has the manifest, HTML, CSS, icons and translations
+- `apps/extension/static` has the manifest, HTML, CSS, fonts, icons and translations

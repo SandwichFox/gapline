@@ -6,6 +6,11 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **The extension in the Studio look:** the popup and the settings page look like the dashboard's
+  Studio design: warm paper with white cards (warm charcoal in a dark system theme), Geologica in
+  sentence case and black capsule buttons. Each token is a card with its time left in large type
+  and a bar running down, the state is a chip beside the heading (up to date, renew soon, needs a
+  look), and the settings are cards of their own.
 - **The extension signs in to F1 TV by itself:** save your F1 TV email and password in the browser
   extension, and it signs in on formula1.com in a background tab a day before the dashboard's token
   runs out, so the token stays fresh without signing in by hand. It follows formula1.com's Sign In

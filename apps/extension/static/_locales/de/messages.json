@@ -185,5 +185,14 @@
         "content": "$1"
       }
     }
+  },
+  "state_ok": {
+    "message": "Aktuell"
+  },
+  "state_renew": {
+    "message": "Bald erneuern"
+  },
+  "state_problem": {
+    "message": "Bitte prüfen"
   }
 }

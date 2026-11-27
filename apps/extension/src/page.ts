@@ -42,7 +42,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-/** Gapline's mark, as the dashboard's (apps/web/src/components/Mark.tsx). */
+/** Gapline's mark, as the dashboard's (apps/web/src/components/ui/Mark.tsx). */
 function mark(): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
@@ -63,16 +63,53 @@ let signIn: SignInSettings | undefined;
 let signInState: SignInState | undefined;
 let checking = false;
 const live = el('div', { className: 'live' });
+const pillBox = el('div', { className: 'pill-box' });
 const noteBox = el('p', { role: 'status', hidden: true });
 
-function row(label: string, tone: 'good' | 'warn' | 'bad', text: string, testId: string) {
+/** About how long F1's tokens last: the meter under a token is full at this. */
+const TOKEN_LIFE = 4 * 86400_000;
+/** The first letter up, for a message that also stands mid-sentence. */
+const sentence = (t: string) => t.charAt(0).toLocaleUpperCase(lang) + t.slice(1);
+const unit = (n: number, u: 'day' | 'hour' | 'minute') =>
+  new Intl.NumberFormat(lang, { style: 'unit', unit: u, unitDisplay: 'narrow' }).format(n);
+
+/** Time left, as "3d 22h" or "5h 12m". */
+function left(ms: number): string {
+  const minutes = Math.max(0, Math.floor(ms / 60_000));
+  const d = Math.floor(minutes / 1440);
+  const h = Math.floor((minutes % 1440) / 60);
+  return d ? `${unit(d, 'day')} ${unit(h, 'hour')}` : `${unit(h, 'hour')} ${unit(minutes % 60, 'minute')}`;
+}
+
+type Tone = 'good' | 'warn' | 'bad';
+
+/** A token as a card: how long it has left, until when, and a meter. */
+function card(label: string, tone: Tone, big: string, sub: string, ms: number | undefined, testId: string) {
+  const meter = el('div', { className: 'meter' }, el('span'));
+  (meter.firstChild as HTMLElement).style.width =
+    `${Math.round(Math.min(1, Math.max(0, (ms ?? 0) / TOKEN_LIFE)) * 100)}%`;
   return el(
     'div',
-    { className: 'row', dataset: { testid: testId } },
-    el('span', { className: `dot ${tone}` }),
-    el('span', { className: 'label' }, label),
-    el('span', { className: 'value' }, text),
+    { className: `card token ${tone}`, dataset: { testid: testId } },
+    el('div', { className: 'card-label' }, el('span', { className: 'dot' }), label),
+    el('div', { className: 'big' }, big),
+    el('div', { className: 'sub' }, sub),
+    meter,
   );
+}
+
+/** The state at a glance, beside the heading. */
+function pill(): HTMLElement {
+  const due = state ? renewalDue(state, Date.now()) : false;
+  const [tone, text] =
+    !state || checking
+      ? ['', msg('checking')]
+      : state.problem
+        ? ['bad', msg('state_problem')]
+        : due
+          ? ['warn', msg('state_renew')]
+          : ['good', msg('state_ok')];
+  return el('span', { className: `pill ${tone}` }, el('span', { className: 'dot' }), text);
 }
 
 function status(): HTMLElement {
@@ -81,31 +118,34 @@ function status(): HTMLElement {
   const due = renewalDue(state, now);
   const d = state.dashboard;
   const b = state.browser;
-  const rows = el('div', { className: 'rows' });
-  if (state.problem !== 'setup' && state.problem !== 'unreachable')
-    rows.append(
-      row(
+  const cards = el('div', { className: 'cards' });
+  if (state.problem !== 'setup' && state.problem !== 'unreachable') {
+    const ms = d?.valid && d.expiresAt ? d.expiresAt - now : undefined;
+    cards.append(
+      card(
         msg('dashboard'),
         !d?.valid || state.problem ? 'bad' : due ? 'warn' : 'good',
-        !d?.present
-          ? msg('token_none')
-          : !d.valid
-            ? msg('token_expired')
-            : d.expiresAt
-              ? msg('token_valid', when(d.expiresAt))
-              : msg('token_valid_open'),
+        !d?.present ? msg('token_none') : !d.valid ? msg('token_expired') : ms !== undefined ? left(ms) : '✓',
+        d?.valid ? (d.expiresAt ? msg('token_valid', when(d.expiresAt)) : msg('token_valid_open')) : '',
+        d?.valid ? (ms ?? TOKEN_LIFE) : 0,
         'dashboard-token',
       ),
     );
-  rows.append(
-    row(
+  }
+  const bms = b.valid && b.expiresAt ? b.expiresAt - now : undefined;
+  cards.append(
+    card(
       'formula1.com',
       b.valid ? 'good' : 'bad',
       !b.present
         ? msg('signed_out')
         : !b.valid
           ? msg('signed_in_expired')
-          : msg('signed_in', b.expiresAt ? when(b.expiresAt) : '–'),
+          : bms !== undefined
+            ? left(bms)
+            : '✓',
+      b.valid ? msg('signed_in', b.expiresAt ? when(b.expiresAt) : '–') : '',
+      b.valid ? (bms ?? TOKEN_LIFE) : 0,
       'browser-token',
     ),
   );
@@ -114,30 +154,38 @@ function status(): HTMLElement {
   const problem =
     state.problem === 'setup' && page === 'options' ? 'problem_setup_below' : `problem_${state.problem}`;
   const advice = state.problem
-    ? el('p', { className: 'box bad', role: 'alert' }, msg(problem))
+    ? el('p', { className: 'note bad', role: 'alert' }, msg(problem))
     : due
-      ? el('p', { className: 'box warn', role: 'status' }, msg('renew'))
+      ? el('p', { className: 'note warn', role: 'status' }, msg('renew'))
       : null;
   const signedIn =
     signIn && signInState
-      ? signInState.result
-        ? msg(`signin_${signInState.result}`, when(signInState.at)) +
-          (signInState.result !== 'ok' && signInState.step ? ` [${signInState.step}]` : '')
-        : msg('signin_running') + (signInState.step ? ` [${signInState.step}]` : '')
-      : '';
+      ? el(
+          'p',
+          {
+            className: `signed ${signInState.result === 'ok' ? 'good' : signInState.result ? 'bad' : 'running'}`,
+          },
+          sentence(
+            signInState.result
+              ? msg(`signin_${signInState.result}`, when(signInState.at)) +
+                  (signInState.result !== 'ok' && signInState.step ? ` [${signInState.step}]` : '')
+              : msg('signin_running') + (signInState.step ? ` [${signInState.step}]` : ''),
+          ),
+        )
+      : null;
   const meta = [
     msg('checked_at', time(state.checkedAt)),
     state.sentAt ? msg('sent_at', when(state.sentAt)) : '',
-    signedIn,
   ]
     .filter(Boolean)
     .join(' · ');
   return el(
     'section',
     { className: 'status', dataset: { testid: 'status' } },
-    rows,
+    cards,
     advice,
-    el('p', { className: 'muted small' }, checking ? msg('checking') : meta),
+    signedIn,
+    el('p', { className: 'meta' }, checking ? msg('checking') : meta),
   );
 }
 
@@ -169,6 +217,7 @@ function actions(): HTMLElement {
       ? el('a', {
           href: `${origin}/settings#f1tv-token`,
           target: '_blank',
+          className: 'out',
           textContent: msg('open_dashboard'),
         })
       : null,
@@ -191,7 +240,7 @@ function setup(): HTMLElement {
   });
   const form = el(
     'form',
-    { className: 'setup', dataset: { testid: 'setup' } },
+    { className: 'setup card', dataset: { testid: 'setup' } },
     el('h2', {}, msg('setup_heading')),
     el('label', { htmlFor: 'address' }, msg('setup_address')),
     address,
@@ -203,7 +252,7 @@ function setup(): HTMLElement {
       el('button', { type: 'submit', className: 'primary' }, msg('setup_connect')),
     ),
     noteBox,
-    el('p', { className: 'muted small' }, msg('privacy')),
+    el('p', { className: 'fine' }, msg('privacy')),
   );
   form.onsubmit = (e) => {
     e.preventDefault();
@@ -229,7 +278,7 @@ function signInForm(): HTMLElement {
   });
   const note = el('p', { role: 'status', hidden: true });
   const tell = (text: string, tone?: 'good' | 'bad') => {
-    note.className = `box ${tone ?? ''}`;
+    note.className = `note ${tone ?? ''}`;
     note.textContent = text;
     note.hidden = false;
   };
@@ -268,9 +317,9 @@ function signInForm(): HTMLElement {
   });
   const form = el(
     'form',
-    { className: 'setup', dataset: { testid: 'sign-in' } },
+    { className: 'setup card', dataset: { testid: 'sign-in' } },
     el('h2', {}, msg('signin_heading')),
-    el('p', { className: 'muted small' }, msg('signin_explain')),
+    el('p', { className: 'fine' }, msg('signin_explain')),
     el('label', { htmlFor: 'f1-email' }, msg('signin_email')),
     email,
     el('label', { htmlFor: 'f1-password' }, msg('signin_password')),
@@ -319,13 +368,14 @@ async function connect(input: string, admin: string) {
 }
 
 function say(text: string, tone?: 'good' | 'bad') {
-  noteBox.className = `box ${tone ?? ''}`;
+  noteBox.className = `note ${tone ?? ''}`;
   noteBox.textContent = text;
   noteBox.hidden = false;
 }
 
 /** Redraws the status and the buttons; the settings form stays as it is. */
 function render() {
+  pillBox.replaceChildren(pill());
   live.replaceChildren(status(), actions());
 }
 
@@ -357,7 +407,7 @@ async function main() {
     loadSignIn(),
     loadSignInState(),
   ]);
-  app.replaceChildren(el('header', {}, mark(), el('h1', {}, msg('heading'))), live);
+  app.replaceChildren(el('header', {}, mark(), el('h1', {}, msg('heading')), pillBox), live);
   if (page === 'options') app.append(setup(), signInForm());
   render();
   await refresh();
