@@ -61,14 +61,16 @@ function signIn(): Promise<SignInState | undefined> {
         .catch(() => undefined);
     const tab = await ext.tabs.create({ url: START_PAGE, active: false });
     let result: SignInState['result'] = 'failed';
+    let step: string | undefined;
     try {
-      result = await walkSignIn(tab.id!, credentials, before);
+      ({ result, step } = await walkSignIn(tab.id!, credentials, before, at));
     } catch {
       // the tab closed or the page wouldn't load
     } finally {
       await ext.tabs.remove(tab.id!).catch(() => undefined);
     }
-    const state = { at, result };
+    const state = { at, result, step };
+    console.info('Gapline: signing in on formula1.com:', result, step ?? '');
     await saveSignInState(state);
     await check();
     return state;
@@ -89,36 +91,43 @@ async function walkSignIn(
   tabId: number,
   credentials: { email: string; password: string },
   before: number,
-): Promise<'ok' | 'noForm' | 'failed'> {
+  at: number,
+): Promise<{ result: 'ok' | 'noForm' | 'failed'; step?: string }> {
   const until = Date.now() + SIGN_IN_TIMEOUT;
   let idle = 0;
   let sent = 0;
+  let last: string | undefined;
+  const end = (result: 'ok' | 'noForm' | 'failed') => ({ result, step: last });
   while (Date.now() < until) {
-    if (newestExpiry(await cookies()) > before) return 'ok';
+    if (newestExpiry(await cookies()) > before) return end('ok');
     await loaded(tabId);
     const [done] = await ext.scripting.executeScript({
       target: { tabId },
       func: signInStep,
       args: [credentials.email, credentials.password, sent === 0],
     });
-    const step = done?.result;
+    const step = done?.result?.step;
+    last = `${step ?? 'nothing'} · ${done?.result?.host ?? '?'}`;
+    console.info('Gapline: sign-in step', last);
+    await saveSignInState({ at, step: last });
     if (step === 'nothing') idle++;
     else idle = 0;
     if (step === 'sent') sent++;
     // Nothing to do several times over: no form here (or a captcha); or the password went in once
     // and F1 still shows its form (it is sent only once, so a wrong one can't lock the account).
-    if (idle >= 3) return sent ? 'failed' : 'noForm';
+    if (idle >= 3) return end(sent ? 'failed' : 'noForm');
     // Time for the next page, or for the page to show its next step.
     await wait(step === 'sent' ? 4000 : 1500);
   }
-  return newestExpiry(await cookies()) > before ? 'ok' : 'failed';
+  return end(newestExpiry(await cookies()) > before ? 'ok' : 'failed');
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Waits for the tab to finish loading; pages that never quite do (ads, streams) get 15 seconds. */
 function loaded(tabId: number): Promise<void> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => done(new Error('timeout')), 30_000);
+    const timer = setTimeout(() => done(), 15_000);
     const listener = (id: number, info: { status?: string }) => {
       if (id === tabId && info.status === 'complete') done();
     };

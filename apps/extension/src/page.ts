@@ -121,8 +121,9 @@ function status(): HTMLElement {
   const signedIn =
     signIn && signInState
       ? signInState.result
-        ? msg(`signin_${signInState.result}`, when(signInState.at))
-        : msg('signin_running')
+        ? msg(`signin_${signInState.result}`, when(signInState.at)) +
+          (signInState.result !== 'ok' && signInState.step ? ` [${signInState.step}]` : '')
+        : msg('signin_running') + (signInState.step ? ` [${signInState.step}]` : '')
       : '';
   const meta = [
     msg('checked_at', time(state.checkedAt)),
@@ -257,9 +258,10 @@ function signInForm(): HTMLElement {
         tell(msg('signin_running'));
         const result = await signInNow().finally(() => (now.disabled = false));
         tell(
-          result?.result
+          (result?.result
             ? msg(`signin_${result.result}`, when(result.at))
-            : msg('signin_failed', when(Date.now())),
+            : msg('signin_failed', when(Date.now()))) +
+            (result?.result !== 'ok' && result?.step ? ` [${result.step}]` : ''),
           result?.result === 'ok' ? 'good' : 'bad',
         );
       })(),
