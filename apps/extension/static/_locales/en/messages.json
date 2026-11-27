@@ -185,5 +185,14 @@
         "content": "$1"
       }
     }
+  },
+  "state_ok": {
+    "message": "Up to date"
+  },
+  "state_renew": {
+    "message": "Renew soon"
+  },
+  "state_problem": {
+    "message": "Needs a look"
   }
 }
