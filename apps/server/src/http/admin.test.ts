@@ -51,27 +51,6 @@ describe('the admin API', () => {
     expect(tokens.get()).toBe(jwt);
   });
 
-  it("reports and starts the server's own F1 TV sign-in", async () => {
-    const app = Fastify();
-    const status = { enabled: true, running: false };
-    const signIn = {
-      enabled: true,
-      status: () => status,
-      signInNow: vi.fn(async () => ({ ...status, last: 'ok' })),
-    };
-    registerAdmin(app, { config: { adminToken: 'admin' }, signIn } as unknown as ApiDeps);
-    await app.ready();
-    expect((await app.inject({ url: '/api/admin/f1tv-sign-in', headers: auth('admin') })).json()).toEqual(
-      status,
-    );
-    const post = (t: string) =>
-      app.inject({ method: 'POST', url: '/api/admin/f1tv-sign-in', headers: auth(t) });
-    expect((await post('wrong')).statusCode).toBe(401);
-    expect((await post('admin')).json()).toMatchObject({ last: 'ok' });
-    signIn.enabled = false;
-    expect((await post('admin')).statusCode).toBe(409);
-  });
-
   it('deletes a stored session with the admin token only', async () => {
     const app = Fastify();
     const store = new SessionStore(dir);

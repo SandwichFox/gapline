@@ -6,7 +6,6 @@ import fastifyCompress from '@fastify/compress';
 import fastifyStatic from '@fastify/static';
 import fastifyWebsocket from '@fastify/websocket';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { AutoSignIn } from './auth/f1tv-login';
 import { TokenStore } from './auth/f1tv-token';
 import { DiskCache } from './cache/disk-cache';
 import type { Config } from './config';
@@ -77,19 +76,6 @@ export async function buildApp(
   else if (config.liveSource.startsWith('simulate:')) {
     live = new SimulatedLive(store, config.liveSource.slice('simulate:'.length), config.simulateSpeed, log);
   }
-
-  // A new F1 TV token by signing in, before the old one runs out (with F1TV_EMAIL, F1TV_PASSWORD).
-  const signIn = new AutoSignIn(
-    tokens,
-    { email: config.f1tvEmail, password: config.f1tvPassword },
-    () => {
-      if (live instanceof LiveService) live.reconnect();
-      void archive.probe(true);
-    },
-    log,
-  );
-  signIn.start();
-  server.addHook('onClose', async () => signIn.stop());
 
   // Telemetry from the F1 25 game, a source of its own next to live timing. Push notifications
   // and radio stay with F1's live timing: alerts about the race you are driving would be noise.
@@ -186,7 +172,6 @@ export async function buildApp(
     replays,
     store,
     tokens,
-    signIn,
     catalog,
     preparer,
     jolpica,

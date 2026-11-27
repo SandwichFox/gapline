@@ -6,14 +6,12 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
-- **Extension sign-in follows F1's new sign-in:** F1 moved its sign-in to id.formula1.com, where
-  the old address led to a “404 Not Found”. The extension now starts on formula1.com, follows its
-  Sign In link and fills in the email and the password, also on separate pages.
-- **Signing in to F1 TV automatically:** with `F1TV_EMAIL` and `F1TV_PASSWORD` set, the server
-  signs in by itself two days before its F1 TV token runs out and uses the new token at once; the
-  admin page shows how the last sign-in went and has **Sign in now**. As a fallback for when F1's
-  bot protection turns the server away, the browser extension can save the email and password too
-  and sign in on formula1.com in a background tab a day before the token runs out.
+- **The extension signs in to F1 TV by itself:** save your F1 TV email and password in the browser
+  extension, and it signs in on formula1.com in a background tab a day before the dashboard's token
+  runs out, so the token stays fresh without signing in by hand. It follows formula1.com's Sign In
+  link to F1's sign-in pages (id.formula1.com), fills in the email and the password, also on separate
+  pages, and sends the password only once. It works in Orion too. The popup shows where a sign-in
+  stopped.
 - **Replays of recorded sessions start where the session does:** a recording that opened the day
   before (F1 moves its live timing to the race as soon as qualifying ends) no longer puts a day of
   waiting on the replay's timeline, with the race squeezed in at its end. A replay now starts at

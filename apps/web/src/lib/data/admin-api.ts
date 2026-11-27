@@ -1,6 +1,6 @@
 // The admin page's requests (/api/admin/*), each with the admin token kept in this browser.
 
-import type { AdminSetting, AdminStorage, AutoSignInStatus } from '@gapline/core';
+import type { AdminSetting, AdminStorage } from '@gapline/core';
 import { readAdmin } from './admin';
 import { api } from './api';
 import type { GameStatus } from './game';
@@ -29,10 +29,6 @@ export const setF1tvToken = (token: string) =>
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ token }),
   });
-
-/** The server's own F1 TV sign-in: how the last one went, and one now. */
-export const f1tvSignIn = () => adminApi<AutoSignInStatus>('/api/admin/f1tv-sign-in');
-export const f1tvSignInNow = () => adminApi<AutoSignInStatus>('/api/admin/f1tv-sign-in', { method: 'POST' });
 
 /** The F1 25 settings: telemetry, the UDP port (open or closed, its number) and relays. */
 export interface GameSettings {
