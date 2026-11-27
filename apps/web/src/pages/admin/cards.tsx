@@ -11,6 +11,8 @@ import {
   adminSettings,
   adminStorage,
   clearCaches,
+  f1tvSignIn,
+  f1tvSignInNow,
   reconnectLive,
   setF1tvToken,
 } from '../../lib/data/admin-api';
@@ -206,6 +208,7 @@ function TokenRow() {
           </StatusLine>
           {!editing ? <Button onClick={() => setEditing(true)}>{t('admin.tokenReplace')}</Button> : null}
         </div>
+        <SignInLine />
         {editing ? (
           <form
             className="flex flex-col gap-2"
@@ -240,6 +243,43 @@ function TokenRow() {
         ) : null}
       </div>
     </Row>
+  );
+}
+
+/** The server's own sign-in with F1TV_EMAIL and F1TV_PASSWORD: how the last one went, and one now. */
+function SignInLine() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const { data } = useQuery({ queryKey: ['admin-sign-in'], queryFn: f1tvSignIn, refetchInterval: 60_000 });
+  const [busy, setBusy] = useState(false);
+  if (!data) return null;
+  if (!data.enabled) return <p className="text-sm text-ink-3">{t('admin.signInOff')}</p>;
+  const now = async () => {
+    setBusy(true);
+    try {
+      queryClient.setQueryData(['admin-sign-in'], await f1tvSignInNow());
+      await queryClient.invalidateQueries({ queryKey: ['status'] });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const last =
+    data.last && data.lastAt ? t(`admin.signIn_${data.last}`, { time: when(data.lastAt) }) : undefined;
+  const next =
+    data.nextAt !== undefined ? t('admin.signInNext', { time: when(Math.max(data.nextAt, Date.now())) }) : '';
+  return (
+    <div className="flex flex-wrap items-center gap-3" data-testid="admin-sign-in">
+      <StatusLine
+        ok={data.last === 'ok'}
+        warn={data.last === 'blocked' || data.last === 'failed'}
+        bad={data.last === 'rejected'}
+      >
+        <span>{[last ?? t('admin.signInOn'), next].filter(Boolean).join(' · ')}</span>
+      </StatusLine>
+      <Button onClick={() => void now()} disabled={busy || data.running}>
+        {busy || data.running ? t('admin.signInRunning') : t('admin.signInNow')}
+      </Button>
+    </div>
   );
 }
 

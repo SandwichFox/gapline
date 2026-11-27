@@ -127,6 +127,63 @@
     "message": "Without access to your dashboard and formula1.com the extension can't work."
   },
   "privacy": {
-    "message": "The extension reads only formula1.com's login-session cookie and sends the F1 TV token in it to your dashboard, nowhere else. Your F1 password never passes through it."
+    "message": "The extension reads only formula1.com's login-session cookie and sends the F1 TV token in it to your dashboard, nowhere else. Your F1 password passes through it only if you save it for signing in by itself, and then only into F1's own sign-in page."
+  },
+  "signin_heading": {
+    "message": "Sign in by itself"
+  },
+  "signin_explain": {
+    "message": "With your F1 TV email and password, the extension signs in on formula1.com by itself when the dashboard's token runs out within a day: it signs out there, opens F1's sign-in page in a background tab, fills in the form and sends the new token. They are kept only in this browser and typed only into F1's own page. A server with F1TV_EMAIL and F1TV_PASSWORD tries first; this is the fallback."
+  },
+  "signin_email": {
+    "message": "F1 TV email"
+  },
+  "signin_password": {
+    "message": "F1 TV password"
+  },
+  "signin_save": {
+    "message": "Save"
+  },
+  "signin_now": {
+    "message": "Sign in now"
+  },
+  "signin_forget": {
+    "message": "Forget"
+  },
+  "signin_saved": {
+    "message": "Saved: the extension signs in by itself when a new token is due."
+  },
+  "signin_forgotten": {
+    "message": "Forgotten: the extension no longer signs in by itself."
+  },
+  "signin_missing": {
+    "message": "Enter both the email and the password."
+  },
+  "signin_running": {
+    "message": "Signing in on formula1.com…"
+  },
+  "signin_ok": {
+    "message": "signed in by itself $WHEN$",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "signin_noForm": {
+    "message": "couldn't find F1's sign-in form ($WHEN$)",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "signin_failed": {
+    "message": "signing in by itself brought no new token ($WHEN$); sign in by hand",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
   }
 }
