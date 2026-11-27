@@ -15,7 +15,8 @@ itself (see below); otherwise the user signs in on F1's own website.
 
 If the user saves their F1 TV email and password in the extension's settings, the extension signs
 in on formula1.com for them when their server's token is about to run out: it removes the old
-`login-session` cookie, opens F1's sign-in page (account.formula1.com) in a background tab, fills in
+`login-session` cookie, opens formula1.com in a background tab, follows its Sign In link to F1's sign-in pages
+(id.formula1.com), fills in
 the email and password there and sends the form. The email and password are typed only into F1's
 own sign-in page and go nowhere else, not to the user's server either. **Forget** in the settings
 removes them.

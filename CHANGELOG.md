@@ -6,6 +6,9 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Extension sign-in follows F1's new sign-in:** F1 moved its sign-in to id.formula1.com, where
+  the old address led to a “404 Not Found”. The extension now starts on formula1.com, follows its
+  Sign In link and fills in the email and the password, also on separate pages.
 - **Signing in to F1 TV automatically:** with `F1TV_EMAIL` and `F1TV_PASSWORD` set, the server
   signs in by itself two days before its F1 TV token runs out and uses the new token at once; the
   admin page shows how the last sign-in went and has **Sign in now**. As a fallback for when F1's

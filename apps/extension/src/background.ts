@@ -4,7 +4,7 @@
 
 import { newestToken, tokenStatus } from '@gapline/core/token';
 import { ext, F1_COOKIE } from './browser';
-import { fillSignInForm, SIGN_IN_PAGE, SIGN_IN_TIMEOUT, signInDue, type SignInState } from './sign-in';
+import { SIGN_IN_TIMEOUT, START_PAGE, signInDue, signInStep, type SignInState } from './sign-in';
 import { loadSettings, loadSignIn, loadSignInState, loadState, saveSignInState, saveState } from './storage';
 import { renewalDue, sync, type State } from './sync';
 
@@ -59,17 +59,10 @@ function signIn(): Promise<SignInState | undefined> {
       await ext.cookies
         .remove({ url: `https://${c.domain.replace(/^\./, '')}${c.path}`, name: c.name, storeId: c.storeId })
         .catch(() => undefined);
-    const tab = await ext.tabs.create({ url: SIGN_IN_PAGE, active: false });
+    const tab = await ext.tabs.create({ url: START_PAGE, active: false });
     let result: SignInState['result'] = 'failed';
     try {
-      await loaded(tab.id!);
-      const [filled] = await ext.scripting.executeScript({
-        target: { tabId: tab.id! },
-        func: fillSignInForm,
-        args: [credentials.email, credentials.password],
-      });
-      if (filled?.result === 'noForm') result = 'noForm';
-      else if (await newCookie(before)) result = 'ok';
+      result = await walkSignIn(tab.id!, credentials, before);
     } catch {
       // the tab closed or the page wouldn't load
     } finally {
@@ -88,15 +81,40 @@ function newestExpiry(values: string[]): number {
   return (token && tokenStatus(token).expiresAt) || 0;
 }
 
-/** Waits for a login-session cookie newer than `before`, up to the sign-in's time limit. */
-async function newCookie(before: number): Promise<boolean> {
+/**
+ * Goes through F1's sign-in in the tab, a step at a time (Sign In, the email, the password), until
+ * a login-session cookie newer than `before` is there; the pages may reload between steps.
+ */
+async function walkSignIn(
+  tabId: number,
+  credentials: { email: string; password: string },
+  before: number,
+): Promise<'ok' | 'noForm' | 'failed'> {
   const until = Date.now() + SIGN_IN_TIMEOUT;
+  let idle = 0;
+  let sent = 0;
   while (Date.now() < until) {
-    if (newestExpiry(await cookies()) > before) return true;
-    await new Promise((r) => setTimeout(r, 2000));
+    if (newestExpiry(await cookies()) > before) return 'ok';
+    await loaded(tabId);
+    const [done] = await ext.scripting.executeScript({
+      target: { tabId },
+      func: signInStep,
+      args: [credentials.email, credentials.password, sent === 0],
+    });
+    const step = done?.result;
+    if (step === 'nothing') idle++;
+    else idle = 0;
+    if (step === 'sent') sent++;
+    // Nothing to do several times over: no form here (or a captcha); or the password went in once
+    // and F1 still shows its form (it is sent only once, so a wrong one can't lock the account).
+    if (idle >= 3) return sent ? 'failed' : 'noForm';
+    // Time for the next page, or for the page to show its next step.
+    await wait(step === 'sent' ? 4000 : 1500);
   }
-  return false;
+  return newestExpiry(await cookies()) > before ? 'ok' : 'failed';
 }
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function loaded(tabId: number): Promise<void> {
   return new Promise((resolve, reject) => {
