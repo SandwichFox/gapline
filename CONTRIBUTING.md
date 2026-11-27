@@ -89,6 +89,13 @@ Images build with a `docker-container` buildx builder called `gapline`; amd64 is
 silicon and slower, and `--platform=arm64` builds only one. Pushing needs `docker login ghcr.io`
 with a token that has `write:packages`, and a clean working tree. The image gets the workflow's
 tags: `sha-<commit>`, `latest` on `main`, and `<version>` and `<major>.<minor>` on a `v*` tag.
+Before pushing, it shows the tags and asks (`--yes` skips that).
+
+Each job shows how long it took the last time: a bar while it runs, and afterwards how much
+faster or slower it was (kept in `.actions/timings.json`). After a failed run, pick a failed step
+and press Enter to read its log in `less` (or `$PAGER`), or press `r` to run the failed and skipped
+jobs again. On a Mac, a notification with a sound says when a run of more than 20 seconds is done. Before e2e,
+it checks that port 3100 is free, since another e2e run there would make this one fail.
 `pnpm actions --help` lists every option.
 
 For a quicker feedback loop, pass a test path to Vitest or Playwright:

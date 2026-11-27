@@ -8,10 +8,12 @@
 //   pnpm actions --docker --push    the image, pushed to ghcr.io (after `docker login ghcr.io`)
 //   pnpm actions --help             everything else
 //
-// Each step's output goes to .actions/<time>/; the screen shows the last lines of what runs.
+// Each step's output goes to .actions/<time>/; the screen shows the last lines of what runs, and
+// how long each job took the last time. After a failure, r runs the failed jobs again and Enter
+// opens a failed step's log. On a Mac, a notification says when a longer run is done.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { createWriteStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -110,7 +112,8 @@ export function plan(choice, git) {
       id: 'e2e',
       name: 'Build, e2e',
       after: ['setup', ...(choice.static ? ['static'] : [])],
-      steps: [pnpm('build'), pnpm('e2e')],
+      // Playwright starts its own server on port 3100; another e2e run there would fail this one.
+      steps: [pnpm('build'), { name: 'Port 3100 is free', check: 'port' }, pnpm('e2e')],
     });
 
   if (docker) {
@@ -169,6 +172,8 @@ export function plan(choice, git) {
       const tags = imageTags(git);
       steps.push({
         name: `Push ${tags.map((t) => t.slice(IMAGE.length + 1)).join(', ')}`,
+        // The tags change with each commit; the time to compare with doesn't.
+        key: 'push',
         cmd: 'docker',
         args: [
           'buildx',
@@ -236,6 +241,86 @@ export function duration(ms) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+/** Compared with the last run: faster (good), slower (bad), or about the same (nothing). */
+export function compare(ms, previous) {
+  if (!previous || ms === undefined) return undefined;
+  const diff = ms - previous;
+  if (Math.abs(diff) < 1000 || Math.abs(diff) < previous * 0.05) return undefined;
+  return { text: `${diff < 0 ? '−' : '+'}${duration(Math.abs(diff))}`, faster: diff < 0 };
+}
+
+/** A bar for how far a job has got, measured by how long it took the last time. */
+export function progress(elapsed, expected, width = 10) {
+  const share = Math.min(1, elapsed / expected);
+  const full = Math.min(width, Math.round(share * width));
+  return { full, empty: width - full, over: elapsed > expected };
+}
+
+/** What to run again: the jobs that failed or were skipped, with the same platforms and push. */
+export function retryChoice(choice, jobs) {
+  const again = new Set(jobs.filter((j) => j.status === 'fail' || j.status === 'skip').map((j) => j.id));
+  const next = { platforms: choice.platforms };
+  for (const k of ['static', 'typecheck', 'test', 'e2e']) next[k] = Boolean(choice[k]) && again.has(k);
+  const docker = Boolean(choice.docker || choice.push) && again.has('docker');
+  next.docker = docker;
+  next.push = Boolean(choice.push) && docker;
+  return next;
+}
+
+/** The time key of a step in the timings file. */
+const stepKey = (job, step) => `${job.id}:${step.key ?? step.name}`;
+const TIMINGS = path.join(ROOT, '.actions', 'timings.json');
+
+function loadTimings() {
+  try {
+    return JSON.parse(readFileSync(TIMINGS, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+/** Keeps the times of what passed, for the next run to compare with. */
+function saveTimings(jobs, previous) {
+  const next = { ...previous };
+  for (const job of jobs) {
+    if (job.status === 'ok') next[job.id] = job.ms;
+    for (const s of job.steps) if (s.status === 'ok') next[stepKey(job, s)] = s.ms;
+  }
+  try {
+    mkdirSync(path.dirname(TIMINGS), { recursive: true });
+    writeFileSync(TIMINGS, JSON.stringify(next, null, 2));
+  } catch {
+    // only a convenience
+  }
+}
+
+/** A notification on a Mac, with a sound: done, or what failed. */
+function notify(text, ok) {
+  if (process.platform !== 'darwin') return;
+  const quote = (t) => `"${t.replace(/["\\]/g, '\\$&')}"`;
+  const script = `display notification ${quote(text)} with title "Gapline actions" sound name ${ok ? '"Glass"' : '"Basso"'}`;
+  try {
+    spawn('osascript', ['-e', script], { stdio: 'ignore', detached: true }).unref();
+  } catch {
+    // no notification then
+  }
+}
+
+/** Waits for one key in raw mode; resolves with it. */
+function readKey() {
+  return new Promise((resolve) => {
+    const stdin = process.stdin;
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.once('data', (buf) => {
+      stdin.setRawMode(false);
+      stdin.pause();
+      // eslint-disable-next-line no-control-regex
+      resolve(buf.toString().match(/\x1b\[[A-D]|[\s\S]/)?.[0] ?? '');
+    });
+  });
+}
+
 function icon(status, frame) {
   return {
     pending: c.gray('○'),
@@ -251,7 +336,11 @@ class Screen {
   height = 0;
   draw(lines) {
     const rows = process.stdout.rows || 40;
-    const shown = lines.slice(0, Math.max(5, rows - 1));
+    const width = process.stdout.columns || 80;
+    // A line wider than the terminal would wrap and throw the redraw off: those lose their colours.
+    const shown = lines
+      .slice(0, Math.max(5, rows - 1))
+      .map((l) => (stripAnsi(l).length > width ? fit(stripAnsi(l), width) : l));
     let out = this.height ? `\x1b[${this.height}F\x1b[0J` : '';
     out += shown.join('\n') + '\n';
     process.stdout.write(out);
@@ -432,6 +521,17 @@ function runCheck(step) {
     step.result = process.versions.node;
     return { ok };
   }
+  if (step.check === 'port') {
+    const busy = spawnSync('lsof', ['-nP', '-tiTCP:3100', '-sTCP:LISTEN'], {
+      encoding: 'utf8',
+    }).stdout?.trim();
+    if (busy)
+      step.tail.push(
+        `Port 3100 is in use (process ${busy.split('\n').join(', ')}): another e2e run or server.`,
+        'Wait for it to finish or stop it, then run this again.',
+      );
+    return { ok: !busy };
+  }
   if (step.check === 'ghcr') {
     try {
       const config = JSON.parse(readFileSync(path.join(os.homedir(), '.docker', 'config.json'), 'utf8'));
@@ -470,7 +570,19 @@ async function run(jobs, git, { interactive }) {
     });
   }
   const byId = new Map(jobs.map((j) => [j.id, j]));
+  const timings = loadTimings();
   let lastOutput;
+  /** The time, and how it compares with the last run's. */
+  const timeText = (ms, previous, running) => {
+    if (ms === undefined) return previous ? c.gray(`~${duration(previous)}`) : '';
+    if (running && previous) {
+      const bar = progress(ms, previous);
+      const fill = bar.over ? c.yellow : c.cyan;
+      return `${fill('▰'.repeat(bar.full))}${c.gray('▱'.repeat(bar.empty))} ${duration(ms)}${c.gray(` / ~${duration(previous)}`)}`;
+    }
+    const d = running ? undefined : compare(ms, previous);
+    return `${c.gray(duration(ms))}${d ? ` ${(d.faster ? c.green : c.red)(d.text)}` : ''}`;
+  };
 
   const screen = new Screen();
   let frame = 0;
@@ -480,11 +592,11 @@ async function run(jobs, git, { interactive }) {
     const lines = [...header(git, c.gray(duration(Date.now() - started))), ''];
     for (const job of jobs) {
       const time = job.ms !== undefined ? job.ms : job.start ? Date.now() - job.start : undefined;
-      const right = time !== undefined ? duration(time) : '';
+      const right = job.status === 'skip' ? '' : timeText(time, timings[job.id], job.status === 'running');
       const name =
         job.status === 'running' ? c.bold(job.name) : job.status === 'pending' ? c.gray(job.name) : job.name;
       lines.push(
-        ` ${icon(job.status, frame)} ${name}${' '.repeat(Math.max(1, 46 - job.name.length))}${c.gray(right)}`,
+        ` ${icon(job.status, frame)} ${name}${' '.repeat(Math.max(1, 46 - job.name.length))}${right}`,
       );
       // Steps of jobs that run or failed; finished ones fold into their line.
       if (job.status === 'running' || job.status === 'fail')
@@ -493,7 +605,7 @@ async function run(jobs, git, { interactive }) {
           const info = s.result ? c.gray(` ${s.result}`) : '';
           const label = fit(s.name, Math.max(10, width - 24));
           lines.push(
-            `     ${icon(s.status, frame)} ${s.status === 'pending' ? c.gray(label) : label}${info}${' '.repeat(Math.max(1, 42 - label.length - stripAnsi(info).length))}${c.gray(t !== undefined ? duration(t) : '')}`,
+            `     ${icon(s.status, frame)} ${s.status === 'pending' ? c.gray(label) : label}${info}${' '.repeat(Math.max(1, 42 - label.length - stripAnsi(info).length))}${s.status === 'skip' ? '' : timeText(t, timings[stepKey(job, s)], s.status === 'running')}`,
           );
         }
     }
@@ -588,7 +700,17 @@ async function run(jobs, git, { interactive }) {
   }
 
   const failed = jobs.filter((j) => j.status === 'fail');
-  const total = duration(Date.now() - started);
+  const elapsed = Date.now() - started;
+  const total = duration(elapsed);
+  if (!cancelled) saveTimings(jobs, timings);
+  // Only for runs long enough to have looked away.
+  if (!cancelled && elapsed > 20_000)
+    notify(
+      failed.length
+        ? `Failed: ${failed.map((j) => `${j.name} › ${j.failed.name}`).join(', ')}`
+        : `All ${jobs.length} jobs passed in ${total}.`,
+      !failed.length,
+    );
   console.log('');
   for (const job of failed) {
     const step = job.failed;
@@ -603,7 +725,70 @@ async function run(jobs, git, { interactive }) {
   else console.log(` ${c.green('■')} All ${jobs.length} jobs passed in ${total}.`);
   console.log(c.gray(`   Logs: ${path.relative(process.cwd(), logDir)}/`));
   console.log('');
-  return failed.length || cancelled ? 1 : 0;
+  return { code: failed.length || cancelled ? 1 : 0, jobs, failed, cancelled };
+}
+
+/**
+ * After a failed run: pick a failed step and open its log in a pager (Enter), run the failed
+ * jobs again (r) or stop (q). Resolves with 'retry' or 'quit'.
+ */
+async function afterRun(failed) {
+  const steps = failed.map((job) => ({ job, step: job.failed }));
+  let at = 0;
+  const screen = new Screen();
+  for (;;) {
+    const lines = steps.map(
+      ({ job, step }, i) =>
+        ` ${i === at ? c.cyan('›') : ' '} ${i === at ? c.inverse(` ✗ ${job.name} › ${step.name} `) : ` ${c.red('✗')} ${job.name} › ${step.name} `}`,
+    );
+    lines.push(c.gray('   ↑↓ pick   enter open log   r run the failed jobs again   q quit'));
+    cursor.hide();
+    screen.draw(lines);
+    const k = await readKey();
+    if (k === '\x1b[A' || k === 'k') at = (at + steps.length - 1) % steps.length;
+    else if (k === '\x1b[B' || k === 'j') at = (at + 1) % steps.length;
+    else if (k === 'r') {
+      screen.keep();
+      return 'retry';
+    } else if (k === '\r') {
+      // The pager takes the screen; the list comes back below it.
+      cursor.show();
+      spawnSync(
+        process.env.PAGER || 'less',
+        process.env.PAGER ? [steps[at].step.log] : ['-R', '+G', steps[at].step.log],
+        {
+          stdio: 'inherit',
+        },
+      );
+      screen.keep();
+    } else if (k === 'q' || k === '\x03' || k === '\x1b') {
+      screen.keep();
+      return 'quit';
+    }
+  }
+}
+
+/** Asks before pushing, with the tags it replaces: push, build without pushing, or stop. */
+async function confirmPush(git) {
+  const tags = imageTags(git).map((t) => t.slice(IMAGE.length + 1));
+  const lines = [
+    '',
+    ` ${c.yellow('?')} ${c.bold('Push to ghcr.io')} as ${tags.map((t) => c.cyan(t)).join(', ')}`,
+    ...(tags.includes('latest')
+      ? [c.gray('   latest replaces the image every server with :latest pulls next.')]
+      : []),
+    c.gray('   It is pushed only after the checks pass.  y push   n build only   q quit'),
+  ];
+  const screen = new Screen();
+  screen.draw(lines);
+  for (;;) {
+    const k = (await readKey()).toLowerCase();
+    const answer = k === 'y' ? 'push' : k === 'n' ? 'build' : ['q', '\x03', '\x1b'].includes(k) ? 'quit' : '';
+    if (answer) {
+      screen.keep();
+      return answer;
+    }
+  }
 }
 
 // ─── Start ──────────────────────────────────────────────────────────────────────────────────────
@@ -619,7 +804,7 @@ function gitInfo() {
 }
 
 export function parseArgs(argv) {
-  const opts = { choice: {}, plain: false, help: false, allowDirty: false, picked: false };
+  const opts = { choice: {}, plain: false, help: false, allowDirty: false, yes: false, picked: false };
   for (const arg of argv) {
     const [flag, value] = arg.split('=');
     if (flag === '--ci') Object.assign(opts.choice, { static: true, typecheck: true, test: true, e2e: true });
@@ -629,6 +814,7 @@ export function parseArgs(argv) {
       opts.choice.platforms = (value ?? '').split(',').filter((p) => PLATFORMS.includes(p));
     else if (flag === '--plain') opts.plain = true;
     else if (flag === '--allow-dirty') opts.allowDirty = true;
+    else if (flag === '--yes' || flag === '-y') opts.yes = true;
     else if (flag === '--help' || flag === '-h') opts.help = true;
     else throw new Error(`unknown option ${arg} (see --help)`);
   }
@@ -647,10 +833,12 @@ const HELP = `Runs the GitHub workflows' jobs on this computer.
   --platform=arm64                 only these platforms (amd64,arm64)
   --plain                          no live screen: one line per step (also when not in a terminal)
   --allow-dirty                    push even with uncommitted changes
+  --yes, -y                        push without asking first
 
 Pushing needs \`docker login ghcr.io\` with a token that has write:packages. The image is tagged
 like the workflow does: sha-<commit>, latest on main, and the version on a v* tag.
-Logs of every step are in .actions/.`;
+Logs of every step are in .actions/, and the times of the last run in .actions/timings.json.
+After a failed run in a terminal: Enter opens a failed step's log, r runs the failed jobs again.`;
 
 async function main() {
   let opts;
@@ -693,9 +881,20 @@ async function main() {
     return 1;
   }
   if (!existsSync(path.join(ROOT, 'package.json'))) return 1;
-  if (interactive) cursor.hide();
+  if (choice.push && interactive && !opts.yes) {
+    const answer = await confirmPush(git);
+    if (answer === 'quit') return 0;
+    if (answer === 'build') choice = { ...choice, push: false, docker: true };
+  }
   try {
-    return await run(plan(choice, git), git, { interactive });
+    for (;;) {
+      if (interactive) cursor.hide();
+      const result = await run(plan(choice, git), git, { interactive });
+      cursor.show();
+      if (!interactive || result.cancelled || !result.failed.length) return result.code;
+      if ((await afterRun(result.failed)) !== 'retry') return result.code;
+      choice = retryChoice(choice, result.jobs);
+    }
   } finally {
     cursor.show();
   }
