@@ -127,6 +127,63 @@
     "message": "Ohne Zugriff auf dein Dashboard und formula1.com kann die Erweiterung nicht arbeiten."
   },
   "privacy": {
-    "message": "Die Erweiterung liest nur das Cookie login-session von formula1.com und schickt das F1-TV-Token darin an dein Dashboard, sonst nirgendwohin. Dein F1-Passwort läuft nie über sie."
+    "message": "Die Erweiterung liest nur das Cookie login-session von formula1.com und schickt das F1-TV-Token darin an dein Dashboard, sonst nirgendwohin. Dein F1-Passwort läuft nur über sie, wenn du es zum Selbst-Anmelden speicherst, und dann nur in F1s eigene Anmeldeseite."
+  },
+  "signin_heading": {
+    "message": "Selbst anmelden"
+  },
+  "signin_explain": {
+    "message": "Mit deiner F1-TV-E-Mail und deinem Passwort meldet sich die Erweiterung selbst auf formula1.com an, wenn das Token des Dashboards in weniger als einem Tag abläuft: Sie meldet dich dort ab, öffnet F1s Anmeldeseite in einem Hintergrund-Tab, füllt das Formular aus und schickt das neue Token. Beides bleibt nur in diesem Browser und wird nur in F1s eigene Seite eingetragen. Ein Server mit F1TV_EMAIL und F1TV_PASSWORD versucht es zuerst; das hier ist der Ausweichweg."
+  },
+  "signin_email": {
+    "message": "F1-TV-E-Mail"
+  },
+  "signin_password": {
+    "message": "F1-TV-Passwort"
+  },
+  "signin_save": {
+    "message": "Speichern"
+  },
+  "signin_now": {
+    "message": "Jetzt anmelden"
+  },
+  "signin_forget": {
+    "message": "Vergessen"
+  },
+  "signin_saved": {
+    "message": "Gespeichert: Die Erweiterung meldet sich selbst an, wenn ein neues Token fällig ist."
+  },
+  "signin_forgotten": {
+    "message": "Vergessen: Die Erweiterung meldet sich nicht mehr selbst an."
+  },
+  "signin_missing": {
+    "message": "Gib E-Mail und Passwort ein."
+  },
+  "signin_running": {
+    "message": "Melde auf formula1.com an…"
+  },
+  "signin_ok": {
+    "message": "selbst angemeldet $WHEN$",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "signin_noForm": {
+    "message": "F1s Anmeldeformular nicht gefunden ($WHEN$)",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "signin_failed": {
+    "message": "selbst anmelden brachte kein neues Token ($WHEN$); melde dich von Hand an",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
   }
 }

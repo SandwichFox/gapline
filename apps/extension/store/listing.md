@@ -23,13 +23,16 @@ formula1.com.
 > • Its icon shows a red “!” when your dashboard's token runs out within a day, so you know when to
 > sign in again.
 > • The popup shows how long the dashboard's token and the one in your browser are valid.
+> • Optional: save your F1 TV email and password, and it signs in on formula1.com by itself when a
+> new token is due.
 >
 > Setting it up: in its settings, enter your dashboard's address and its admin token (ADMIN_TOKEN on
 > your server), then Connect. Your dashboard's Settings page, under F1 TV token, has the address to
 > copy.
 >
 > Private by design: it reads only formula1.com's login-session cookie and sends the token in it to
-> the address you entered, nowhere else. It never sees your F1 password, and it has no analytics.
+> the address you entered, nowhere else. It sees your F1 password only if you save it for signing
+> in by itself, and then types it only into F1's own sign-in page. It has no analytics.
 
 **German description:**
 
@@ -44,14 +47,17 @@ formula1.com.
 > • Ihr Symbol zeigt ein rotes „!“, wenn das Token deines Dashboards innerhalb eines Tages abläuft:
 > Zeit, dich neu anzumelden.
 > • Das Pop-up zeigt, wie lange das Token des Dashboards und das in deinem Browser gültig sind.
+> • Auf Wunsch: Speichere deine F1-TV-E-Mail und dein Passwort, dann meldet sie sich selbst auf
+> formula1.com an, wenn ein neues Token fällig ist.
 >
 > Einrichten: In ihren Einstellungen die Adresse deines Dashboards und sein Admin-Token (ADMIN_TOKEN
 > auf deinem Server) eintragen, dann Verbinden. Die Adresse zum Kopieren steht auf der Seite
 > Einstellungen deines Dashboards unter F1-TV-Token.
 >
 > Privat: Sie liest nur das login-session-Cookie von formula1.com und schickt das Token darin an
-> die Adresse, die du eingetragen hast, sonst nirgendwohin. Dein F1-Passwort sieht sie nie, und sie
-> zählt nichts mit.
+> die Adresse, die du eingetragen hast, sonst nirgendwohin. Dein F1-Passwort sieht sie nur, wenn du
+> es zum Selbst-Anmelden speicherst, und trägt es dann nur in F1s eigene Anmeldeseite ein. Sie zählt
+> nichts mit.
 
 **Images:** store icon `../static/icons/128.png`; screenshots `screenshot-popup.jpg` and
 `screenshot-settings.jpg`; small promo tile `promo-small.jpg`.
@@ -65,12 +71,14 @@ Gapline server, so that it can show Formula 1 live timing with car positions.
 
 - **cookies:** reads formula1.com's login-session cookie, the user's own sign-in, which holds the
   F1 TV token, and notices when it changes, i.e. when the user signs in again.
-- **storage:** keeps the address of the user's dashboard, its admin token, and when the token was
-  last sent.
+- **storage:** keeps the address of the user's dashboard, its admin token, when the token was last
+  sent and, if the user saves them for signing in by itself, their F1 TV email and password.
+- **scripting:** only when the user saved their F1 TV email and password: fills them into F1's own
+  sign-in page (account.formula1.com), in a background tab, when the dashboard needs a new token.
 - **alarms:** checks once an hour how long the dashboard's token is still valid, to show on the
   icon when it is time to sign in again.
 - **Host permission `https://*.formula1.com/*`:** needed to read the login-session cookie on
-  formula1.com.
+  formula1.com and, when the user chose it, to fill in F1's sign-in page there.
 - **Host permissions `http://localhost/*` and `http://127.0.0.1/*`:** the user's dashboard often
   runs on the same computer; the token is sent there.
 - **Optional host permissions `http://*/*`, `https://*/*`:** the dashboard can run at any address

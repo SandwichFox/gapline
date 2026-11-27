@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import type { AutoSignIn } from '../auth/f1tv-login';
 import type { TokenStore } from '../auth/f1tv-token';
 import type { DiskCache } from '../cache/disk-cache';
 import type { Config } from '../config';
@@ -48,6 +49,8 @@ export interface ApiDeps {
   replays: ReplayService;
   store: SessionStore;
   tokens: TokenStore;
+  /** The server's own F1 TV sign-in (F1TV_EMAIL, F1TV_PASSWORD). */
+  signIn: AutoSignIn;
   catalog: Catalog;
   preparer: Preparer;
   jolpica: Jolpica;

@@ -127,7 +127,7 @@ See the [full feature guide and screenshots](docs/features.md) for details.
 
 ## Requirements and limitations
 
-- Basic live timing works without an F1 TV token. Live car positions, telemetry, pit stop times and championship prediction require one; Access is enough. Tokens expire after about four days and need a fresh sign-in on formula1.com to renew.
+- Basic live timing works without an F1 TV token. Live car positions, telemetry, pit stop times and championship prediction require one; Access is enough. Tokens expire after about four days and need a fresh sign-in on formula1.com to renew; the server (`F1TV_EMAIL`, `F1TV_PASSWORD`) or the browser extension can [sign in automatically](docs/f1-tv.md#signing-in-automatically).
 - OpenF1 replay downloads are free outside live sessions; downloading during a live session requires an OpenF1 access token. Available detail varies by source and season.
 - Mobile installation and push notifications require HTTPS (or localhost). On iOS, install the app on the home screen before enabling push.
 - Strategy results are estimates with editable assumptions. Team radio transcription can make mistakes; its models download on first use and run locally.
