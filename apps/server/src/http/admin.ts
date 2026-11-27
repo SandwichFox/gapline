@@ -49,8 +49,6 @@ export function serverSettings(config: Config): AdminSetting[] {
     { key: 'LOG_LEVEL', value: config.logLevel },
     secret('ADMIN_TOKEN', config.adminToken),
     secret('F1TV_TOKEN', config.f1tvToken),
-    secret('F1TV_EMAIL', config.f1tvEmail),
-    secret('F1TV_PASSWORD', config.f1tvPassword),
     secret('OPENF1_API_KEY', config.openf1ApiKey),
     secret('MAPBOX_TOKEN', config.mapboxToken),
     secret('GAME_RELAY_KEY', config.game.relayKey),
@@ -91,17 +89,6 @@ export function registerAdmin(app: FastifyInstance, deps: ApiDeps): void {
     if (live instanceof LiveService) live.reconnect();
     void archive.probe(true);
     return status;
-  });
-
-  // The server's own sign-in with F1TV_EMAIL and F1TV_PASSWORD: how the last one went, and one now.
-  app.get('/api/admin/f1tv-sign-in', async (req, reply) => {
-    if (!allowed(req, reply)) return reply;
-    return deps.signIn.status();
-  });
-  app.post('/api/admin/f1tv-sign-in', async (req, reply) => {
-    if (!allowed(req, reply)) return reply;
-    if (!deps.signIn.enabled) return reply.code(409).send({ error: 'set F1TV_EMAIL and F1TV_PASSWORD' });
-    return deps.signIn.signInNow();
   });
 
   app.delete('/api/admin/f1tv-token', async (req, reply) => {
