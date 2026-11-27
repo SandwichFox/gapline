@@ -1,7 +1,9 @@
 // Signing in on formula1.com for a new token, when the user saved their F1 TV email and password
 // in the settings: when the dashboard's token runs low and this browser has no newer one, the
-// extension signs out on formula1.com, opens F1's sign-in page in a background tab, fills in the
-// form and sends it. The new login-session cookie then goes to the dashboard as any other.
+// extension signs out on formula1.com, opens it in a background tab and goes the way a person
+// would: Sign In, then F1's sign-in pages (id.formula1.com), the email and the password, on one
+// page or one after the other. The new login-session cookie then goes to the dashboard as any other.
+// F1's sign-in address changes with every visit (OAuth), so it starts from the Sign In link.
 
 import { renewalDue, type State } from './sync';
 
@@ -18,13 +20,12 @@ export interface SignInState {
   result?: SignInResult;
 }
 
-/** F1's sign-in page; after it, back to formula1.com. */
-export const SIGN_IN_PAGE =
-  'https://account.formula1.com/#/en/login?redirect=https%3A%2F%2Fwww.formula1.com%2Fen&lead_source=web_f1core';
+/** Where a sign-in starts: formula1.com, with its Sign In link. */
+export const START_PAGE = 'https://www.formula1.com/en';
 /** After a sign-in that brought no token, the next one waits this long. */
 export const RETRY_AFTER = 6 * 3600_000;
 /** How long a sign-in may take before it counts as failed. */
-export const SIGN_IN_TIMEOUT = 90_000;
+export const SIGN_IN_TIMEOUT = 120_000;
 
 /** Whether to sign in now: the dashboard needs a new token and the last try was long enough ago. */
 export function signInDue(
@@ -38,42 +39,82 @@ export function signInDue(
 }
 
 /**
- * Fills in F1's sign-in form and sends it. Runs in the sign-in page, so it uses nothing from
- * outside itself; it waits for the form, which the page draws after it loads.
+ * What a sign-in step did on the page in front of it: followed the Sign In link, sent the email
+ * (when F1 asks for the password next), sent the password, or found nothing to do.
  */
-export async function fillSignInForm(email: string, password: string): Promise<'sent' | 'noForm'> {
+export type SignInStep = 'link' | 'email' | 'sent' | 'nothing';
+
+/**
+ * Does the next step of signing in on the page in front of it. Runs in that page, so it uses
+ * nothing from outside itself; it waits a little for pages that draw their form after loading.
+ */
+export async function signInStep(
+  email: string,
+  password: string,
+  /** False once the password went in: a second try could lock the account. */
+  passwordAllowed = true,
+): Promise<SignInStep> {
+  const visible = (el: Element | null): el is HTMLElement =>
+    el instanceof HTMLElement && el.getClientRects().length > 0 && !(el as HTMLInputElement).disabled;
+  const first = <T extends Element>(selector: string) =>
+    [...document.querySelectorAll<T>(selector)].find(visible) as (T & HTMLElement) | undefined;
+  const words = /^(sign in|log ?in|continue|next|submit|weiter|anmelden|einloggen)$/i;
   const find = () => {
-    const pass = document.querySelector<HTMLInputElement>('input[type="password"]');
-    const user = document.querySelector<HTMLInputElement>(
-      'input[type="email"], input[name="Login" i], input[autocomplete="username"], input[name*="email" i]',
+    const pass = first<HTMLInputElement>('input[type="password"]');
+    const user = first<HTMLInputElement>(
+      'input[type="email"], input[name="Login" i], input[name*="user" i], input[name*="email" i], input[autocomplete="username"], input[autocomplete="email"], input[id*="email" i], input[id*="user" i]',
     );
-    return pass && user ? { user, pass } : undefined;
+    // formula1.com's own Sign In link (not on F1's sign-in pages themselves).
+    const link = /(^|\.)id\.formula1\.com$/.test(location.hostname)
+      ? undefined
+      : [...document.querySelectorAll<HTMLElement>('a, button')].find(
+          (el) =>
+            visible(el) &&
+            (/^\s*(sign in|log ?in|anmelden)\s*$/i.test(el.textContent ?? '') ||
+              /\/(login|sign-?in)\b/i.test((el as HTMLAnchorElement).href ?? '')),
+        );
+    return { pass, user, link };
   };
-  let fields = find();
-  for (let i = 0; !fields && i < 40; i++) {
+  let found = find();
+  for (let i = 0; i < 30 && !found.pass && !found.user && !found.link; i++) {
     await new Promise((r) => setTimeout(r, 500));
-    fields = find();
+    found = find();
   }
-  if (!fields) return 'noForm';
   // Set as typing would, so the page's own scripts see the values.
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
-  for (const [input, value] of [
-    [fields.user, email],
-    [fields.pass, password],
-  ] as const) {
+  const type = (input: HTMLInputElement, value: string) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
     input.focus();
     setter.call(input, value);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-    input.dispatchEvent(new Event('blur', { bubbles: true }));
+    for (const event of ['input', 'change', 'blur']) input.dispatchEvent(new Event(event, { bubbles: true }));
+  };
+  const submit = async (input: HTMLInputElement) => {
+    await new Promise((r) => setTimeout(r, 300));
+    const scope = input.form ?? document;
+    const button =
+      [...scope.querySelectorAll<HTMLElement>('button[type="submit"], input[type="submit"]')].find(visible) ??
+      [...scope.querySelectorAll<HTMLElement>('button, [role="button"]')].find(
+        (el) => visible(el) && words.test((el.textContent ?? (el as HTMLInputElement).value ?? '').trim()),
+      );
+    if (button) button.click();
+    else if (input.form) input.form.requestSubmit();
+    else input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  };
+  const { pass, user, link } = found;
+  if (pass) {
+    if (!passwordAllowed) return 'nothing';
+    if (user && user.value.trim() !== email) type(user, email);
+    type(pass, password);
+    await submit(pass);
+    return 'sent';
   }
-  await new Promise((r) => setTimeout(r, 300));
-  const form = fields.pass.form;
-  const button =
-    form?.querySelector<HTMLButtonElement>('button[type="submit"], input[type="submit"]') ??
-    document.querySelector<HTMLButtonElement>('button[type="submit"]');
-  if (button) button.click();
-  else if (form) form.requestSubmit();
-  else return 'noForm';
-  return 'sent';
+  if (user) {
+    type(user, email);
+    await submit(user);
+    return 'email';
+  }
+  if (link) {
+    link.click();
+    return 'link';
+  }
+  return 'nothing';
 }
