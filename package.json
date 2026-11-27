@@ -11,7 +11,7 @@
     "dev": "pnpm --parallel --filter @gapline/server --filter @gapline/web dev",
     "build": "pnpm --filter @gapline/extension build && pnpm --filter @gapline/web build && pnpm --filter @gapline/server build",
     "start": "pnpm --filter @gapline/server start",
-    "test": "vitest run && node --test scripts/check-docs.test.mjs",
+    "test": "vitest run && node --test scripts/check-docs.test.mjs scripts/actions.test.mjs",
     "test:watch": "vitest",
     "typecheck": "pnpm -r typecheck && tsc -p e2e/tsconfig.json",
     "lint": "eslint .",
@@ -21,7 +21,8 @@
     "demo": "pnpm --filter @gapline/server demo",
     "icons": "node scripts/icons.mjs",
     "screenshots": "node scripts/screenshots.mjs",
-    "docs:check": "node scripts/check-docs.mjs"
+    "docs:check": "node scripts/check-docs.mjs",
+    "actions": "node scripts/actions.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

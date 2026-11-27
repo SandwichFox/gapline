@@ -10,3 +10,4 @@ coverage
 *.log
 scratch
 apps/server/scratch
+.actions
