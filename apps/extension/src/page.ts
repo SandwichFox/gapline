@@ -1,8 +1,18 @@
 // The toolbar popup and the settings page: the dashboard's token and this browser's, what to do
-// next, and (settings) the dashboard's address and admin token.
+// next, and (settings) the dashboard's address and admin token, and the F1 TV sign-in.
 
 import { ext, F1_ORIGINS, F1_SITE } from './browser';
-import { checkNow, loadSettings, loadState, saveSettings } from './storage';
+import type { SignInSettings, SignInState } from './sign-in';
+import {
+  checkNow,
+  loadSettings,
+  loadSignIn,
+  loadSignInState,
+  loadState,
+  saveSettings,
+  saveSignIn,
+  signInNow,
+} from './storage';
 import { check, dashboardOrigin, renewalDue, type Settings, type State } from './sync';
 
 const page = document.body.dataset.page === 'options' ? 'options' : 'popup';
@@ -49,6 +59,8 @@ function mark(): SVGSVGElement {
 
 let settings: Settings = {};
 let state: State | undefined;
+let signIn: SignInSettings | undefined;
+let signInState: SignInState | undefined;
 let checking = false;
 const live = el('div', { className: 'live' });
 const noteBox = el('p', { role: 'status', hidden: true });
@@ -106,9 +118,16 @@ function status(): HTMLElement {
     : due
       ? el('p', { className: 'box warn', role: 'status' }, msg('renew'))
       : null;
+  const signedIn =
+    signIn && signInState
+      ? signInState.result
+        ? msg(`signin_${signInState.result}`, when(signInState.at))
+        : msg('signin_running')
+      : '';
   const meta = [
     msg('checked_at', time(state.checkedAt)),
     state.sentAt ? msg('sent_at', when(state.sentAt)) : '',
+    signedIn,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -192,6 +211,94 @@ function setup(): HTMLElement {
   return form;
 }
 
+/** The F1 TV email and password for signing in by itself, kept only in this browser. */
+function signInForm(): HTMLElement {
+  const email = el('input', {
+    id: 'f1-email',
+    type: 'email',
+    autocomplete: 'off',
+    value: signIn?.email ?? '',
+    spellcheck: false,
+  });
+  const password = el('input', {
+    id: 'f1-password',
+    type: 'password',
+    autocomplete: 'new-password',
+    placeholder: signIn ? '••••••••' : '',
+  });
+  const note = el('p', { role: 'status', hidden: true });
+  const tell = (text: string, tone?: 'good' | 'bad') => {
+    note.className = `box ${tone ?? ''}`;
+    note.textContent = text;
+    note.hidden = false;
+  };
+  const forget = el('button', {
+    type: 'button',
+    textContent: msg('signin_forget'),
+    hidden: !signIn,
+    onclick: () =>
+      void (async () => {
+        signIn = undefined;
+        await saveSignIn(undefined);
+        email.value = '';
+        password.placeholder = '';
+        forget.hidden = now.hidden = true;
+        tell(msg('signin_forgotten'));
+        render();
+      })(),
+  });
+  const now = el('button', {
+    type: 'button',
+    textContent: msg('signin_now'),
+    hidden: !signIn,
+    onclick: () =>
+      void (async () => {
+        now.disabled = true;
+        tell(msg('signin_running'));
+        const result = await signInNow().finally(() => (now.disabled = false));
+        tell(
+          result?.result
+            ? msg(`signin_${result.result}`, when(result.at))
+            : msg('signin_failed', when(Date.now())),
+          result?.result === 'ok' ? 'good' : 'bad',
+        );
+      })(),
+  });
+  const form = el(
+    'form',
+    { className: 'setup', dataset: { testid: 'sign-in' } },
+    el('h2', {}, msg('signin_heading')),
+    el('p', { className: 'muted small' }, msg('signin_explain')),
+    el('label', { htmlFor: 'f1-email' }, msg('signin_email')),
+    email,
+    el('label', { htmlFor: 'f1-password' }, msg('signin_password')),
+    password,
+    el(
+      'div',
+      { className: 'actions' },
+      el('button', { type: 'submit', className: 'primary' }, msg('signin_save')),
+      now,
+      forget,
+    ),
+    note,
+  );
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const pass = password.value || signIn?.password || '';
+    if (!email.value.trim() || !pass) return tell(msg('signin_missing'), 'bad');
+    void (async () => {
+      signIn = { email: email.value.trim(), password: pass };
+      await saveSignIn(signIn);
+      password.value = '';
+      password.placeholder = '••••••••';
+      forget.hidden = now.hidden = false;
+      tell(msg('signin_saved'), 'good');
+      render();
+    })();
+  };
+  return form;
+}
+
 async function connect(input: string, admin: string) {
   const origin = dashboardOrigin(input);
   if (!origin) return say(msg('setup_badAddress'), 'bad');
@@ -233,17 +340,23 @@ async function refresh() {
 
 // The background's checks show up while the page is open.
 ext.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'local' || !changes.state?.newValue) return;
-  state = changes.state.newValue as State;
-  render();
+  if (area !== 'local') return;
+  if (changes.signInState?.newValue) signInState = changes.signInState.newValue as SignInState;
+  if (changes.state?.newValue) state = changes.state.newValue as State;
+  if (changes.state?.newValue || changes.signInState?.newValue) render();
 });
 
 async function main() {
   document.documentElement.lang = lang;
   document.title = msg('name');
-  [settings, state] = await Promise.all([loadSettings(), loadState()]);
+  [settings, state, signIn, signInState] = await Promise.all([
+    loadSettings(),
+    loadState(),
+    loadSignIn(),
+    loadSignInState(),
+  ]);
   app.replaceChildren(el('header', {}, mark(), el('h1', {}, msg('heading'))), live);
-  if (page === 'options') app.append(setup());
+  if (page === 'options') app.append(setup(), signInForm());
   render();
   await refresh();
 }

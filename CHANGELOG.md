@@ -6,6 +6,11 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
+- **Signing in to F1 TV automatically:** with `F1TV_EMAIL` and `F1TV_PASSWORD` set, the server
+  signs in by itself two days before its F1 TV token runs out and uses the new token at once; the
+  admin page shows how the last sign-in went and has **Sign in now**. As a fallback for when F1's
+  bot protection turns the server away, the browser extension can save the email and password too
+  and sign in on formula1.com in a background tab a day before the token runs out.
 - **Replays of recorded sessions start where the session does:** a recording that opened the day
   before (F1 moves its live timing to the race as soon as qualifying ends) no longer puts a day of
   waiting on the replay's timeline, with the race squeezed in at its end. A replay now starts at

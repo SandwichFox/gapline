@@ -37,8 +37,14 @@ It reads the `login-session` cookie on formula1.com (the user's own sign-in, whi
 F1 TV token) and sends the token to the address of the user's own Gapline server, entered in its
 settings with that server's admin token. It sends nothing anywhere else.
 
+Optionally, the user saves their F1 TV email and password in its settings. When the server's token
+runs out within a day, it then removes the old cookie, opens F1's sign-in page
+(account.formula1.com) in a background tab and fills in the form there (`scripting`); the email and
+password go only into that page.
+
 - `apps/extension/src/background.ts` watches the cookie and checks the dashboard every hour
 - `apps/extension/src/sync.ts` picks the newest token and sends it to the dashboard
+- `apps/extension/src/sign-in.ts` decides when to sign in and fills in F1's sign-in form
 - `apps/extension/src/page.ts` is the popup and the settings page
 - `packages/core/src/protocol/token.ts` reads the token (a JWT) out of the cookie
 - `apps/extension/static` has the manifest, HTML, CSS, icons and translations

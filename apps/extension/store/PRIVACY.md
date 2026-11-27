@@ -7,8 +7,18 @@ car positions and telemetry.
 ## What it reads
 
 Only the `login-session` cookie of formula1.com: the user's own sign-in there, which holds their F1
-TV subscription token. It reads no other cookies, no pages and no browsing history. It never sees
-the user's F1 password: the user signs in on F1's own website.
+TV subscription token. It reads no other cookies, no pages and no browsing history. It does not see
+the user's F1 password unless the user saves it in the extension's settings for signing in by
+itself (see below); otherwise the user signs in on F1's own website.
+
+## Signing in by itself (optional)
+
+If the user saves their F1 TV email and password in the extension's settings, the extension signs
+in on formula1.com for them when their server's token is about to run out: it removes the old
+`login-session` cookie, opens F1's sign-in page (account.formula1.com) in a background tab, fills in
+the email and password there and sends the form. The email and password are typed only into F1's
+own sign-in page and go nowhere else, not to the user's server either. **Forget** in the settings
+removes them.
 
 ## Where it goes
 
@@ -20,7 +30,8 @@ advertising.
 ## What it keeps
 
 In the browser's extension storage, on the user's computer: the server's address, its admin token,
-and when the token was last sent. Removing the extension removes them.
+when the token was last sent, and, only if the user saved them, their F1 TV email and password and
+when the extension last signed in. Removing the extension removes them.
 
 ## Selling and sharing
 
