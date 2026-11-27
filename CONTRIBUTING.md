@@ -69,6 +69,28 @@ part locally with `pnpm e2e --shard=1/3`. When a test has to wait for a timer in
 such as a poll or a widget's turn, move the page's clock on with `page.clock` instead of
 waiting in real time.
 
+### Run the workflows locally
+
+`pnpm actions` runs what the GitHub workflows run, on your computer, with a live view of each
+job, its steps and the last lines of output. Without options it opens a menu to pick the jobs.
+Every step's full output goes to `.actions/<time>/`.
+
+```sh
+pnpm actions                       # pick in a menu
+pnpm actions --ci                  # format, docs, lint, typecheck, unit tests, build and e2e
+pnpm actions --docker              # the image for amd64 and arm64, with its smoke test
+pnpm actions --ci --docker --push  # all checks, then the image pushed to ghcr.io
+```
+
+The format check, typecheck and unit tests run side by side after one `pnpm install`; the build
+and e2e wait for the format check, and the image waits for every check you picked, so a failed
+check never gets pushed. On a Mac, the Docker step starts Docker Desktop if it isn't running.
+Images build with a `docker-container` buildx builder called `gapline`; amd64 is emulated on Apple
+silicon and slower, and `--platform=arm64` builds only one. Pushing needs `docker login ghcr.io`
+with a token that has `write:packages`, and a clean working tree. The image gets the workflow's
+tags: `sha-<commit>`, `latest` on `main`, and `<version>` and `<major>.<minor>` on a `v*` tag.
+`pnpm actions --help` lists every option.
+
 For a quicker feedback loop, pass a test path to Vitest or Playwright:
 
 ```sh
@@ -108,4 +130,5 @@ release, which then gets its own pull request.
 3. Once that is on `main` and its checks pass, tag it and publish the release:
    `git tag v<version> && git push origin v<version>`, then
    `gh release create v<version> --notes-file <the version's changelog section>`. The tag builds
-   the Docker image tags `<version>` and `<major>.<minor>`.
+   the Docker image tags `<version>` and `<major>.<minor>`. Without GitHub Actions, run
+   `pnpm actions --ci --docker --push` with the tag checked out instead.

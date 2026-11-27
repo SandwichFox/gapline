@@ -75,6 +75,9 @@ pnpm build
 pnpm e2e
 ```
 
+`pnpm actions --ci` runs all of these in one go (see
+[Run the workflows locally](CONTRIBUTING.md#run-the-workflows-locally)).
+
 Playwright needs the built app and Chromium (`pnpm exec playwright install chromium` if
 missing). Its configuration starts the test server on port 3100 and creates demo data in
 `e2e/.data`; no manually started server or F1 TV token is needed.
@@ -97,7 +100,8 @@ maintainer reviews and merges.
    the checks you ran and their results without any generated-by or agent footers. Start
    the description with the template's first heading: no "Requested by" attribution line,
    hidden attribution comment or session/thread link at the top.
-4. Watch the `CI` run on the pull request and fix failures on the same branch. The
+4. Watch the `CI` run on the pull request and fix failures on the same branch. When GitHub Actions
+   can't run, run `pnpm actions --ci` instead and note its result in the pull request. The
    `Docker image` workflow runs only on `main` and version tags, not on pull requests. If
    `main` has advanced, merge `origin/main` into the branch, resolve conflicts, rerun the
    checks and push again. Never force-push a branch someone else is using.
