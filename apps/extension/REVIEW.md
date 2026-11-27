@@ -38,9 +38,9 @@ F1 TV token) and sends the token to the address of the user's own Gapline server
 settings with that server's admin token. It sends nothing anywhere else.
 
 Optionally, the user saves their F1 TV email and password in its settings. When the server's token
-runs out within a day, it then removes the old cookie, opens F1's sign-in page
-(account.formula1.com) in a background tab and fills in the form there (`scripting`); the email and
-password go only into that page.
+runs out within a day, it then removes the old cookie, opens www.formula1.com in a background tab,
+follows its Sign In link and fills in the form on F1's sign-in pages (id.formula1.com) with
+`scripting`; the email and password go only into those pages.
 
 - `apps/extension/src/background.ts` watches the cookie and checks the dashboard every hour
 - `apps/extension/src/sync.ts` picks the newest token and sends it to the dashboard
