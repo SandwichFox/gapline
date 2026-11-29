@@ -133,7 +133,7 @@
     "message": "Selbst anmelden"
   },
   "signin_explain": {
-    "message": "Mit deiner F1-TV-E-Mail und deinem Passwort meldet sich die Erweiterung selbst auf formula1.com an, wenn das Token des Dashboards in weniger als einem Tag abläuft: Sie meldet dich dort ab, öffnet F1s Anmeldeseite in einem Hintergrund-Tab, füllt das Formular aus und schickt das neue Token. Beides bleibt nur in diesem Browser und wird nur in F1s eigene Seite eingetragen. Ein Server mit F1TV_EMAIL und F1TV_PASSWORD versucht es zuerst; das hier ist der Ausweichweg."
+    "message": "Mit deiner F1-TV-E-Mail und deinem Passwort meldet sich die Erweiterung selbst auf formula1.com an, wenn das Token des Dashboards in weniger als einem Tag abläuft: Sie meldet dich dort ab, öffnet F1s Anmeldeseite in einem Hintergrund-Tab, füllt das Formular aus und schickt das neue Token. Beides bleibt nur in diesem Browser und wird nur in F1s eigene Seite eingetragen."
   },
   "signin_email": {
     "message": "F1-TV-E-Mail"
@@ -185,5 +185,14 @@
         "content": "$1"
       }
     }
+  },
+  "state_ok": {
+    "message": "Aktuell"
+  },
+  "state_renew": {
+    "message": "Bald erneuern"
+  },
+  "state_problem": {
+    "message": "Bitte prüfen"
   }
 }

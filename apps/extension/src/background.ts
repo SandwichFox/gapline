@@ -4,7 +4,7 @@
 
 import { newestToken, tokenStatus } from '@gapline/core/token';
 import { ext, F1_COOKIE } from './browser';
-import { SIGN_IN_TIMEOUT, START_PAGE, signInDue, signInStep, type SignInState } from './sign-in';
+import { SIGN_IN_TIMEOUT, START_PAGE, signInDue, type SignInState, type SignInStepResult } from './sign-in';
 import { loadSettings, loadSignIn, loadSignInState, loadState, saveSignInState, saveState } from './storage';
 import { renewalDue, sync, type State } from './sync';
 
@@ -61,14 +61,16 @@ function signIn(): Promise<SignInState | undefined> {
         .catch(() => undefined);
     const tab = await ext.tabs.create({ url: START_PAGE, active: false });
     let result: SignInState['result'] = 'failed';
+    let step: string | undefined;
     try {
-      result = await walkSignIn(tab.id!, credentials, before);
+      ({ result, step } = await walkSignIn(tab.id!, credentials, before, at));
     } catch {
       // the tab closed or the page wouldn't load
     } finally {
       await ext.tabs.remove(tab.id!).catch(() => undefined);
     }
-    const state = { at, result };
+    const state = { at, result, step };
+    console.info('Gapline: signing in on formula1.com:', result, step ?? '');
     await saveSignInState(state);
     await check();
     return state;
@@ -81,63 +83,69 @@ function newestExpiry(values: string[]): number {
   return (token && tokenStatus(token).expiresAt) || 0;
 }
 
+/** The sign-in going on in a background tab; its pages' content script asks for what to type. */
+interface Session {
+  tabId: number;
+  credentials: { email: string; password: string };
+  at: number;
+  sent: number;
+  idle: number;
+  last?: string;
+  finish(result: 'ok' | 'noForm' | 'failed'): void;
+}
+let session: Session | undefined;
+
 /**
- * Goes through F1's sign-in in the tab, a step at a time (Sign In, the email, the password), until
- * a login-session cookie newer than `before` is there; the pages may reload between steps.
+ * Goes through F1's sign-in in the tab: the content script on each of its pages (content.ts) does
+ * a step at a time (Sign In, the email, the password) and says what it did, until a login-session
+ * cookie newer than `before` is there.
  */
-async function walkSignIn(
+function walkSignIn(
   tabId: number,
   credentials: { email: string; password: string },
   before: number,
-): Promise<'ok' | 'noForm' | 'failed'> {
-  const until = Date.now() + SIGN_IN_TIMEOUT;
-  let idle = 0;
-  let sent = 0;
-  while (Date.now() < until) {
-    if (newestExpiry(await cookies()) > before) return 'ok';
-    await loaded(tabId);
-    const [done] = await ext.scripting.executeScript({
-      target: { tabId },
-      func: signInStep,
-      args: [credentials.email, credentials.password, sent === 0],
-    });
-    const step = done?.result;
-    if (step === 'nothing') idle++;
-    else idle = 0;
-    if (step === 'sent') sent++;
-    // Nothing to do several times over: no form here (or a captcha); or the password went in once
-    // and F1 still shows its form (it is sent only once, so a wrong one can't lock the account).
-    if (idle >= 3) return sent ? 'failed' : 'noForm';
-    // Time for the next page, or for the page to show its next step.
-    await wait(step === 'sent' ? 4000 : 1500);
-  }
-  return newestExpiry(await cookies()) > before ? 'ok' : 'failed';
+  at: number,
+): Promise<{ result: 'ok' | 'noForm' | 'failed'; step?: string }> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => current.finish('failed'), SIGN_IN_TIMEOUT);
+    const poll = setInterval(() => {
+      void cookies().then((values) => {
+        if (newestExpiry(values) > before) current.finish('ok');
+      });
+    }, 2000);
+    const gone = (id: number) => {
+      if (id === tabId) current.finish('failed');
+    };
+    ext.tabs.onRemoved.addListener(gone);
+    const current: Session = {
+      tabId,
+      credentials,
+      at,
+      sent: 0,
+      idle: 0,
+      finish(result) {
+        if (session !== current) return;
+        session = undefined;
+        clearTimeout(timer);
+        clearInterval(poll);
+        ext.tabs.onRemoved.removeListener(gone);
+        resolve({ result, step: current.last });
+      },
+    };
+    session = current;
+  });
 }
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-function loaded(tabId: number): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => done(new Error('timeout')), 30_000);
-    const listener = (id: number, info: { status?: string }) => {
-      if (id === tabId && info.status === 'complete') done();
-    };
-    const gone = (id: number) => {
-      if (id === tabId) done(new Error('closed'));
-    };
-    function done(err?: Error) {
-      clearTimeout(timer);
-      ext.tabs.onUpdated.removeListener(listener);
-      ext.tabs.onRemoved.removeListener(gone);
-      if (err) reject(err);
-      else resolve();
-    }
-    ext.tabs.onUpdated.addListener(listener);
-    ext.tabs.onRemoved.addListener(gone);
-    void ext.tabs.get(tabId).then((t) => {
-      if (t.status === 'complete') done();
-    });
-  });
+/** A step the content script did in the sign-in tab. */
+function stepDone(s: Session, step: SignInStepResult) {
+  s.last = `${step.step} · ${step.host}`;
+  console.info('Gapline: sign-in step', s.last);
+  void saveSignInState({ at: s.at, step: s.last });
+  if (step.step === 'sent') s.sent++;
+  s.idle = step.step === 'nothing' ? s.idle + 1 : 0;
+  // Nothing to do several times over: no form here (or a captcha); or the password went in once
+  // and F1 still shows its form (it is sent only once, so a wrong one can't lock the account).
+  if (s.idle >= 3) s.finish(s.sent ? 'failed' : 'noForm');
 }
 
 async function badge(state: State): Promise<void> {
@@ -168,9 +176,21 @@ ext.alarms.onAlarm.addListener((alarm) => {
 void ext.alarms.get(ALARM).then(async (alarm) => {
   if (!alarm) await ext.alarms.create(ALARM, { periodInMinutes: 60 });
 });
-ext.runtime.onMessage.addListener((message: { type?: string }, _sender, respond) => {
-  if (message?.type === 'check') void check().then(respond);
-  else if (message?.type === 'signIn') void signIn().then(respond);
-  else return undefined;
-  return true;
-});
+ext.runtime.onMessage.addListener(
+  (message: { type?: string } & Partial<SignInStepResult>, sender, respond) => {
+    if (message?.type === 'check') void check().then(respond);
+    else if (message?.type === 'signIn') void signIn().then(respond);
+    // From the content script on formula1.com: only the sign-in tab gets the email and password.
+    else if (message?.type === 'signInPage') {
+      const s = session && sender.tab?.id === session.tabId ? session : undefined;
+      respond(s ? { ...s.credentials, passwordAllowed: s.sent === 0 } : null);
+      return undefined;
+    } else if (message?.type === 'signInStep') {
+      if (session && sender.tab?.id === session.tabId && message.step)
+        stepDone(session, { step: message.step, host: message.host ?? '?' });
+      respond(null);
+      return undefined;
+    } else return undefined;
+    return true;
+  },
+);

@@ -4,6 +4,9 @@ The extension is written by hand in TypeScript (`apps/extension/src`, plus
 `packages/core/src/protocol/token.ts`) and bundled with esbuild into one script for the background
 and one for the popup and settings pages. Nothing is minified, and no third-party code is bundled:
 esbuild is the only build tool, and `@types/chrome` only provides types.
+The pages' typeface, Geologica (latin and latin-ext, variable), is in `static/fonts` as the
+unchanged `.woff2` files of `@fontsource-variable/geologica` 5.3.0, under the SIL Open Font
+License (`static/fonts/OFL.txt`).
 
 ## Requirements
 
@@ -39,12 +42,15 @@ settings with that server's admin token. It sends nothing anywhere else.
 
 Optionally, the user saves their F1 TV email and password in its settings. When the server's token
 runs out within a day, it then removes the old cookie, opens www.formula1.com in a background tab,
-follows its Sign In link and fills in the form on F1's sign-in pages (id.formula1.com) with
-`scripting`; the email and password go only into those pages.
+follows its Sign In link and fills in the form on F1's sign-in pages (id.formula1.com). A content
+script on formula1.com's pages does that; it asks the background on each page and gets the email
+and password only in that background tab, and does nothing anywhere else. The email and password go
+only into those pages.
 
 - `apps/extension/src/background.ts` watches the cookie and checks the dashboard every hour
 - `apps/extension/src/sync.ts` picks the newest token and sends it to the dashboard
 - `apps/extension/src/sign-in.ts` decides when to sign in and fills in F1's sign-in form
+- `apps/extension/src/content.ts` is the content script on formula1.com's pages that runs it
 - `apps/extension/src/page.ts` is the popup and the settings page
 - `packages/core/src/protocol/token.ts` reads the token (a JWT) out of the cookie
-- `apps/extension/static` has the manifest, HTML, CSS, icons and translations
+- `apps/extension/static` has the manifest, HTML, CSS, fonts, icons and translations

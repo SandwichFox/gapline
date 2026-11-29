@@ -366,19 +366,6 @@ export interface AdminStorage {
   sessions: StoredSessionView[];
 }
 
-/** The server's own F1 TV sign-in with F1TV_EMAIL and F1TV_PASSWORD (admin page). */
-export interface AutoSignInStatus {
-  /** F1TV_EMAIL and F1TV_PASSWORD are set. */
-  enabled: boolean;
-  /** Signing in right now. */
-  running: boolean;
-  lastAt?: number;
-  /** The last sign-in worked (ok) or why it didn't: F1 rejected the email or password, its bot protection turned it away, or it failed otherwise. */
-  last?: 'ok' | 'rejected' | 'blocked' | 'failed';
-  /** When the server signs in next, as far as it knows. */
-  nextAt?: number;
-}
-
 /** A server setting from the environment, shown read-only; secrets only say whether they are set. */
 export interface AdminSetting {
   key: string;
