@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../../lib/ui/settings';
 import { playbackNow, useSession } from '../../lib/session/store';
+import { TowerScan } from './TowerScan';
 
 /** Current time at the live edge on F1's clock. */
 function liveEdge(): number {
@@ -133,6 +134,8 @@ export function BroadcastSync({ onClose }: { onClose: () => void }) {
             </button>
           </div>
         </div>
+
+        <TowerScan onApply={apply} />
 
         <ol className="flex flex-col gap-3">
           <li>
