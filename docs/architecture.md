@@ -44,6 +44,11 @@ Use the playback clock for information about the session being watched. Wall-clo
 and the latest available source event are not necessarily the viewer's current time:
 replays can pause and live viewers can apply a broadcast delay.
 
+Scan the TV (Sync with TV) is the one place the browser asks for data past its delay: it
+compares tower pictures with `GET /api/live/tower-log`, which reaches up to the live edge
+(`apps/server/src/http/towerlog.ts`, matching in `packages/core/src/state/towersync.ts`).
+That data is only compared, never shown, so it can't spoil the picture.
+
 Sources provide different capabilities. Treat missing telemetry or positions as absent
 data, and use the protocol's capabilities to decide which features are available. Avoid
 assuming that every replay contains the same detail as a live F1 TV feed.

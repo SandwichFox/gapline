@@ -66,6 +66,15 @@ the UDP port switched on (with the port the game sends to). If the server cannot
 [remote relay](game-telemetry.md#server-somewhere-else-the-relay). To isolate dashboard behavior from game configuration,
 run `pnpm --filter @gapline/server game:demo` against a local running server.
 
+## Scan the TV doesn't offer the camera or screen sharing
+
+Browsers only allow the camera and screen sharing on HTTPS pages or on `localhost`. On a
+dashboard opened as `http://192.168.…` the scan offers a photo only, which works everywhere:
+on a phone it opens the camera app. For live scanning put the dashboard behind HTTPS (see
+[notifications](notifications.md), which need the same), or scan on the computer running it.
+A shared tab that comes out black is a video player blocking capture: share the whole screen
+instead, or use the camera.
+
 ## Firefox offers a zip instead of an installable extension
 
 The dashboard only offers a signed `.xpi` when it matches the current extension build

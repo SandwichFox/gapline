@@ -889,7 +889,7 @@
     "scanNoTower": "Pas de tour des temps sur la dernière image. Gardez toute la tour dans le champ : plus elle est grande, mieux c’est.",
     "scanComparing_one": "{{count}} pilote lu. Comparaison avec le chronométrage en direct…",
     "scanComparing_other": "{{count}} pilotes lus. Comparaison avec le chronométrage en direct…",
-    "scanUnsure": "Meilleure estimation pour l’instant : {{s}} s. Continuez le scan pour en être sûr.",
+    "scanUnsure": "Meilleure estimation pour l’instant : {{s}} s, quelque part entre {{from}} et {{to}} s. Continuez le scan pour l’affiner.",
     "scanFound": "Votre flux a {{s}} s de retard sur le chronométrage en direct.",
     "scanUse": "Utiliser {{s}} s",
     "scanTip": "Il faut quelques images pendant que les écarts changent, en général 10 à 30 secondes. Les ralentis et les publicités cachent la tour un moment ; ce n’est pas grave."

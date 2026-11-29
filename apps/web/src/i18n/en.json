@@ -889,7 +889,7 @@
     "scanNoTower": "No timing tower in the last picture. Keep the whole tower in view: the bigger, the better.",
     "scanComparing_one": "Read {{count}} driver. Comparing with live timing…",
     "scanComparing_other": "Read {{count}} drivers. Comparing with live timing…",
-    "scanUnsure": "Best guess so far: {{s}} s. Keep scanning to be sure.",
+    "scanUnsure": "Best guess so far: {{s}} s, somewhere between {{from}} and {{to}} s. Keep scanning to narrow it down.",
     "scanFound": "Your stream runs {{s}} s behind live timing.",
     "scanUse": "Use {{s}} s",
     "scanTip": "It needs a few pictures while the gaps change, usually 10 to 30 seconds. Replays and adverts hide the tower for a moment; that's fine."

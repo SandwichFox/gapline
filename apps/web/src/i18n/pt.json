@@ -889,7 +889,7 @@
     "scanNoTower": "Nenhuma torre de tempos na última imagem. Mantenha a torre inteira à vista: quanto maior, melhor.",
     "scanComparing_one": "{{count}} piloto lido. Comparando com os tempos ao vivo…",
     "scanComparing_other": "{{count}} pilotos lidos. Comparando com os tempos ao vivo…",
-    "scanUnsure": "Melhor estimativa até agora: {{s}} s. Continue escaneando para ter certeza.",
+    "scanUnsure": "Melhor estimativa até agora: {{s}} s, entre {{from}} e {{to}} s. Continue escaneando para refinar.",
     "scanFound": "O seu stream está {{s}} s atrás dos tempos ao vivo.",
     "scanUse": "Usar {{s}} s",
     "scanTip": "Precisa de algumas imagens enquanto as diferenças mudam, normalmente de 10 a 30 segundos. Replays e comerciais escondem a torre por um momento; tudo bem."
