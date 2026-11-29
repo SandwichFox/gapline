@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { readTower, type OcrWord } from './read-tower';
+import { readLap, readTower as read, type OcrWord } from './read-tower';
+
+/** The rows read, without where they were found. */
+const readTower = (words: OcrWord[], d: typeof drivers) => read(words, d).map(({ box: _, ...row }) => row);
 
 const drivers = [
   { num: '1', tla: 'VER' },
@@ -18,6 +21,14 @@ function line(row: number, pos: string, code: string, time?: string, x = 40): Oc
 }
 
 describe('readTower', () => {
+  it('says where each row is, from its code to its time', () => {
+    const [row] = read(
+      [...line(0, '1', 'VER'), ...line(1, '2', 'HAM', '+0.7'), ...line(2, '3', 'ANT')],
+      drivers,
+    ).slice(1);
+    expect(row!.box).toEqual({ x0: 60, y0: 130, x1: 190, y1: 150 });
+  });
+
   it('reads codes top to bottom with the time beside each', () => {
     const words = [
       ...line(1, '2', 'HAM', '+0.7'),
@@ -59,5 +70,23 @@ describe('readTower', () => {
   it('finds nothing in a picture without the tower', () => {
     expect(readTower([...line(0, '1', 'VER', '+1.0'), ...line(1, '2', 'HAM')], drivers)).toEqual([]);
     expect(readTower([{ text: 'SAFETY', x0: 0, y0: 0, x1: 80, y1: 20 }], drivers)).toEqual([]);
+  });
+});
+
+describe('readLap', () => {
+  const word = (text: string, x0: number): OcrWord => ({ text, x0, y0: 60, x1: x0 + 40, y1: 80 });
+
+  it('reads the lap count as one word or two', () => {
+    expect(readLap([word('LAP', 40), word('23/57', 90)], 57)).toEqual({
+      lap: 23,
+      box: { text: '', x0: 40, y0: 60, x1: 130, y1: 80 },
+    });
+    expect(readLap([word('LAP23/57', 40)], 57)?.lap).toBe(23);
+  });
+
+  it('only trusts a count out of the race’s laps', () => {
+    expect(readLap([word('LAP', 40), word('23/67', 90)], 57)).toBeUndefined();
+    expect(readLap([word('LAP', 40), word('99/57', 90)], 57)).toBeUndefined();
+    expect(readLap([word('LAP23/57', 40)], undefined)).toBeUndefined();
   });
 });

@@ -111,6 +111,49 @@ describe('scoreReading', () => {
   });
 });
 
+describe('the lap count', () => {
+  // Laps of 90 s, and a tower that reads the same twice: only the lap count tells them apart.
+  const lapEvents: FeedEvent[] = [
+    { t: T0, topic: 'LapCount', data: { CurrentLap: 10, TotalLaps: 57 }, full: true },
+    {
+      t: T0,
+      topic: 'TimingData',
+      data: {
+        Lines: {
+          '1': { Position: '1' },
+          '4': { Position: '2', IntervalToPositionAhead: { Value: '+1.000' } },
+        },
+      },
+      full: true,
+    },
+    { t: T0 + 90_000, topic: 'LapCount', data: { CurrentLap: 11 } },
+    { t: T0 + 180_000, topic: 'LapCount', data: { CurrentLap: 12 } },
+  ];
+  const lapLog = buildTowerLog(
+    applyEvents(
+      createState(),
+      lapEvents.filter((e) => e.t <= T0),
+    ),
+    lapEvents,
+    T0,
+    T0 + 250_000,
+  );
+
+  it('is logged as it changes', () => {
+    expect(lapLog.laps).toEqual([
+      [T0, 10],
+      [T0 + 90_000, 11],
+      [T0 + 180_000, 12],
+    ]);
+  });
+
+  it('rules out moments on another lap', () => {
+    const r: TowerReading = { at: T0 + 240_000, lap: 11, rows: [{ num: '1' }, { num: '4', ms: 1000 }] };
+    expect(scoreReading(lapLog, r, T0 + 100_000)).toEqual({ score: 15, max: 15 });
+    expect(scoreReading(lapLog, r, T0 + 200_000)).toEqual({ score: 3, max: 15 });
+  });
+});
+
 describe('findStreamDelay', () => {
   it('finds the delay from a few pictures', () => {
     const delay = 42_300;
@@ -119,6 +162,19 @@ describe('findStreamDelay', () => {
     expect(found.sure).toBe(true);
     expect(Math.abs(found.delayMs - delay)).toBeLessThanOrEqual(500);
     expect(found.fit).toBeGreaterThan(0.9);
+  });
+
+  it('picks the right lap where the gaps alone fit several moments', () => {
+    const delay = 42_300;
+    const lapOf = (t: number) => 1 + Math.floor((t - T0) / 90_000);
+    const readings = [250_000, 252_000, 254_000].map((s) => {
+      const r = picture(T0 + s, delay);
+      // Only three cars read: few gaps, which fit many moments by chance.
+      return { ...r, rows: r.rows.slice(0, 3), lap: lapOf(T0 + s - delay) };
+    });
+    const withLaps = { ...log, laps: [0, 1, 2, 3].map((i) => [T0 + i * 90_000, i + 1] as [number, number]) };
+    const found = findStreamDelay(withLaps, readings)!;
+    expect(lapOf(T0 + 250_000 - found.delayMs)).toBe(lapOf(T0 + 250_000 - delay));
   });
 
   it('copes with gaps to the leader, missed rows and misread times', () => {
