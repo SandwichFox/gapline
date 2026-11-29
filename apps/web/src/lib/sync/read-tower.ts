@@ -13,6 +13,8 @@ export interface TowerRow {
   num: string;
   /** The gap or interval beside the code, in ms. */
   ms?: number;
+  /** Where the row was found in the picture: the code and, if read, the time beside it. */
+  box: { x0: number; y0: number; x1: number; y1: number };
 }
 
 /** Digits the reader takes for the letters they look like, in a code. */
@@ -80,14 +82,16 @@ export function readTower(
     seen.add(num);
     const mid = (w.y0 + w.y1) / 2;
     // The time on the same line, to the right of the code and not too far from it.
-    let best: { ms: number; dx: number } | undefined;
+    let best: { ms: number; dx: number; w: OcrWord } | undefined;
     for (const t of times) {
       const tMid = (t.w.y0 + t.w.y1) / 2;
       const dx = t.w.x0 - w.x1;
       if (Math.abs(tMid - mid) > 0.6 * height || dx < 0 || dx > 15 * height) continue;
-      if (!best || dx < best.dx) best = { ms: t.ms, dx };
+      if (!best || dx < best.dx) best = { ms: t.ms, dx, w: t.w };
     }
-    rows.push(best ? { num, ms: best.ms } : { num });
+    const end = best?.w ?? w;
+    const box = { x0: w.x0, y0: Math.min(w.y0, end.y0), x1: end.x1, y1: Math.max(w.y1, end.y1) };
+    rows.push(best ? { num, ms: best.ms, box } : { num, box });
   }
   return rows.length >= 3 ? rows : [];
 }
@@ -95,4 +99,30 @@ export function readTower(
 function median(values: number[]): number {
   const s = [...values].sort((a, b) => a - b);
   return s[Math.floor(s.length / 2)] ?? 0;
+}
+
+/**
+ * The lap count at the top of the tower ("LAP 23/57", read as one word or two) and where it is.
+ * Only a count out of the race's `totalLaps` counts, so a misread is left out rather than trusted.
+ */
+export function readLap(
+  words: readonly OcrWord[],
+  totalLaps: number | undefined,
+): { lap: number; box: OcrWord } | undefined {
+  if (!totalLaps) return undefined;
+  const text = (w: OcrWord) => w.text.toUpperCase().replace(/[^A-Z0-9/]/g, '');
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i]!;
+    let m = /^LAP(\d{1,3})\/(\d{1,3})$/.exec(text(w));
+    let box: OcrWord = w;
+    if (!m && text(w) === 'LAP' && words[i + 1]) {
+      const next = words[i + 1]!;
+      m = /^(\d{1,3})\/(\d{1,3})$/.exec(text(next));
+      box = { text: '', x0: w.x0, y0: Math.min(w.y0, next.y0), x1: next.x1, y1: Math.max(w.y1, next.y1) };
+    }
+    if (!m) continue;
+    const lap = Number(m[1]);
+    if (Number(m[2]) === totalLaps && lap >= 1 && lap <= totalLaps) return { lap, box };
+  }
+  return undefined;
 }

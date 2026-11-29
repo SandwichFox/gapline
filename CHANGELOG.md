@@ -6,13 +6,17 @@ image tag (`ghcr.io/sandwichfox/gapline:<version>`, and `:<major>.<minor>` for i
 
 ## Unreleased
 
-- **Scan the TV to find its delay:** Sync with TV can find the stream's delay by itself. Share the
-  tab or window the race plays in, point the camera at the TV, or take a photo: the dashboard reads
-  the broadcast's timing tower, its driver codes and gaps, in the browser, and compares it with how
-  live timing's tower changed over the last five minutes. It shows the best delay and, until it is
-  sure, the range that still fits; one click applies it. Pictures never leave the browser, and the
-  text reader (Tesseract, about 4 MB) comes from your own server the first time you scan. Camera
-  and screen sharing need HTTPS or localhost; a photo works anywhere.
+- **Scan the TV to find its delay, and a new Sync with TV:** the dialog has three tabs. **Scan**
+  films the broadcast's timing tower with the camera, or reads it from the shared tab or window the
+  race plays in, and compares the drivers' order, their gaps and the lap count with how live
+  timing's tower changed over the last five minutes. A box over the picture marks each row and the
+  lap count it read. Until it is sure it shows its best guess and the range that still fits; once
+  it is sure it applies the delay by itself and keeps watching, so a jump in the stream is followed.
+  Pictures are read in the browser and never leave it; the text reader (Tesseract, about 4 MB)
+  comes from your own server the first time you scan. The camera and screen sharing need HTTPS or
+  localhost. **By hand** offers the lap counter going up and the start in races and sprints, the
+  session clock in practice and qualifying, and a car crossing the line; **Saved** keeps a delay per
+  stream. On a phone the dialog opens as a sheet from the bottom.
 - **The extension in the Studio look (Gapline token 0.3.0):** the popup and the settings page look like the dashboard's
   Studio design: warm paper with white cards (warm charcoal in a dark system theme), Geologica in
   sentence case and black capsule buttons. Each token is a card with its time left in large type

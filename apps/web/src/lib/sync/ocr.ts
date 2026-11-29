@@ -28,7 +28,7 @@ export function loadReader(onProgress?: (progress: number) => void): Promise<Wor
     await worker.setParameters({
       // Words anywhere on the picture, not paragraphs: the tower is a column of short words.
       tessedit_pageseg_mode: '11' as never,
-      tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,+',
+      tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,+/',
     });
     return worker;
   })();

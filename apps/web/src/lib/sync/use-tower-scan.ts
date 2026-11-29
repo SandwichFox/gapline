@@ -1,15 +1,17 @@
 // Scanning the broadcast's timing tower to find the stream's delay: pictures come from a shared
-// tab or window, the camera or a photo; each is read in the browser and compared with how live
-// timing's tower changed over the last minutes (GET /api/live/tower-log).
+// tab or window or from the camera; each is read in the browser and compared with how live
+// timing's tower changed over the last minutes (GET /api/live/tower-log). Each picture is dated
+// the moment it is grabbed from the video. (Photos were dropped: a phone hands a photo over only
+// after it has been reviewed, seconds after it was taken, and its date doesn't say when.)
 
 import { findStreamDelay, type StreamDelay, type TowerLog, type TowerReading } from '@gapline/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../data/api';
 import { playbackNow, useSession } from '../session/store';
 import { closeReader, loadReader, preparePicture, readWords } from './ocr';
-import { readTower } from './read-tower';
+import { readLap, readTower } from './read-tower';
 
-export type ScanSource = 'screen' | 'camera' | 'photo';
+export type ScanSource = 'screen' | 'camera';
 
 export type ScanProblem = 'denied' | 'unsupported' | 'reader' | 'no-session' | 'black';
 
@@ -22,11 +24,23 @@ export interface ScanState {
   pictures: number;
   result?: StreamDelay;
   problem?: ScanProblem;
+  /** The tower rows found in the latest picture, placed on the video (in its pixels). */
+  seen?: SeenRow[];
+  /** The lap count found in the latest picture and where, placed like `seen`. */
+  seenLap?: { lap: number; box: Box };
+}
+
+type Box = { x0: number; y0: number; x1: number; y1: number };
+
+export interface SeenRow {
+  tla: string;
+  ms?: number;
+  box: { x0: number; y0: number; x1: number; y1: number };
 }
 
 /** Pictures older than this are dropped: a stream's delay can change when it rebuffers. */
-const KEEP_MS = 120_000;
-const KEEP_READINGS = 12;
+const KEEP_MS = 180_000;
+const KEEP_READINGS = 30;
 /** How far back live timing is searched, and so the longest delay that can be found. */
 const MAX_DELAY_MS = 300_000;
 /** A fresh tower log is fetched when the last is older than this. */
@@ -59,6 +73,21 @@ function isBlack(canvas: HTMLCanvasElement): boolean {
   return sum / (px.length / 4) > 250;
 }
 
+/** What a picture showed, to tell whether the tower changed. */
+const content = (r: TowerReading) => JSON.stringify([r.lap, r.rows.map((x) => [x.num, x.ms])]);
+
+/**
+ * Adds a reading. While the tower stays the same, only the first and the latest picture of the
+ * run are kept: the moments it changes are what pin the delay down, and a dozen copies of one
+ * picture would crowd the earlier changes out.
+ */
+export function keep(readings: TowerReading[], next: TowerReading): TowerReading[] {
+  const n = readings.length;
+  const same =
+    n >= 2 && content(readings[n - 1]!) === content(next) && content(readings[n - 2]!) === content(next);
+  return same ? [...readings.slice(0, -1), next] : [...readings, next];
+}
+
 export const canCapture = {
   screen: () => window.isSecureContext && typeof navigator.mediaDevices?.getDisplayMedia === 'function',
   camera: () => window.isSecureContext && typeof navigator.mediaDevices?.getUserMedia === 'function',
@@ -87,16 +116,34 @@ export function useTowerScan() {
     }
   };
 
-  /** Reads one picture taken when the live edge was at `at` and updates the result. */
-  const read = async (picture: HTMLCanvasElement, at: number) => {
+  /**
+   * Reads one picture taken when the live edge was at `at` and updates the result. The picture is
+   * the video frame scaled by `scale`.
+   */
+  const read = async (picture: HTMLCanvasElement, at: number, scale: number) => {
     if (isBlack(picture)) {
-      update({ problem: 'black', lastRead: 0 });
+      update({ problem: 'black', lastRead: 0, seen: [], seenLap: undefined });
       return;
     }
-    const rows = readTower(await readWords(picture), driverCodes());
+    const drivers = driverCodes();
+    const words = await readWords(picture);
+    const rows = readTower(words, drivers);
+    const lap = readLap(words, useSession.getState().state.topics.LapCount?.TotalLaps);
+    const place = (b: Box): Box => ({
+      x0: b.x0 / scale,
+      y0: b.y0 / scale,
+      x1: b.x1 / scale,
+      y1: b.y1 / scale,
+    });
+    const tla = new Map(drivers.map((d) => [d.num, d.tla]));
+    const seen = rows.map((r) => ({
+      tla: tla.get(r.num) ?? r.num,
+      ms: r.ms,
+      box: place(r.box),
+    }));
     const now = liveEdge();
-    if (rows.length > 0) {
-      readings.current = [...readings.current, { at, rows }]
+    if (rows.length > 0 || lap) {
+      readings.current = keep(readings.current, { at, rows, ...(lap ? { lap: lap.lap } : {}) })
         .filter((r) => now - r.at <= KEEP_MS)
         .slice(-KEEP_READINGS);
     }
@@ -105,6 +152,8 @@ export function useTowerScan() {
     setScan((prev) => ({
       ...prev,
       lastRead: rows.length,
+      seen,
+      seenLap: lap ? { lap: lap.lap, box: place(lap.box) } : undefined,
       pictures: prev.pictures + 1,
       result: result ?? prev.result,
       problem: prev.problem === 'black' ? undefined : prev.problem,
@@ -162,32 +211,17 @@ export function useTowerScan() {
     while (run.current === id) {
       if (v.videoWidth > 0) {
         const at = liveEdge();
-        await read(preparePicture(v, v.videoWidth, v.videoHeight), at).catch(() => undefined);
+        const picture = preparePicture(v, v.videoWidth, v.videoHeight);
+        await read(picture, at, picture.width / v.videoWidth).catch(() => undefined);
       }
       await new Promise((r) => setTimeout(r, PAUSE_MS));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** A photo of the TV, or a screenshot: dated by when it was taken, if that was recently. */
-  const readPhoto = useCallback(async (file: File) => {
-    stopStream();
-    const age = Date.now() - file.lastModified;
-    const at = liveEdge() - (age >= 0 && age < 10 * 60_000 ? age : 0);
-    if (!(await prepare('photo'))) return;
-    try {
-      const image = await createImageBitmap(file);
-      await read(preparePicture(image, image.width, image.height), at);
-      image.close();
-    } catch {
-      update({ lastRead: 0 });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const stop = useCallback(() => {
     stopStream();
-    update({ source: undefined, loading: undefined });
+    update({ source: undefined, loading: undefined, seen: undefined, seenLap: undefined });
   }, []);
 
   /** Starts over, for when the stream has jumped. */
@@ -204,5 +238,5 @@ export function useTowerScan() {
     [],
   );
 
-  return { scan, video, startVideo, readPhoto, stop, reset };
+  return { scan, video, startVideo, stop, reset };
 }

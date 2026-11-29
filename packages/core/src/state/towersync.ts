@@ -17,6 +17,8 @@ export interface TowerLog {
   to: number;
   /** Per racing number: position, gap to the leader and interval to the car ahead (ms). */
   drivers: Record<string, { pos: TowerTrack; gap: TowerTrack; int: TowerTrack }>;
+  /** The lap count the tower shows ("LAP 23/57"): it moves on as the leader starts a lap. */
+  laps?: TowerTrack;
 }
 
 /** What one picture of the broadcast showed. */
@@ -25,6 +27,8 @@ export interface TowerReading {
   at: number;
   /** The rows read, top to bottom: racing number and the time beside it in ms, if one was read. */
   rows: { num: string; ms?: number }[];
+  /** The lap count on the tower, if it was read. */
+  lap?: number;
 }
 
 export interface StreamDelay {
@@ -85,15 +89,22 @@ export function buildTowerLog(
       }
     }
   };
+  const laps: TowerTrack = [];
+  const recordLap = (t: number, s: F1State) => {
+    const lap = s.topics.LapCount?.CurrentLap ?? null;
+    if (laps[laps.length - 1]?.[1] !== lap) laps.push([t, lap]);
+  };
   let state = start;
   record(from, rowValues(state));
+  recordLap(from, state);
   for (const ev of events) {
-    if (ev.t <= from || ev.topic !== 'TimingData') continue;
+    if (ev.t <= from || (ev.topic !== 'TimingData' && ev.topic !== 'LapCount')) continue;
     if (ev.t > to) break;
     state = applyEvent(state, ev);
-    record(ev.t, rowValues(state));
+    if (ev.topic === 'LapCount') recordLap(ev.t, state);
+    else record(ev.t, rowValues(state));
   }
-  return { from, to, drivers };
+  return { from, to, drivers, laps };
 }
 
 /** A track's value at `t`: the last change at or before it. */
@@ -128,6 +139,12 @@ export function towerAt(
  */
 const TIME_TOLERANCE_MS = 110;
 
+/**
+ * Points for the lap count. Gaps a few tenths apart fit many moments by chance, but the lap count
+ * on the tower holds for a whole lap: a moment on another lap is ruled out.
+ */
+const LAP_POINTS = 12;
+
 /** How well a picture fits the tower at `t`: points scored and points possible. */
 export function scoreReading(
   log: TowerLog,
@@ -158,8 +175,17 @@ export function scoreReading(
   }
   // Times say more than the order, which changes rarely: a time counts double. The tower shows
   // either gaps to the leader or intervals, so whichever fits better.
-  return { score: inOrder + 2 * Math.max(gaps, ints), max: pairs + 2 * times };
+  let lapScore = 0;
+  let lapMax = 0;
+  if (reading.lap !== undefined && log.laps?.length) {
+    lapMax = LAP_POINTS;
+    if (valueAt(log.laps, t) === reading.lap) lapScore = LAP_POINTS;
+  }
+  return { score: inOrder + 2 * Math.max(gaps, ints) + lapScore, max: pairs + 2 * times + lapMax };
 }
+
+/** How much worse than the best any other moment has to fit for the answer to be sure. */
+const RIVAL_GAP = 0.15;
 
 export interface FindDelayOptions {
   maxDelayMs?: number;
@@ -206,13 +232,16 @@ export function findStreamDelay(
   let hi = best;
   while (lo > 0 && fits[lo - 1]! >= top - 1e-9) lo--;
   while (hi < steps && fits[hi + 1]! >= top - 1e-9) hi++;
-  // Anything clearly away from that run that fits nearly as well makes the answer doubtful.
-  const margin = Math.ceil(1500 / stepMs);
+  // A second peak that fits nearly as well makes the answer doubtful. The slopes either side of
+  // the best run fit nearly as well too, but only because they are next to it: the hill around
+  // the best run (down to clearly worse fits) is left out.
+  const floor = top - RIVAL_GAP;
+  let left = lo;
+  let right = hi;
+  while (left > 0 && fits[left - 1]! > floor) left--;
+  while (right < steps && fits[right + 1]! > floor) right++;
   let rival = 0;
-  for (let i = 0; i <= steps; i++) {
-    if (i >= lo - margin && i <= hi + margin) continue;
-    rival = Math.max(rival, fits[i]!);
-  }
+  for (let i = 0; i <= steps; i++) if (i < left || i > right) rival = Math.max(rival, fits[i]!);
   const mid = Math.round((lo + hi) / 2);
   return {
     delayMs: mid * stepMs,
@@ -220,6 +249,6 @@ export function findStreamDelay(
     toMs: hi * stepMs,
     fit: top,
     readings: counts[mid]!,
-    sure: top >= 0.6 && rival <= top - 0.15 && (hi - lo) * stepMs <= 3000,
+    sure: top >= 0.6 && rival <= floor && (hi - lo) * stepMs <= 3000,
   };
 }
