@@ -889,7 +889,7 @@
     "scanNoTower": "Kein Zeitenturm im letzten Bild. Halte den ganzen Turm im Bild: je größer, desto besser.",
     "scanComparing_one": "{{count}} Fahrer gelesen. Vergleich mit den Live-Zeiten…",
     "scanComparing_other": "{{count}} Fahrer gelesen. Vergleich mit den Live-Zeiten…",
-    "scanUnsure": "Beste Schätzung bisher: {{s}} s. Scanne weiter, um sicher zu sein.",
+    "scanUnsure": "Beste Schätzung bisher: {{s}} s, irgendwo zwischen {{from}} und {{to}} s. Scanne weiter, um es einzugrenzen.",
     "scanFound": "Dein Stream läuft {{s}} s hinter den Live-Zeiten.",
     "scanUse": "{{s}} s verwenden",
     "scanTip": "Es braucht ein paar Bilder, während sich die Abstände ändern, meist 10 bis 30 Sekunden. Wiederholungen und Werbung verdecken den Turm kurz; das macht nichts."

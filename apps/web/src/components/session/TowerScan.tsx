@@ -38,7 +38,12 @@ export function TowerScan({ onApply }: { onApply: (ms: number) => void }) {
     if (scan.loading !== undefined) return t('sync.scanLoading', { pct: Math.floor(scan.loading * 100) });
     if (scan.lastRead === 0) return t('sync.scanNoTower');
     if (scan.result?.sure) return t('sync.scanFound', { s: seconds });
-    if (scan.result) return t('sync.scanUnsure', { s: seconds });
+    if (scan.result)
+      return t('sync.scanUnsure', {
+        s: seconds,
+        from: (scan.result.fromMs / 1000).toFixed(1),
+        to: (scan.result.toMs / 1000).toFixed(1),
+      });
     if (scan.lastRead !== undefined) return t('sync.scanComparing', { count: scan.lastRead });
     if (scan.source) return t('sync.scanReading');
     return undefined;
@@ -100,6 +105,8 @@ export function TowerScan({ onApply }: { onApply: (ms: number) => void }) {
           <p
             className={scan.problem && scan.problem !== 'black' ? 'text-s-critical' : 'text-ink-2'}
             data-testid="tower-scan-status"
+            data-from={scan.result?.fromMs}
+            data-to={scan.result?.toMs}
           >
             {message}
           </p>

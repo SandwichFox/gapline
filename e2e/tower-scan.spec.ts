@@ -7,24 +7,26 @@ import { towerAt, type TowerLog } from '../packages/core/src/state/towersync';
 // while back, as a TV running behind would show it, and given to the dashboard as a photo.
 
 test('a photo of the timing tower gives the stream delay', async ({ page }) => {
+  // The field has to spread out first: gaps of a few tenths fit too many moments.
+  test.setTimeout(150_000);
   await page.goto('/');
   await expect(page.getByTestId('tower-row')).toHaveCount(10);
   await page.getByTestId('sync-button').click();
   const scan = page.getByTestId('tower-scan');
   await expect(scan).toBeVisible();
 
-  // Once the race is under way and the tower shows gaps.
+  // Once the race is under way and the tower shows gaps that tell moments apart.
   const BEHIND_MS = 20_000;
   let log: TowerLog | undefined;
   await expect
     .poll(
       async () => {
         log = (await (await page.request.get('/api/live/tower-log')).json()) as TowerLog;
-        return towerAt(log, log.to - BEHIND_MS).filter((r) => r.int !== null && r.int > 0).length;
+        return towerAt(log, log.to - BEHIND_MS).filter((r) => r.int !== null && r.int >= 500).length;
       },
-      { timeout: 45_000 },
+      { timeout: 100_000, intervals: [2000] },
     )
-    .toBeGreaterThanOrEqual(8);
+    .toBeGreaterThanOrEqual(6);
   const tla = Object.fromEntries(DRIVERS.map((d) => [d.num, d.tla]));
   const rows = towerAt(log!, log!.to - BEHIND_MS).map((r) => ({
     pos: String(r.pos),
@@ -61,14 +63,17 @@ test('a photo of the timing tower gives the stream delay', async ({ page }) => {
 
   const use = scan.getByRole('button', { name: /^Use .* s$/ });
   await expect(use).toBeVisible({ timeout: 45_000 });
+  // The delays that fit the photo include the one it was drawn at, plus the moment it took to get
+  // here: the simulation runs ten times faster than real time.
+  const status = scan.getByTestId('tower-scan-status');
+  const from = Number(await status.getAttribute('data-from'));
+  const to = Number(await status.getAttribute('data-to'));
+  expect(from).toBeLessThanOrEqual(BEHIND_MS);
+  expect(to).toBeGreaterThanOrEqual(BEHIND_MS);
+  expect(to).toBeLessThan(BEHIND_MS + 60_000);
+  const shown = (await use.textContent())!.replace(/^Use /, '');
   await use.click();
-  // The simulation runs ten times faster than real time, so the time the photo took to arrive
-  // adds to the delay it shows.
-  await expect
-    .poll(async () => Number((await page.getByTestId('sync-delay').textContent())?.replace(' s', '')))
-    .toBeGreaterThan(15);
-  const delay = Number((await page.getByTestId('sync-delay').textContent())?.replace(' s', ''));
-  expect(delay).toBeLessThan(90);
+  await expect(page.getByTestId('sync-delay')).toHaveText(shown);
 });
 
 test('scanning says what it needs', async ({ page }) => {
