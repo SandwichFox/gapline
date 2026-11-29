@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
@@ -69,8 +72,47 @@ function preloadHome(): Plugin {
   };
 }
 
+/**
+ * The text reader for scanning the TV's timing tower (Tesseract), served with the app rather than
+ * from a CDN: its worker, its WebAssembly builds (with and without SIMD; the worker picks one) and
+ * the English model. They load only when someone scans, from a folder named after the version, so
+ * browsers can keep them for good. See src/lib/sync/ocr.ts.
+ */
+function ocrFiles(): Plugin {
+  const require = createRequire(import.meta.url);
+  const tesseract = path.dirname(require.resolve('tesseract.js/package.json'));
+  const core = path.dirname(
+    createRequire(path.join(tesseract, 'package.json')).resolve('tesseract.js-core/package.json'),
+  );
+  const eng = path.dirname(require.resolve('@tesseract.js-data/eng/package.json'));
+  const version = JSON.parse(readFileSync(path.join(tesseract, 'package.json'), 'utf8')).version as string;
+  const dir = `assets/ocr-${version}`;
+  const files: Record<string, string> = {
+    'worker.min.js': path.join(tesseract, 'dist/worker.min.js'),
+    'eng.traineddata.gz': path.join(eng, '4.0.0_best_int/eng.traineddata.gz'),
+  };
+  for (const v of ['', '-simd', '-relaxedsimd'])
+    files[`tesseract-core${v}-lstm.wasm.js`] = path.join(core, `tesseract-core${v}-lstm.wasm.js`);
+  return {
+    name: 'gapline:ocr-files',
+    config: () => ({ define: { __OCR_DIR__: JSON.stringify(`/${dir}`) } }),
+    configureServer(server) {
+      server.middlewares.use(`/${dir}`, (req, res, next) => {
+        const file = files[(req.url ?? '').replace(/^\//, '').split('?')[0]!];
+        if (!file) return next();
+        res.setHeader('content-type', file.endsWith('.js') ? 'text/javascript' : 'application/octet-stream');
+        res.end(readFileSync(file));
+      });
+    },
+    generateBundle() {
+      for (const [name, file] of Object.entries(files))
+        this.emitFile({ type: 'asset', fileName: `${dir}/${name}`, source: readFileSync(file) });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), preloadFonts(), preloadHome()],
+  plugins: [react(), tailwindcss(), preloadFonts(), preloadHome(), ocrFiles()],
   define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   server: {
     port: 5173,
