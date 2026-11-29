@@ -14,6 +14,7 @@ export * from './analysis/sessionanalysis';
 export * from './protocol/alerts';
 export * from './analysis/pitstats';
 export * from './state/tower';
+export * from './state/towersync';
 export * from './analysis/rctranslate';
 export * from './state/weather';
 export * from './state/minisectors';
