@@ -35,6 +35,7 @@ import { registerSeason } from './season';
 import { readBuildInfo } from '../build-info';
 import { SESSION_ID } from './session-id';
 import { registerTelemetry } from './telemetry';
+import { registerTowerLog } from './towerlog';
 import { registerWeather } from './weather';
 
 export interface ApiDeps {
@@ -71,6 +72,7 @@ export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<
   registerInfo(app, deps.jolpica);
   registerAdmin(app, deps);
   registerTelemetry(app, deps);
+  registerTowerLog(app, deps);
   registerMeetings(app, { ...deps, log: app.log });
   registerDownload(app, deps);
   registerAnalysis(app, deps);
