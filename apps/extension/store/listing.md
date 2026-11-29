@@ -73,12 +73,12 @@ Gapline server, so that it can show Formula 1 live timing with car positions.
   F1 TV token, and notices when it changes, i.e. when the user signs in again.
 - **storage:** keeps the address of the user's dashboard, its admin token, when the token was last
   sent and, if the user saves them for signing in by itself, their F1 TV email and password.
-- **scripting:** only when the user saved their F1 TV email and password: fills them into F1's own
-  sign-in pages (id.formula1.com, reached from formula1.com's Sign In link), in a background tab, when the dashboard needs a new token.
 - **alarms:** checks once an hour how long the dashboard's token is still valid, to show on the
   icon when it is time to sign in again.
 - **Host permission `https://*.formula1.com/*`:** needed to read the login-session cookie on
-  formula1.com and, when the user chose it, to fill in F1's sign-in page there.
+  formula1.com and, when the user chose it, to fill in F1's sign-in pages there (id.formula1.com,
+  reached from formula1.com's Sign In link) in a background tab, with a content script that does
+  nothing on any other tab.
 - **Host permissions `http://localhost/*` and `http://127.0.0.1/*`:** the user's dashboard often
   runs on the same computer; the token is sent there.
 - **Optional host permissions `http://*/*`, `https://*/*`:** the dashboard can run at any address

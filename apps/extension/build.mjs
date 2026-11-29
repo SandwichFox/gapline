@@ -39,9 +39,10 @@ const manifests = {
   },
 };
 
-// Bundled, not minified: one script for the background, one for the popup and settings pages.
+// Bundled, not minified: one script for the background, one for the popup and settings pages, and
+// one for formula1.com's pages (the sign-in).
 const { outputFiles } = await build({
-  entryPoints: ['src/background.ts', 'src/page.ts'],
+  entryPoints: ['src/background.ts', 'src/page.ts', 'src/content.ts'],
   outdir: out,
   bundle: true,
   format: 'iife',

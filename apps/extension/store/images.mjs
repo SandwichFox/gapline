@@ -13,7 +13,7 @@ const out = import.meta.dirname;
 const port = 3290;
 const dashboard = `http://localhost:${port}`;
 
-const mark = await fs.readFile(path.join(root, 'apps/web/src/components/Mark.tsx'), 'utf8');
+const mark = await fs.readFile(path.join(root, 'apps/web/src/components/ui/Mark.tsx'), 'utf8');
 const [, viewBox] = /MARK_VIEWBOX = '([^']+)'/.exec(mark);
 const [, d] = /MARK_PATH =\s*'([^']+)'/.exec(mark);
 const [, transform] = /MARK_TRANSFORM = '([^']+)'/.exec(mark);

@@ -18,6 +18,8 @@ export type SignInResult = 'ok' | 'noForm' | 'failed';
 export interface SignInState {
   at: number;
   result?: SignInResult;
+  /** The last step and the site it was on, as in "link · www.formula1.com", to tell where it stopped. */
+  step?: string;
 }
 
 /** Where a sign-in starts: formula1.com, with its Sign In link. */
@@ -44,6 +46,12 @@ export function signInDue(
  */
 export type SignInStep = 'link' | 'email' | 'sent' | 'nothing';
 
+export interface SignInStepResult {
+  step: SignInStep;
+  /** The site the step ran on. */
+  host: string;
+}
+
 /**
  * Does the next step of signing in on the page in front of it. Runs in that page, so it uses
  * nothing from outside itself; it waits a little for pages that draw their form after loading.
@@ -53,7 +61,8 @@ export async function signInStep(
   password: string,
   /** False once the password went in: a second try could lock the account. */
   passwordAllowed = true,
-): Promise<SignInStep> {
+): Promise<SignInStepResult> {
+  const done = (step: SignInStep): SignInStepResult => ({ step, host: location.hostname });
   const visible = (el: Element | null): el is HTMLElement =>
     el instanceof HTMLElement && el.getClientRects().length > 0 && !(el as HTMLInputElement).disabled;
   const first = <T extends Element>(selector: string) =>
@@ -101,20 +110,23 @@ export async function signInStep(
   };
   const { pass, user, link } = found;
   if (pass) {
-    if (!passwordAllowed) return 'nothing';
+    if (!passwordAllowed) return done('nothing');
     if (user && user.value.trim() !== email) type(user, email);
     type(pass, password);
     await submit(pass);
-    return 'sent';
+    return done('sent');
   }
   if (user) {
     type(user, email);
     await submit(user);
-    return 'email';
+    return done('email');
   }
   if (link) {
-    link.click();
-    return 'link';
+    // Going to the link's address works where a script's click doesn't count as one.
+    const href = link instanceof HTMLAnchorElement ? link.href : '';
+    if (/^https:\/\/[\w.-]*formula1\.com\//.test(href)) location.assign(href);
+    else link.click();
+    return done('link');
   }
-  return 'nothing';
+  return done('nothing');
 }

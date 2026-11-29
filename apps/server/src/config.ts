@@ -13,9 +13,6 @@ export interface Config {
   /** Built web app to serve; disabled when the directory does not exist. */
   webDist: string;
   f1tvToken?: string;
-  /** F1 TV sign-in, for the server to get a new token by itself before the old one runs out. */
-  f1tvEmail?: string;
-  f1tvPassword?: string;
   openf1ApiKey?: string;
   adminToken?: string;
   /** Public Mapbox token (pk.…) for the 3D track map; the dashboard's browsers get it. */
@@ -91,8 +88,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     designsDir: path.resolve(env.DESIGNS_DIR || path.join(dataDir, 'designs')),
     webDist: path.resolve(env.WEB_DIST ?? path.join(import.meta.dirname, '../../web/dist')),
     f1tvToken: env.F1TV_TOKEN || undefined,
-    f1tvEmail: env.F1TV_EMAIL?.trim() || undefined,
-    f1tvPassword: env.F1TV_PASSWORD || undefined,
     openf1ApiKey: env.OPENF1_API_KEY || undefined,
     adminToken: env.ADMIN_TOKEN || undefined,
     mapboxToken,
