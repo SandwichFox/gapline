@@ -1,6 +1,6 @@
 {
   "name": "@gapline/extension",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "chromeWebStore": "https://chromewebstore.google.com/detail/f1-dash-token/lnedmafcoiemelkmjdplhbppfefhkdcn",
   "private": true,
   "license": "MIT",
