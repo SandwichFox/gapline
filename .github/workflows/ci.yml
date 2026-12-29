@@ -60,7 +60,7 @@ jobs:
     timeout-minutes: 15
     # Chromium and its system libraries come with the image, so nothing is installed with apt.
     # Keep the tag in step with @playwright/test in package.json.
-    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
     strategy:
       fail-fast: false
       matrix:
