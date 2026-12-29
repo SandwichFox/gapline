@@ -7,12 +7,15 @@
 - Timing tower for race, qualifying and practice: gaps and intervals, last and best laps, sectors and mini-sectors coloured purple/green/yellow, tyres and tyre age, pit stops, positions gained, knockout zone in qualifying.
 - Tower views for laps, sectors with speed traps, tyres (stint, age, best lap of the stint, last stop), the car (speed, revs, gear, throttle, brake for every car at once), the starting grid and qualifying.
 - Race control feed with filters (flags, SC/VSC, stewards, track limits, DRS/overtake, blue flags), search, an optional chime, and the messages in German if you like.
+- Race control messages pop up as dismissible notifications as they arrive, live and in replays; loading or seeking does not announce historical messages. Toggle the pop-ups and the optional chime in Settings → Timing.
 - Track status, extrapolated session clock, when the session ends, lap counter, and weather with the forecast for the session.
+- **Weather radar:** the Weather panel says where the nearest rain is, its intensity and whether it is approaching (with a rough arrival time), and opens animated RainViewer radar for the last two hours full screen. Add the Weather radar panel from the layout controls to keep it on the dashboard. The map follows the light or dark theme and shows the circuit, distance rings and a line to the nearest rain; step through frames with the buttons or the arrow keys, and play them with Space. Distances and arrival times are estimates from the radar images. Radar shows current conditions, including during replays; it does not follow replay time or broadcast delay. Tiles load directly from RainViewer and Esri's grey base maps; no API key is needed. Coverage depends on the radar provider.
 - Track map with the start/finish line, the chosen driver's mini-sectors, yellow-flagged marshal sectors, SC/VSC/red colouring and live car positions (car positions need an F1 TV token).
 - Where the cars may open their wings, on the track map: to 2025 the DRS zones and their detection points, read from where the cars actually opened them in that session (so they appear once a lap or two has been driven); from 2026 the Straight Mode zones and the Overtake Mode's detection and activation points as published for each circuit (F1's circuit guides and race-week reports), placed by the corners and marked approximate. Circuits without reliable reports (so far Canada, Austria, Bahrain, Mexico, Brazil, Las Vegas, Qatar and Abu Dhabi) show none. A switch on the map hides them.
 - **Team radio as text:** every clip written down and translated into German on your own server ([setup guide](team-radio.md)), with playback.
 - Pit stops with average lane and stationary times, overall and per team; a driver panel, the starting grid with places gained, tyre strategy chart, lap time / position / gap charts, car telemetry, championship prediction.
 - Every session the server sees is recorded, so it can be replayed straight afterwards.
+- **3D track map** on Mapbox, with the cars in their team colours and a camera that follows a driver ([setup](configuration.md#3d-track-map)).
 
 ## Replays
 
@@ -23,6 +26,7 @@
 - **What did I miss?** on Live and Replay: a five- or ten-minute briefing of known passes, stops, penalties, retirements and flags, with current battles. Click an event to watch it; in Live, return to your saved broadcast delay. The briefing follows the playback cursor, including its delay.
 - **Spoiler-free mode**, on Home, Replays, the replay player and in General settings: hides home results, calendar podiums, result/analysis/championship pages, driver and team pages and future replay markers. A session summary becomes available after its replay reaches the end. Race push alerts are muted for this device while the mode is on; reminders remain active.
 - **Continue watching:** this browser remembers the last position of up to 100 sessions; Home and Replays offer unfinished sessions. Explicit timestamp/lap links override saved progress, and the replay player can restart a session.
+- **Before and while watching:** a preview rates each stored session's excitement; the player's timeline shows how much happened on each lap, jumps to chapters (start, safety cars, pit window, final laps), follows one driver and can play only the highlights or the quiet stretches faster. Sessions can go on a watch-later list, and the search covers every season.
 - Shareable links that open at a lap or a moment, with your drivers and layout.
 - Download any stored session as a file.
 

@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Use the [README](../README.md) for installation and feature setup. This guide covers
+Use the [installation guide](installation.md) for installation and feature setup. This guide covers
 common development and deployment problems.
 
 ## Node.js or pnpm is not found

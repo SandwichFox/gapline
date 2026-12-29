@@ -13,7 +13,7 @@ and F1 25 game telemetry can use the same dashboard and strategy calculations.
 5. The web client applies those messages to session state and renders panels using shared
    selectors and calculations.
 
-See the [README's data sources](../README.md#data-sources) for source availability and
+See the [data sources](data-sources.md) for source availability and
 credential requirements.
 
 ## Where to look

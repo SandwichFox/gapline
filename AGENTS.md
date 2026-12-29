@@ -94,7 +94,9 @@ maintainer reviews and merges.
    for example `testing/discord-webhooks`. Never use tool-prefixed branches or random
    placeholder names such as `fervent-brahmagupta-9shmnf`. If a session starts on such a
    branch, rename it before the first push.
-2. Commit only the task's changes, run the checks above and push the branch. Do not add
+2. Commit only the task's changes, run the checks above and push the branch. Write commit
+   messages as [Conventional Commits](https://www.conventionalcommits.org/), for example
+   `feat(web): add rain radar panel` or `docs: shorten the README`. Do not add
    `Co-authored-by` trailers or any agent/tool attribution to commit messages.
 3. Open a pull request against `main` using `.github/pull_request_template.md`, and list
    the checks you ran and their results without any generated-by or agent footers. Start
